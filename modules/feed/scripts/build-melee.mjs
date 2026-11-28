@@ -39,6 +39,9 @@ const STARTGG_ENDPOINT = "https://api.start.gg/gql/alpha";
 // resto de meleeDebug una vez diagnosticado por qué vodClipsEncontrados
 // venía en 0 sin ningún error explícito.
 const vodClipDebug = [];
+// Diagnóstico propio de las búsquedas de clips de Sets de Dr. Mario (#46): vodClipDebug se llena con las primeras 20 consultas (Top 8 / upsets) y
+// nunca llegaba a las de Doc. Acá se guardan las de Doc, de la búsqueda inicial y de los reintentos.
+const docClipDebug = [];
 const UPSET_SEED_DIFF_THRESHOLD = 5;
 const HYPE_WINDOW_DAYS = 14; // cuántos días antes de que empiece un major se genera el aviso de "se viene"
 // Antes en 3 días -- confundía "cuándo pedirle a start.gg la lista de
@@ -743,7 +746,8 @@ function clipCacheKey(ganadorNombre, perdedorNombre, ronda) {
   return `${ganadorNombre}|${perdedorNombre}|${ronda || ""}`;
 }
 
-async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roundLabel, excluir = new Set(), startAtSeconds = null) {
+async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roundLabel, excluir = new Set(), startAtSeconds = null, dbg = null) {
+  const sink = dbg || vodClipDebug, tope = dbg ? 60 : 20;
   if (!YOUTUBE_API_KEY) return null;
   if (youtubeQuotaExhausted) return null;
   // Solo majors con canal conocido: sin canal mapeado NO se busca (ni en todo YouTube).
@@ -769,18 +773,18 @@ async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roun
     }
     const items = searchData?.items || [];
     if (!items.length) {
-      if (vodClipDebug.length < 20) vodClipDebug.push({ q: decodeURIComponent(q), itemsFound: 0 });
+      if (sink.length < tope) sink.push({ q: decodeURIComponent(q), itemsFound: 0 });
       return null;
     }
     const best = await pickBestMatchClip(items, ganadorLimpio, perdedorLimpio, roundLabel, excluir);
-    if (vodClipDebug.length < 20) vodClipDebug.push({ q: decodeURIComponent(q), itemsFound: items.length, bestScore: best?.score ?? null, primerTitulo: items[0]?.snippet?.title ?? null });
+    if (sink.length < tope) sink.push({ q: decodeURIComponent(q), itemsFound: items.length, bestScore: best?.score ?? null, ambos: best?.ambos ?? null, primerTitulo: items[0]?.snippet?.title ?? null });
     // Exige AMBOS nombres en el título (nov-2026, caso Platfight): con solo un nombre bastaba
     // para aceptar otro set del mismo jugador (un mismo video quedó en dos sets de Magi).
     if (!best || !best.ambos || best.score < 1) return null;
     return { videoId: best.videoId, startSeconds: 0 }; // el clip ES el partido -- no hace falta timestamp
   } catch (e) {
     console.error(`✗ Melee · clip de ${ganadorNombre} vs ${perdedorNombre} (${tournamentName}): ${e.message}`);
-    if (vodClipDebug.length < 20) vodClipDebug.push({ q: decodeURIComponent(q), error: e.message });
+    if (sink.length < tope) sink.push({ q: decodeURIComponent(q), error: e.message });
     // Nunca relanzar -- esta función se llama desde varios puntos del loop
     // de upsets que NO tienen su propio try/catch (a diferencia de la
     // sección de VOD del archivo, que sí). Un throw acá (como había antes
@@ -1324,6 +1328,34 @@ function buildTournamentArchiveItem(slug, tournamentName, bracketUrl, standings,
 // por medio; el presupuesto de tiempo se gasta solo en lo genuinamente
 // nuevo. newClipState junta lo encontrado ESTA corrida para que main() lo
 // mezcle y persista.
+const REINTENTO_CADA_MS = 20 * 3600 * 1000;
+const REINTENTO_MAX_POR_CORRIDA = 12;
+const REINTENTO_VENTANA_MS = 75 * 86400000;
+async function reintentarClipsSinVideo(items, newClipState) {
+  let busquedas = 0;
+  for (const item of items) {
+    const inicioMs = item.startAt ? item.startAt * 1000 : (item.pubDate ? new Date(item.pubDate).getTime() - 4 * 86400000 : null);
+    if (inicioMs == null || Date.now() > inicioMs + REINTENTO_VENTANA_MS) continue;   // fuera de ventana: ya no va a aparecer
+    for (const seccion of ["docClips", "upsetClips", "top8Clips"]) {
+      for (const clip of item[seccion] || []) {
+        if (clip.videoId) continue;
+        if (clip.ultimoIntento && Date.now() - new Date(clip.ultimoIntento).getTime() < REINTENTO_CADA_MS) continue;
+        if (busquedas >= REINTENTO_MAX_POR_CORRIDA || youtubeQuotaExhausted) return;
+        busquedas++;
+        // Videos ya asignados a OTROS sets del mismo torneo no se reutilizan.
+        const excluir = new Set(["docClips", "upsetClips", "top8Clips"].flatMap(sec => (item[sec] || []).filter(c => c !== clip && c.videoId).map(c => c.videoId)));
+        const hallado = await findMatchClip(item.source, clip.ganador.nombre, clip.perdedor.nombre, undefined, excluir, inicioMs / 1000, docClipDebug);
+        clip.ultimoIntento = new Date().toISOString();
+        if (hallado?.videoId) {
+          clip.videoId = hallado.videoId; clip.startSeconds = 0;
+          newClipState.set(clip.guid, { videoId: hallado.videoId, startSeconds: 0 });
+          console.log(`✓ Melee · reintento: encontrado el VOD de ${clip.ganador.nombre} vs ${clip.perdedor.nombre} (${item.source})`);
+        }
+      }
+    }
+  }
+}
+
 async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventIds, previousTrackedTournaments = [], clipStateByGuid = new Map()) {
   const newClipState = new Map();
   if (!STARTGG_API_KEY) {
@@ -1615,11 +1647,11 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
         const clipCache = new Map(); // "ganador|perdedor|ronda" -> clip | null
         const videoOwner = new Map(); // videoId -> clave del set al que ya pertenece
         const keyOf = (ganadorNombre, perdedorNombre, ronda) => clipCacheKey(ganadorNombre, perdedorNombre, ronda);
-        async function clipCached(ganadorNombre, perdedorNombre, roundLabel, ronda) {
+        async function clipCached(ganadorNombre, perdedorNombre, roundLabel, ronda, dbg = null) {
           const key = keyOf(ganadorNombre, perdedorNombre, ronda);
           if (clipCache.has(key)) return clipCache.get(key);
           const excluir = new Set([...videoOwner].filter(([, k]) => k !== key).map(([v]) => v));
-          const clip = await findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roundLabel, excluir, eventInfo.startAt);
+          const clip = await findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roundLabel, excluir, eventInfo.startAt, dbg);
           clipCache.set(key, clip);
           if (clip?.videoId) videoOwner.set(clip.videoId, key);
           return clip;
@@ -1694,7 +1726,7 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
             if (known) {
               clip = known;
             } else if (!presupuestoAgotado && Date.now() <= meleeDeadline) {
-              clip = await clipCached(m.ganador.nombre, m.perdedor.nombre, undefined, m.ronda);
+              clip = await clipCached(m.ganador.nombre, m.perdedor.nombre, undefined, m.ronda, docClipDebug);
               if (clip?.videoId) newClipState.set(guid, { videoId: clip.videoId, startSeconds: 0 });
             } else {
               presupuestoAgotado = true;
@@ -1738,7 +1770,7 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
         }
 
         const archiveItem = buildTournamentArchiveItem(slug, tournamentName, t.bracketUrl, standings, tournamentUpsets, vod, top8Clips, upsetClips, docClips, narracion);
-        if (archiveItem) archiveItems.push(archiveItem);
+        if (archiveItem) { archiveItem.startAt = eventInfo.startAt ?? null; archiveItems.push(archiveItem); }
       } catch (e) {
         console.error(`✗ Melee · archivo final (${tournamentName}): ${e.message}`);
         clipSearchIncompleta = true; // el archivo ni se terminó de armar -- reintentar, no marcar como cerrado
@@ -1818,6 +1850,11 @@ async function main() {
   const carriedUpsetItems = previousUpsetItemsOnly.filter(i => !newUpsetGuids.has(i.guid));
   const newArchiveGuids = new Set(newArchiveItems.map(i => i.guid));
   const carriedArchiveItems = previousArchiveItems.filter(i => !newArchiveGuids.has(i.guid));
+  // Reintento de clips sin video en archivos ya cerrados (#46). Un torneo se archiva una sola vez, pero los VODs de rondas
+  // tempranas (sets de Dr. Mario) se suben después, o nunca: antes quedaban en videoId:null para siempre. Cada set sin video se
+  // vuelve a buscar como máximo una vez cada 20 h, dentro de la ventana de publicación (75 días desde el inicio del torneo), con
+  // tope por corrida para no gastar la cuota de YouTube.
+  await reintentarClipsSinVideo(carriedArchiveItems, newClipState);
   const allArchiveItems = [...carriedArchiveItems, ...newArchiveItems]; // permanente, sin cutoff
 
   // Fase 2 del fix de unificación: cualquier ítem de tracking en vivo que
@@ -1856,6 +1893,7 @@ async function main() {
     trackedTournaments,
     meleeDebug,
     vodClipDebug,
+    docClipDebug,
   };
   await mkdir(new URL("../data/", import.meta.url), { recursive: true });
   await writeFile(OUTPUT_PATH, JSON.stringify(output, null, 2));
@@ -1864,7 +1902,7 @@ async function main() {
   console.log(`✓ ${items.length} ítems de Melee (${allArchiveItems.length} archivo(s) permanente(s)) · ${Object.keys(mergedClipState).length} clip(s) en estado persistido`);
 }
 
-export { top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
+export { reintentarClipsSinVideo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
 
 // Solo corre el pipeline cuando se ejecuta como script (no al importarlo desde tests/).
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

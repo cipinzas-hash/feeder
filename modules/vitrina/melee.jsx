@@ -363,6 +363,7 @@ export function MeleeFeed({ items }) {
                                 <MeleeMatchup item={clip} />
                                 <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#777", marginTop: 4 }}>
                                   {clip.ronda}
+                                  {!clip.videoId && <span style={{ marginLeft: 6, color: "#555" }}>· sin VOD publicado todavía</span>}
                                   {entrada.etiquetas.map(et => (
                                     <span key={et} style={{ marginLeft: 6, fontSize: 9, fontWeight: 700, color: "#ff6600", border: "1px solid rgba(255,102,0,0.45)", borderRadius: 8, padding: "0 5px" }}>{et}</span>
                                   ))}
