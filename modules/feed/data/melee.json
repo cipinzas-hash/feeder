@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T05:31:09.544Z",
+  "generatedAt": "2026-11-28T22:23:30.543Z",
   "categories": [
     {
       "cat": "Melee",
@@ -1375,7 +1375,8 @@
                 "foto": null
               },
               "videoId": null,
-              "startSeconds": 0
+              "startSeconds": 0,
+              "ultimoIntento": "2026-11-28T22:23:30.543Z"
             },
             {
               "guid": "melee-docclip-tournament/platfight-gaming-championships-2026/event/melee-singles-109041830",
@@ -1400,7 +1401,8 @@
                 "foto": null
               },
               "videoId": null,
-              "startSeconds": 0
+              "startSeconds": 0,
+              "ultimoIntento": "2026-11-28T22:23:30.543Z"
             },
             {
               "guid": "melee-docclip-tournament/platfight-gaming-championships-2026/event/melee-singles-109041817",
@@ -1425,7 +1427,8 @@
                 "foto": null
               },
               "videoId": null,
-              "startSeconds": 0
+              "startSeconds": 0,
+              "ultimoIntento": "2026-11-28T22:23:30.543Z"
             }
           ]
         },
@@ -1433,9 +1436,9 @@
           "guid": "melee-archivo-tournament/port-priority-dx/event/melee-singles",
           "title": "Resultado final: Port Priority: DX",
           "link": "https://www.start.gg/tournament/port-priority-dx/event/melee-singles",
-          "summary": "Cody Schwab se consagró campeón del torneo tras superar a Zain en la gran final, mientras que Hungrybox completó el podio en la tercera posición y Ossify alcanzó el cuarto lugar. Joshman y Wizzrobe compartieron el quinto puesto, seguidos por Soonsay y Trif en la séptima ubicación. El desarrollo del torneo estuvo marcado por actuaciones destacadas como las de chape, quien sorprendió al eliminar a RapMonster, Ginger y Ultra a lo largo de la competencia, y Medz, que logró avanzar venciendo a Salt y SDJ en el cuadro de perdedores. Otros resultados inesperados incluyeron las victorias de rainy sobre Aklo, Dova frente a 404Cray y Mr. Motion ante Ultra.",
+          "summary": "Cody Schwab se alzó con la victoria en Port Priority: DX tras superar a Zain en la gran final, mientras que Hungrybox completó el podio en el tercer puesto y Ossify se ubicó cuarto. Joshman y Wizzrobe compartieron la quinta posición, seguidos por Soonsay y Trif en el séptimo lugar. El torneo estuvo marcado por actuaciones destacadas de jugadores de menor siembra, como chape, quien sorprendió al eliminar a RapMonster, Ginger y Ultra a lo largo de la competencia, y Medz, que logró avanzar derrotando a Salt y SDJ. Asimismo, rainy protagonizó un upset al vencer a Aklo, mientras que Dova y Mr. Motion hicieron lo propio al imponerse ante 404Cray y Ultra, respectivamente.",
           "image": null,
-          "pubDate": "2026-11-28T05:31:08.513Z",
+          "pubDate": "2026-11-28T22:23:29.658Z",
           "source": "Port Priority: DX",
           "categoria": "Melee",
           "fullText": null,
@@ -1882,7 +1885,8 @@
               "videoId": null,
               "startSeconds": 0
             }
-          ]
+          ],
+          "startAt": 1794679200
         }
       ]
     }
@@ -1985,42 +1989,51 @@
   "vodClipDebug": [
     {
       "q": "Ossify vs Wizzrobe",
-      "itemsFound": 3,
+      "itemsFound": 5,
       "bestScore": 6,
+      "ambos": true,
       "primerTitulo": "EGGDOG | Ossify (Marth) vs ENVY | Wizzrobe (Captain Falcon) - Melee LQFs - Port Priority: DX"
     },
     {
       "q": "Ossify vs Trif",
-      "itemsFound": 2,
+      "itemsFound": 3,
       "bestScore": 6,
+      "ambos": true,
       "primerTitulo": "EGGDOG | Trif (Peach) vs EGGDOG | Ossify (Marth) - Melee Losers Eighths - Port Priority: DX"
     },
     {
       "q": "Wizzrobe vs Zain",
       "itemsFound": 5,
       "bestScore": 6,
+      "ambos": true,
       "primerTitulo": "SR | Zain (Marth) vs ENVY | Wizzrobe (Captain Falcon) - Melee Top 16 - Port Priority: DX"
     },
     {
       "q": "Medz vs Salt",
       "itemsFound": 1,
       "bestScore": 3,
+      "ambos": false,
       "primerTitulo": "EGGDOG | Salt (Port 3) vs ENVY | Wizzrobe (Port 4) - Melee Top 132 - Port Priority: DX"
     },
     {
       "q": "chape vs Ginger",
-      "itemsFound": 0
+      "itemsFound": 1,
+      "bestScore": 0,
+      "ambos": false,
+      "primerTitulo": "SR | Zain (Marth) vs ENVY | Wizzrobe (Captain Falcon) - Melee Top 16 - Port Priority: DX"
     },
     {
       "q": "rainy vs Aklo",
       "itemsFound": 1,
       "bestScore": 3,
+      "ambos": false,
       "primerTitulo": "BROTHERHOOD | Aklo (Fox) vs MEOW | Free Cuba (Ice Climbers) - Melee Top 132 - Port Priority: DX"
     },
     {
       "q": "Free Cuba vs Aklo",
       "itemsFound": 1,
       "bestScore": 6,
+      "ambos": true,
       "primerTitulo": "BROTHERHOOD | Aklo (Fox) vs MEOW | Free Cuba (Ice Climbers) - Melee Top 132 - Port Priority: DX"
     },
     {
@@ -2035,6 +2048,7 @@
       "q": "chape vs Ultra",
       "itemsFound": 1,
       "bestScore": 6,
+      "ambos": true,
       "primerTitulo": "PARRY.GG | Ultra (Port 1) vs LIL CORNER EGGDOG | chape (Port 3) - Melee Top 132 - Port Priority: DX"
     },
     {
@@ -2049,12 +2063,14 @@
       "q": "Zanya vs Krudo",
       "itemsFound": 1,
       "bestScore": 3,
+      "ambos": false,
       "primerTitulo": "LUCKYSTATS.GG | Soonsay (Fox) vs EGGDOGSPIRAL | Krudo (Sheik) - Melee Top 16 - Port Priority: DX"
     },
     {
       "q": "chape vs RapMonster",
-      "itemsFound": 3,
+      "itemsFound": 5,
       "bestScore": 3,
+      "ambos": false,
       "primerTitulo": "LUCKYSTATS.GG | RapMonster (Luigi) vs EGGDOGSPIRAL | Krudo (Sheik)-Melee Top 132 - Port Priority: DX"
     },
     {
@@ -2067,25 +2083,45 @@
     },
     {
       "q": "chape vs Dial M",
-      "itemsFound": 0
+      "itemsFound": 1,
+      "bestScore": 0,
+      "ambos": false,
+      "primerTitulo": "SR | Zain (Marth) vs ENVY | Wizzrobe (Captain Falcon) - Melee Top 16 - Port Priority: DX"
     },
     {
       "q": "Cody Schwab vs Zain GRAND FINALS",
-      "itemsFound": 3,
+      "itemsFound": 5,
       "bestScore": 9,
+      "ambos": true,
       "primerTitulo": "SR | Zain (Marth) vs EGGDOG | Cody Schwab (Fox) - Melee Grand Finals - Port Priority: DX"
     },
     {
       "q": "Cody Schwab vs Hungrybox WINNERS FINALS",
-      "itemsFound": 1,
-      "bestScore": null,
+      "itemsFound": 5,
+      "bestScore": -3,
+      "ambos": false,
       "primerTitulo": "SR | Zain (Marth) vs EGGDOG | Cody Schwab (Fox) - Melee Grand Finals - Port Priority: DX"
     },
     {
       "q": "rainy vs Aklo",
       "itemsFound": 1,
       "bestScore": null,
+      "ambos": null,
       "primerTitulo": "BROTHERHOOD | Aklo (Fox) vs MEOW | Free Cuba (Ice Climbers) - Melee Top 132 - Port Priority: DX"
+    }
+  ],
+  "docClipDebug": [
+    {
+      "q": "Dial M vs Phorox",
+      "itemsFound": 0
+    },
+    {
+      "q": "Phorox vs PurpleDolphin",
+      "itemsFound": 0
+    },
+    {
+      "q": "RapMonster vs Phorox",
+      "itemsFound": 0
     }
   ]
 }
