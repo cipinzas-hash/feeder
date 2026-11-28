@@ -6,6 +6,8 @@ const { useState, useEffect, useRef } = React;
 export const FEED_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/feed.json";
 export const CINE_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/cine.json";
 export const MELEE_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/melee.json";
+// Puesta al día de Melee (feb-2020 en adelante, un torneo por semana): archivo propio, mismo formato de ítems que melee.json. Lo escribe build-melee-legacy.mjs.
+export const MELEE_LEGACY_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/melee-legacy.json";
 // Microdocumentales + Conciertos aparte (lo genera build-feed): la Vitrina no necesita bajar
 // los ~5 MB de feed.json para leer ~60 KB.
 export const VIDEOTECA_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/videoteca.json";

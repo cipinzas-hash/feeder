@@ -5,43 +5,12 @@
 // dice el módulo) y llena el área libre; la rueda se escala al alto que sobra para que el estado colapsado nunca necesite scroll.
 import { fmtCLP } from "../../core/format.js";
 import { geometriaRueda, TAM, BOTONES, RUTA_ESQUINA, transformEsquina, centroEmoji } from "./ruedaGeometria.js";
+import { Interruptor } from "../shared/ui.jsx";
 const { useState, useRef, useEffect } = React;
 
 const F = "'DM Sans',sans-serif", C = "'Caveat',cursive";
 const mod = (a, n) => ((a % n) + n) % n;
 const norm = a => { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; };
-
-// Interruptor Mensual / Anual: dibujo propio (la «sombra» negra se queda fija sobre el modo en vista).
-export function Interruptor({ modo, onChange }) {
-  const [x, setX] = useState(modo === "a" ? 84 : 0);
-  const xr = useRef(x);
-  useEffect(() => {
-    const to = modo === "a" ? 84 : 0, from = xr.current;
-    let t0 = null, raf;
-    const paso = ts => {
-      if (t0 === null) t0 = ts;
-      const k = Math.min(1, (ts - t0) / 200), e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e;
-      xr.current = v; setX(v);
-      if (k < 1) raf = requestAnimationFrame(paso);
-    };
-    raf = requestAnimationFrame(paso);
-    return () => cancelAnimationFrame(raf);
-  }, [modo]);
-  const alternar = () => onChange(modo === "m" ? "a" : "m");
-  return (
-    <svg width="176" height="34" viewBox="0 0 176 34" role="switch" aria-checked={modo === "a"} aria-label="Alternar entre mensual y anual" tabIndex={0}
-      onClick={alternar} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } }} style={{ cursor: "pointer", flexShrink: 0, outline: "none" }}>
-      <rect x="1" y="1" width="174" height="32" rx="10" fill="#ffffff" stroke="#111111" strokeWidth="1.5" strokeDasharray="4 3"/>
-      <text x="46" y="21" textAnchor="middle" fontSize="13" fill="#aaaaaa" fontFamily="DM Sans,sans-serif">Mensual</text>
-      <text x="130" y="21" textAnchor="middle" fontSize="13" fill="#aaaaaa" fontFamily="DM Sans,sans-serif">Anual</text>
-      <g transform={`translate(${x},0)`}>
-        <rect x="6" y="6" width="84" height="26" rx="7" fill="#9a9a9a"/>
-        <rect x="4" y="4" width="84" height="26" rx="7" fill="#111111"/>
-        <text x="46" y="21" textAnchor="middle" fontSize="13" fontWeight="500" fill="#ffffff" fontFamily="DM Sans,sans-serif">{modo === "m" ? "Mensual" : "Anual"}</text>
-      </g>
-    </svg>
-  );
-}
 
 // datos {filas:[{sec,row,asignado,gastado,anual,saldo,debiaHaber}], movs:[{id,fecha,nota,categoria,monto,sec,rowId,enPeriodo}]}
 export default function PresupuestoRueda({ datos, periodLabel, sobresOn, hayInicio, modo, onModo, onPrev, onNext, bloqueo, aviso,

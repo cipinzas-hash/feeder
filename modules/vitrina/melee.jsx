@@ -1,4 +1,5 @@
 import { marcarEdicionLocal } from "../shared/localedit.js";
+import { Interruptor } from "../shared/ui.jsx";
 const { useState, useEffect, useRef } = React;
 
 
@@ -88,6 +89,39 @@ function saveMeleeVodVistos(set) {
   marcarEdicionLocal();
 }
 
+// ─── Un set, una sola copia (#46) ────────────────────────────────────────────
+// Un mismo set puede estar en Top 8, en Upsets y en Sets de Dr. Mario, con guids distintos. Se muestra UNA vez, en la sección de
+// mayor prioridad (Top 8 > Upsets > Doc), con una etiqueta por cada otra categoría a la que también pertenece. Todos los guids
+// del set cuentan como uno solo para «visto». Se resuelve al renderizar: sirve también para los torneos ya archivados.
+const normNombre = n => stripSponsorTag(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const claveSet = c => `${normNombre(c.ganador?.nombre)}|${normNombre(c.perdedor?.nombre)}|${String(c.ronda || "").toLowerCase()}`;
+const ETIQUETA_SECCION = { top8: "TOP 8", upsets: "⚡ UPSET", doc: "DOC" };
+function seccionesDeArchivo(archivo) {
+  const defs = [
+    { key: "top8", titulo: "TOP 8", clips: archivo.top8Clips || [] },
+    { key: "upsets", titulo: "UPSETS (SEED TOP 32)", clips: archivo.upsetClips || [] },
+    { key: "doc", titulo: "SETS DE DR. MARIO", clips: archivo.docClips || [] },
+  ];
+  const porClave = new Map();
+  return defs.map(def => {
+    const entradas = [];
+    for (const c of def.clips) {
+      const k = claveSet(c);
+      const previa = porClave.get(k);
+      if (previa) {
+        previa.guids.push(c.guid);
+        previa.etiquetas.push(ETIQUETA_SECCION[def.key]);
+        if (!previa.clip.videoId && c.videoId) previa.clip = { ...previa.clip, videoId: c.videoId, startSeconds: c.startSeconds };
+        continue;
+      }
+      const entrada = { clip: c, guids: [c.guid], etiquetas: [] };
+      porClave.set(k, entrada);
+      entradas.push(entrada);
+    }
+    return { key: def.key, titulo: def.titulo, entradas };
+  });
+}
+
 function MeleeMatchup({ item }) {
   const g = item.ganador, p = item.perdedor;
   if (!g || !p) {
@@ -123,7 +157,14 @@ function MeleeMatchup({ item }) {
 // cuando está disponible, como resumen.
 export function MeleeFeed({ items }) {
   const [openTournament, setOpenTournament] = useState(null);
+  // Reciente (lo que el módulo sigue en vivo) / Legacy (la puesta al día desde 2020, un torneo por semana). Sin clave nueva: arranca en Reciente.
+  const [modo, setModo] = useState("r");
   const [vodVistos, setVodVistos] = useState(() => loadMeleeVodVistos());
+  // Sets vistos cuyo video se volvió a abrir a mano (por defecto un set visto no monta su video).
+  const [reabiertos, setReabiertos] = useState(() => new Set());
+  function toggleReabierto(guid) {
+    setReabiertos(prev => { const next = new Set(prev); if (next.has(guid)) next.delete(guid); else next.add(guid); return next; });
+  }
   // Antes "collapsedSections" (colapsado explícito, default expandido).
   // Cristopher pidió que arranquen minimizadas -- se invierte a
   // "openSections" (expandido explícito, default colapsado) en vez de
@@ -137,16 +178,19 @@ export function MeleeFeed({ items }) {
       return next;
     });
   }
-  function toggleVodVisto(guid) {
+  // `guids`: un guid o los de todas las copias del mismo set. Si alguna estaba vista se desmarcan todas; si no, se marcan todas.
+  function toggleVodVisto(guids) {
+    const lista = Array.isArray(guids) ? guids : [guids];
     setVodVistos(prev => {
       const next = new Set(prev);
-      if (next.has(guid)) next.delete(guid); else next.add(guid);
+      if (lista.some(g => prev.has(g))) lista.forEach(g => next.delete(g)); else lista.forEach(g => next.add(g));
       saveMeleeVodVistos(next);
       return next;
     });
   }
   const torneos = {};
   for (const it of items) {
+    if (modo === "l" ? !it.legacy : it.legacy) continue;
     (torneos[it.source] = torneos[it.source] || []).push(it);
   }
   const nombres = Object.keys(torneos);
@@ -155,21 +199,36 @@ export function MeleeFeed({ items }) {
     const aArchivo = torneos[a].some(i => i.esArchivo);
     const bArchivo = torneos[b].some(i => i.esArchivo);
     if (aArchivo !== bArchivo) return aArchivo ? -1 : 1;
+    if (modo === "l") {   // Legacy: lo último liberado arriba (es lo que toca ver esta semana)
+      const lib = n => Math.max(...torneos[n].map(i => (i.liberadoAt ? new Date(i.liberadoAt).getTime() : 0)));
+      if (lib(a) !== lib(b)) return lib(b) - lib(a);
+    }
     const aDate = Math.max(...torneos[a].map(i => (i.pubDate ? new Date(i.pubDate).getTime() : 0)));
     const bDate = Math.max(...torneos[b].map(i => (i.pubDate ? new Date(i.pubDate).getTime() : 0)));
     return bDate - aDate;
   });
 
+  const interruptor = (
+    <div style={{ display: "flex", justifyContent: "center", padding: "2px 0 12px" }}>
+      <Interruptor modo={modo} onChange={m => { setModo(m); setOpenTournament(null); }}
+        opciones={[{ id: "r", label: "Reciente" }, { id: "l", label: "Legacy" }]} etiqueta="Alternar entre Melee reciente y legacy" />
+    </div>
+  );
+
   if (!nombres.length) {
     return (
-      <div style={{ fontFamily: "'Caveat',cursive", fontSize: 16, color: "#444", textAlign: "center", padding: "60px 20px" }}>
-        nada por acá todavía
+      <div style={{ padding: "6px 18px 30px" }}>
+        {interruptor}
+        <div style={{ fontFamily: "'Caveat',cursive", fontSize: 16, color: "#444", textAlign: "center", padding: "50px 20px" }}>
+          {modo === "l" ? "la puesta al día todavía no libera torneos" : "nada por acá todavía"}
+        </div>
       </div>
     );
   }
 
   return (
     <div style={{ padding: "6px 18px 30px" }}>
+      {interruptor}
       {nombres.map(nombre => {
         const grupo = torneos[nombre];
         const archivo = grupo.find(i => i.esArchivo);
@@ -186,9 +245,8 @@ export function MeleeFeed({ items }) {
         // así un set nuevo que se terminó de encontrar en una corrida
         // posterior (sobre todo Top 8, que sube tarde) queda a la vista
         // como "esperando", no enterrado adentro de una sección colapsada.
-        const pendientesTorneo = archivo
-          ? [...(archivo.top8Clips || []), ...(archivo.upsetClips || []), ...(archivo.docClips || [])].filter(c => !vodVistos.has(c.guid)).length
-          : 0;
+        const seccionesArchivo = archivo ? seccionesDeArchivo(archivo) : [];
+        const pendientesTorneo = seccionesArchivo.reduce((n, sec) => n + sec.entradas.filter(e => !e.guids.some(g => vodVistos.has(g))).length, 0);
         // Hora Chile del Top 8 + link de stream: puede venir de hype (pre-torneo)
         // o de top16/top8/seedReport (torneo en curso) — el que esté disponible primero.
         const liveInfo = top8 || top16 || seedReport || hype;
@@ -270,15 +328,10 @@ export function MeleeFeed({ items }) {
                   // top 32), y Doc (todos los sets de Dr. Mario del
                   // torneo, para revisión personal). Mismo renderizado
                   // para las tres, solo cambia el título de sección.
-                  const secciones = [
-                    { key: "top8", titulo: "TOP 8", clips: archivo.top8Clips || [] },
-                    { key: "upsets", titulo: "UPSETS (SEED TOP 32)", clips: archivo.upsetClips || [] },
-                    { key: "doc", titulo: "SETS DE DR. MARIO", clips: archivo.docClips || [] },
-                  ];
-                  return secciones.map(sec => sec.clips.length > 0 && (() => {
+                  return seccionesArchivo.map(sec => sec.entradas.length > 0 && (() => {
                     const sectionKey = `${nombre}-${sec.key}`;
                     const colapsada = !openSections.has(sectionKey);
-                    const pendientes = sec.clips.filter(c => !vodVistos.has(c.guid)).length;
+                    const pendientes = sec.entradas.filter(e => !e.guids.some(g => vodVistos.has(g))).length;
                     return (
                     <div key={sec.key} style={{ marginBottom: 16, paddingBottom: colapsada ? 0 : 16, borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
                       <button onClick={() => toggleSection(sectionKey)} style={{
@@ -287,7 +340,7 @@ export function MeleeFeed({ items }) {
                       }}>
                         <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#ff6600", transform: colapsada ? "rotate(-90deg)" : "none", transition: "transform 0.15s", display: "inline-block" }}>▼</span>
                         <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 11, fontWeight: 700, color: "#ff6600" }}>{sec.titulo}</span>
-                        <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#777" }}>({sec.clips.length})</span>
+                        <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#777" }}>({sec.entradas.length})</span>
                         {pendientes > 0 && (
                           <span style={{
                             fontFamily: "'DM Sans',sans-serif", fontSize: 9, fontWeight: 700, color: "#111",
@@ -295,11 +348,13 @@ export function MeleeFeed({ items }) {
                           }}>{pendientes} sin ver</span>
                         )}
                       </button>
-                      {!colapsada && sec.clips.map((clip, i) => {
-                        const visto = vodVistos.has(clip.guid);
+                      {!colapsada && sec.entradas.map((entrada, i) => {
+                        const clip = entrada.clip;
+                        const visto = entrada.guids.some(g => vodVistos.has(g));
+                        const abierto = !visto || reabiertos.has(clip.guid);
                         return (
                           <div key={clip.guid} style={{
-                            padding: "16px 0",
+                            padding: visto && !abierto ? "10px 0" : "16px 0",
                             borderTop: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none",
                             opacity: visto ? 0.55 : 1,
                           }}>
@@ -308,9 +363,12 @@ export function MeleeFeed({ items }) {
                                 <MeleeMatchup item={clip} />
                                 <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#777", marginTop: 4 }}>
                                   {clip.ronda}
+                                  {entrada.etiquetas.map(et => (
+                                    <span key={et} style={{ marginLeft: 6, fontSize: 9, fontWeight: 700, color: "#ff6600", border: "1px solid rgba(255,102,0,0.45)", borderRadius: 8, padding: "0 5px" }}>{et}</span>
+                                  ))}
                                 </div>
                               </div>
-                              <button onClick={() => toggleVodVisto(clip.guid)} style={{
+                              <button onClick={() => toggleVodVisto(entrada.guids)} style={{
                                 flexShrink: 0, fontFamily: "'DM Sans',sans-serif", fontSize: 10, fontWeight: 700,
                                 border: "1px solid " + (visto ? "#333" : "#ff6600"), borderRadius: 14, padding: "4px 10px",
                                 background: "transparent", color: visto ? "#666" : "#ff6600", cursor: "pointer",
@@ -318,7 +376,12 @@ export function MeleeFeed({ items }) {
                                 {visto ? "✓ visto" : "marcar visto"}
                               </button>
                             </div>
-                            {clip.videoId && (
+                            {clip.videoId && visto && (
+                              <button onClick={() => toggleReabierto(clip.guid)} style={{ background: "transparent", border: "none", padding: 0, marginTop: 2, fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#666", cursor: "pointer" }}>
+                                {abierto ? "▲ ocultar video" : "▶ ver de nuevo"}
+                              </button>
+                            )}
+                            {clip.videoId && abierto && (
                               <div style={{ position: "relative", paddingTop: "56.25%", borderRadius: 10, overflow: "hidden", background: "#000" }}>
                                 <iframe
                                   src={`https://www.youtube-nocookie.com/embed/${clip.videoId}${clip.startSeconds ? `?start=${clip.startSeconds}` : ""}`}
@@ -428,6 +491,7 @@ export function MeleeFeed({ items }) {
                           )}
                           {byDay[dayKey].map((it, i) => {
                             const visto = vodVistos.has(it.guid);
+                            const abierto = !visto || reabiertos.has(it.guid);
                             return (
                               <div key={it.guid} style={{ padding: "10px 0", borderTop: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
                                 <MeleeMatchup item={it} />
@@ -445,6 +509,12 @@ export function MeleeFeed({ items }) {
                                         {visto ? "✓ visto" : "marcar visto"}
                                       </button>
                                     </div>
+                                    {visto && (
+                                      <button onClick={() => toggleReabierto(it.guid)} style={{ background: "transparent", border: "none", padding: 0, marginBottom: 2, fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#666", cursor: "pointer" }}>
+                                        {abierto ? "▲ ocultar video" : "▶ ver de nuevo"}
+                                      </button>
+                                    )}
+                                    {abierto && (
                                     <div style={{ position: "relative", paddingTop: "56.25%", borderRadius: 10, overflow: "hidden", background: "#000" }}>
                                       <iframe
                                         src={`https://www.youtube-nocookie.com/embed/${it.videoId}${it.startSeconds ? `?start=${it.startSeconds}` : ""}`}
@@ -455,6 +525,7 @@ export function MeleeFeed({ items }) {
                                         allowFullScreen
                                       />
                                     </div>
+                                    )}
                                   </div>
                                 ) : null}
                               </div>

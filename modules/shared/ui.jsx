@@ -1,5 +1,42 @@
 const { useState, useEffect, useLayoutEffect, useRef } = React;
 
+// ─── Interruptor de dos modos (Presupuesto: Mensual/Anual · Melee: Reciente/Legacy) ───────────────────────────────────────────────
+// Dibujo propio: la «sombra» negra se queda fija sobre el modo en vista. `modo` es el id de la opción activa;
+// `opciones` = [izquierda, derecha] con {id, label} (por defecto Mensual «m» / Anual «a»). Una sola pieza compartida (N1).
+export const OPCIONES_MENSUAL_ANUAL = [{ id: "m", label: "Mensual" }, { id: "a", label: "Anual" }];
+export function Interruptor({ modo, onChange, opciones = OPCIONES_MENSUAL_ANUAL, etiqueta }) {
+  const [izq, der] = opciones;
+  const derecha = modo === der.id;
+  const [x, setX] = useState(derecha ? 84 : 0);
+  const xr = useRef(x);
+  useEffect(() => {
+    const to = derecha ? 84 : 0, from = xr.current;
+    let t0 = null, raf;
+    const paso = ts => {
+      if (t0 === null) t0 = ts;
+      const k = Math.min(1, (ts - t0) / 200), e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e;
+      xr.current = v; setX(v);
+      if (k < 1) raf = requestAnimationFrame(paso);
+    };
+    raf = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(raf);
+  }, [derecha]);
+  const alternar = () => onChange(derecha ? izq.id : der.id);
+  return (
+    <svg width="176" height="34" viewBox="0 0 176 34" role="switch" aria-checked={derecha} aria-label={etiqueta || `Alternar entre ${izq.label} y ${der.label}`} tabIndex={0}
+      onClick={alternar} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } }} style={{ cursor: "pointer", flexShrink: 0, outline: "none" }}>
+      <rect x="1" y="1" width="174" height="32" rx="10" fill="#ffffff" stroke="#111111" strokeWidth="1.5" strokeDasharray="4 3"/>
+      <text x="46" y="21" textAnchor="middle" fontSize="13" fill="#aaaaaa" fontFamily="DM Sans,sans-serif">{izq.label}</text>
+      <text x="130" y="21" textAnchor="middle" fontSize="13" fill="#aaaaaa" fontFamily="DM Sans,sans-serif">{der.label}</text>
+      <g transform={`translate(${x},0)`}>
+        <rect x="6" y="6" width="84" height="26" rx="7" fill="#9a9a9a"/>
+        <rect x="4" y="4" width="84" height="26" rx="7" fill="#111111"/>
+        <text x="46" y="21" textAnchor="middle" fontSize="13" fontWeight="500" fill="#ffffff" fontFamily="DM Sans,sans-serif">{derecha ? der.label : izq.label}</text>
+      </g>
+    </svg>
+  );
+}
+
 
 // ─── Ventana emergente de papel (Presupuesto) ───────────────────────────────
 // Marco único de las ventanas emergentes de Presupuesto (formularios, listas y confirmaciones): papel blanco, borde punteado #111,

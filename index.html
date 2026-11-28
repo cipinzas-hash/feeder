@@ -4710,6 +4710,7 @@ ${linea}`, url: ev.url };
   var FEED_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/feed.json";
   var CINE_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/cine.json";
   var MELEE_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/melee.json";
+  var MELEE_LEGACY_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/melee-legacy.json";
   var VIDEOTECA_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/videoteca.json";
   var MUSICA_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/musica.json";
   var GAME_ENHANCED_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/game-enhanced.json";
@@ -5450,10 +5451,12 @@ ${linea}`, url: ev.url };
     return { queue: roundRobinMerge(feedCats), diag, generatedAt: feedData.generatedAt || null };
   }
   async function fetchVitrinaData() {
-    const [cineData, meleeData, videotecaData] = await Promise.all([
+    const [cineData, meleeData, videotecaData, meleeLegacyData] = await Promise.all([
       fetchJsonSafe(CINE_JSON_URL),
       fetchJsonSafe(MELEE_JSON_URL),
-      fetchJsonSafe(VIDEOTECA_JSON_URL)
+      fetchJsonSafe(VIDEOTECA_JSON_URL),
+      fetchJsonSafe(MELEE_LEGACY_JSON_URL)
+      // complemento: si no está o falla, Melee sigue con lo reciente (sin aviso de error)
     ]);
     let videoteca = videotecaData;
     let videotecaRespaldo = false;
@@ -5479,6 +5482,12 @@ ${linea}`, url: ev.url };
     ingest(videoteca, "lectura");
     ingest(cineData, "cine");
     ingest(meleeData, "lectura");
+    if (meleeLegacyData) {
+      for (const c of meleeLegacyData.categories || []) {
+        if (c.cat !== "Melee") continue;
+        vitrina.Melee = [...vitrina.Melee || [], ...(c.items || []).map((it) => ({ ...it, formato: "lectura", legacy: true }))];
+      }
+    }
     const generatedAt = [cineData, meleeData, videoteca].map((d) => d?.generatedAt).filter(Boolean).sort().pop() || null;
     return { vitrina, fuentes, generatedAt };
   }
@@ -6033,6 +6042,51 @@ ${linea}`, url: ev.url };
 
   // modules/shared/ui.jsx
   var { useState: useState11, useEffect: useEffect9, useLayoutEffect, useRef: useRef7 } = React;
+  var OPCIONES_MENSUAL_ANUAL = [{ id: "m", label: "Mensual" }, { id: "a", label: "Anual" }];
+  function Interruptor({ modo, onChange, opciones = OPCIONES_MENSUAL_ANUAL, etiqueta }) {
+    const [izq, der] = opciones;
+    const derecha = modo === der.id;
+    const [x, setX] = useState11(derecha ? 84 : 0);
+    const xr = useRef7(x);
+    useEffect9(() => {
+      const to = derecha ? 84 : 0, from = xr.current;
+      let t0 = null, raf;
+      const paso = (ts) => {
+        if (t0 === null) t0 = ts;
+        const k = Math.min(1, (ts - t0) / 200), e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e;
+        xr.current = v;
+        setX(v);
+        if (k < 1) raf = requestAnimationFrame(paso);
+      };
+      raf = requestAnimationFrame(paso);
+      return () => cancelAnimationFrame(raf);
+    }, [derecha]);
+    const alternar = () => onChange(derecha ? izq.id : der.id);
+    return /* @__PURE__ */ React.createElement(
+      "svg",
+      {
+        width: "176",
+        height: "34",
+        viewBox: "0 0 176 34",
+        role: "switch",
+        "aria-checked": derecha,
+        "aria-label": etiqueta || `Alternar entre ${izq.label} y ${der.label}`,
+        tabIndex: 0,
+        onClick: alternar,
+        onKeyDown: (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            alternar();
+          }
+        },
+        style: { cursor: "pointer", flexShrink: 0, outline: "none" }
+      },
+      /* @__PURE__ */ React.createElement("rect", { x: "1", y: "1", width: "174", height: "32", rx: "10", fill: "#ffffff", stroke: "#111111", strokeWidth: "1.5", strokeDasharray: "4 3" }),
+      /* @__PURE__ */ React.createElement("text", { x: "46", y: "21", textAnchor: "middle", fontSize: "13", fill: "#aaaaaa", fontFamily: "DM Sans,sans-serif" }, izq.label),
+      /* @__PURE__ */ React.createElement("text", { x: "130", y: "21", textAnchor: "middle", fontSize: "13", fill: "#aaaaaa", fontFamily: "DM Sans,sans-serif" }, der.label),
+      /* @__PURE__ */ React.createElement("g", { transform: `translate(${x},0)` }, /* @__PURE__ */ React.createElement("rect", { x: "6", y: "6", width: "84", height: "26", rx: "7", fill: "#9a9a9a" }), /* @__PURE__ */ React.createElement("rect", { x: "4", y: "4", width: "84", height: "26", rx: "7", fill: "#111111" }), /* @__PURE__ */ React.createElement("text", { x: "46", y: "21", textAnchor: "middle", fontSize: "13", fontWeight: "500", fill: "#ffffff", fontFamily: "DM Sans,sans-serif" }, derecha ? der.label : izq.label))
+    );
+  }
   function Ventana({ onClose, ancho = 440, z = 1001, arriba = false, estiloMarco, children }) {
     return /* @__PURE__ */ React.createElement("div", { onClick: onClose, style: { position: "fixed", inset: 0, zIndex: z, display: "flex", alignItems: arriba ? "flex-start" : "center", justifyContent: "center", background: "rgba(0,0,0,0.6)", paddingTop: arriba ? "calc(env(safe-area-inset-top, 0px) + 6px)" : 0 } }, /* @__PURE__ */ React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { background: "#fff", border: "2px dashed #111", borderRadius: 14, overflow: "hidden", boxShadow: "6px 6px 0 #111", width: `min(96vw,${ancho}px)`, maxHeight: "92vh", display: "flex", flexDirection: "column", fontFamily: "'DM Sans',sans-serif", color: "#111", ...estiloMarco } }, children));
   }
@@ -14610,48 +14664,6 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     while (a <= -180) a += 360;
     return a;
   };
-  function Interruptor({ modo, onChange }) {
-    const [x, setX] = useState28(modo === "a" ? 84 : 0);
-    const xr = useRef14(x);
-    useEffect20(() => {
-      const to = modo === "a" ? 84 : 0, from = xr.current;
-      let t0 = null, raf;
-      const paso = (ts) => {
-        if (t0 === null) t0 = ts;
-        const k = Math.min(1, (ts - t0) / 200), e = 1 - Math.pow(1 - k, 3), v = from + (to - from) * e;
-        xr.current = v;
-        setX(v);
-        if (k < 1) raf = requestAnimationFrame(paso);
-      };
-      raf = requestAnimationFrame(paso);
-      return () => cancelAnimationFrame(raf);
-    }, [modo]);
-    const alternar = () => onChange(modo === "m" ? "a" : "m");
-    return /* @__PURE__ */ React.createElement(
-      "svg",
-      {
-        width: "176",
-        height: "34",
-        viewBox: "0 0 176 34",
-        role: "switch",
-        "aria-checked": modo === "a",
-        "aria-label": "Alternar entre mensual y anual",
-        tabIndex: 0,
-        onClick: alternar,
-        onKeyDown: (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            alternar();
-          }
-        },
-        style: { cursor: "pointer", flexShrink: 0, outline: "none" }
-      },
-      /* @__PURE__ */ React.createElement("rect", { x: "1", y: "1", width: "174", height: "32", rx: "10", fill: "#ffffff", stroke: "#111111", strokeWidth: "1.5", strokeDasharray: "4 3" }),
-      /* @__PURE__ */ React.createElement("text", { x: "46", y: "21", textAnchor: "middle", fontSize: "13", fill: "#aaaaaa", fontFamily: "DM Sans,sans-serif" }, "Mensual"),
-      /* @__PURE__ */ React.createElement("text", { x: "130", y: "21", textAnchor: "middle", fontSize: "13", fill: "#aaaaaa", fontFamily: "DM Sans,sans-serif" }, "Anual"),
-      /* @__PURE__ */ React.createElement("g", { transform: `translate(${x},0)` }, /* @__PURE__ */ React.createElement("rect", { x: "6", y: "6", width: "84", height: "26", rx: "7", fill: "#9a9a9a" }), /* @__PURE__ */ React.createElement("rect", { x: "4", y: "4", width: "84", height: "26", rx: "7", fill: "#111111" }), /* @__PURE__ */ React.createElement("text", { x: "46", y: "21", textAnchor: "middle", fontSize: "13", fontWeight: "500", fill: "#ffffff", fontFamily: "DM Sans,sans-serif" }, modo === "m" ? "Mensual" : "Anual"))
-    );
-  }
   function PresupuestoRueda({
     datos,
     periodLabel,
@@ -16629,6 +16641,34 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     }
     marcarEdicionLocal();
   }
+  var normNombre3 = (n) => stripSponsorTag(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  var claveSet = (c) => `${normNombre3(c.ganador?.nombre)}|${normNombre3(c.perdedor?.nombre)}|${String(c.ronda || "").toLowerCase()}`;
+  var ETIQUETA_SECCION = { top8: "TOP 8", upsets: "\u26A1 UPSET", doc: "DOC" };
+  function seccionesDeArchivo(archivo) {
+    const defs = [
+      { key: "top8", titulo: "TOP 8", clips: archivo.top8Clips || [] },
+      { key: "upsets", titulo: "UPSETS (SEED TOP 32)", clips: archivo.upsetClips || [] },
+      { key: "doc", titulo: "SETS DE DR. MARIO", clips: archivo.docClips || [] }
+    ];
+    const porClave = /* @__PURE__ */ new Map();
+    return defs.map((def) => {
+      const entradas = [];
+      for (const c of def.clips) {
+        const k = claveSet(c);
+        const previa = porClave.get(k);
+        if (previa) {
+          previa.guids.push(c.guid);
+          previa.etiquetas.push(ETIQUETA_SECCION[def.key]);
+          if (!previa.clip.videoId && c.videoId) previa.clip = { ...previa.clip, videoId: c.videoId, startSeconds: c.startSeconds };
+          continue;
+        }
+        const entrada2 = { clip: c, guids: [c.guid], etiquetas: [] };
+        porClave.set(k, entrada2);
+        entradas.push(entrada2);
+      }
+      return { key: def.key, titulo: def.titulo, entradas };
+    });
+  }
   function MeleeMatchup({ item }) {
     const g = item.ganador, p = item.perdedor;
     if (!g || !p) {
@@ -16639,7 +16679,17 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   }
   function MeleeFeed({ items }) {
     const [openTournament, setOpenTournament] = useState37(null);
+    const [modo, setModo] = useState37("r");
     const [vodVistos, setVodVistos] = useState37(() => loadMeleeVodVistos());
+    const [reabiertos, setReabiertos] = useState37(() => /* @__PURE__ */ new Set());
+    function toggleReabierto(guid) {
+      setReabiertos((prev) => {
+        const next = new Set(prev);
+        if (next.has(guid)) next.delete(guid);
+        else next.add(guid);
+        return next;
+      });
+    }
     const [openSections, setOpenSections] = useState37(() => /* @__PURE__ */ new Set());
     function toggleSection(key) {
       setOpenSections((prev) => {
@@ -16649,17 +16699,19 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
         return next;
       });
     }
-    function toggleVodVisto(guid) {
+    function toggleVodVisto(guids) {
+      const lista = Array.isArray(guids) ? guids : [guids];
       setVodVistos((prev) => {
         const next = new Set(prev);
-        if (next.has(guid)) next.delete(guid);
-        else next.add(guid);
+        if (lista.some((g) => prev.has(g))) lista.forEach((g) => next.delete(g));
+        else lista.forEach((g) => next.add(g));
         saveMeleeVodVistos(next);
         return next;
       });
     }
     const torneos = {};
     for (const it of items) {
+      if (modo === "l" ? !it.legacy : it.legacy) continue;
       (torneos[it.source] = torneos[it.source] || []).push(it);
     }
     const nombres = Object.keys(torneos);
@@ -16667,14 +16719,30 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       const aArchivo = torneos[a].some((i) => i.esArchivo);
       const bArchivo = torneos[b].some((i) => i.esArchivo);
       if (aArchivo !== bArchivo) return aArchivo ? -1 : 1;
+      if (modo === "l") {
+        const lib = (n) => Math.max(...torneos[n].map((i) => i.liberadoAt ? new Date(i.liberadoAt).getTime() : 0));
+        if (lib(a) !== lib(b)) return lib(b) - lib(a);
+      }
       const aDate = Math.max(...torneos[a].map((i) => i.pubDate ? new Date(i.pubDate).getTime() : 0));
       const bDate = Math.max(...torneos[b].map((i) => i.pubDate ? new Date(i.pubDate).getTime() : 0));
       return bDate - aDate;
     });
+    const interruptor = /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "center", padding: "2px 0 12px" } }, /* @__PURE__ */ React.createElement(
+      Interruptor,
+      {
+        modo,
+        onChange: (m) => {
+          setModo(m);
+          setOpenTournament(null);
+        },
+        opciones: [{ id: "r", label: "Reciente" }, { id: "l", label: "Legacy" }],
+        etiqueta: "Alternar entre Melee reciente y legacy"
+      }
+    ));
     if (!nombres.length) {
-      return /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 16, color: "#444", textAlign: "center", padding: "60px 20px" } }, "nada por ac\xE1 todav\xEDa");
+      return /* @__PURE__ */ React.createElement("div", { style: { padding: "6px 18px 30px" } }, interruptor, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 16, color: "#444", textAlign: "center", padding: "50px 20px" } }, modo === "l" ? "la puesta al d\xEDa todav\xEDa no libera torneos" : "nada por ac\xE1 todav\xEDa"));
     }
-    return /* @__PURE__ */ React.createElement("div", { style: { padding: "6px 18px 30px" } }, nombres.map((nombre) => {
+    return /* @__PURE__ */ React.createElement("div", { style: { padding: "6px 18px 30px" } }, interruptor, nombres.map((nombre) => {
       const grupo = torneos[nombre];
       const archivo = grupo.find((i) => i.esArchivo);
       const top16 = grupo.find((i) => i.esTop16Preview);
@@ -16685,7 +16753,8 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       const upsets = grupo.filter((i) => !i.esArchivo && !i.esTop16Preview && !i.esTop8Preview && !i.esHype && !i.esProyeccion && !i.esSeedReport);
       const open = openTournament === nombre;
       const estado2 = archivo ? "finalizado" : top8 ? "en Top 8" : top16 ? "en Top 16" : seedReport ? "en curso" : upsets.length ? "en curso" : "pr\xF3ximamente";
-      const pendientesTorneo = archivo ? [...archivo.top8Clips || [], ...archivo.upsetClips || [], ...archivo.docClips || []].filter((c) => !vodVistos.has(c.guid)).length : 0;
+      const seccionesArchivo = archivo ? seccionesDeArchivo(archivo) : [];
+      const pendientesTorneo = seccionesArchivo.reduce((n, sec) => n + sec.entradas.filter((e) => !e.guids.some((g) => vodVistos.has(g))).length, 0);
       const liveInfo = top8 || top16 || seedReport || hype;
       return /* @__PURE__ */ React.createElement("div", { key: nombre, style: { marginBottom: 10, border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, overflow: "hidden" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setOpenTournament(open ? null : nombre), style: {
         width: "100%",
@@ -16706,15 +16775,10 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
         borderRadius: 10,
         padding: "2px 8px"
       } }, pendientesTorneo, " sin ver"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, fontWeight: 700, color: "#ff6600" } }, estado2.toUpperCase(), " ", open ? "\u25B2" : "\u25BC"))), open && /* @__PURE__ */ React.createElement("div", { style: { padding: "14px 16px" } }, !archivo && (liveInfo?.top8StartAt || liveInfo?.streamUrl) && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 16, paddingBottom: 16, borderBottom: "1px solid rgba(255,255,255,0.08)", display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center" } }, liveInfo.top8StartAt && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: "#ddd" } }, "\u{1F557} Top 8: ", new Date(liveInfo.top8StartAt * 1e3).toLocaleString("es-CL", { timeZone: "America/Santiago", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), " (hora Chile)"), liveInfo.streamUrl && /* @__PURE__ */ React.createElement("a", { href: liveInfo.streamUrl, target: "_blank", rel: "noopener", style: { fontFamily: "'DM Sans',sans-serif", fontSize: 12, fontWeight: 700, color: "#ff6600" } }, "\u{1F4E1} ver stream \u2197")), !archivo && (hype || proyeccion) && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 16, paddingBottom: 16, borderBottom: "1px solid rgba(255,255,255,0.08)" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, fontWeight: 700, color: "#ff6600", marginBottom: 6 } }, "PR\xD3XIMAMENTE"), hype && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: "#ddd", lineHeight: 1.6 } }, hype.summary), hype?.startAt && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: "#999", marginTop: 4 } }, new Date(hype.startAt * 1e3).toLocaleString("es-CL", { timeZone: "America/Santiago", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }), " (hora Chile)"), proyeccion && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: "#ddd", lineHeight: 1.6, marginTop: hype ? 8 : 0 } }, proyeccion.summary), hype?.notableEntrants?.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, fontWeight: 700, color: "#999", marginBottom: 6 } }, "ENTRANTS DESTACADOS"), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px 12px" } }, hype.notableEntrants.map((e) => /* @__PURE__ */ React.createElement("div", { key: e.seed, style: { fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: "#ddd" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#ff6600", fontWeight: 700 } }, "[", e.seed, "]"), " ", stripSponsorTag(e.nombre))))), /* @__PURE__ */ React.createElement("a", { href: (hype || proyeccion).link, target: "_blank", rel: "noopener", style: { fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: "#ff6600", display: "inline-block", marginTop: 8 } }, "ver bracket \u2197")), archivo && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 16, paddingBottom: 16, borderBottom: "1px solid rgba(255,255,255,0.08)" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, fontWeight: 700, color: "#ff6600", marginBottom: 6 } }, "RESULTADO FINAL"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: "#ddd", lineHeight: 1.6 } }, archivo.summary), archivo.videoId && /* @__PURE__ */ React.createElement("a", { href: `https://youtube.com/watch?v=${archivo.videoId}${archivo.startSeconds ? `&t=${archivo.startSeconds}s` : ""}`, target: "_blank", rel: "noopener", style: { fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: "#ff6600", display: "inline-block", marginTop: 8 } }, "\u25B6 ver VOD")), archivo && (() => {
-        const secciones = [
-          { key: "top8", titulo: "TOP 8", clips: archivo.top8Clips || [] },
-          { key: "upsets", titulo: "UPSETS (SEED TOP 32)", clips: archivo.upsetClips || [] },
-          { key: "doc", titulo: "SETS DE DR. MARIO", clips: archivo.docClips || [] }
-        ];
-        return secciones.map((sec) => sec.clips.length > 0 && (() => {
+        return seccionesArchivo.map((sec) => sec.entradas.length > 0 && (() => {
           const sectionKey = `${nombre}-${sec.key}`;
           const colapsada = !openSections.has(sectionKey);
-          const pendientes2 = sec.clips.filter((c) => !vodVistos.has(c.guid)).length;
+          const pendientes2 = sec.entradas.filter((e) => !e.guids.some((g) => vodVistos.has(g))).length;
           return /* @__PURE__ */ React.createElement("div", { key: sec.key, style: { marginBottom: 16, paddingBottom: colapsada ? 0 : 16, borderBottom: "1px solid rgba(255,255,255,0.08)" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => toggleSection(sectionKey), style: {
             display: "flex",
             alignItems: "center",
@@ -16725,7 +16789,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
             padding: 0,
             marginBottom: colapsada ? 0 : 8,
             cursor: "pointer"
-          } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#ff6600", transform: colapsada ? "rotate(-90deg)" : "none", transition: "transform 0.15s", display: "inline-block" } }, "\u25BC"), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, fontWeight: 700, color: "#ff6600" } }, sec.titulo), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#777" } }, "(", sec.clips.length, ")"), pendientes2 > 0 && /* @__PURE__ */ React.createElement("span", { style: {
+          } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#ff6600", transform: colapsada ? "rotate(-90deg)" : "none", transition: "transform 0.15s", display: "inline-block" } }, "\u25BC"), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, fontWeight: 700, color: "#ff6600" } }, sec.titulo), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#777" } }, "(", sec.entradas.length, ")"), pendientes2 > 0 && /* @__PURE__ */ React.createElement("span", { style: {
             fontFamily: "'DM Sans',sans-serif",
             fontSize: 9,
             fontWeight: 700,
@@ -16734,13 +16798,15 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
             borderRadius: 10,
             padding: "1px 7px",
             marginLeft: 2
-          } }, pendientes2, " sin ver")), !colapsada && sec.clips.map((clip, i) => {
-            const visto = vodVistos.has(clip.guid);
+          } }, pendientes2, " sin ver")), !colapsada && sec.entradas.map((entrada2, i) => {
+            const clip = entrada2.clip;
+            const visto = entrada2.guids.some((g) => vodVistos.has(g));
+            const abierto = !visto || reabiertos.has(clip.guid);
             return /* @__PURE__ */ React.createElement("div", { key: clip.guid, style: {
-              padding: "16px 0",
+              padding: visto && !abierto ? "10px 0" : "16px 0",
               borderTop: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none",
               opacity: visto ? 0.55 : 1
-            } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement(MeleeMatchup, { item: clip }), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#777", marginTop: 4 } }, clip.ronda)), /* @__PURE__ */ React.createElement("button", { onClick: () => toggleVodVisto(clip.guid), style: {
+            } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement(MeleeMatchup, { item: clip }), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#777", marginTop: 4 } }, clip.ronda, entrada2.etiquetas.map((et) => /* @__PURE__ */ React.createElement("span", { key: et, style: { marginLeft: 6, fontSize: 9, fontWeight: 700, color: "#ff6600", border: "1px solid rgba(255,102,0,0.45)", borderRadius: 8, padding: "0 5px" } }, et)))), /* @__PURE__ */ React.createElement("button", { onClick: () => toggleVodVisto(entrada2.guids), style: {
               flexShrink: 0,
               fontFamily: "'DM Sans',sans-serif",
               fontSize: 10,
@@ -16751,7 +16817,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
               background: "transparent",
               color: visto ? "#666" : "#ff6600",
               cursor: "pointer"
-            } }, visto ? "\u2713 visto" : "marcar visto")), clip.videoId && /* @__PURE__ */ React.createElement("div", { style: { position: "relative", paddingTop: "56.25%", borderRadius: 10, overflow: "hidden", background: "#000" } }, /* @__PURE__ */ React.createElement(
+            } }, visto ? "\u2713 visto" : "marcar visto")), clip.videoId && visto && /* @__PURE__ */ React.createElement("button", { onClick: () => toggleReabierto(clip.guid), style: { background: "transparent", border: "none", padding: 0, marginTop: 2, fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#666", cursor: "pointer" } }, abierto ? "\u25B2 ocultar video" : "\u25B6 ver de nuevo"), clip.videoId && abierto && /* @__PURE__ */ React.createElement("div", { style: { position: "relative", paddingTop: "56.25%", borderRadius: 10, overflow: "hidden", background: "#000" } }, /* @__PURE__ */ React.createElement(
               "iframe",
               {
                 src: `https://www.youtube-nocookie.com/embed/${clip.videoId}${clip.startSeconds ? `?start=${clip.startSeconds}` : ""}`,
@@ -16792,6 +16858,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
         const dayKeys = Object.keys(byDay).sort((a, b) => b.localeCompare(a));
         return dayKeys.map((dayKey) => /* @__PURE__ */ React.createElement("div", { key: dayKey, style: { marginBottom: 8 } }, dayKeys.length > 1 && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, fontWeight: 700, color: "#ff6600", opacity: 0.8, margin: "8px 0 4px" } }, chileDayLabel(byDay[dayKey][0].pubDate)), byDay[dayKey].map((it, i) => {
           const visto = vodVistos.has(it.guid);
+          const abierto = !visto || reabiertos.has(it.guid);
           return /* @__PURE__ */ React.createElement("div", { key: it.guid, style: { padding: "10px 0", borderTop: i > 0 ? "1px solid rgba(255,255,255,0.06)" : "none" } }, /* @__PURE__ */ React.createElement(MeleeMatchup, { item: it }), it.videoId ? (
             // Microdoc: mismo tratamiento que los clips del
             // archivo permanente (embed inline + marcar visto),
@@ -16806,7 +16873,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
               background: "transparent",
               color: visto ? "#666" : "#ff6600",
               cursor: "pointer"
-            } }, visto ? "\u2713 visto" : "marcar visto")), /* @__PURE__ */ React.createElement("div", { style: { position: "relative", paddingTop: "56.25%", borderRadius: 10, overflow: "hidden", background: "#000" } }, /* @__PURE__ */ React.createElement(
+            } }, visto ? "\u2713 visto" : "marcar visto")), visto && /* @__PURE__ */ React.createElement("button", { onClick: () => toggleReabierto(it.guid), style: { background: "transparent", border: "none", padding: 0, marginBottom: 2, fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#666", cursor: "pointer" } }, abierto ? "\u25B2 ocultar video" : "\u25B6 ver de nuevo"), abierto && /* @__PURE__ */ React.createElement("div", { style: { position: "relative", paddingTop: "56.25%", borderRadius: 10, overflow: "hidden", background: "#000" } }, /* @__PURE__ */ React.createElement(
               "iframe",
               {
                 src: `https://www.youtube-nocookie.com/embed/${it.videoId}${it.startSeconds ? `?start=${it.startSeconds}` : ""}`,

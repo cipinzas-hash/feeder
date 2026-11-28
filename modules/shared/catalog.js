@@ -1,4 +1,4 @@
-import { CINE_JSON_URL, FEED_JSON_URL, FORMATO_BY_CATEGORIA, GAME_ENHANCED_JSON_URL, GAME_ENHANCED_FICHAS_URL, GAME_ENHANCED_READMES_URL, GAME_ENHANCED_PLATAFORMAS_URL, GAME_ENHANCED_PORTADAS_URL, MELEE_JSON_URL, MUSIC_CATEGORIA, MUSICA_JSON_URL, VIDEOTECA_JSON_URL, VITRINA_CATEGORIAS, fetchJsonSafe, tcgcryptoJsonUrl, DATA_BASES } from "./constants.js";
+import { CINE_JSON_URL, FEED_JSON_URL, FORMATO_BY_CATEGORIA, GAME_ENHANCED_JSON_URL, GAME_ENHANCED_FICHAS_URL, GAME_ENHANCED_READMES_URL, GAME_ENHANCED_PLATAFORMAS_URL, GAME_ENHANCED_PORTADAS_URL, MELEE_JSON_URL, MELEE_LEGACY_JSON_URL, MUSIC_CATEGORIA, MUSICA_JSON_URL, VIDEOTECA_JSON_URL, VITRINA_CATEGORIAS, fetchJsonSafe, tcgcryptoJsonUrl, DATA_BASES } from "./constants.js";
 
 const { useState, useEffect, useRef } = React;
 
@@ -44,10 +44,11 @@ export async function fetchFeedData() {
 // Docs y Conciertos vacíos. `fuentes` dice qué archivo llegó y de cuándo es,
 // para que la pantalla pueda avisar en vez de mostrarse en blanco.
 export async function fetchVitrinaData() {
-  const [cineData, meleeData, videotecaData] = await Promise.all([
+  const [cineData, meleeData, videotecaData, meleeLegacyData] = await Promise.all([
     fetchJsonSafe(CINE_JSON_URL),
     fetchJsonSafe(MELEE_JSON_URL),
     fetchJsonSafe(VIDEOTECA_JSON_URL),
+    fetchJsonSafe(MELEE_LEGACY_JSON_URL),   // complemento: si no está o falla, Melee sigue con lo reciente (sin aviso de error)
   ]);
   let videoteca = videotecaData;
   let videotecaRespaldo = false;
@@ -71,6 +72,13 @@ export async function fetchVitrinaData() {
   ingest(videoteca, "lectura");
   ingest(cineData, "cine");
   ingest(meleeData, "lectura");
+  // Legacy: mismos ítems que melee.json pero marcados, para que MeleeFeed los separe con el interruptor Reciente/Legacy.
+  if (meleeLegacyData) {
+    for (const c of (meleeLegacyData.categories || [])) {
+      if (c.cat !== "Melee") continue;
+      vitrina.Melee = [...(vitrina.Melee || []), ...(c.items || []).map(it => ({ ...it, formato: "lectura", legacy: true }))];
+    }
+  }
   const generatedAt = [cineData, meleeData, videoteca].map(d => d?.generatedAt).filter(Boolean).sort().pop() || null;
   return { vitrina, fuentes, generatedAt };
 }

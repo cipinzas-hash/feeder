@@ -2,9 +2,8 @@
 // de las esquinas de la rueda. El interruptor Mensual/Anual es el mismo de la pantalla principal (un solo estado en BudgetPage).
 // Tocar una porción la resalta y muestra su gasto del período y de 12 meses; tocarla otra vez abre el nivel siguiente.
 import { fmtCLP } from "../../core/format.js";
-import { Interruptor } from "./PresupuestoRueda.jsx";
 import { rebanadas, emojiCategoria, SIN_CAT } from "./tortaDatos.js";
-import { Ventana } from "../shared/ui.jsx";
+import { Ventana, Interruptor } from "../shared/ui.jsx";
 const { useState } = React;
 
 const F = "'DM Sans',sans-serif", C = "'Caveat',cursive";
