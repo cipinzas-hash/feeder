@@ -1,9 +1,9 @@
 # Sonda de Melee histórico
 
-Generado 2026-11-29T12:51:12.378Z. Torneos con >=100 entrants en singles desde feb-2020: 189.
+Generado 2026-11-29T21:54:25.218Z. Torneos con >=100 entrants en singles desde feb-2020: 641.
 
-Por año: {"2020":84,"2021":105}
+Por año: {"2020":83,"2021":108,"2022":157,"2023":116,"2024":65,"2025":60,"2026":52}
 
-En meleemajors.gg (2024-2026): 0 de 55. Entrants de esos: 
+En meleemajors.gg (2024-2026): 34 de 55. Entrants de esos: 112, 128, 128, 160, 168, 169, 172, 187, 196, 204, 209, 245, 246, 251, 256, 259, 284, 338, 360, 407, 460, 469, 489, 512, 513, 565, 601, 775, 814, 888, 905, 981, 1074, 2422
 
-Errores: 67
+Errores: 0
