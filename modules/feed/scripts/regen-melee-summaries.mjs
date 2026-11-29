@@ -15,7 +15,7 @@
 // GEMINI_API_KEY). Local: node scripts/regen-melee-summaries.mjs [--force] [--dry]
 // ─────────────────────────────────────────────────────────────────────────────
 import { readFile, writeFile } from "node:fs/promises";
-import { narrateResult } from "./lib/melee-narration.mjs";
+import { narrateResult, describirCaminoAlTitulo } from "./lib/melee-narration.mjs";
 import { geminiStatus } from "./lib/gemini.mjs";
 
 const OUTPUT_PATH = new URL("../data/melee.json", import.meta.url);
@@ -27,7 +27,10 @@ const cat = (data.categories || []).find(c => c.cat === "Melee");
 if (!cat) { console.log("melee.json sin categoría Melee: nada que hacer."); process.exit(0); }
 
 const archivos = cat.items.filter(i => i.esArchivo && String(i.guid || "").startsWith("melee-archivo-"));
-const pendientes = archivos.filter(a => force || !a.summaryIA);
+// summaryEstilo: versión del prompt con que se narró. Al cambiar el estilo (comentario deportivo, #46) los ya narrados con el anterior
+// se vuelven a narrar una vez, sin necesidad de --force.
+const ESTILO = "comentario-v1";
+const pendientes = archivos.filter(a => force || !a.summaryIA || a.summaryEstilo !== ESTILO);
 console.log(`Archivos permanentes: ${archivos.length} · a regenerar: ${pendientes.length}${force ? " (--force)" : ""}`);
 
 let ok = 0, fallidos = 0;
@@ -35,7 +38,9 @@ for (const a of pendientes) {
   const base = a.summaryOriginal || a.summary;
   const nombre = a.source || a.title;
   console.log(`\n→ ${nombre}`);
-  const datos = `Resumen mecánico ya calculado del resultado -- es tu ÚNICA fuente de datos de standings y upsets (los números entre corchetes son seeds de entrada; "|" separa equipo/sponsor de jugador y no debe aparecer en tu texto):\n${base}`;
+  // Camino al título con los sets del Top 8 que el archivo conserva (los que tienen video: la lista puede estar incompleta).
+  const camino = describirCaminoAlTitulo(a.top8Clips || [], { completo: false });
+  const datos = `${camino ? camino + "\n\n" : ""}Resumen mecánico ya calculado del resultado -- fuente de datos de standings y upsets (los números entre corchetes son seeds de entrada; "|" separa equipo/sponsor de jugador y no debe aparecer en tu texto; NO enumeres los puestos en tu texto):\n${base}`;
   const texto = await narrateResult(nombre, datos);
   if (!texto || texto.length < 80 || texto.length > 2500) {
     fallidos++;
@@ -49,6 +54,7 @@ for (const a of pendientes) {
     a.summaryIA = true;
     a.summaryIAModel = geminiStatus.lastModel;
     a.summaryIAAt = new Date().toISOString();
+    a.summaryEstilo = ESTILO;
   }
   ok++;
 }

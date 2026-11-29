@@ -22,7 +22,7 @@
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { narrateResult } from "./lib/melee-narration.mjs";
+import { narrateResult, describirCaminoAlTitulo } from "./lib/melee-narration.mjs";
 
 const OUTPUT_PATH = new URL("../data/melee.json", import.meta.url);
 const STATE_PATH = new URL("../data/melee-state.json", import.meta.url);
@@ -682,10 +682,10 @@ function productionChannelFor(tournamentName) {
 // Ventana de publicación de los VODs de un evento: desde el día antes de que empiece hasta 75 días
 // después (hay producciones que suben tarde). Evita que un video de OTRA edición del mismo
 // torneo (GX3 vs GX4, mismos jugadores) pase por el clip del set buscado.
-function ventanaPublicacion(startAtSeconds) {
+function ventanaPublicacion(startAtSeconds, dias = 75) {
   if (!startAtSeconds) return null;
   const iso = ms => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
-  return { after: iso(startAtSeconds * 1000 - 86400000), before: iso(startAtSeconds * 1000 + 75 * 86400000) };
+  return { after: iso(startAtSeconds * 1000 - 86400000), before: iso(startAtSeconds * 1000 + dias * 86400000) };
 }
 
 // Mapea el fullRoundText de start.gg (ej. "Grand Final", "Winners
@@ -746,7 +746,7 @@ function clipCacheKey(ganadorNombre, perdedorNombre, ronda) {
   return `${ganadorNombre}|${perdedorNombre}|${ronda || ""}`;
 }
 
-async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roundLabel, excluir = new Set(), startAtSeconds = null, dbg = null) {
+async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roundLabel, excluir = new Set(), startAtSeconds = null, dbg = null, diasVentana = 75) {
   const sink = dbg || vodClipDebug, tope = dbg ? 60 : 20;
   if (!YOUTUBE_API_KEY) return null;
   if (youtubeQuotaExhausted) return null;
@@ -765,7 +765,7 @@ async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roun
       : `${ganadorLimpio} vs ${perdedorLimpio}${etiqueta ? " " + etiqueta : ""}`
   );
   try {
-    const searchData = await runClipSearch(q, canal.channelId, ventanaPublicacion(startAtSeconds));
+    const searchData = await runClipSearch(q, canal.channelId, ventanaPublicacion(startAtSeconds, diasVentana));
     if (searchData?.error) {
       const msg = searchData.error.message || JSON.stringify(searchData.error);
       if (/quota/i.test(msg)) youtubeQuotaExhausted = true;
@@ -1102,7 +1102,7 @@ function topUpsets(tournamentUpsets, n = 5) {
     .slice(0, n);
 }
 
-async function narrateArchiveSummary(tournamentName, standings, upsets) {
+async function narrateArchiveSummary(tournamentName, standings, upsets, top8Matches = []) {
   const top8Line = [...standings]
     .sort((a, b) => a.placement - b.placement)
     .map(s => `${s.placement}° ${stripSponsorTag(s.entrant.name)}`)
@@ -1111,7 +1111,8 @@ async function narrateArchiveSummary(tournamentName, standings, upsets) {
     `${stripSponsorTag(u.ganador.nombre)}${u.ganador.seed != null ? ` (seed ${u.ganador.seed})` : u.ganador.ssbmrank != null ? ` (SSBMRank #${u.ganador.ssbmrank})` : ""} venció a ${stripSponsorTag(u.perdedor.nombre)}${u.perdedor.seed != null ? ` (seed ${u.perdedor.seed})` : u.perdedor.ssbmrank != null ? ` (SSBMRank #${u.perdedor.ssbmrank})` : ""} -- ${u.ronda}`
   ).join("\n");
 
-  const datos = `Standings finales: ${top8Line}
+  const camino = describirCaminoAlTitulo(top8Matches, { completo: true });
+  const datos = `${camino ? camino + "\n\n" : ""}Standings finales (referencia: NO los enumeres en el texto): ${top8Line}
 Upsets detectados (por seed o SSBMRank, no necesariamente en orden de importancia):
 ${upsetsData || "(ninguno detectado por el criterio automático)"}`;
 
@@ -1330,7 +1331,10 @@ function buildTournamentArchiveItem(slug, tournamentName, bracketUrl, standings,
 // mezcle y persista.
 const REINTENTO_CADA_MS = 20 * 3600 * 1000;
 const REINTENTO_MAX_POR_CORRIDA = 12;
-const REINTENTO_VENTANA_MS = 75 * 86400000;
+// Los reintentos miran más lejos que la búsqueda inicial (75 d): a CEO/Riptide ya se les pasó esa ventana. 200 d sigue siendo menos que el
+// intervalo entre ediciones del mismo torneo, así que no se cuelan videos de otra edición.
+const REINTENTO_DIAS = 200;
+const REINTENTO_VENTANA_MS = REINTENTO_DIAS * 86400000;
 async function reintentarClipsSinVideo(items, newClipState) {
   let busquedas = 0;
   for (const item of items) {
@@ -1344,7 +1348,7 @@ async function reintentarClipsSinVideo(items, newClipState) {
         busquedas++;
         // Videos ya asignados a OTROS sets del mismo torneo no se reutilizan.
         const excluir = new Set(["docClips", "upsetClips", "top8Clips"].flatMap(sec => (item[sec] || []).filter(c => c !== clip && c.videoId).map(c => c.videoId)));
-        const hallado = await findMatchClip(item.source, clip.ganador.nombre, clip.perdedor.nombre, undefined, excluir, inicioMs / 1000, docClipDebug);
+        const hallado = await findMatchClip(item.source, clip.ganador.nombre, clip.perdedor.nombre, undefined, excluir, inicioMs / 1000, docClipDebug, REINTENTO_DIAS);
         clip.ultimoIntento = new Date().toISOString();
         if (hallado?.videoId) {
           clip.videoId = hallado.videoId; clip.startSeconds = 0;
@@ -1657,7 +1661,7 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
           return clip;
         }
 
-        let top8Clips = [], upsetClips = [], docClips = [];
+        let top8Clips = [], upsetClips = [], docClips = [], top8MatchesArchivo = [];
         try {
           // Prioridad 1: fase literalmente llamada "Top 8" (caso común, más
           // preciso). Si no existe (Supernova 2026: "Phase 1/2, Top 64, Top
@@ -1672,6 +1676,7 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
           const phasesForArchive = await fetchEventPhases(eventInfo.id);
           const top8Phase = findTop8Phase(phasesForArchive) || phasesForArchive[phasesForArchive.length - 1] || null;
           const top8Matches = buildTop8Ordered(sets, top8Phase?.id ?? null);
+          top8MatchesArchivo = top8Matches;
           if (!top8Matches.length) {
             meleeDebug.push({ slug, tournamentName, top8SinCandidatos: true, fasesDisponibles: phasesForArchive.map(p => p.name), faseUsada: top8Phase?.name ?? null });
           }
@@ -1764,7 +1769,7 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
         // resumen mecánico de siempre sigue funcionando.
         let narracion = null;
         try {
-          narracion = await narrateArchiveSummary(tournamentName, standings, tournamentUpsets);
+          narracion = await narrateArchiveSummary(tournamentName, standings, tournamentUpsets, top8MatchesArchivo);
         } catch (e) {
           console.error(`✗ Melee · narración (${tournamentName}): ${e.message}`);
         }
