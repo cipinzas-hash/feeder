@@ -1,12 +1,43 @@
 {
  "version": 1,
- "generatedAt": "2026-11-27T18:25:50.559Z",
+ "generatedAt": "2026-11-29T17:08:23.680Z",
  "plataformas": {
-  "mstan/SuperMarioWorldRecomp": {
+  "reshaped/sonic-adventure": {
    "v": 2,
-   "original": "SNES",
+   "original": "Dreamcast",
    "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
+   "sugerencias": [
+    {
+     "tipo": "rama",
+     "nombre": "psp",
+     "url": "https://github.com/reshaped/sonic-adventure/tree/psp",
+     "plataformas": [
+      "PSP"
+     ],
+     "estrellas": 0,
+     "pushed": null
+    },
+    {
+     "tipo": "fork",
+     "nombre": "falconnor4/sonic-adventure-3ds",
+     "url": "https://github.com/falconnor4/sonic-adventure-3ds",
+     "plataformas": [
+      "3DS"
+     ],
+     "estrellas": 6,
+     "pushed": "2026-11-25"
+    },
+    {
+     "tipo": "fork",
+     "nombre": "FlavioOSilvaDias/sonic-adventure-xbox",
+     "url": "https://github.com/FlavioOSilvaDias/sonic-adventure-xbox",
+     "plataformas": [
+      "Xbox"
+     ],
+     "estrellas": 3,
+     "pushed": "2026-11-24"
+    }
+   ]
   },
   "Simon3Sarkis/super-odyssey-pc-recomp": {
    "v": 2,
@@ -31,21 +62,50 @@
     }
    ]
   },
-  "Deez-coder/SMO-android-port": {
+  "mstan/SuperMarioLand2Recomp": {
    "v": 2,
-   "original": "Switch",
+   "original": "Game Boy",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": [
+    {
+     "tipo": "rama",
+     "nombre": "release/android-0.2.1-rc.1-20261114",
+     "url": "https://github.com/mstan/SuperMarioLand2Recomp/tree/release/android-0.2.1-rc.1-20261114",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 0,
+     "pushed": null
+    }
+   ]
+  },
+  "mstan/SuperMarioWorldRecomp": {
+   "v": 2,
+   "original": "SNES",
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
-  "kanapitsas/source-recomp": {
+  "mstan/ZeldaAlttPSNESRecomp": {
    "v": 2,
-   "original": "PC",
-   "actualizado": "2026-11-27T18:25:50.559Z",
+   "original": "SNES",
+   "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
   "maurizi/ff9-3ds": {
    "v": 2,
    "original": "PS1",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "maurizi/ff9-decomp": {
+   "v": 2,
+   "original": "PS1",
+   "actualizado": "2026-11-24T19:40:41.476Z",
+   "sugerencias": []
+  },
+  "metroidret/mf": {
+   "v": 2,
+   "original": "GBA",
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
@@ -75,6 +135,18 @@
      "pushed": "2026-11-03"
     }
    ]
+  },
+  "Deez-coder/SMO-android-port": {
+   "v": 2,
+   "original": "Switch",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "kanapitsas/source-recomp": {
+   "v": 2,
+   "original": "PC",
+   "actualizado": "2026-11-27T18:25:50.559Z",
+   "sugerencias": []
   },
   "RivierGrullon/kirby-epic-yarn-recomp": {
    "v": 2,
@@ -118,12 +190,6 @@
   "jackpoison-prog/RingOut": {
    "v": 2,
    "original": "GameCube",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "mstan/ZeldaAlttPSNESRecomp": {
-   "v": 2,
-   "original": "SNES",
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
@@ -184,70 +250,10 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
-  "metroidret/mf": {
-   "v": 2,
-   "original": "GBA",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "mstan/SuperMarioLand2Recomp": {
-   "v": 2,
-   "original": "Game Boy",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": [
-    {
-     "tipo": "rama",
-     "nombre": "release/android-0.2.1-rc.1-20261114",
-     "url": "https://github.com/mstan/SuperMarioLand2Recomp/tree/release/android-0.2.1-rc.1-20261114",
-     "plataformas": [
-      "Android"
-     ],
-     "estrellas": 0,
-     "pushed": null
-    }
-   ]
-  },
-  "reshaped/sonic-adventure": {
-   "v": 2,
-   "original": "Dreamcast",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": [
-    {
-     "tipo": "rama",
-     "nombre": "psp",
-     "url": "https://github.com/reshaped/sonic-adventure/tree/psp",
-     "plataformas": [
-      "PSP"
-     ],
-     "estrellas": 0,
-     "pushed": null
-    },
-    {
-     "tipo": "fork",
-     "nombre": "falconnor4/sonic-adventure-3ds",
-     "url": "https://github.com/falconnor4/sonic-adventure-3ds",
-     "plataformas": [
-      "3DS"
-     ],
-     "estrellas": 6,
-     "pushed": "2026-11-25"
-    },
-    {
-     "tipo": "fork",
-     "nombre": "FlavioOSilvaDias/sonic-adventure-xbox",
-     "url": "https://github.com/FlavioOSilvaDias/sonic-adventure-xbox",
-     "plataformas": [
-      "Xbox"
-     ],
-     "estrellas": 3,
-     "pushed": "2026-11-24"
-    }
-   ]
-  },
   "punpckhdq/halo": {
    "v": 2,
    "original": "",
-   "actualizado": "2026-11-22T16:36:35.191Z",
+   "actualizado": "2026-11-29T17:08:23.680Z",
    "sugerencias": []
   },
   "Ragnaroek/iron-wolf": {
@@ -259,7 +265,7 @@
   "alexbeavs-ps1-ports/dino-crisis-recomp": {
    "v": 2,
    "original": "PS1",
-   "actualizado": "2026-11-22T16:36:35.191Z",
+   "actualizado": "2026-11-29T17:08:23.680Z",
    "sugerencias": []
   },
   "alexbeavs-ps1-ports/final-fantasy-ix-recomp": {
@@ -292,12 +298,6 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
-  "maurizi/ff9-decomp": {
-   "v": 2,
-   "original": "PS1",
-   "actualizado": "2026-11-24T19:40:41.476Z",
-   "sugerencias": []
-  },
   "Rotmill/Dino-Crisis-Modern-Edition": {
    "v": 2,
    "original": "PS1",
@@ -307,7 +307,7 @@
   "Rinnegatamante/Crash-Team-Racing-High-Octane": {
    "v": 2,
    "original": "PSP",
-   "actualizado": "2026-11-22T16:36:35.191Z",
+   "actualizado": "2026-11-29T17:08:23.680Z",
    "sugerencias": [
     {
      "tipo": "rama",
@@ -452,12 +452,6 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
-  "omegakatana92/Kirby-Dream-Land-Recomp": {
-   "v": 2,
-   "original": "Game Boy",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
   "IsoFrieze/SMWDisX": {
    "v": 2,
    "original": "SNES",
@@ -575,7 +569,7 @@
   "halo-re/halo": {
    "v": 2,
    "original": "Xbox",
-   "actualizado": "2026-11-22T16:36:35.191Z",
+   "actualizado": "2026-11-29T17:08:23.680Z",
    "sugerencias": []
   },
   "everything8215/ff2": {
@@ -599,7 +593,7 @@
   "Yoshifanatic1/Super-Mario-RPG-Disassembly": {
    "v": 2,
    "original": "SNES",
-   "actualizado": "2026-11-22T16:36:35.191Z",
+   "actualizado": "2026-11-29T17:08:23.680Z",
    "sugerencias": []
   },
   "Yoshifanatic1/SMW-SMAS-SMASW-Disassembly": {
@@ -650,93 +644,6 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
-  "Hero88go/melee-unlocked": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "cheviman/outrunners-port": {
-   "v": 2,
-   "original": "Arcade",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": [
-    {
-     "tipo": "rama",
-     "nombre": "switch-4-players",
-     "url": "https://github.com/cheviman/outrunners-port/tree/switch-4-players",
-     "plataformas": [
-      "Switch"
-     ],
-     "estrellas": 0,
-     "pushed": null
-    }
-   ]
-  },
-  "NauTaro/DBZ-BT4-Tag-Team-Decomp": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "manumastro/DBZ-BT4-Tag-Team-Decomp-Vita",
-     "url": "https://github.com/manumastro/DBZ-BT4-Tag-Team-Decomp-Vita",
-     "plataformas": [
-      "PS Vita"
-     ],
-     "estrellas": 11,
-     "pushed": "2026-11-23"
-    }
-   ]
-  },
-  "mstan/MegaManXSNESRecomp": {
-   "v": 2,
-   "original": "SNES",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "FridiNaTor1/SafeHouse": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "mstan/SuperMetroidRecomp": {
-   "v": 2,
-   "original": "SNES",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": [
-    {
-     "tipo": "rama",
-     "nombre": "archive/sm-android-pr1",
-     "url": "https://github.com/mstan/SuperMetroidRecomp/tree/archive/sm-android-pr1",
-     "plataformas": [
-      "Android"
-     ],
-     "estrellas": 0,
-     "pushed": null
-    }
-   ]
-  },
-  "ZloiKILLER/nfshp2-port-win": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-11-25T18:48:38.617Z",
-   "sugerencias": []
-  },
-  "imyourhuckleberryponcho/Pokemon-XD-PC-Port": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-11-25T18:48:38.617Z",
-   "sugerencias": []
-  },
-  "nathanialf/ico-pc": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
   "matt-pulsipher/GT3-revisited": {
    "v": 2,
    "original": "PS2",
@@ -764,6 +671,47 @@
     }
    ]
   },
+  "Hero88go/melee-unlocked": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "mr-finster/vf3-recomp": {
+   "v": 2,
+   "original": "Arcade",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "imyourhuckleberryponcho/Pokemon-XD-PC-Port": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-11-25T18:48:38.617Z",
+   "sugerencias": []
+  },
+  "mr-finster/vf2-recomp": {
+   "v": 2,
+   "original": "Arcade",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "jkdansereau/goldeneye-pc-port": {
+   "v": 2,
+   "original": "N64",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "christphe/project-dam-nx",
+     "url": "https://github.com/christphe/project-dam-nx",
+     "plataformas": [
+      "Switch"
+     ],
+     "estrellas": 7,
+     "pushed": "2026-11-26"
+    }
+   ]
+  },
   "ThatGuyMcd/DKR-R": {
    "v": 2,
    "original": "N64",
@@ -781,9 +729,9 @@
     }
    ]
   },
-  "gminustwo/red_two": {
+  "mstan/MegaManXSNESRecomp": {
    "v": 2,
-   "original": "GameCube",
+   "original": "SNES",
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
@@ -813,6 +761,116 @@
      "pushed": null
     }
    ]
+  },
+  "chrissotraidis/sunpad": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "KakarottoCake/EclipseRecompiled-PC-Switch",
+     "url": "https://github.com/KakarottoCake/EclipseRecompiled-PC-Switch",
+     "plataformas": [
+      "Switch"
+     ],
+     "estrellas": 3,
+     "pushed": "2026-09-26"
+    }
+   ]
+  },
+  "mstan/SuperMetroidRecomp": {
+   "v": 2,
+   "original": "SNES",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": [
+    {
+     "tipo": "rama",
+     "nombre": "archive/sm-android-pr1",
+     "url": "https://github.com/mstan/SuperMetroidRecomp/tree/archive/sm-android-pr1",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 0,
+     "pushed": null
+    }
+   ]
+  },
+  "NauTaro/DBZ-BT4-Tag-Team-Decomp": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "manumastro/DBZ-BT4-Tag-Team-Decomp-Vita",
+     "url": "https://github.com/manumastro/DBZ-BT4-Tag-Team-Decomp-Vita",
+     "plataformas": [
+      "PS Vita"
+     ],
+     "estrellas": 11,
+     "pushed": "2026-11-23"
+    }
+   ]
+  },
+  "marcoscodas/bravely-emerald": {
+   "v": 2,
+   "original": "GBA",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "denzi-gh/crashwoc-nuworld": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-11-29T17:08:23.680Z",
+   "sugerencias": []
+  },
+  "cheviman/outrunners-port": {
+   "v": 2,
+   "original": "Arcade",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": [
+    {
+     "tipo": "rama",
+     "nombre": "switch-4-players",
+     "url": "https://github.com/cheviman/outrunners-port/tree/switch-4-players",
+     "plataformas": [
+      "Switch"
+     ],
+     "estrellas": 0,
+     "pushed": null
+    }
+   ]
+  },
+  "Mabec-games/F-ZERO-GLINUX": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "ZloiKILLER/nfshp2-port-win": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-11-25T18:48:38.617Z",
+   "sugerencias": []
+  },
+  "FridiNaTor1/SafeHouse": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "nathanialf/ico-pc": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "gminustwo/red_two": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
   },
   "chasem-dev/orre-launcher": {
    "v": 2,
@@ -875,9 +933,27 @@
   },
   "enrique363/voldorium": {
    "v": 2,
-   "original": "Dreamcast",
-   "actualizado": "2026-11-23T20:29:57.632Z",
+   "original": "Arcade",
+   "actualizado": "2026-11-29T17:08:23.680Z",
    "sugerencias": []
+  },
+  "shipa-2/Xerenge": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-11-29T17:08:23.680Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "bystritskiy/xerenge-ps5",
+     "url": "https://github.com/bystritskiy/xerenge-ps5",
+     "plataformas": [
+      "PS5",
+      "Xbox 360"
+     ],
+     "estrellas": 4,
+     "pushed": "2026-11-06"
+    }
+   ]
   },
   "dubrovskiy-yevhen-stakelogic/gt-2-pc": {
    "v": 2,
@@ -897,12 +973,6 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
-  "Roman215/Weltall": {
-   "v": 2,
-   "original": "PS1",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
   "mstan/ApeEscapeRecomp": {
    "v": 2,
    "original": "PS1",
@@ -912,12 +982,6 @@
   "mbracali/prj-gd-engine": {
    "v": 2,
    "original": "PS2",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "marcoscodas/bravely-emerald": {
-   "v": 2,
-   "original": "GBA",
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
@@ -983,6 +1047,12 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
+  "OpenGP-dev/OpenGP": {
+   "v": 2,
+   "original": "Arcade",
+   "actualizado": "2026-11-29T17:08:23.680Z",
+   "sugerencias": []
+  },
   "bryanthaboi/gen1recomp": {
    "v": 2,
    "original": "Game Boy",
@@ -1010,18 +1080,6 @@
      "pushed": "2026-08-24"
     }
    ]
-  },
-  "mr-finster/vf3-recomp": {
-   "v": 2,
-   "original": "Arcade",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "mr-finster/vf2-recomp": {
-   "v": 2,
-   "original": "Arcade",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
   },
   "chrissotraidis/bluewake": {
    "v": 2,
@@ -1057,23 +1115,6 @@
      ],
      "estrellas": 0,
      "pushed": null
-    }
-   ]
-  },
-  "chrissotraidis/sunpad": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "KakarottoCake/EclipseRecompiled-PC-Switch",
-     "url": "https://github.com/KakarottoCake/EclipseRecompiled-PC-Switch",
-     "plataformas": [
-      "Switch"
-     ],
-     "estrellas": 3,
-     "pushed": "2026-09-26"
     }
    ]
   },
@@ -1229,12 +1270,6 @@
      "pushed": "2026-11-20"
     }
    ]
-  },
-  "Mabec-games/F-ZERO-GLINUX": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
   },
   "Darhkfox/SuperMarioAllStars": {
    "v": 2,
@@ -1449,6 +1484,12 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
+  "JackPriceBurns/foxhollow": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-11-29T17:08:23.680Z",
+   "sugerencias": []
+  },
   "fliperama86/cvlod_recomp": {
    "v": 2,
    "original": "N64",
@@ -1569,6 +1610,12 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
+  "Novum/vkQuake": {
+   "v": 2,
+   "original": "DOS",
+   "actualizado": "2026-11-29T17:08:23.680Z",
+   "sugerencias": []
+  },
   "krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled": {
    "v": 2,
    "original": "PS1",
@@ -1595,23 +1642,6 @@
      ],
      "estrellas": 3,
      "pushed": "2026-09-14"
-    }
-   ]
-  },
-  "jkdansereau/goldeneye-pc-port": {
-   "v": 2,
-   "original": "N64",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "christphe/project-dam-nx",
-     "url": "https://github.com/christphe/project-dam-nx",
-     "plataformas": [
-      "Switch"
-     ],
-     "estrellas": 7,
-     "pushed": "2026-11-26"
     }
    ]
   },
@@ -1842,18 +1872,6 @@
    "sugerencias": []
   },
   "alexbeavs-ps1-ports/psxrecomp-ports": {
-   "v": 2,
-   "original": "PS1",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "z2442/oot-PSP": {
-   "v": 2,
-   "original": "N64",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "strider973/Einhander-Recompiled": {
    "v": 2,
    "original": "PS1",
    "actualizado": "2026-11-26T18:36:45.813Z",
