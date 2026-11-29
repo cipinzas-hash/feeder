@@ -1,0 +1,63 @@
+name: Melee legacy (puesta al día)
+
+# Libera UN torneo viejo de Melee por semana (#46), del más antiguo al más reciente, hasta alcanzar a los nuevos.
+# El ritmo lo decide build-melee-legacy.mjs (LEGACY_CADA_DIAS, 7 por defecto); el cron semanal solo lo despierta.
+on:
+  schedule:
+    - cron: '30 13 * * 1'   # lunes
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Liberar el siguiente torneo ahora, sin esperar la semana"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: melee-update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sincronizar con la punta real de main
+        run: git fetch origin main && git reset --hard origin/main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Instalar dependencias
+        working-directory: modules/feed
+        run: npm install
+      - name: Melee legacy (start.gg + YouTube + Gemini)
+        working-directory: modules/feed
+        env:
+          STARTGG_API_KEY: ${{ secrets.STARTGG_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LEGACY_FORZAR: ${{ github.event.inputs.forzar == 'true' && '1' || '0' }}
+        run: npm run build:melee-legacy
+      - name: Commitear melee-legacy.json y su estado si cambiaron
+        run: |
+          git config user.name "angst-feed-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add modules/feed/data/melee-legacy.json modules/feed/data/melee-legacy-state.json
+          git diff --staged --quiet || { git commit -m "Actualizar Melee legacy $(date -u +%Y-%m-%dT%H:%MZ)"; committed=1; }
+          pushed=0
+          for i in 1 2 3; do
+            git push && pushed=1 && break
+            echo "push falló, reintentando ($i/3)..."
+            git fetch origin main
+            git reset --soft origin/main
+            git diff --staged --quiet || git commit -m "Actualizar Melee legacy $(date -u +%Y-%m-%dT%H:%MZ)"
+            sleep 5
+          done
+          if [ "${committed:-0}" -eq 1 ] && [ "$pushed" -ne 1 ]; then
+            echo "::error::se hizo commit local pero el push falló los 3 intentos"
+            exit 1
+          fi

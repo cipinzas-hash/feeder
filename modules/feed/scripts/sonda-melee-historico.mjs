@@ -24,22 +24,32 @@ async function gql(query, variables, intentos = 4) {
     } catch (e) { if (i === intentos) { errores.push(`${e.message}`); return null; } await dormir(3000 * i); }
   }
 }
-const Q = `query($page:Int!,$a:Timestamp,$b:Timestamp){ tournaments(query:{page:$page,perPage:30,sortBy:"startAt asc",filter:{videogameIds:[1],afterDate:$a,beforeDate:$b,past:true}}){
+const Q = `query($page:Int!,$a:Timestamp,$b:Timestamp){ tournaments(query:{page:$page,perPage:50,sortBy:"startAt asc",filter:{videogameIds:[1],afterDate:$a,beforeDate:$b,past:true}}){
   pageInfo{ totalPages } nodes{ id name slug startAt countryCode isOnline numAttendees events(filter:{videogameId:[1]}){ id name slug numEntrants state teamRosterSize{ maxPlayers } } } } }`;
 const QTOP = `query($id:ID!){ event(id:$id){ standings(query:{page:1,perPage:8,sortBy:"standing"}){ nodes{ placement entrant{ name } } } } }`;
 const torneos = [];
-let page = 1, totalPages = 1;
-while (page <= totalPages && page <= 400) {
-  const d = await gql(Q, { page, a: DESDE, b: HASTA });
-  if (!d) { page++; continue; }
-  totalPages = d.tournaments.pageInfo.totalPages || 1;
-  for (const t of d.tournaments.nodes) {
-    const singles = (t.events || []).filter(e => !e.teamRosterSize && e.numEntrants).sort((x, y) => y.numEntrants - x.numEntrants)[0];
-    if (!singles || singles.numEntrants < 100) continue;
-    torneos.push({ nombre: t.name, slug: t.slug, startAt: new Date(t.startAt * 1000).toISOString().slice(0, 10), pais: t.countryCode, online: !!t.isOnline, asistentes: t.numAttendees, evento: singles.slug, eventoId: singles.id, entrants: singles.numEntrants, estado: singles.state, enMeleeMajors: MM.has(String(t.slug).replace(/^tournament\//, "")) });
+const vistos = new Set();
+// start.gg no deja paginar más allá del resultado 10.000 de una consulta: se recorre mes a mes para que cada ventana quede por debajo.
+const meses = [];
+for (let d = new Date(Date.UTC(2020, 1, 1)); d.getTime() / 1000 < HASTA; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) {
+  const fin = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+  meses.push([Math.floor(d.getTime() / 1000), Math.min(Math.floor(fin.getTime() / 1000) - 1, HASTA)]);
+}
+for (const [a, b] of meses) {
+  let page = 1, totalPages = 1;
+  while (page <= totalPages && page <= 60) {
+    const d = await gql(Q, { page, a, b });
+    if (!d) { page++; continue; }
+    totalPages = d.tournaments.pageInfo.totalPages || 1;
+    for (const t of d.tournaments.nodes) {
+      if (vistos.has(t.slug)) continue; vistos.add(t.slug);
+      const singles = (t.events || []).filter(e => !e.teamRosterSize && e.numEntrants).sort((x, y) => y.numEntrants - x.numEntrants)[0];
+      if (!singles || singles.numEntrants < 100) continue;
+      torneos.push({ nombre: t.name, slug: t.slug, startAt: new Date(t.startAt * 1000).toISOString().slice(0, 10), pais: t.countryCode, online: !!t.isOnline, asistentes: t.numAttendees, evento: singles.slug, eventoId: singles.id, entrants: singles.numEntrants, estado: singles.state, enMeleeMajors: MM.has(String(t.slug).replace(/^tournament\//, "")) });
+    }
+    page++;
   }
-  console.log(`página ${page}/${totalPages} -> ${torneos.length} torneos con >=100 entrants`);
-  page++;
+  console.log(`${new Date(a * 1000).toISOString().slice(0, 7)} -> ${torneos.length} torneos con >=100 entrants`);
 }
 // Top 8 final de los grandes (>=150 entrants), para juzgar a ojo cuántos top seeds de la época hubo.
 for (const t of torneos.filter(t => t.entrants >= 150)) {

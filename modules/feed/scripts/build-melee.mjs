@@ -1360,7 +1360,9 @@ async function reintentarClipsSinVideo(items, newClipState) {
   }
 }
 
-async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventIds, previousTrackedTournaments = [], clipStateByGuid = new Map()) {
+// `opciones` (puesta al día de Melee, #46): { torneos } reemplaza la lista de meleemajors.gg por una dada (se usa desde build-melee-legacy.mjs, que
+// procesa un torneo viejo por semana); { permitirSinCanal } no descarta un torneo sin canal de producción mapeado (se archiva igual, solo sin videos).
+async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventIds, previousTrackedTournaments = [], clipStateByGuid = new Map(), opciones = {}) {
   const newClipState = new Map();
   if (!STARTGG_API_KEY) {
     console.error("✗ Melee · falta STARTGG_API_KEY, se omite esta categoría esta corrida");
@@ -1376,8 +1378,11 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
                           // reporte de seeds.
   let tournaments = [];
   try {
-    const res = await fetch(MELEEMAJORS_URL);
-    tournaments = await res.json();
+    if (opciones.torneos) tournaments = opciones.torneos;
+    else {
+      const res = await fetch(MELEEMAJORS_URL);
+      tournaments = await res.json();
+    }
   } catch (e) {
     console.error(`✗ Melee · no se pudo leer meleemajors.gg: ${e.message}`);
     tournaments = []; // seguir igual con lo rastreado de corridas anteriores (ver abajo)
@@ -1505,7 +1510,7 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
     // Solo majors y súper majors (criterio de Cristopher, nov-2026): un torneo sin canal de producción
     // mapeado no se archiva ni recibe búsqueda de videos. Si es un major nuevo, hay que sumarlo a
     // PRODUCTION_CHANNELS (queda anotado en meleeDebug). Lo ya archivado de torneos pasados no se toca.
-    if (!productionChannelFor(tournamentName)) {
+    if (!opciones.permitirSinCanal && !productionChannelFor(tournamentName)) {
       console.log(`⚠ Melee · "${tournamentName}" (${state}) no tiene canal de producción mapeado: se omite (¿major nuevo? agregar a PRODUCTION_CHANNELS)`);
       meleeDebug.push({ slug, tournamentName, state, sinCanalMapeado: true });
       continue;
@@ -1907,7 +1912,7 @@ async function main() {
   console.log(`✓ ${items.length} ítems de Melee (${allArchiveItems.length} archivo(s) permanente(s)) · ${Object.keys(mergedClipState).length} clip(s) en estado persistido`);
 }
 
-export { reintentarClipsSinVideo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
+export { fetchMeleeItems, reintentarClipsSinVideo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
 
 // Solo corre el pipeline cuando se ejecuta como script (no al importarlo desde tests/).
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

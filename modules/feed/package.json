@@ -8,7 +8,8 @@
     "build:cine": "node scripts/build-cine.mjs",
     "build:melee": "node scripts/build-melee.mjs",
     "regen:melee-summaries": "node scripts/regen-melee-summaries.mjs",
-    "build:podcasts": "node scripts/build-podcasts.mjs"
+    "build:podcasts": "node scripts/build-podcasts.mjs",
+    "build:melee-legacy": "node scripts/build-melee-legacy.mjs"
   },
   "dependencies": {
     "rss-parser": "^3.13.0",
