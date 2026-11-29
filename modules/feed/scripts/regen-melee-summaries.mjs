@@ -29,7 +29,7 @@ if (!cat) { console.log("melee.json sin categoría Melee: nada que hacer."); pro
 const archivos = cat.items.filter(i => i.esArchivo && String(i.guid || "").startsWith("melee-archivo-"));
 // summaryEstilo: versión del prompt con que se narró. Al cambiar el estilo (comentario deportivo, #46) los ya narrados con el anterior
 // se vuelven a narrar una vez, sin necesidad de --force.
-const ESTILO = "comentario-v1";
+const ESTILO = "comentario-v2";
 const pendientes = archivos.filter(a => force || !a.summaryIA || a.summaryEstilo !== ESTILO);
 console.log(`Archivos permanentes: ${archivos.length} · a regenerar: ${pendientes.length}${force ? " (--force)" : ""}`);
 

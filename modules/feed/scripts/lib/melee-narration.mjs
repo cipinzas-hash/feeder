@@ -53,6 +53,7 @@ Reglas de estilo:
 - Apoyate en 2 o 3 datos concretos de los de abajo: el marcador de un set, el seed contra el puesto final, el duelo de personajes, de dónde venía el campeón.
 - Evitá el lenguaje de tabla: "se quedó con el título", "completó el podio", "alcanzó el cuarto lugar", "compartieron el quinto puesto".
 - Tomá posición con criterio (qué fue lo más llamativo y por qué), pero todo lo que afirmes tiene que salir de los datos.
+- No inventes ambiente ni circunstancias que los datos no traen: duración ("una semana de dominio"), público, nervios, trayectorias de días previos. El color lo ponés con el ritmo y con los datos, no con hechos nuevos.
 - Entre 3 y 5 oraciones, un solo párrafo; una oración corta de impacto está bien. Variá el ritmo.
 
 Un ejemplo del tono buscado, con marcadores en lugar de datos (NO copies su contenido): "Nadie vio venir a [Jugador 1] en esta final: [seed N], con [personaje], había eliminado a [Jugador 2] por [marcador] y ahora le ponía a [Jugador 3] contra las cuerdas. Pero [Jugador 3] ya había sobrevivido a [dato del bracket]..., y [cierre con lo que decidió el título]."
