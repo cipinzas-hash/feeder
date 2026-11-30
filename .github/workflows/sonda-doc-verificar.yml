@@ -29,6 +29,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node modules/feed/scripts/sonda-doc-verificar.mjs
       - name: Commitear el informe
+        if: always()
         run: |
           git config user.name "angst-feed-bot"
           git config user.email "actions@users.noreply.github.com"
