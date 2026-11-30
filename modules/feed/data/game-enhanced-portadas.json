@@ -1,7 +1,13 @@
 {
  "version": 1,
- "generatedAt": "2026-11-29T17:08:23.680Z",
+ "generatedAt": "2026-11-30T21:38:46.536Z",
  "portadas": {
+  "d-maurizi-ff9-3ds": {
+   "v": 1,
+   "imagen": "co9okj",
+   "fuente": "ficha",
+   "nombre": "Final Fantasy IX"
+  },
   "d-reshaped-sonic-adventure": {
    "v": 1,
    "imagen": "co5jae",
@@ -20,6 +26,18 @@
    "fuente": "ficha",
    "nombre": "SoulCalibur II"
   },
+  "d-maurizi-ff9-decomp": {
+   "v": 1,
+   "imagen": "co9okj",
+   "fuente": "ficha",
+   "nombre": "Final Fantasy IX"
+  },
+  "d-metroidret-mf": {
+   "v": 1,
+   "imagen": "co3w49",
+   "fuente": "ficha",
+   "nombre": "Metroid Fusion"
+  },
   "d-mstan-supermarioland2recomp": {
    "v": 1,
    "imagen": "co7gxg",
@@ -37,24 +55,6 @@
    "imagen": "co5x34",
    "fuente": "ficha",
    "nombre": "The Legend of Zelda: A Link to the Past"
-  },
-  "d-maurizi-ff9-3ds": {
-   "v": 1,
-   "imagen": "co9okj",
-   "fuente": "ficha",
-   "nombre": "Final Fantasy IX"
-  },
-  "d-maurizi-ff9-decomp": {
-   "v": 1,
-   "imagen": "co9okj",
-   "fuente": "ficha",
-   "nombre": "Final Fantasy IX"
-  },
-  "d-metroidret-mf": {
-   "v": 1,
-   "imagen": "co3w49",
-   "fuente": "ficha",
-   "nombre": "Metroid Fusion"
   },
   "d-ravencaio-tlou-remastered-pc": {
    "v": 1,
@@ -428,12 +428,25 @@
    "fuente": "ficha",
    "nombre": "Halo: Combat Evolved"
   },
-  "p-matt-pulsipher-gt3-revisited": {
+  "p-ssunnking-open-nectar-pikmin-native-pc-mobile-port": {
    "v": 1,
-   "imagen": "co5xru",
-   "busqueda": "Gran Turismo 3 A-Spec",
+   "imagen": "co98j3",
+   "busqueda": "Pikmin",
+   "buscado": "2026-11-29T17:08:23.680Z",
+   "nombre": "Pikmin²"
+  },
+  "p-underdecoded-gen2recomped": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "Pokemon Gold / Silver / Crystal",
+   "buscado": "2026-11-29T17:08:23.680Z"
+  },
+  "p-fridinator1-safehouse": {
+   "v": 1,
+   "imagen": "co8c2u",
+   "busqueda": "Sly Cooper and the Thievius Raccoonus",
    "buscado": "2026-11-21T22:03:31.566Z",
-   "nombre": "Gran Turismo 3: A-Spec"
+   "nombre": "Sly Cooper and the Thievius Raccoonus"
   },
   "p-hero88go-melee-unlocked": {
    "v": 1,
@@ -442,12 +455,19 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Super Smash Bros. Melee"
   },
-  "p-mr-finster-vf3-recomp": {
+  "p-tmcleroy-cps2recomp": {
    "v": 1,
-   "imagen": "co3kco",
-   "busqueda": "Virtua Fighter 3",
+   "imagen": "co6boi",
+   "busqueda": "Street Fighter Alpha 2",
    "buscado": "2026-11-21T22:03:31.566Z",
-   "nombre": "Virtua Fighter 3"
+   "nombre": "Street Fighter Alpha 2"
+  },
+  "p-marcoscodas-bravely-emerald": {
+   "v": 1,
+   "imagen": "coc8qz",
+   "busqueda": "Pokemon Emerald",
+   "buscado": "2026-11-21T22:03:31.566Z",
+   "nombre": "Pokemon Emerald Azure"
   },
   "p-imyourhuckleberryponcho-pokemon-xd-pc-port": {
    "v": 1,
@@ -456,19 +476,25 @@
    "buscado": "2026-11-25T18:48:38.617Z",
    "nombre": "Pokémon XD: Gale of Darkness"
   },
-  "p-mr-finster-vf2-recomp": {
+  "p-mbracali-prj-gd-engine": {
    "v": 1,
-   "imagen": "coavy0",
-   "busqueda": "Virtua Fighter 2",
-   "buscado": "2026-11-21T22:03:31.566Z",
-   "nombre": "Virtua Fighter 2"
+   "imagen": "co8qmr",
+   "busqueda": "Guitar Hero",
+   "buscado": "2026-11-26T18:36:45.813Z",
+   "nombre": "Guitar Hero Dual Pack: Guitar Hero II & Guitar Hero Aerosmith"
   },
-  "p-thatguymcd-dkr-r": {
+  "p-matt-pulsipher-gt3-revisited": {
    "v": 1,
-   "imagen": "co1wgj",
-   "busqueda": "Diddy Kong Racing",
+   "imagen": "co5xru",
+   "busqueda": "Gran Turismo 3 A-Spec",
    "buscado": "2026-11-21T22:03:31.566Z",
-   "nombre": "Diddy Kong Racing"
+   "nombre": "Gran Turismo 3: A-Spec"
+  },
+  "p-jkdansereau-goldeneye-pc-port": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "GoldenEye PC Port",
+   "buscado": "2026-11-29T17:08:23.680Z"
   },
   "p-mstan-megamanxsnesrecomp": {
    "v": 1,
@@ -476,25 +502,6 @@
    "busqueda": "Mega Man X",
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Mega Man X"
-  },
-  "p-tmcleroy-cps2recomp": {
-   "v": 1,
-   "imagen": "co6boi",
-   "busqueda": "Street Fighter Alpha 2",
-   "buscado": "2026-11-21T22:03:31.566Z",
-   "nombre": "Street Fighter Alpha 2"
-  },
-  "p-chrissotraidis-sunpad": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "SunPad",
-   "buscado": "2026-11-23T20:29:57.632Z"
-  },
-  "p-mstan-supermarioworldrecomp": {
-   "v": 1,
-   "imagen": "co779k",
-   "fuente": "ficha",
-   "nombre": "Super Mario World"
   },
   "p-mstan-supermetroidrecomp": {
    "v": 1,
@@ -510,12 +517,39 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Dragon Ball Z: Budokai Tenkaichi 4"
   },
-  "p-marcoscodas-bravely-emerald": {
+  "p-mr-finster-vf3-recomp": {
    "v": 1,
-   "imagen": "coc8qz",
-   "busqueda": "Pokemon Emerald",
+   "imagen": "co3kco",
+   "busqueda": "Virtua Fighter 3",
    "buscado": "2026-11-21T22:03:31.566Z",
-   "nombre": "Pokemon Emerald Azure"
+   "nombre": "Virtua Fighter 3"
+  },
+  "p-mr-finster-vf2-recomp": {
+   "v": 1,
+   "imagen": "coavy0",
+   "busqueda": "Virtua Fighter 2",
+   "buscado": "2026-11-21T22:03:31.566Z",
+   "nombre": "Virtua Fighter 2"
+  },
+  "p-denzi-gh-crashwoc-nuworld": {
+   "v": 1,
+   "imagen": "co55ex",
+   "busqueda": "Crash Bandicoot: The Wrath of Cortex",
+   "buscado": "2026-11-29T17:08:23.680Z",
+   "nombre": "Crash Bandicoot: The Wrath of Cortex"
+  },
+  "p-thatguymcd-dkr-r": {
+   "v": 1,
+   "imagen": "co1wgj",
+   "busqueda": "Diddy Kong Racing",
+   "buscado": "2026-11-21T22:03:31.566Z",
+   "nombre": "Diddy Kong Racing"
+  },
+  "p-mstan-supermarioworldrecomp": {
+   "v": 1,
+   "imagen": "co779k",
+   "fuente": "ficha",
+   "nombre": "Super Mario World"
   },
   "p-cheviman-outrunners-port": {
    "v": 1,
@@ -538,12 +572,11 @@
    "buscado": "2026-11-25T18:48:38.617Z",
    "nombre": "Need for Speed: Hot Pursuit 2"
   },
-  "p-fridinator1-safehouse": {
+  "p-nathanialf-ico-pc": {
    "v": 1,
-   "imagen": "co8c2u",
-   "busqueda": "Sly Cooper and the Thievius Raccoonus",
-   "buscado": "2026-11-21T22:03:31.566Z",
-   "nombre": "Sly Cooper and the Thievius Raccoonus"
+   "imagen": null,
+   "busqueda": "Ico-PC",
+   "buscado": "2026-11-29T17:08:23.680Z"
   },
   "p-gminustwo-red-two": {
    "v": 1,
@@ -565,6 +598,12 @@
    "fuente": "ficha",
    "nombre": "SoulCalibur II"
   },
+  "p-sinan-karakaya-dq8-recompiled": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "DQ8 Recompiled",
+   "buscado": "2026-11-29T17:08:23.680Z"
+  },
   "p-retroportingtoolkit-f-zeroforever": {
    "v": 1,
    "imagen": "co6ufz",
@@ -578,6 +617,12 @@
    "busqueda": "Parasite Eve II",
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Parasite Eve II"
+  },
+  "p-mstan-zeldaalttpsnesrecomp": {
+   "v": 1,
+   "imagen": "co5x34",
+   "fuente": "ficha",
+   "nombre": "The Legend of Zelda: A Link to the Past"
   },
   "p-god-hand-rearmed-god-hand-rearmed": {
    "v": 1,
@@ -593,12 +638,19 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Teenage Mutant Ninja Turtles"
   },
-  "p-u0rhs-burnout3-native": {
+  "p-enrique363-voldorium": {
    "v": 1,
-   "imagen": "co1y53",
-   "busqueda": "Burnout 3: Takedown",
-   "buscado": "2026-11-25T18:48:38.617Z",
-   "nombre": "Burnout 3: Takedown"
+   "imagen": "co3xt2",
+   "busqueda": "Soulcalibur",
+   "buscado": "2026-11-29T17:08:23.680Z",
+   "nombre": "SoulCalibur VI: Hwang"
+  },
+  "p-shipa-2-xerenge": {
+   "v": 1,
+   "imagen": "co2nhp",
+   "busqueda": "Burnout Revenge",
+   "buscado": "2026-11-29T17:08:23.680Z",
+   "nombre": "Burnout Revenge"
   },
   "p-dubrovskiy-yevhen-stakelogic-gt-2-pc": {
    "v": 1,
@@ -621,19 +673,19 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Mega Man X4"
   },
+  "p-u0rhs-burnout3-native": {
+   "v": 1,
+   "imagen": "co1y53",
+   "busqueda": "Burnout 3: Takedown",
+   "buscado": "2026-11-25T18:48:38.617Z",
+   "nombre": "Burnout 3: Takedown"
+  },
   "p-mstan-apeescaperecomp": {
    "v": 1,
    "imagen": "co2gzc",
    "busqueda": "Ape Escape",
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Ape Escape"
-  },
-  "p-mbracali-prj-gd-engine": {
-   "v": 1,
-   "imagen": "co8qmr",
-   "busqueda": "Guitar Hero",
-   "buscado": "2026-11-26T18:36:45.813Z",
-   "nombre": "Guitar Hero Dual Pack: Guitar Hero II & Guitar Hero Aerosmith"
   },
   "p-wootbeer-snprecomp": {
    "v": 1,
@@ -670,6 +722,19 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "The Legend of Zelda: Twilight Princess"
   },
+  "p-opengp-dev-opengp": {
+   "v": 1,
+   "imagen": "co7ns6",
+   "busqueda": "Mario Kart Arcade GP 2",
+   "buscado": "2026-11-29T17:08:23.680Z",
+   "nombre": "Mario Kart Arcade GP 2"
+  },
+  "p-bryanthaboi-gen1recomp": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "Pokemon RBY / GSC / FRLF / RSE",
+   "buscado": "2026-11-29T17:08:23.680Z"
+  },
   "p-chrissotraidis-bluewake": {
    "v": 1,
    "imagen": "co3ohz",
@@ -690,6 +755,18 @@
    "busqueda": "Pokemon Snap",
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Pokémon Snap"
+  },
+  "p-thibautbus-top": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "The Legend of Zelda: Oracle of Seasons / Oracle of Ages",
+   "buscado": "2026-11-29T17:08:23.680Z"
+  },
+  "p-abedegno-underworld-exhumed": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "Underworld Exhumed",
+   "buscado": "2026-11-29T17:08:23.680Z"
   },
   "p-blacklabelhq-symphonyrecomp": {
    "v": 1,
@@ -740,12 +817,6 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "God of War"
   },
-  "p-estebanpdn-zelda-alttp-3ds": {
-   "v": 1,
-   "imagen": "co5x34",
-   "fuente": "ficha",
-   "nombre": "The Legend of Zelda: A Link to the Past"
-  },
   "p-asobicodes-rac-rs": {
    "v": 1,
    "imagen": "co1oym",
@@ -759,6 +830,12 @@
    "busqueda": "Resident Evil 3: Nemesis",
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Resident Evil 3: Nemesis"
+  },
+  "p-estebanpdn-zelda-alttp-3ds": {
+   "v": 1,
+   "imagen": "co5x34",
+   "fuente": "ficha",
+   "nombre": "The Legend of Zelda: A Link to the Past"
   },
   "p-new-coke-strikers": {
    "v": 1,
@@ -781,12 +858,11 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Resident Evil Outbreak"
   },
-  "p-rob646464-luigis-mansion-recompiled": {
+  "p-rosalie241-rmg": {
    "v": 1,
-   "imagen": "cob8pr",
-   "busqueda": "Luigi's Mansion",
-   "buscado": "2026-11-21T22:03:31.566Z",
-   "nombre": "Luigi's Mansion"
+   "imagen": null,
+   "busqueda": "Mupen64Plus",
+   "buscado": "2026-11-29T17:08:23.680Z"
   },
   "p-lfarroco-ogre-battle-64-recomp": {
    "v": 1,
@@ -801,6 +877,13 @@
    "busqueda": "Animal Crossing",
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Animal Crossing"
+  },
+  "p-rob646464-luigis-mansion-recompiled": {
+   "v": 1,
+   "imagen": "cob8pr",
+   "busqueda": "Luigi's Mansion",
+   "buscado": "2026-11-21T22:03:31.566Z",
+   "nombre": "Luigi's Mansion"
   },
   "p-jorge262007-fftarecomp": {
    "v": 1,
@@ -885,6 +968,19 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Ace Combat 5: The Unsung War"
   },
+  "p-kitrinx-ultima7-decomp": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "Ultima 7 Decomp",
+   "buscado": "2026-11-29T17:08:23.680Z"
+  },
+  "p-jackpriceburns-foxhollow": {
+   "v": 1,
+   "imagen": "co1pek",
+   "busqueda": "Star Fox Adventures",
+   "buscado": "2026-11-29T17:08:23.680Z",
+   "nombre": "Star Fox Adventures"
+  },
   "p-fliperama86-cvlod-recomp": {
    "v": 1,
    "imagen": "co54ti",
@@ -898,6 +994,12 @@
    "busqueda": "Zelda II: The Adventure of Link",
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Zelda II: The Adventure of Link"
+  },
+  "p-999sian-melee-pc": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "MeleePC",
+   "buscado": "2026-11-29T17:08:23.680Z"
   },
   "p-dabdavis-perfect-dark-dabs-mod": {
    "v": 1,
@@ -933,12 +1035,24 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Snowboard Kids 2"
   },
+  "p-discostarslayer-pcsx2-reliquary": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "PCSX2",
+   "buscado": "2026-11-29T17:08:23.680Z"
+  },
   "p-danisandoval-fukami": {
    "v": 1,
    "imagen": "co5ejy",
    "busqueda": "Ridge Racer V",
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Ridge Racer V"
+  },
+  "p-novum-vkquake": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "vkQuake",
+   "buscado": "2026-11-29T17:08:23.680Z"
   },
   "p-krystalgamer-yu-gi-oh-forbidden-memories-recompiled": {
    "v": 1,
@@ -961,18 +1075,18 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Crash Bandicoot 2: Cortex Strikes Back"
   },
+  "p-andrebrumdev-gow2-recomp": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "God of War II HD",
+   "buscado": "2026-11-24T19:40:41.476Z"
+  },
   "p-twilitrealm-dusklight": {
    "v": 1,
    "imagen": "co3w1h",
    "busqueda": "The Legend of Zelda: Twilight Princess",
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "The Legend of Zelda: Twilight Princess"
-  },
-  "p-andrebrumdev-gow2-recomp": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "God of War II HD",
-   "buscado": "2026-11-24T19:40:41.476Z"
   },
   "p-rainchus-donkey-kong-64-recompiled": {
    "v": 1,
@@ -1092,125 +1206,31 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Initial D Arcade Stage 3"
   },
-  "p-jkdansereau-goldeneye-pc-port": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "GoldenEye PC Port",
-   "buscado": "2026-11-29T17:08:23.680Z"
-  },
-  "p-denzi-gh-crashwoc-nuworld": {
-   "v": 1,
-   "imagen": "co55ex",
-   "busqueda": "Crash Bandicoot: The Wrath of Cortex",
-   "buscado": "2026-11-29T17:08:23.680Z",
-   "nombre": "Crash Bandicoot: The Wrath of Cortex"
-  },
-  "p-nathanialf-ico-pc": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "Ico-PC",
-   "buscado": "2026-11-29T17:08:23.680Z"
-  },
-  "p-sinan-karakaya-dq8-recompiled": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "DQ8 Recompiled",
-   "buscado": "2026-11-29T17:08:23.680Z"
-  },
-  "p-underdecoded-gen2recomped": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "Pokemon Gold / Silver / Crystal",
-   "buscado": "2026-11-29T17:08:23.680Z"
-  },
-  "p-enrique363-voldorium": {
-   "v": 1,
-   "imagen": "co3xt2",
-   "busqueda": "Soulcalibur",
-   "buscado": "2026-11-29T17:08:23.680Z",
-   "nombre": "SoulCalibur VI: Hwang"
-  },
-  "p-shipa-2-xerenge": {
-   "v": 1,
-   "imagen": "co2nhp",
-   "busqueda": "Burnout Revenge",
-   "buscado": "2026-11-29T17:08:23.680Z",
-   "nombre": "Burnout Revenge"
-  },
-  "p-opengp-dev-opengp": {
-   "v": 1,
-   "imagen": "co7ns6",
-   "busqueda": "Mario Kart Arcade GP 2",
-   "buscado": "2026-11-29T17:08:23.680Z",
-   "nombre": "Mario Kart Arcade GP 2"
-  },
-  "p-bryanthaboi-gen1recomp": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "Pokemon RBY / GSC / FRLF / RSE",
-   "buscado": "2026-11-29T17:08:23.680Z"
-  },
-  "p-thibautbus-top": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "The Legend of Zelda: Oracle of Seasons / Oracle of Ages",
-   "buscado": "2026-11-29T17:08:23.680Z"
-  },
-  "p-abedegno-underworld-exhumed": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "Underworld Exhumed",
-   "buscado": "2026-11-29T17:08:23.680Z"
-  },
-  "p-ssunnking-open-nectar-pikmin-native-pc-mobile-port": {
-   "v": 1,
-   "imagen": "co98j3",
-   "busqueda": "Pikmin",
-   "buscado": "2026-11-29T17:08:23.680Z",
-   "nombre": "Pikmin²"
-  },
-  "p-rosalie241-rmg": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "Mupen64Plus",
-   "buscado": "2026-11-29T17:08:23.680Z"
-  },
-  "p-kitrinx-ultima7-decomp": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "Ultima 7 Decomp",
-   "buscado": "2026-11-29T17:08:23.680Z"
-  },
-  "p-jackpriceburns-foxhollow": {
-   "v": 1,
-   "imagen": "co1pek",
-   "busqueda": "Star Fox Adventures",
-   "buscado": "2026-11-29T17:08:23.680Z",
-   "nombre": "Star Fox Adventures"
-  },
-  "p-999sian-melee-pc": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "MeleePC",
-   "buscado": "2026-11-29T17:08:23.680Z"
-  },
-  "p-discostarslayer-pcsx2-reliquary": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "PCSX2",
-   "buscado": "2026-11-29T17:08:23.680Z"
-  },
-  "p-novum-vkquake": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "vkQuake",
-   "buscado": "2026-11-29T17:08:23.680Z"
-  },
   "p-alexbeavs-ps1-ports-psxrecomp-ports": {
    "v": 1,
    "imagen": null,
    "busqueda": "Alexbeav's PS1 recomps",
    "buscado": "2026-11-29T17:08:23.680Z"
+  },
+  "p-matt-pulsipher-gt4-revisited": {
+   "v": 1,
+   "imagen": "cocq72",
+   "busqueda": "Gran Turismo 4",
+   "buscado": "2026-11-30T21:38:46.536Z",
+   "nombre": "Gran Turismo 4"
+  },
+  "p-chrissotraidis-sunpad": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "SunPad",
+   "buscado": "2026-11-30T21:38:46.536Z"
+  },
+  "p-gminustwo-mgs-snakes": {
+   "v": 1,
+   "imagen": "co1v8c",
+   "busqueda": "Metal Gear Solid: The Twin Snakes",
+   "buscado": "2026-11-30T21:38:46.536Z",
+   "nombre": "Metal Gear Solid: The Twin Snakes"
   }
  }
 }

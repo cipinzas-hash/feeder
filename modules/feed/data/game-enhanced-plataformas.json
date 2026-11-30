@@ -1,7 +1,13 @@
 {
  "version": 1,
- "generatedAt": "2026-11-29T17:08:23.680Z",
+ "generatedAt": "2026-11-30T21:38:46.536Z",
  "plataformas": {
+  "maurizi/ff9-3ds": {
+   "v": 2,
+   "original": "PS1",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
   "reshaped/sonic-adventure": {
    "v": 2,
    "original": "Dreamcast",
@@ -62,6 +68,18 @@
     }
    ]
   },
+  "maurizi/ff9-decomp": {
+   "v": 2,
+   "original": "PS1",
+   "actualizado": "2026-11-30T21:38:46.536Z",
+   "sugerencias": []
+  },
+  "metroidret/mf": {
+   "v": 2,
+   "original": "GBA",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
   "mstan/SuperMarioLand2Recomp": {
    "v": 2,
    "original": "Game Boy",
@@ -88,24 +106,6 @@
   "mstan/ZeldaAlttPSNESRecomp": {
    "v": 2,
    "original": "SNES",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "maurizi/ff9-3ds": {
-   "v": 2,
-   "original": "PS1",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "maurizi/ff9-decomp": {
-   "v": 2,
-   "original": "PS1",
-   "actualizado": "2026-11-24T19:40:41.476Z",
-   "sugerencias": []
-  },
-  "metroidret/mf": {
-   "v": 2,
-   "original": "GBA",
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
@@ -151,7 +151,7 @@
   "RivierGrullon/kirby-epic-yarn-recomp": {
    "v": 2,
    "original": "Wii",
-   "actualizado": "2026-11-24T19:40:41.476Z",
+   "actualizado": "2026-11-30T21:38:46.536Z",
    "sugerencias": []
   },
   "YeOldPress/alttp-dx": {
@@ -644,15 +644,15 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
-  "matt-pulsipher/GT3-revisited": {
+  "SSunnKing/Open-Nectar---Pikmin-Native-PC-Mobile-Port": {
    "v": 2,
-   "original": "PS2",
+   "original": "GameCube",
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": [
     {
      "tipo": "rama",
-     "nombre": "android-logitech-wheel-ffb",
-     "url": "https://github.com/matt-pulsipher/GT3-revisited/tree/android-logitech-wheel-ffb",
+     "nombre": "android",
+     "url": "https://github.com/SSunnKing/Open-Nectar---Pikmin-Native-PC-Mobile-Port/tree/android",
      "plataformas": [
       "Android"
      ],
@@ -661,77 +661,48 @@
     },
     {
      "tipo": "fork",
-     "nombre": "tomplayer07/GT3-revisited-switch",
-     "url": "https://github.com/tomplayer07/GT3-revisited-switch",
+     "nombre": "Brendonm17/Open-Nectar-Vita",
+     "url": "https://github.com/Brendonm17/Open-Nectar-Vita",
      "plataformas": [
-      "Switch"
+      "PS Vita"
      ],
-     "estrellas": 35,
-     "pushed": "2026-11-11"
+     "estrellas": 11,
+     "pushed": "2026-10-30"
     }
    ]
+  },
+  "matt-pulsipher/GT4-revisited": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-11-30T21:38:46.536Z",
+   "sugerencias": [
+    {
+     "tipo": "rama",
+     "nombre": "claude/android-file-dialog-e52bf5",
+     "url": "https://github.com/matt-pulsipher/GT4-revisited/tree/claude/android-file-dialog-e52bf5",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 0,
+     "pushed": null
+    }
+   ]
+  },
+  "UNDERdecoded/Gen2Recomped": {
+   "v": 2,
+   "original": "Game Boy Color",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "FridiNaTor1/SafeHouse": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
   },
   "Hero88go/melee-unlocked": {
    "v": 2,
    "original": "GameCube",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "mr-finster/vf3-recomp": {
-   "v": 2,
-   "original": "Arcade",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "imyourhuckleberryponcho/Pokemon-XD-PC-Port": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-11-25T18:48:38.617Z",
-   "sugerencias": []
-  },
-  "mr-finster/vf2-recomp": {
-   "v": 2,
-   "original": "Arcade",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "jkdansereau/goldeneye-pc-port": {
-   "v": 2,
-   "original": "N64",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "christphe/project-dam-nx",
-     "url": "https://github.com/christphe/project-dam-nx",
-     "plataformas": [
-      "Switch"
-     ],
-     "estrellas": 7,
-     "pushed": "2026-11-26"
-    }
-   ]
-  },
-  "ThatGuyMcd/DKR-R": {
-   "v": 2,
-   "original": "N64",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "dmillerzx/DKR-R",
-     "url": "https://github.com/dmillerzx/DKR-R",
-     "plataformas": [
-      "Android"
-     ],
-     "estrellas": 3,
-     "pushed": "2026-11-26"
-    }
-   ]
-  },
-  "mstan/MegaManXSNESRecomp": {
-   "v": 2,
-   "original": "SNES",
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
@@ -762,6 +733,74 @@
     }
    ]
   },
+  "marcoscodas/bravely-emerald": {
+   "v": 2,
+   "original": "GBA",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "imyourhuckleberryponcho/Pokemon-XD-PC-Port": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-11-25T18:48:38.617Z",
+   "sugerencias": []
+  },
+  "mbracali/prj-gd-engine": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "matt-pulsipher/GT3-revisited": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": [
+    {
+     "tipo": "rama",
+     "nombre": "android-logitech-wheel-ffb",
+     "url": "https://github.com/matt-pulsipher/GT3-revisited/tree/android-logitech-wheel-ffb",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 0,
+     "pushed": null
+    },
+    {
+     "tipo": "fork",
+     "nombre": "tomplayer07/GT3-revisited-switch",
+     "url": "https://github.com/tomplayer07/GT3-revisited-switch",
+     "plataformas": [
+      "Switch"
+     ],
+     "estrellas": 35,
+     "pushed": "2026-11-11"
+    }
+   ]
+  },
+  "jkdansereau/goldeneye-pc-port": {
+   "v": 2,
+   "original": "N64",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "christphe/project-dam-nx",
+     "url": "https://github.com/christphe/project-dam-nx",
+     "plataformas": [
+      "Switch"
+     ],
+     "estrellas": 7,
+     "pushed": "2026-11-26"
+    }
+   ]
+  },
+  "mstan/MegaManXSNESRecomp": {
+   "v": 2,
+   "original": "SNES",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
   "chrissotraidis/sunpad": {
    "v": 2,
    "original": "GameCube",
@@ -778,6 +817,12 @@
      "pushed": "2026-09-26"
     }
    ]
+  },
+  "gminustwo/mgs-snakes": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-11-30T21:38:46.536Z",
+   "sugerencias": []
   },
   "mstan/SuperMetroidRecomp": {
    "v": 2,
@@ -813,9 +858,15 @@
     }
    ]
   },
-  "marcoscodas/bravely-emerald": {
+  "mr-finster/vf3-recomp": {
    "v": 2,
-   "original": "GBA",
+   "original": "Arcade",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
+  "mr-finster/vf2-recomp": {
+   "v": 2,
+   "original": "Arcade",
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
@@ -824,6 +875,23 @@
    "original": "PS2",
    "actualizado": "2026-11-29T17:08:23.680Z",
    "sugerencias": []
+  },
+  "ThatGuyMcd/DKR-R": {
+   "v": 2,
+   "original": "N64",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "dmillerzx/DKR-R",
+     "url": "https://github.com/dmillerzx/DKR-R",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 3,
+     "pushed": "2026-11-26"
+    }
+   ]
   },
   "cheviman/outrunners-port": {
    "v": 2,
@@ -852,12 +920,6 @@
    "v": 2,
    "original": "PS2",
    "actualizado": "2026-11-25T18:48:38.617Z",
-   "sugerencias": []
-  },
-  "FridiNaTor1/SafeHouse": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
   "nathanialf/ico-pc": {
@@ -907,12 +969,6 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
-  "UNDERdecoded/Gen2Recomped": {
-   "v": 2,
-   "original": "Game Boy Color",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
   "God-Hand-Rearmed/God-Hand-Rearmed": {
    "v": 2,
    "original": "PS2",
@@ -923,12 +979,6 @@
    "v": 2,
    "original": "Arcade",
    "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
-  "u0rhs/burnout3-native": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-11-25T18:48:38.617Z",
    "sugerencias": []
   },
   "enrique363/voldorium": {
@@ -973,22 +1023,22 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
+  "u0rhs/burnout3-native": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-11-25T18:48:38.617Z",
+   "sugerencias": []
+  },
   "mstan/ApeEscapeRecomp": {
    "v": 2,
    "original": "PS1",
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
-  "mbracali/prj-gd-engine": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
   "wootbeer/snprecomp": {
    "v": 2,
    "original": "N64",
-   "actualizado": "2026-11-23T20:29:57.632Z",
+   "actualizado": "2026-11-30T21:38:46.536Z",
    "sugerencias": [
     {
      "tipo": "rama",
@@ -1195,33 +1245,6 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
-  "SSunnKing/Open-Nectar---Pikmin-Native-PC-Mobile-Port": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": [
-    {
-     "tipo": "rama",
-     "nombre": "android",
-     "url": "https://github.com/SSunnKing/Open-Nectar---Pikmin-Native-PC-Mobile-Port/tree/android",
-     "plataformas": [
-      "Android"
-     ],
-     "estrellas": 0,
-     "pushed": null
-    },
-    {
-     "tipo": "fork",
-     "nombre": "Brendonm17/Open-Nectar-Vita",
-     "url": "https://github.com/Brendonm17/Open-Nectar-Vita",
-     "plataformas": [
-      "PS Vita"
-     ],
-     "estrellas": 11,
-     "pushed": "2026-10-30"
-    }
-   ]
-  },
   "AsobiCodes/rac-rs": {
    "v": 2,
    "original": "PS2",
@@ -1300,12 +1323,6 @@
    "actualizado": "2026-11-26T18:36:45.813Z",
    "sugerencias": []
   },
-  "rob646464/luigis-mansion-recompiled": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
-  },
   "lfarroco/ogre-battle-64-recomp": {
    "v": 2,
    "original": "N64",
@@ -1339,6 +1356,12 @@
     }
    ]
   },
+  "rob646464/luigis-mansion-recompiled": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
   "Jorge262007/FFTARecomp": {
    "v": 2,
    "original": "GBA",
@@ -1348,7 +1371,7 @@
   "JEschete/VS-NativePort": {
    "v": 2,
    "original": "PS1",
-   "actualizado": "2026-11-23T20:29:57.632Z",
+   "actualizado": "2026-11-30T21:38:46.536Z",
    "sugerencias": []
   },
   "ZallaxDev/emerald-3ds": {
@@ -1645,6 +1668,12 @@
     }
    ]
   },
+  "andrebrumdev/gow2-recomp": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-11-26T18:36:45.813Z",
+   "sugerencias": []
+  },
   "TwilitRealm/dusklight": {
    "v": 2,
    "original": "GameCube",
@@ -1671,12 +1700,6 @@
      "pushed": "2026-10-15"
     }
    ]
-  },
-  "andrebrumdev/gow2-recomp": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-11-26T18:36:45.813Z",
-   "sugerencias": []
   },
   "Rainchus/Donkey-Kong-64-Recompiled": {
    "v": 2,
