@@ -1,5 +1,110 @@
 {
- "generadoEn": "2026-11-30T01:44:49.390Z",
- "error": "Error: ENOENT: no such file or directory, open '/home/runner/work/feeder/feeder/docs/sonda-doc-stream.json'\n    at async open (node:internal/fs/promises:637:25)\n    at async readFile (node:internal/fs/promises:1249:14)\n    at async file:///home/runner/work/feeder/feeder/modules/feed/scripts/sonda-doc-verificar.mjs:11:23",
- "resultados": []
+ "generadoEn": "2026-11-30T01:46:09.311Z",
+ "error": null,
+ "resultados": [
+  {
+   "torneo": "CEO 2026",
+   "ronda": "Losers Round 1",
+   "ganador": "MEOW | MOF",
+   "perdedor": "Akir",
+   "pjG": "Ice Climbers",
+   "pjP": "Dr. Mario",
+   "inicioSet": "2026-08-15T18:12:37.000Z",
+   "videoId": "RlLzHgNGa_Y",
+   "titulo": "CEO 2026 | Day 2/3 | Smash Melee Top 16 + Ultimate Top 24",
+   "segundo": 14388,
+   "ventana": [
+    14238,
+    14658
+   ],
+   "intentos": [
+    {
+     "modelo": "gemini-3.1-flash-lite",
+     "http": 200,
+     "error": null,
+     "uso": 38414
+    }
+   ],
+   "respuesta": "```json\n{\n  \"set_visible\": false,\n  \"jugadores_en_pantalla\": [\"TEMPO AXE\", \"ENVY WIZZROBE\"],\n  \"personajes\": [\"Pikachu\", \"Falco\"],\n  \"segundo_relativo_inicio_del_set\": null,\n  \"confianza\": \"alta\",\n  \"nota\": \"El video muestra un set entre Axe y Wizzrobe, no el set solicitado entre MOF y Akir.\"\n}\n```",
+   "modelo": "gemini-3.1-flash-lite"
+  },
+  {
+   "torneo": "Port Priority: DX",
+   "ronda": "Losers Round 4",
+   "ganador": "Parry.gg | Dial M",
+   "perdedor": "Phorox",
+   "pjG": "Donkey Kong",
+   "pjP": "Dr. Mario",
+   "inicioSet": "2026-11-15T21:20:17.000Z",
+   "videoId": "bLZsykH09AY",
+   "titulo": "Port: DX - Finals Day - Melee Singles Top 132, Top 32, Top 8",
+   "segundo": 13652,
+   "ventana": [
+    13502,
+    13922
+   ],
+   "intentos": [
+    {
+     "modelo": "gemini-3.1-flash-lite",
+     "http": 200,
+     "error": null,
+     "uso": 38414
+    }
+   ],
+   "respuesta": "{\"set_visible\": false, \"jugadores_en_pantalla\": [], \"personajes\": [], \"segundo_relativo_inicio_del_set\": null, \"confianza\": \"alta\", \"nota\": \"El video muestra únicamente anuncios y pantallas de espera, no hay gameplay de ningún set.\"}",
+   "modelo": "gemini-3.1-flash-lite"
+  },
+  {
+   "torneo": "Port Priority: DX",
+   "ronda": "Losers Round 3",
+   "ganador": "Phorox",
+   "perdedor": "SRG | PurpleDolphin",
+   "pjG": "Dr. Mario",
+   "pjP": "Falco",
+   "inicioSet": "2026-11-15T20:53:58.000Z",
+   "videoId": "bLZsykH09AY",
+   "titulo": "Port: DX - Finals Day - Melee Singles Top 132, Top 32, Top 8",
+   "segundo": 12073,
+   "ventana": [
+    11923,
+    12343
+   ],
+   "intentos": [
+    {
+     "modelo": "gemini-3.1-flash-lite",
+     "http": 200,
+     "error": null,
+     "uso": 38413
+    }
+   ],
+   "respuesta": "```json\n{\n  \"set_visible\": false,\n  \"jugadores_en_pantalla\": [\n    \"DANSMELLO SHIPPY\",\n    \"SHRUG CLUB SOPHILO\"\n  ],\n  \"personajes\": [\n    \"MAYPUL\",\n    \"ZETTERBURN\"\n  ],\n  \"segundo_relativo_inicio_del_set\": null,\n  \"confianza\": \"alta\",\n  \"nota\": \"El video muestra un set entre Shippy y Sophilo, no el set solicitado entre Phorox y PurpleDolphin.\"\n}\n```",
+   "modelo": "gemini-3.1-flash-lite"
+  },
+  {
+   "torneo": "Port Priority: DX",
+   "ronda": "Winners Round 1",
+   "ganador": "LuckyStats.gg | RapMonster",
+   "perdedor": "Phorox",
+   "pjG": "Luigi",
+   "pjP": "Dr. Mario",
+   "inicioSet": "2026-11-15T20:27:26.000Z",
+   "videoId": "bLZsykH09AY",
+   "titulo": "Port: DX - Finals Day - Melee Singles Top 132, Top 32, Top 8",
+   "segundo": 10481,
+   "ventana": [
+    10331,
+    10751
+   ],
+   "intentos": [
+    {
+     "modelo": "gemini-3.1-flash-lite",
+     "http": 200,
+     "error": null,
+     "uso": 38412
+    }
+   ],
+   "respuesta": "```json\n{\n  \"set_visible\": false,\n  \"jugadores_en_pantalla\": [],\n  \"personajes\": [],\n  \"segundo_relativo_inicio_del_set\": null,\n  \"confianza\": \"alta\",\n  \"nota\": \"El video muestra un set entre Dansmello Shippy y Sandstorm, no el set solicitado.\"\n}\n```",
+   "modelo": "gemini-3.1-flash-lite"
+  }
+ ]
 }
