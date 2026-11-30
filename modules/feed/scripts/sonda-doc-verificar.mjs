@@ -8,16 +8,8 @@ try {
 const KEY = process.env.GEMINI_API_KEY;
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 const lim = n => (n || "").split("|").pop().trim().toLowerCase();
-const ds = JSON.parse(await readFile(new URL("../../../docs/sonda-doc-stream.json", import.meta.url), "utf-8"));
-const melee = JSON.parse(await readFile(new URL("../data/melee.json", import.meta.url), "utf-8"));
-const arch = Object.fromEntries((melee.categories?.[0]?.items || []).filter(i => i.esArchivo).map(i => [i.source, i]));
 const MODELOS = ["gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-3.5-flash"];
-const candidatos = [];
-for (const t of ds.torneos) for (const c of arch[t.torneo]?.docClips || []) {
-  const g = lim(c.ganador.nombre), p = lim(c.perdedor.nombre);
-  const s = (t.setsDoc || []).find(s => s.ronda === c.ronda && new Set((s.jugadores || []).map(lim)).size && [g, p].every(n => (s.jugadores || []).map(lim).includes(n)));
-  if (s?.calce) candidatos.push({ torneo: t.torneo, ronda: c.ronda, ganador: c.ganador.nombre, perdedor: c.perdedor.nombre, pjG: c.ganador.pj, pjP: c.perdedor.pj, ...s.calce });
-}
+const candidatos = JSON.parse(await readFile(new URL("../../../docs/sonda-doc-candidatos.json", import.meta.url), "utf-8")).candidatos;
 console.log(`${candidatos.length} candidatos`);
 const resultados = informe.resultados;
 for (const c of candidatos) {

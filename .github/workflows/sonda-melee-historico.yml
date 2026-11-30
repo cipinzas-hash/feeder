@@ -26,9 +26,16 @@ jobs:
           STARTGG_API_KEY: ${{ secrets.STARTGG_API_KEY }}
         run: node modules/feed/scripts/sonda-melee-historico.mjs
       - name: Commitear el informe
+        if: always()
         run: |
           git config user.name "angst-feed-bot"
           git config user.email "actions@users.noreply.github.com"
           git add docs/sonda-melee-historico.json docs/sonda-melee-historico.md
-          git diff --staged --quiet || git commit -m "Sonda de Melee histórico $(date -u +%Y-%m-%dT%H:%MZ)"
-          for i in 1 2 3; do git push && break; git fetch origin main; git reset --soft origin/main; git diff --staged --quiet || git commit -m "Sonda de Melee histórico"; sleep 5; done
+          git diff --staged --quiet && exit 0
+          git commit -m "Sonda de Melee histórico $(date -u +%Y-%m-%dT%H:%MZ)"
+          # Nunca reset --soft sobre un árbol viejo: revertiría commits ajenos llegados mientras corría el job.
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push falló, reintentando ($i/3)..."; sleep 5
+          done
+          echo "::error::no se pudo publicar el informe"; exit 1

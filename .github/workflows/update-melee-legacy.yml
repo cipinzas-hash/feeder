@@ -43,21 +43,16 @@ jobs:
           LEGACY_FORZAR: ${{ github.event.inputs.forzar == 'true' && '1' || '0' }}
         run: npm run build:melee-legacy
       - name: Commitear melee-legacy.json y su estado si cambiaron
+        if: always()
         run: |
           git config user.name "angst-feed-bot"
           git config user.email "actions@users.noreply.github.com"
           git add modules/feed/data/melee-legacy.json modules/feed/data/melee-legacy-state.json
-          git diff --staged --quiet || { git commit -m "Actualizar Melee legacy $(date -u +%Y-%m-%dT%H:%MZ)"; committed=1; }
-          pushed=0
+          git diff --staged --quiet && exit 0
+          git commit -m "Actualizar Melee legacy $(date -u +%Y-%m-%dT%H:%MZ)"
+          # Nunca reset --soft sobre un árbol viejo: revertiría commits ajenos llegados mientras corría el job.
           for i in 1 2 3; do
-            git push && pushed=1 && break
-            echo "push falló, reintentando ($i/3)..."
-            git fetch origin main
-            git reset --soft origin/main
-            git diff --staged --quiet || git commit -m "Actualizar Melee legacy $(date -u +%Y-%m-%dT%H:%MZ)"
-            sleep 5
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push falló, reintentando ($i/3)..."; sleep 5
           done
-          if [ "${committed:-0}" -eq 1 ] && [ "$pushed" -ne 1 ]; then
-            echo "::error::se hizo commit local pero el push falló los 3 intentos"
-            exit 1
-          fi
+          echo "::error::no se pudo publicar el informe"; exit 1
