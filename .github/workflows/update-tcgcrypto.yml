@@ -51,8 +51,6 @@ jobs:
           for i in 1 2 3; do
             git push && break
             echo "push falló, reintentando ($i/3)..."
-            git fetch origin ${{ github.ref_name }}
-            git reset --soft origin/${{ github.ref_name }}
-            git diff --staged --quiet || git commit -m "Actualizar tcgcrypto $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase origin ${{ github.ref_name }}
             sleep 5
           done
