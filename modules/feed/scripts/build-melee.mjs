@@ -779,7 +779,7 @@ async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roun
       : `${ganadorLimpio} vs ${perdedorLimpio}${etiqueta ? " " + etiqueta : ""}`
   );
   try {
-    const searchData = await runClipSearch(q, canal.channelId, ventanaPublicacion(startAtSeconds, diasVentana));
+    const searchData = await runClipSearch(q, canal.channelId, ventanaPublicacion(startAtSeconds, diasVentana), canal === CANAL_ABIERTO ? 25 : 5);
     if (searchData?.error) {
       const msg = searchData.error.message || JSON.stringify(searchData.error);
       if (/quota/i.test(msg)) youtubeQuotaExhausted = true;
@@ -813,11 +813,12 @@ async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roun
   }
 }
 
-async function runClipSearch(q, channelId, ventana = null) {
+// `max`: resultados por consulta. La cuota de search.list es la misma (100 u) pida 5 o 50; la búsqueda abierta pide más porque sin canal el video correcto puede quedar fuera del top 5.
+async function runClipSearch(q, channelId, ventana = null, max = 5) {
   const channelParam = channelId ? `&channelId=${channelId}` : "";
   const ventanaParam = ventana ? `&publishedAfter=${encodeURIComponent(ventana.after)}&publishedBefore=${encodeURIComponent(ventana.before)}` : "";
   const searchRes = await fetch(
-    `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${q}&type=video&maxResults=5${channelParam}${ventanaParam}&key=${YOUTUBE_API_KEY}`
+    `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${q}&type=video&maxResults=${max}${channelParam}${ventanaParam}&key=${YOUTUBE_API_KEY}`
   );
   return searchRes.json();
 }
