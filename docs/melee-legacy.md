@@ -1,0 +1,39 @@
+# Melee: puesta al día (Legacy) y Reciente
+
+Issue #46. Pedido de Cristopher (28-nov-2026): ponerse al día con los majors y super majors posteriores a Genesis 7 (feb-2020 en adelante), un torneo por semana,
+del más antiguo al más reciente, con criterio amplio ("que no me falte melee").
+
+## Dónde viven los datos (todo en `modules/feed/data/`, repo `feeder`)
+| Archivo | Qué es | Quién lo escribe |
+|---|---|---|
+| `melee.json` / `melee-state.json` | Reciente: lo que el módulo sigue en vivo (lista de meleemajors.gg desde jun-2026) | `update-melee.yml` (cada hora) |
+| `melee-legacy-queue.json` | Cola de la puesta al día, ordenada de más antiguo a más reciente | a mano / sonda (no la toca ningún bot) |
+| `melee-legacy-state.json` | Qué se liberó y cuándo, intentos, omitidos, clips ya resueltos | `update-melee-legacy.yml` |
+| `melee-legacy.json` | Ítems de archivo liberados (mismo formato que `melee.json`, con `legacy: true` y `liberadoAt`) | `update-melee-legacy.yml` |
+
+No hay claves nuevas en `localStorage`: el interruptor Reciente/Legacy arranca siempre en Reciente. Los "vistos" siguen en `angst-feed-melee-vod-vistos-v1`.
+
+## Flujo
+- `update-melee-legacy.yml` corre los lunes 13:30 UTC (o a mano con `forzar`). `build-melee-legacy.mjs` decide con `elegirSiguiente` (margen de 1 día para no perder una
+  semana por una liberación manual), toma el primero de la cola, y lo procesa con `fetchMeleeItems` (el mismo constructor de archivo que Reciente) con `{ torneos, permitirSinCanal, busquedaAbierta }`.
+- Un torneo que no produce archivo 3 veces se omite y queda en `omitidos`. Ritmo: `LEGACY_CADA_DIAS` (7 por defecto).
+- Cliente: `shared/catalog.js` trae `melee-legacy.json` como complemento (si falta no hay aviso de error) y marca `legacy: true`; `vitrina/melee.jsx` separa con el interruptor
+  (`Interruptor` en `shared/ui.jsx`, el mismo de Presupuesto).
+
+## Criterio de la cola (v1, 89 torneos, feb-2020 a may-2026)
+Melee singles con >=150 entrants y >=4 de los 8 finalistas entre los jugadores recurrentes del top 8 del período (>=10 top 8; la "élite de la época" sale de los propios datos de
+start.gg porque el repo solo tiene SSBMRank 2025). Sin series semanales online (East Coast Fridays, Coinbox/Cashbox, Xanadu...). Del 29-may-2026 en adelante: Reciente.
+Fuente: `docs/sonda-melee-historico.json`. Falta: invitationals de pocos entrants (Smash Summit, etc.), que el corte por entrants deja afuera.
+
+## Videos
+Canales de producción mapeados (CEO, Supernova, Riptide, GOML, Genesis, Port Priority, Battle of BC): búsqueda dentro del canal. Resto: búsqueda abierta en YouTube con guardas
+(ambos jugadores en el título, el título nombra el torneo, ventana de publicación). Se pierde recall con títulos de siglas ("BH10"). Los clips sin video se reintentan (cada 20 h, 200 días).
+
+## Sets de Dr. Mario sin VOD (hallazgos, 29-nov-2026)
+Los sets de rondas tempranas casi nunca se suben set por set (búsquedas con 0 resultados en Port Priority, CEO y Riptide). start.gg trae `stream` en solo el 4-10 % de los sets y en ninguno de los
+10 de Dr. Mario; el VOD de YouTube trae solo el stream principal. Probado con Gemini mirando el VOD en el segundo candidato: rechazó los 4 candidatos (`docs/sonda-doc-verificar.json`).
+Decisión: no enlazar por marca de tiempo; los clips de Top 8 / Upsets donde se juega Dr. Mario llevan la etiqueta DOC.
+
+## Push seguro de los workflows
+`.github/scripts/reaplicar-sobre-origin.sh` reemplaza a `git reset --soft origin/main` en los reintentos de push: ese comando commitea el árbol viejo del checkout y revierte lo que otros
+commits cambiaron mientras corría el job (así se borraron archivos de otra sonda el 29-nov-2026).

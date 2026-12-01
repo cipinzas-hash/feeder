@@ -11,7 +11,9 @@ const D = new URL("../data/", import.meta.url);
 const COLA = new URL("melee-legacy-queue.json", D);
 const ESTADO = new URL("melee-legacy-state.json", D);
 const SALIDA = new URL("melee-legacy.json", D);
-const MARGEN_CRON_MS = 12 * 3600 * 1000;   // el cron semanal puede correr unas horas antes que la semana exacta
+// Margen de un día: el cron corre los lunes 13:30 UTC, pero una liberación manual ("forzar") cae a cualquier hora. Con margen corto (12 h) una
+// liberación hecha el martes a la madrugada hacía que el lunes siguiente faltaran minutos para cumplir los 7 días y se salteara una semana entera.
+const MARGEN_CRON_MS = 24 * 3600 * 1000;
 const MAX_INTENTOS = 3;                    // un torneo que falla 3 veces se omite (queda anotado) para no frenar la cola
 
 async function leer(url, defecto) { try { return JSON.parse(await readFile(url, "utf-8")); } catch { return defecto; } }
