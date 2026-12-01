@@ -1036,6 +1036,18 @@ function findTop8Phase(phases) {
   return phases.find(p => TOP8_PHASE_NAME_RE.test(p.name || "")) || null;
 }
 
+// Fase donde viven los finalistas, para el archivo de un torneo ya terminado. 1) la fase llamada "Top 8"; 2) una fase de bracket principal ("Final Bracket",
+// "Main Bracket", "Bracket"); 3) la última fase que NO sea secundaria. Antes el respaldo era "la última fase de la lista" a secas, y torneos con brackets
+// de consuelo después del principal (Saving Mr. Lombardi 2: Final Bracket, Silver Amateur Bracket, Gold Amateur Bracket) quedaban sin Top 8.
+const FASE_PRINCIPAL_RE = /^(final|main|championship|elite|top)\s+bracket$|^bracket$|^main$|^finals?$/i;
+const FASE_SECUNDARIA_RE = /amateur|silver|gold|bronze|redemption|consolation|side\b|last chance|pools?\b|round robin|qualifier|swiss|ladder/i;
+function faseDelTop8(phases) {
+  return findTop8Phase(phases)
+    || phases.find(p => FASE_PRINCIPAL_RE.test((p.name || "").trim()))
+    || [...phases].reverse().find(p => !FASE_SECUNDARIA_RE.test(p.name || ""))
+    || phases[phases.length - 1] || null;
+}
+
 function findTop16Phase(phases) {
   return phases.find(p => TOP16_PHASE_NAME_RE.test(p.name || "")) || null;
 }
@@ -1695,7 +1707,7 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
           // con datos reales: sin acotar, Supernova daba 84 "candidatos" y
           // CEO 55 -- muy por encima de los 7-15 reales de un Top 8 genuino).
           const phasesForArchive = await fetchEventPhases(eventInfo.id);
-          const top8Phase = findTop8Phase(phasesForArchive) || phasesForArchive[phasesForArchive.length - 1] || null;
+          const top8Phase = faseDelTop8(phasesForArchive);
           const top8Matches = buildTop8Ordered(sets, top8Phase?.id ?? null);
           top8MatchesArchivo = top8Matches;
           if (!top8Matches.length) {
@@ -1928,7 +1940,7 @@ async function main() {
   console.log(`✓ ${items.length} ítems de Melee (${allArchiveItems.length} archivo(s) permanente(s)) · ${Object.keys(mergedClipState).length} clip(s) en estado persistido`);
 }
 
-export { vodClipDebug, docClipDebug, fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta, tituloNombraElTorneo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
+export { faseDelTop8, vodClipDebug, docClipDebug, fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta, tituloNombraElTorneo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
 
 // Solo corre el pipeline cuando se ejecuta como script (no al importarlo desde tests/).
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
