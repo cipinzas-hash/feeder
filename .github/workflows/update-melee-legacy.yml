@@ -12,6 +12,11 @@ on:
         required: false
         default: false
         type: boolean
+      reprocesar:
+        description: "Slug de un torneo ya liberado para volver a armarlo (ej. saving-mr-lombardi-2)"
+        required: false
+        default: ""
+        type: string
 
 concurrency:
   group: melee-update
@@ -41,6 +46,7 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LEGACY_FORZAR: ${{ github.event.inputs.forzar == 'true' && '1' || '0' }}
+          LEGACY_REPROCESAR: ${{ github.event.inputs.reprocesar }}
         run: npm run build:melee-legacy
       - name: Commitear melee-legacy.json y su estado si cambiaron
         if: always()

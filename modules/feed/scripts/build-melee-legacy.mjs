@@ -5,7 +5,7 @@
 // Reusa fetchMeleeItems de build-melee.mjs (mismo constructor de archivo: Top 8, upsets, Dr. Mario, narración), con la lista inyectada.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta } from "./build-melee.mjs";
+import { fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta, meleeDebug, vodClipDebug, docClipDebug } from "./build-melee.mjs";
 
 const D = new URL("../data/", import.meta.url);
 const COLA = new URL("melee-legacy-queue.json", D);
@@ -39,7 +39,21 @@ async function main() {
   const clipState = new Map(Object.entries(estado.clips));
   const ahora = new Date();
 
-  const sel = elegirSiguiente({ cola, estado, ahora: ahora.getTime(), cadaDias: Number(process.env.LEGACY_CADA_DIAS || 7), forzar: process.env.LEGACY_FORZAR === "1" });
+  // LEGACY_REPROCESAR=<slug>: vuelve a armar un torneo ya liberado (para corregir un archivo o diagnosticar). Se quita de lo liberado y del archivo,
+  // y como es el primero pendiente de la cola se libera de nuevo ya, sin esperar la semana ni correr la fecha de la próxima liberación.
+  const reprocesar = process.env.LEGACY_REPROCESAR;
+  let ultimaPrevia = null;
+  if (reprocesar) {
+    const t0 = (cola.torneos || []).find(t => t.slug === reprocesar);
+    if (t0) {
+      ultimaPrevia = estado.ultimaLiberacion;
+      estado.liberados = estado.liberados.filter(l => l.slug !== reprocesar);
+      for (let i = items.length - 1; i >= 0; i--) if (items[i].source === t0.name) items.splice(i, 1);
+      delete estado.intentos[reprocesar];
+      console.log(`Melee legacy · reprocesando "${t0.name}"`);
+    } else console.error(`✗ Melee legacy · LEGACY_REPROCESAR="${reprocesar}" no está en la cola`);
+  }
+  const sel = elegirSiguiente({ cola, estado, ahora: ahora.getTime(), cadaDias: Number(process.env.LEGACY_CADA_DIAS || 7), forzar: process.env.LEGACY_FORZAR === "1" || !!reprocesar });
   console.log(`Melee legacy · ${sel.motivo} (pendientes: ${sel.pendientes})${sel.proxima ? ` · próxima liberación ${sel.proxima}` : ""}`);
 
   if (sel.torneo) {
@@ -54,7 +68,7 @@ async function main() {
       items.unshift(item);
       for (const [g, v] of r.newClipState || []) clipState.set(g, v);
       estado.liberados.push({ slug: t.slug, name: t.name, liberadoAt: ahora.toISOString() });
-      estado.ultimaLiberacion = ahora.toISOString();
+      estado.ultimaLiberacion = reprocesar ? (ultimaPrevia || ahora.toISOString()) : ahora.toISOString();
     } else {
       estado.intentos[t.slug] = (estado.intentos[t.slug] || 0) + 1;
       console.error(`✗ Melee legacy · "${t.name}" no produjo archivo (intento ${estado.intentos[t.slug]}/${MAX_INTENTOS})`);
@@ -70,6 +84,7 @@ async function main() {
   const total = (cola.torneos || []).length;
   salida.generatedAt = ahora.toISOString();
   salida.categories = [{ cat: "Melee", items }];
+  salida.depuracion = { corrida: ahora.toISOString(), meleeDebug, vodClipDebug, docClipDebug };   // solo la última corrida: para saber por qué un torneo salió sin clips
   salida.cola = { total, liberados: estado.liberados.length, omitidos: estado.omitidos.length, restantes: Math.max(0, total - estado.liberados.length - estado.omitidos.length) };
   await mkdir(D, { recursive: true });
   await writeFile(SALIDA, JSON.stringify(salida, null, 1));
