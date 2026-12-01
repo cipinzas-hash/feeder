@@ -51,7 +51,7 @@ jobs:
             git push && break
             echo "push falló, reintentando ($i/3)..."
             git fetch origin main
-            git reset --soft origin/main
+            bash .github/scripts/reaplicar-sobre-origin.sh origin/main
             git diff --staged --quiet || git commit -m "Sonda Game enhanced $(date -u +%Y-%m-%dT%H:%MZ)"
             sleep 5
           done

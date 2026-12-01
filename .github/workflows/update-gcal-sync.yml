@@ -85,7 +85,7 @@ jobs:
             git push && pushed=1 && break
             echo "push falló, reintentando ($i/3)..."
             git fetch origin main
-            git reset --soft origin/main
+            bash "${GITHUB_WORKSPACE}/feeder/.github/scripts/reaplicar-sobre-origin.sh" origin/main
             for f in google-inbox.json gcal-sync-plan.json; do [ -f "$f" ] && git add "$f"; done
             git commit -m "Sync Google Calendar: bandeja/plan $(date -u +%Y-%m-%dT%H:%MZ)"
             sleep 5

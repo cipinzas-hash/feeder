@@ -83,7 +83,7 @@ jobs:
             # del script (recién escrito a disco, todavía no en ningún
             # commit de origin) NO se toca ni se pisa con la versión vieja.
             git fetch origin main
-            git reset --soft origin/main
+            bash "${GITHUB_WORKSPACE}/feeder/.github/scripts/reaplicar-sobre-origin.sh" origin/main
             # el cliente pudo encolar algo entre intentos: se reconcilia de nuevo contra la punta nueva
             node ${{ github.workspace }}/feeder/modules/feed/scripts/pokecripto-reconcile-pending.mjs
             git add $ARCHIVOS

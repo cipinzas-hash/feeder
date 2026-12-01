@@ -86,7 +86,7 @@ jobs:
           git commit -m "Worker: diagnóstico de la prueba de despliegue"
           for i in 1 2 3; do
             git push && break
-            git fetch origin main && git reset --soft origin/main
+            git fetch origin main && bash .github/scripts/reaplicar-sobre-origin.sh origin/main
             git commit -m "Worker: diagnóstico de la prueba de despliegue" || true
             sleep 5
           done

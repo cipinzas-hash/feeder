@@ -96,6 +96,9 @@ function saveMeleeVodVistos(set) {
 const normNombre = n => stripSponsorTag(n || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const claveSet = c => `${normNombre(c.ganador?.nombre)}|${normNombre(c.perdedor?.nombre)}|${String(c.ronda || "").toLowerCase()}`;
 const ETIQUETA_SECCION = { top8: "TOP 8", upsets: "⚡ UPSET", doc: "DOC" };
+// Un set de Top 8 / Upsets donde alguien juega Dr. Mario también lleva la etiqueta DOC: esos sí tienen video (a diferencia de los sets de rondas
+// tempranas de la sección Dr. Mario, que casi nunca se publican set por set).
+const esDrMario = c => /dr\.?\s*mario/i.test(`${c.ganador?.pj || ""} ${c.perdedor?.pj || ""}`);
 function seccionesDeArchivo(archivo) {
   const defs = [
     { key: "top8", titulo: "TOP 8", clips: archivo.top8Clips || [] },
@@ -111,14 +114,18 @@ function seccionesDeArchivo(archivo) {
       if (previa) {
         previa.guids.push(c.guid);
         previa.etiquetas.push(ETIQUETA_SECCION[def.key]);
+        previa.drMario = previa.drMario || esDrMario(c);
         if (!previa.clip.videoId && c.videoId) previa.clip = { ...previa.clip, videoId: c.videoId, startSeconds: c.startSeconds };
         continue;
       }
-      const entrada = { clip: c, guids: [c.guid], etiquetas: [] };
+      const entrada = { clip: c, guids: [c.guid], etiquetas: [], drMario: esDrMario(c) };
       porClave.set(k, entrada);
       entradas.push(entrada);
     }
     return { key: def.key, titulo: def.titulo, entradas };
+  }).map(sec => {
+    if (sec.key !== "doc") for (const e of sec.entradas) if (e.drMario && !e.etiquetas.includes("DOC")) e.etiquetas.push("DOC");
+    return sec;
   });
 }
 
