@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T23:48:42.396Z",
+ "generatedAt": "2026-12-01T23:50:25.575Z",
  "categories": [
   {
    "cat": "Melee",
@@ -8,7 +8,7 @@
      "guid": "melee-archivo-tournament/saving-mr-lombardi-2/event/melee-singles",
      "title": "Resultado final: Saving Mr. Lombardi 2",
      "link": "https://www.start.gg/tournament/saving-mr-lombardi-2/event/melee-singles",
-     "summary": "La caída de HugS a manos de Bizzarro Flame en Winners Round 4 dinamitó cualquier pronóstico inicial y abrió un camino de caos donde los seeds más bajos se adueñaron del protagonismo. Mientras nombres como Mr. Penis Man y Ringler desafiaban la lógica del torneo eliminando a favoritos como Zeo o EastCoastJeff, Fiction se mantuvo implacable para neutralizar la amenaza de iBDW en la gran final. Fue la jornada donde la estructura de los seeds se desmoronó, dejando que la consistencia de Fiction prevaleciera sobre el desorden absoluto del bracket. Un dominio clínico.",
+     "summary": "Saving Mr. Lombardi 2 fue el escenario donde el primer cabeza de serie, Fiction, dictó una cátedra de invulnerabilidad al atravesar todo el bracket de ganadores sin ceder ni un solo set. Si bien iBDW llegó a la cita con la chapa del segundo seed y despachó a S2J en la final de perdedores, su intento por detener al campeón resultó insuficiente tras caer tanto en la final de ganadores como en el desenlace absoluto del torneo. La narrativa fue escrita por la resistencia de los seeds bajos, como Professor Pro que escaló hasta el cuarto puesto desde el decimotercer lugar, pero nadie pudo romper el blindaje de un Fiction que se mantuvo intocable ante la élite del Top 8. Fue, en definitiva, un dominio absoluto del número uno.",
      "image": null,
      "pubDate": "2020-02-01T12:00:00.000Z",
      "source": "Saving Mr. Lombardi 2",
@@ -18,7 +18,56 @@
      "videoId": "xvcQpyG2EL8",
      "startSeconds": 0,
      "esArchivo": true,
-     "top8Clips": [],
+     "top8Clips": [
+      {
+       "guid": "melee-top8clip-tournament/saving-mr-lombardi-2/event/melee-singles-26316462",
+       "ronda": "Winners Quarter-Final",
+       "orden": 1,
+       "stages": [],
+       "ganador": {
+        "nombre": "Fiction",
+        "seed": 1,
+        "ssbmrank": null,
+        "pj": null,
+        "juegosGanados": 0,
+        "foto": null
+       },
+       "perdedor": {
+        "nombre": "ARMY",
+        "seed": 10,
+        "ssbmrank": null,
+        "pj": null,
+        "juegosGanados": 0,
+        "foto": null
+       },
+       "videoId": "CclnC2xavSo",
+       "startSeconds": 0
+      },
+      {
+       "guid": "melee-top8clip-tournament/saving-mr-lombardi-2/event/melee-singles-26316463",
+       "ronda": "Winners Quarter-Final",
+       "orden": 1,
+       "stages": [],
+       "ganador": {
+        "nombre": "Ginger",
+        "seed": 6,
+        "ssbmrank": 18,
+        "pj": null,
+        "juegosGanados": 0,
+        "foto": null
+       },
+       "perdedor": {
+        "nombre": "CLG. | SFAT",
+        "seed": 4,
+        "ssbmrank": null,
+        "pj": null,
+        "juegosGanados": 0,
+        "foto": null
+       },
+       "videoId": "qbeW2wxyDdY",
+       "startSeconds": 0
+      }
+     ],
      "upsetClips": [
       {
        "guid": "melee-upsetclip-tournament/saving-mr-lombardi-2/event/melee-singles-melee-tournament/saving-mr-lombardi-2/event/melee-singles-professor-pro-vs-s2j-winners-quarter-final",
@@ -264,7 +313,7 @@
      "docClips": [],
      "startAt": 1580590800,
      "legacy": true,
-     "liberadoAt": "2026-12-01T23:48:42.396Z"
+     "liberadoAt": "2026-12-01T23:50:25.575Z"
     }
    ]
   }
@@ -276,7 +325,7 @@
   "restantes": 97
  },
  "depuracion": {
-  "corrida": "2026-12-01T23:48:42.396Z",
+  "corrida": "2026-12-01T23:50:25.575Z",
   "meleeDebug": [
    {
     "meleemajorsCount": 1,
@@ -307,24 +356,11 @@
    {
     "slug": "tournament/saving-mr-lombardi-2/event/melee-singles",
     "tournamentName": "Saving Mr. Lombardi 2",
-    "top8SinCandidatos": true,
-    "fasesDisponibles": [
-     "Pools",
-     "Floated Round Robin",
-     "Final Bracket",
-     "Silver Amateur Bracket",
-     "Gold Amateur Bracket"
-    ],
-    "faseUsada": "Gold Amateur Bracket"
-   },
-   {
-    "slug": "tournament/saving-mr-lombardi-2/event/melee-singles",
-    "tournamentName": "Saving Mr. Lombardi 2",
     "presupuestoAgotado": false,
     "top8Completo": false,
     "reintentaraProximaCorrida": true,
-    "top8ClipsEncontrados": 0,
-    "top8Candidatos": 0,
+    "top8ClipsEncontrados": 2,
+    "top8Candidatos": 14,
     "upsetClipsEncontrados": 12,
     "upsetCandidatos": 35,
     "docClipsEncontrados": 0,
@@ -358,7 +394,7 @@
     "itemsFound": 5,
     "bestScore": 6,
     "ambos": true,
-    "primerTitulo": "Saving Mr. Lombardi 2 - Professor Pro (Fox) VS Captain Faceroll (Sheik) SSBM Floated Round Robin C4"
+    "primerTitulo": "(Money Match) Spark vs ARMY - Saving Mr. Lombardi 2"
    },
    {
     "q": "Saving Mr. Lombardi 2 TOP 8 Professor Pro vs S2J",
@@ -372,7 +408,7 @@
     "itemsFound": 5,
     "bestScore": 0,
     "ambos": false,
-    "primerTitulo": "(Tournament) Spark vs Fiction - Saving Mr. Lombardi 2"
+    "primerTitulo": "Saving Mr. Lombardi 2 - Fiction (Fox) VS ARMY (Ice Climbers) - SSBM - Winners Quarters"
    },
    {
     "q": "Trif vs Kalamazhu Saving Mr. Lombardi 2",
@@ -456,7 +492,7 @@
     "itemsFound": 5,
     "bestScore": 3,
     "ambos": false,
-    "primerTitulo": "Saving Mr. Lombardi 2 - CLG | SFAT (Fox) VS Ginger (Falco) - SSBM - Winners Quarters"
+    "primerTitulo": "Saving Mr. Lombardi 2 - Fiction (Fox) VS Ginger (Falco) - SSBM - Winners Semis"
    },
    {
     "q": "Mr. Penis Man vs Azzu Saving Mr. Lombardi 2",
