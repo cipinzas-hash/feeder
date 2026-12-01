@@ -1,6 +1,6 @@
 {
  "generadoEn": "2026-12-01T01:38:58Z",
- "criterio": "Melee singles desde feb-2020 hasta mayo-2026 con >=150 entrants y presencia de la élite de la época en el top 8 (jugadores con >=10 top 8 en el período; >=4 de 8), sin series recurrentes online. Del 29-may-2026 en adelante lo sigue el módulo en vivo (Reciente).",
+ "criterio": "Melee singles desde feb-2020 hasta mayo-2026 con >=150 entrants y presencia de la élite de la época en el top 8 (jugadores con >=10 top 8 en el período; >=4 de 8), sin series recurrentes online. Del 29-may-2026 en adelante lo sigue el módulo en vivo (Reciente). Más los invitationals de pocos entrants con toda la élite (Smash Summit, Ludwig Championship Series / Smash Invitational), buscados por nombre exacto (docs/sonda-melee-invitationals.json).",
  "torneos": [
   {
    "slug": "saving-mr-lombardi-2",
@@ -10,6 +10,16 @@
    "entrants": 171,
    "topSeedsDeLaEpoca": 6,
    "online": false
+  },
+  {
+   "slug": "smash-summit-9",
+   "name": "Smash Summit 9",
+   "bracketUrl": "https://www.start.gg/tournament/smash-summit-9/event/melee-singles",
+   "startAt": 1581595200,
+   "entrants": 18,
+   "topSeedsDeLaEpoca": 8,
+   "online": false,
+   "origen": "invitational"
   },
   {
    "slug": "ceo-dreamland-2020",
@@ -28,6 +38,36 @@
    "entrants": 1367,
    "topSeedsDeLaEpoca": 8,
    "online": true
+  },
+  {
+   "slug": "ludwig-ahgren-championship-series-2",
+   "name": "Ludwig Ahgren Championship Series 2",
+   "bracketUrl": "https://www.start.gg/tournament/ludwig-ahgren-championship-series-2/event/melee-singles",
+   "startAt": 1595678400,
+   "entrants": 64,
+   "topSeedsDeLaEpoca": 8,
+   "online": true,
+   "origen": "invitational"
+  },
+  {
+   "slug": "smash-summit-10-online",
+   "name": "Smash Summit 10 Online",
+   "bracketUrl": "https://www.start.gg/tournament/smash-summit-10-online/event/melee-singles",
+   "startAt": 1605787200,
+   "entrants": 20,
+   "topSeedsDeLaEpoca": 8,
+   "online": true,
+   "origen": "invitational"
+  },
+  {
+   "slug": "ludwig-ahgren-championship-series-3",
+   "name": "Ludwig Ahgren Championship Series 3",
+   "bracketUrl": "https://www.start.gg/tournament/ludwig-ahgren-championship-series-3/event/melee-singles",
+   "startAt": 1608379200,
+   "entrants": 64,
+   "topSeedsDeLaEpoca": 8,
+   "online": true,
+   "origen": "invitational"
   },
   {
    "slug": "get-on-my-line-2021-na-eu-online-ssbm-ultimate-2",
@@ -55,6 +95,16 @@
    "entrants": 324,
    "topSeedsDeLaEpoca": 5,
    "online": true
+  },
+  {
+   "slug": "smash-summit-11",
+   "name": "Smash Summit 11",
+   "bracketUrl": "https://www.start.gg/tournament/smash-summit-11/event/melee-singles",
+   "startAt": 1626350400,
+   "entrants": 16,
+   "topSeedsDeLaEpoca": 8,
+   "online": false,
+   "origen": "invitational"
   },
   {
    "slug": "riptide-3",
@@ -136,6 +186,16 @@
    "entrants": 201,
    "topSeedsDeLaEpoca": 6,
    "online": false
+  },
+  {
+   "slug": "smash-summit-13-1",
+   "name": "Smash Summit 13",
+   "bracketUrl": "https://www.start.gg/tournament/smash-summit-13-1/event/melee-singles",
+   "startAt": 1652356800,
+   "entrants": 16,
+   "topSeedsDeLaEpoca": 8,
+   "online": false,
+   "origen": "invitational"
   },
   {
    "slug": "battle-of-bc-4-2",
@@ -235,6 +295,26 @@
    "entrants": 982,
    "topSeedsDeLaEpoca": 8,
    "online": false
+  },
+  {
+   "slug": "ludwig-smash-invitational",
+   "name": "Ludwig Smash Invitational",
+   "bracketUrl": "https://www.start.gg/tournament/ludwig-smash-invitational/event/melee-singles",
+   "startAt": 1666353600,
+   "entrants": 60,
+   "topSeedsDeLaEpoca": 8,
+   "online": false,
+   "origen": "invitational"
+  },
+  {
+   "slug": "smash-summit-14-presented-by-coinbase",
+   "name": "Smash Summit 14 Presented by Coinbase",
+   "bracketUrl": "https://www.start.gg/tournament/smash-summit-14-presented-by-coinbase/event/melee-singles",
+   "startAt": 1667476800,
+   "entrants": 16,
+   "topSeedsDeLaEpoca": 8,
+   "online": false,
+   "origen": "invitational"
   },
   {
    "slug": "apex-2022",
@@ -352,6 +432,16 @@
    "entrants": 212,
    "topSeedsDeLaEpoca": 4,
    "online": false
+  },
+  {
+   "slug": "ludwig-ahgren-championship-series-5-by-toyota-prius",
+   "name": "Ludwig Ahgren Championship Series 5 by Toyota Prius",
+   "bracketUrl": "https://www.start.gg/tournament/ludwig-ahgren-championship-series-5-by-toyota-prius/event/melee-singles-main-event",
+   "startAt": 1688731200,
+   "entrants": 16,
+   "topSeedsDeLaEpoca": 8,
+   "online": false,
+   "origen": "invitational"
   },
   {
    "slug": "f-te-3-by-the-sea",

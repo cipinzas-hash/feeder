@@ -20,10 +20,10 @@ No hay claves nuevas en `localStorage`: el interruptor Reciente/Legacy arranca s
 - Cliente: `shared/catalog.js` trae `melee-legacy.json` como complemento (si falta no hay aviso de error) y marca `legacy: true`; `vitrina/melee.jsx` separa con el interruptor
   (`Interruptor` en `shared/ui.jsx`, el mismo de Presupuesto).
 
-## Criterio de la cola (v1, 89 torneos, feb-2020 a may-2026)
+## Criterio de la cola (v2, 98 torneos, feb-2020 a may-2026)
 Melee singles con >=150 entrants y >=4 de los 8 finalistas entre los jugadores recurrentes del top 8 del período (>=10 top 8; la "élite de la época" sale de los propios datos de
 start.gg porque el repo solo tiene SSBMRank 2025). Sin series semanales online (East Coast Fridays, Coinbox/Cashbox, Xanadu...). Del 29-may-2026 en adelante: Reciente.
-Fuente: `docs/sonda-melee-historico.json`. Falta: invitationals de pocos entrants (Smash Summit, etc.), que el corte por entrants deja afuera.
+Fuente: `docs/sonda-melee-historico.json`. Se sumaron a mano los invitationals de pocos entrants que el corte por entrants deja afuera (Smash Summit 9, 10, 11, 13 y 14; Ludwig Championship Series 2, 3 y 5; Ludwig Smash Invitational), buscados por nombre exacto en start.gg. No aparecieron Smash Summit 12, 15 ni 16 (revisar nombres en start.gg).
 
 ## Videos
 Canales de producción mapeados (CEO, Supernova, Riptide, GOML, Genesis, Port Priority, Battle of BC): búsqueda dentro del canal. Resto: búsqueda abierta en YouTube con guardas
