@@ -5,7 +5,7 @@
 // Reusa fetchMeleeItems de build-melee.mjs (mismo constructor de archivo: Top 8, upsets, Dr. Mario, narración), con la lista inyectada.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta, meleeDebug, vodClipDebug, docClipDebug } from "./build-melee.mjs";
+import { fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta, vodClipDebug, docClipDebug } from "./build-melee.mjs";
 
 const D = new URL("../data/", import.meta.url);
 const COLA = new URL("melee-legacy-queue.json", D);
@@ -38,6 +38,7 @@ async function main() {
   const items = salida.categories?.[0]?.items || [];
   const clipState = new Map(Object.entries(estado.clips));
   const ahora = new Date();
+  let depuracionTorneo = null;   // meleeDebug de fetchMeleeItems (por qué un torneo salió sin Top 8, sin canal, etc.)
 
   // LEGACY_REPROCESAR=<slug>: vuelve a armar un torneo ya liberado (para corregir un archivo o diagnosticar). Se quita de lo liberado y del archivo,
   // y como es el primero pendiente de la cola se libera de nuevo ya, sin esperar la semana ni correr la fecha de la próxima liberación.
@@ -60,6 +61,7 @@ async function main() {
     const t = sel.torneo;
     console.log(`Melee legacy · liberando "${t.name}" (${new Date(t.startAt * 1000).toISOString().slice(0, 10)})`);
     const r = await fetchMeleeItems(new Map(), [], [], clipState, { torneos: [{ bracketUrl: t.bracketUrl, name: t.name }], permitirSinCanal: true, busquedaAbierta: true });
+    depuracionTorneo = r.meleeDebug || null;
     const item = (r.archiveItems || [])[0];
     if (item) {
       item.legacy = true;
@@ -84,7 +86,7 @@ async function main() {
   const total = (cola.torneos || []).length;
   salida.generatedAt = ahora.toISOString();
   salida.categories = [{ cat: "Melee", items }];
-  salida.depuracion = { corrida: ahora.toISOString(), meleeDebug, vodClipDebug, docClipDebug };   // solo la última corrida: para saber por qué un torneo salió sin clips
+  salida.depuracion = { corrida: ahora.toISOString(), meleeDebug: depuracionTorneo, vodClipDebug, docClipDebug };   // solo la última corrida: para saber por qué un torneo salió sin clips
   salida.cola = { total, liberados: estado.liberados.length, omitidos: estado.omitidos.length, restantes: Math.max(0, total - estado.liberados.length - estado.omitidos.length) };
   await mkdir(D, { recursive: true });
   await writeFile(SALIDA, JSON.stringify(salida, null, 1));
