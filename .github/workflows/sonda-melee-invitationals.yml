@@ -1,0 +1,41 @@
+name: Sonda de Melee invitationals
+
+# Solo lectura (#46): lista torneos de Melee desde feb-2020 con entrants y top 8 para calibrar el criterio de la puesta al día.
+# Escribe docs/sonda-melee-invitationals.json y .md.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: sonda-melee-invitationals
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Consultar start.gg
+        env:
+          STARTGG_API_KEY: ${{ secrets.STARTGG_API_KEY }}
+        run: node modules/feed/scripts/sonda-melee-invitationals.mjs
+      - name: Commitear el informe
+        if: always()
+        run: |
+          git config user.name "angst-feed-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/sonda-melee-invitationals.json
+          git diff --staged --quiet && exit 0
+          git commit -m "Sonda de Melee invitationals $(date -u +%Y-%m-%dT%H:%MZ)"
+          # Nunca reset --soft sobre un árbol viejo: revertiría commits ajenos llegados mientras corría el job.
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push && exit 0
+            echo "push falló, reintentando ($i/3)..."; sleep 5
+          done
+          echo "::error::no se pudo publicar el informe"; exit 1
