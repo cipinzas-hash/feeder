@@ -5,7 +5,7 @@
 // Reusa fetchMeleeItems de build-melee.mjs (mismo constructor de archivo: Top 8, upsets, Dr. Mario, narración), con la lista inyectada.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { fetchMeleeItems, reintentarClipsSinVideo } from "./build-melee.mjs";
+import { fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta } from "./build-melee.mjs";
 
 const D = new URL("../data/", import.meta.url);
 const COLA = new URL("melee-legacy-queue.json", D);
@@ -43,7 +43,7 @@ async function main() {
   if (sel.torneo) {
     const t = sel.torneo;
     console.log(`Melee legacy · liberando "${t.name}" (${new Date(t.startAt * 1000).toISOString().slice(0, 10)})`);
-    const r = await fetchMeleeItems(new Map(), [], [], clipState, { torneos: [{ bracketUrl: t.bracketUrl, name: t.name }], permitirSinCanal: true });
+    const r = await fetchMeleeItems(new Map(), [], [], clipState, { torneos: [{ bracketUrl: t.bracketUrl, name: t.name }], permitirSinCanal: true, busquedaAbierta: true });
     const item = (r.archiveItems || [])[0];
     if (item) {
       item.legacy = true;
@@ -60,6 +60,7 @@ async function main() {
     }
   }
 
+  setBusquedaAbierta(true);   // los reintentos también buscan en todo YouTube (con la guarda del título)
   // Los VODs de rondas tempranas pueden aparecer después: mismo reintento acotado que usa melee.json.
   await reintentarClipsSinVideo(items.filter(i => i.esArchivo), clipState);
 

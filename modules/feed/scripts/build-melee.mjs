@@ -646,7 +646,7 @@ async function pickBestMatchClip(items, nombreA, nombreB, roundLabel, excluir = 
     else if (seconds > 2400) score -= 3; // probablemente el stream completo, no un clip
     if (CLIP_TITLE_PENALTY.test(title)) score -= 3;
     score += scoreRoundLabelMatch(title, roundLabel);
-    return { videoId: v.id, seconds, score, ambos };
+    return { videoId: v.id, seconds, score, ambos, title };
   }).filter(c => !excluir.has(c.videoId)); // un video ya asignado a OTRO set de este torneo no se reutiliza
   candidatos.sort((x, y) => y.score - x.score);
   return candidatos[0] || null;
@@ -677,6 +677,20 @@ const PRODUCTION_CHANNELS = [
 ];
 function productionChannelFor(tournamentName) {
   return PRODUCTION_CHANNELS.find(c => c.re.test(tournamentName || "")) || null;
+}
+
+// Búsqueda abierta (puesta al día de Melee, #46): para torneos viejos sin canal de producción mapeado. Busca en todo YouTube, pero con las mismas
+// guardas más una más: el TÍTULO del video debe nombrar el torneo (todas sus palabras significativas), además de ambos jugadores y de caer dentro de la
+// ventana de publicación. Se pierde recall (títulos con siglas tipo "BH10" no entran) a cambio de no colar videos de otro torneo.
+let busquedaAbierta = false;
+function setBusquedaAbierta(v) { busquedaAbierta = !!v; }
+const CANAL_ABIERTO = { re: null, channelId: null, producer: "(búsqueda abierta)", style: "vgbc" };
+const PALABRAS_VACIAS = new Set(["the", "of", "melee", "singles", "super", "smash", "bros", "tournament", "a", "de", "la"]);
+function tituloNombraElTorneo(titulo, tournamentName) {
+  const norm = x => (x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const t = ` ${norm(titulo)} `;
+  const palabras = norm(tournamentName).split(" ").filter(w => w && !PALABRAS_VACIAS.has(w));
+  return palabras.length > 0 && palabras.every(w => t.includes(` ${w} `));
 }
 
 // Ventana de publicación de los VODs de un evento: desde el día antes de que empiece hasta 75 días
@@ -751,7 +765,7 @@ async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roun
   if (!YOUTUBE_API_KEY) return null;
   if (youtubeQuotaExhausted) return null;
   // Solo majors con canal conocido: sin canal mapeado NO se busca (ni en todo YouTube).
-  const canal = productionChannelFor(tournamentName);
+  const canal = productionChannelFor(tournamentName) || (busquedaAbierta ? CANAL_ABIERTO : null);
   if (!canal) return null;
   // Estilo "vgbc": imita el título real (TORNEO ETIQUETA - Ganador vs Perdedor). Estilo "generic": los
   // títulos empiezan por los jugadores y no llevan "TOP 8"; solo se conserva la etiqueta de las
@@ -781,6 +795,7 @@ async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roun
     // Exige AMBOS nombres en el título (nov-2026, caso Platfight): con solo un nombre bastaba
     // para aceptar otro set del mismo jugador (un mismo video quedó en dos sets de Magi).
     if (!best || !best.ambos || best.score < 1) return null;
+    if (canal === CANAL_ABIERTO && !tituloNombraElTorneo(best.title, tournamentName)) return null;   // búsqueda abierta: el título debe nombrar el torneo
     return { videoId: best.videoId, startSeconds: 0 }; // el clip ES el partido -- no hace falta timestamp
   } catch (e) {
     console.error(`✗ Melee · clip de ${ganadorNombre} vs ${perdedorNombre} (${tournamentName}): ${e.message}`);
@@ -1510,6 +1525,7 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
     // Solo majors y súper majors (criterio de Cristopher, nov-2026): un torneo sin canal de producción
     // mapeado no se archiva ni recibe búsqueda de videos. Si es un major nuevo, hay que sumarlo a
     // PRODUCTION_CHANNELS (queda anotado en meleeDebug). Lo ya archivado de torneos pasados no se toca.
+    if (opciones.busquedaAbierta) setBusquedaAbierta(true);
     if (!opciones.permitirSinCanal && !productionChannelFor(tournamentName)) {
       console.log(`⚠ Melee · "${tournamentName}" (${state}) no tiene canal de producción mapeado: se omite (¿major nuevo? agregar a PRODUCTION_CHANNELS)`);
       meleeDebug.push({ slug, tournamentName, state, sinCanalMapeado: true });
@@ -1912,7 +1928,7 @@ async function main() {
   console.log(`✓ ${items.length} ítems de Melee (${allArchiveItems.length} archivo(s) permanente(s)) · ${Object.keys(mergedClipState).length} clip(s) en estado persistido`);
 }
 
-export { fetchMeleeItems, reintentarClipsSinVideo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
+export { fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta, tituloNombraElTorneo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
 
 // Solo corre el pipeline cuando se ejecuta como script (no al importarlo desde tests/).
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
