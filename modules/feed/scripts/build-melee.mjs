@@ -682,6 +682,8 @@ function productionChannelFor(tournamentName) {
 // Búsqueda abierta (puesta al día de Melee, #46): para torneos viejos sin canal de producción mapeado. Busca en todo YouTube, pero con las mismas
 // guardas más una más: el TÍTULO del video debe nombrar el torneo (todas sus palabras significativas), además de ambos jugadores y de caer dentro de la
 // ventana de publicación. Se pierde recall (títulos con siglas tipo "BH10" no entran) a cambio de no colar videos de otro torneo.
+// Motivo por el que la última búsqueda de clip no devolvió video (diagnóstico: el log de Actions no se puede leer desde acá).
+let motivoBusqueda = "";
 let busquedaAbierta = false;
 function setBusquedaAbierta(v) { busquedaAbierta = !!v; }
 const CANAL_ABIERTO = { re: null, channelId: null, producer: "(búsqueda abierta)", style: "vgbc" };
@@ -765,8 +767,9 @@ async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roun
   if (!YOUTUBE_API_KEY) return null;
   if (youtubeQuotaExhausted) return null;
   // Solo majors con canal conocido: sin canal mapeado NO se busca (ni en todo YouTube).
+  motivoBusqueda = "";
   const canal = productionChannelFor(tournamentName) || (busquedaAbierta ? CANAL_ABIERTO : null);
-  if (!canal) return null;
+  if (!canal) { motivoBusqueda = "sin canal"; return null; }
   // Estilo "vgbc": imita el título real (TORNEO ETIQUETA - Ganador vs Perdedor). Estilo "generic": los
   // títulos empiezan por los jugadores y no llevan "TOP 8"; solo se conserva la etiqueta de las
   // finales (GRAND/WINNERS/LOSERS FINALS), que sí aparece y desempata WF/GF/LF entre los mismos rivales.
@@ -788,18 +791,20 @@ async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roun
     const items = searchData?.items || [];
     if (!items.length) {
       if (sink.length < tope) sink.push({ q: decodeURIComponent(q), itemsFound: 0 });
+      motivoBusqueda = "sin resultados";
       return null;
     }
     const best = await pickBestMatchClip(items, ganadorLimpio, perdedorLimpio, roundLabel, excluir);
     if (sink.length < tope) sink.push({ q: decodeURIComponent(q), itemsFound: items.length, bestScore: best?.score ?? null, ambos: best?.ambos ?? null, primerTitulo: items[0]?.snippet?.title ?? null });
     // Exige AMBOS nombres en el título (nov-2026, caso Platfight): con solo un nombre bastaba
     // para aceptar otro set del mismo jugador (un mismo video quedó en dos sets de Magi).
-    if (!best || !best.ambos || best.score < 1) return null;
-    if (canal === CANAL_ABIERTO && !tituloNombraElTorneo(best.title, tournamentName)) return null;   // búsqueda abierta: el título debe nombrar el torneo
+    if (!best || !best.ambos || best.score < 1) { motivoBusqueda = `sin match con ambos (mejor: ${best ? `${best.score} ambos=${best.ambos} "${(best.title || "").slice(0, 70)}"` : "ninguno"})`; return null; }
+    if (canal === CANAL_ABIERTO && !tituloNombraElTorneo(best.title, tournamentName)) { motivoBusqueda = `guarda del título: "${(best.title || "").slice(0, 70)}"`; return null; }   // búsqueda abierta: el título debe nombrar el torneo
     return { videoId: best.videoId, startSeconds: 0 }; // el clip ES el partido -- no hace falta timestamp
   } catch (e) {
     console.error(`✗ Melee · clip de ${ganadorNombre} vs ${perdedorNombre} (${tournamentName}): ${e.message}`);
     if (sink.length < tope) sink.push({ q: decodeURIComponent(q), error: e.message });
+    motivoBusqueda = `error: ${e.message.slice(0, 80)}`;
     // Nunca relanzar -- esta función se llama desde varios puntos del loop
     // de upsets que NO tienen su propio try/catch (a diferencia de la
     // sección de VOD del archivo, que sí). Un throw acá (como había antes
@@ -1685,11 +1690,13 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
         const clipCache = new Map(); // "ganador|perdedor|ronda" -> clip | null
         const videoOwner = new Map(); // videoId -> clave del set al que ya pertenece
         const keyOf = (ganadorNombre, perdedorNombre, ronda) => clipCacheKey(ganadorNombre, perdedorNombre, ronda);
+        const clipMotivos = new Map();   // clave del clip -> por qué no se encontró video
         async function clipCached(ganadorNombre, perdedorNombre, roundLabel, ronda, dbg = null) {
           const key = keyOf(ganadorNombre, perdedorNombre, ronda);
           if (clipCache.has(key)) return clipCache.get(key);
           const excluir = new Set([...videoOwner].filter(([, k]) => k !== key).map(([v]) => v));
           const clip = await findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roundLabel, excluir, eventInfo.startAt, dbg);
+          if (!clip) clipMotivos.set(key, motivoBusqueda);
           clipCache.set(key, clip);
           if (clip?.videoId) videoOwner.set(clip.videoId, key);
           return clip;
@@ -1739,6 +1746,7 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
             top8Clips.push({ guid, ronda: m.ronda, orden: m.orden, stages: m.stages, ganador: m.ganador, perdedor: m.perdedor, videoId: clip.videoId, startSeconds: 0 });
             newClipState.set(guid, { videoId: clip.videoId, startSeconds: 0 });
           }
+          meleeDebug.push({ slug, tournamentName, top8SinVideo: top8Matches.filter(m => !top8Clips.some(c => c.guid === `melee-top8clip-${slug}-${m.setId}`)).map(m => ({ ronda: m.ronda, g: m.ganador.nombre, p: m.perdedor.nombre, motivo: clipMotivos.get(keyOf(m.ganador.nombre, m.perdedor.nombre, m.ronda)) || "(sin intento)" })) });
           if (!presupuestoAgotado) for (const m of upsetMatches) {
             const guid = `melee-upsetclip-${slug}-${m.guid}`;
             const known = clipStateByGuid.get(guid);
