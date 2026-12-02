@@ -18073,7 +18073,7 @@ Toco reintentar ahora.`);
   var ACENTO2 = "#e0a030";
   var MESES3 = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   var DIAS3 = ["dom", "lun", "mar", "mi\xE9", "jue", "vie", "s\xE1b"];
-  var ICONO = { hoy: "\u{1F4C5}", manana: "\u{1F305}", semana: "\u{1F5D3}\uFE0F", quincena: "\u23F3", luego: "\u{1F52D}", cierre: "\u23F3", curso: "\u{1F5BC}\uFE0F" };
+  var ICONO = { hoy: "\u{1F4C5}", manana: "\u{1F305}", semana: "\u{1F5D3}\uFE0F", quincena: "\u23F3", luego: "\u{1F52D}", cierre: "\u23F3", mes: "\u{1F5D3}\uFE0F", curso: "\u{1F5BC}\uFE0F" };
   var pad4 = (n) => String(n).padStart(2, "0");
   var claveDe2 = (d) => `${d.getFullYear()}-${pad4(d.getMonth() + 1)}-${pad4(d.getDate())}`;
   var aFecha2 = (k) => /* @__PURE__ */ new Date(k + "T12:00:00");
@@ -18105,13 +18105,47 @@ Toco reintentar ahora.`);
     const todos = grupos.flatMap((g) => g.items);
     return todos.find((e) => e._dias > 0 || !e.hora || e.hora.slice(0, 5) >= hhmm2) || null;
   }
+  function ventanasPanoramas(eventos, hoy) {
+    const hastaDomingo = (7 - aFecha2(hoy).getDay()) % 7;
+    const ventanas = [
+      ["hoy", "Hoy", 0],
+      ["semana", "Esta semana", hastaDomingo],
+      ["quincena", "Pr\xF3ximos 15 d\xEDas", 14],
+      ["mes", "Pr\xF3ximo mes", 29]
+    ];
+    const visita = (e, n) => {
+      const desde = Math.max(0, diasEntre2(hoy, e.inicio));
+      const hasta = Math.min(n, diasEntre2(hoy, e.fin));
+      if (desde > hasta || !Number.isFinite(desde + hasta)) return false;
+      if (!Array.isArray(e.diasApertura) || !e.diasApertura.length) return true;
+      for (let i = desde; i <= hasta; i++) {
+        if (e.diasApertura.includes((aFecha2(hoy).getDay() + i) % 7)) return true;
+      }
+      return false;
+    };
+    const largos = eventos.filter((e) => e.enCurso || diasEntre2(e.inicio, e.fin) >= 6);
+    const cortos = eventos.filter((e) => !largos.includes(e) && e.fin >= hoy);
+    const porFin = (a, b) => a.fin.localeCompare(b.fin) || a.titulo.localeCompare(b.titulo, "es");
+    const filas = ventanas.map(([id, titulo, n]) => ({
+      id,
+      titulo,
+      items: [...cortos.filter((e) => visita(e, n)), ...largos.filter((e) => visita(e, n)).sort(porFin)]
+    }));
+    const cierres = largos.filter((e) => {
+      const falta = diasEntre2(hoy, e.fin);
+      return e.finPrecision !== "mes" && falta >= 0 && falta <= 7 && visita(e, 7);
+    }).sort(porFin);
+    filas.push({ id: "cierre", titulo: "Termina pronto", items: cierres });
+    filas.push({ id: "luego", titulo: "M\xE1s adelante", items: eventos.filter((e) => diasEntre2(hoy, e.inicio) > 29) });
+    return { filas: filas.filter((f7) => f7.items.length), cierres };
+  }
   function Etiqueta({ children, color: color2, fuerte }) {
     return /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F_SANS2, fontSize: 11, lineHeight: 1, padding: "4px 8px", borderRadius: 10, whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", border: `1px solid ${color2 || "#ccc"}`, color: fuerte ? "#111" : color2 || T_CLARO.dim, background: fuerte ? color2 : "transparent" } }, children);
   }
   function Etiquetas({ e, nuevo }) {
     const pide = e.inscripcion === true;
     const n = e.cupos && e.cupos > 0 ? ` \xB7 ${e.cupos} cupos` : "";
-    return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 } }, pide && /* @__PURE__ */ React.createElement(Etiqueta, { color: ACENTO2, fuerte: true }, "\u{1F39F} Requiere inscripci\xF3n", n), !pide && e.ventaOnline && /* @__PURE__ */ React.createElement(Etiqueta, { color: ACENTO2 }, "\u{1F39F} Entrada online", n), e.gratis === true && /* @__PURE__ */ React.createElement(Etiqueta, { color: "#2e7d32" }, "Gratis"), e.gratis === false && /* @__PURE__ */ React.createElement(Etiqueta, null, e.precio ? `$${e.precio.toLocaleString("es-CL")}` : "Con costo"), nuevo && /* @__PURE__ */ React.createElement(Etiqueta, { color: "#1565c0" }, "\u2728 Nuevo"), e.categoria && /* @__PURE__ */ React.createElement(Etiqueta, null, e.categoria.length > 26 ? e.categoria.slice(0, 25) + "\u2026" : e.categoria), e.fin !== e.inicio && !e.enCurso && /* @__PURE__ */ React.createElement(Etiqueta, null, "hasta ", corta(e.fin)), e.rancio && /* @__PURE__ */ React.createElement(Etiqueta, { color: "#c77700" }, "dato sin actualizar"));
+    return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 5, marginTop: 6 } }, pide && /* @__PURE__ */ React.createElement(Etiqueta, { color: ACENTO2, fuerte: true }, "\u{1F39F} Requiere inscripci\xF3n", n), !pide && e.ventaOnline && /* @__PURE__ */ React.createElement(Etiqueta, { color: ACENTO2 }, "\u{1F39F} Entrada online", n), e.gratis === true && /* @__PURE__ */ React.createElement(Etiqueta, { color: "#2e7d32" }, "Gratis"), e.gratis === false && /* @__PURE__ */ React.createElement(Etiqueta, null, e.precio ? `$${e.precio.toLocaleString("es-CL")}` : "Con costo"), nuevo && /* @__PURE__ */ React.createElement(Etiqueta, { color: "#1565c0" }, "\u2728 Nuevo"), e.categoria && /* @__PURE__ */ React.createElement(Etiqueta, null, e.categoria.length > 26 ? e.categoria.slice(0, 25) + "\u2026" : e.categoria), e.fin !== e.inicio && /* @__PURE__ */ React.createElement(Etiqueta, null, "hasta ", e.finPrecision === "mes" ? `${MESES3[aFecha2(e.fin).getMonth()]} ${aFecha2(e.fin).getFullYear()}` : corta(e.fin)), e.rancio && /* @__PURE__ */ React.createElement(Etiqueta, { color: "#c77700" }, "dato sin actualizar"));
   }
   function Estrella({ activa, onClick }) {
     return /* @__PURE__ */ React.createElement(
@@ -18225,15 +18259,9 @@ ${url}`);
       const comunas = [...new Set(todos.map((e) => e.comuna).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
       const pasa = (e) => (!soloGratis || e.gratis === true) && (!soloCupos || e.inscripcion === true || e.ventaOnline) && (!soloNuevos || esNuevo2(e)) && (!comuna || e.comuna === comuna);
       const filtrados = todos.filter(pasa);
-      const grupos = agrupar2(filtrados.filter((e) => !e.enCurso || e.inicio >= hoy), hoy);
-      const largasAbiertas = filtrados.filter((e) => e.enCurso && e.inicio < hoy).sort((a, b) => a.fin.localeCompare(b.fin));
-      const cierraPronto = (e) => e.finPrecision !== "mes" && diasEntre2(hoy, e.fin) <= 7;
-      const cierresProximos = largasAbiertas.filter(cierraPronto);
-      const enCurso2 = largasAbiertas.filter((e) => !cierraPronto(e));
-      const filas = [...grupos];
-      if (cierresProximos.length) filas.push({ id: "cierre", titulo: "Cierran pronto", items: cierresProximos });
-      if (enCurso2.length) filas.push({ id: "curso", titulo: "En curso", items: enCurso2 });
-      const cierre = cierresProximos[0];
+      const grupos = agrupar2(filtrados.filter((e) => e.inicio >= hoy), hoy);
+      const { filas, cierres } = ventanasPanoramas(filtrados, hoy);
+      const cierre = cierres[0];
       const rancias = datos ? Object.entries(datos.fuentes || {}).filter(([, f7]) => f7.rancio).map(([k]) => k) : [];
       return { filas, proximo: elProximo(grupos, /* @__PURE__ */ new Date()) || (cierre ? { ...cierre, _cierre: true } : null), comunas, esNuevo: esNuevo2, nNuevos: delJson.filter(esNuevo2).length, nSel: entradas.length, total: filtrados.length, rancias };
     }, [datos, hoy, soloGratis, soloCupos, soloNuevos, soloSel, comuna, seleccion]);
@@ -18260,7 +18288,7 @@ ${url}`);
         setTarjeta(e.id);
       }
     };
-    return /* @__PURE__ */ React.createElement("div", { ref: raiz, className: "panoramas", style: { padding: "6px 12px 4px", boxSizing: "border-box", overflowX: "hidden", overflowY: desborda ? "auto" : "hidden" } }, /* @__PURE__ */ React.createElement("div", { style: abiertaEf ? { flex: "none", padding: "2px 2px 4px" } : { flex: "1 1 auto", minHeight: 100, maxHeight: 230, display: "flex", flexDirection: "column", justifyContent: "center", padding: "4px 2px", overflow: "hidden" } }, mensaje ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_HAND2, fontSize: 20, color: error ? "#c62828" : T_CLARO.dim } }, mensaje) : abiertaEf ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 12, color: T_CLARO.dim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, p ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("b", { style: { color: T_CLARO.txt } }, p._cierre ? "Cierra pronto:" : "Pr\xF3ximo:"), " ", p.titulo, " \xB7 ", p._cierre ? corta(p.fin) : cuando(p._dias)) : "Sin panoramas pr\xF3ximos") : p ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 10, letterSpacing: 1.2, color: T_CLARO.faint, textTransform: "uppercase" } }, p._cierre ? "Cierra pronto" : "Pr\xF3ximo panorama"), /* @__PURE__ */ React.createElement("button", { onClick: () => abrirDetalle(p), "aria-label": `Ver el detalle de ${p.titulo}`, style: { display: "block", width: "100%", textAlign: "left", background: "transparent", border: "none", padding: 0, cursor: "pointer", color: T_CLARO.txt } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_HAND2, fontSize: 26, fontWeight: 700, lineHeight: 1.05, margin: "2px 0 3px", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } }, p.titulo)), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 12, color: T_CLARO.dim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, [p._cierre ? `Cierra el ${corta(p.fin)}` : `${cuando(p._dias)} \xB7 ${corta(p._dias === 0 ? hoy : p.inicio)}`, p._cierre ? null : p.hora, p.lugar || p.comuna].filter(Boolean).join(" \xB7 ")), /* @__PURE__ */ React.createElement(Etiquetas, { e: p, nuevo: vm.esNuevo(p) })) : /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_HAND2, fontSize: 20, color: T_CLARO.dim } }, "Sin panoramas pr\xF3ximos")), /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", gap: 6, overflowX: "auto", padding: "2px 0 6px", WebkitOverflowScrolling: "touch" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setSoloSel((v) => !v), "aria-pressed": soloSel, style: { ...chip(T_CLARO, soloSel), minHeight: 34 } }, "\u2B50 Preseleccionados", vm && vm.nSel ? ` (${vm.nSel})` : ""), /* @__PURE__ */ React.createElement("button", { onClick: () => setSoloGratis((v) => !v), style: { ...chip(T_CLARO, soloGratis), minHeight: 34 } }, "Gratis"), /* @__PURE__ */ React.createElement("button", { onClick: () => setSoloCupos((v) => !v), style: { ...chip(T_CLARO, soloCupos), minHeight: 34 } }, "\u{1F39F} Cupos / inscripci\xF3n"), /* @__PURE__ */ React.createElement("button", { onClick: () => setSoloNuevos((v) => !v), style: { ...chip(T_CLARO, soloNuevos), minHeight: 34 } }, "\u2728 Nuevos", vm && vm.nNuevos ? ` (${vm.nNuevos})` : ""), vm && vm.comunas.length > 1 && /* @__PURE__ */ React.createElement("select", { value: comuna, onChange: (e) => setComuna(e.target.value), style: { ...chip(T_CLARO, !!comuna), minHeight: 34 } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Todas las comunas"), vm.comunas.map((c) => /* @__PURE__ */ React.createElement("option", { key: c, value: c }, c)))), !abiertaEf && vm && /* @__PURE__ */ React.createElement("div", { style: { flex: "none", fontFamily: F_SANS2, fontSize: 10, color: vm.rancias.length ? "#c77700" : T_CLARO.faint, padding: "0 2px 6px" } }, vm.rancias.length ? `\u26A0 ${vm.rancias.join(", ")}: la \xFAltima actualizaci\xF3n fall\xF3; se muestra lo anterior \xB7 ` : "", vm.total, " ", soloSel ? "preseleccionados" : "panoramas", actualizado ? ` \xB7 actualizado ${actualizado}` : ""), vm && vm.filas.map((f7) => {
+    return /* @__PURE__ */ React.createElement("div", { ref: raiz, className: "panoramas", style: { padding: "6px 12px 4px", boxSizing: "border-box", overflowX: "hidden", overflowY: desborda ? "auto" : "hidden" } }, /* @__PURE__ */ React.createElement("div", { style: abiertaEf ? { flex: "none", padding: "2px 2px 4px" } : { flex: "1 1 auto", minHeight: 100, maxHeight: 230, display: "flex", flexDirection: "column", justifyContent: "center", padding: "4px 2px", overflow: "hidden" } }, mensaje ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_HAND2, fontSize: 20, color: error ? "#c62828" : T_CLARO.dim } }, mensaje) : abiertaEf ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 12, color: T_CLARO.dim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, p ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("b", { style: { color: T_CLARO.txt } }, p._cierre ? "Termina pronto:" : "Pr\xF3ximo:"), " ", p.titulo, " \xB7 ", p._cierre ? corta(p.fin) : cuando(p._dias)) : "Sin panoramas pr\xF3ximos") : p ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 10, letterSpacing: 1.2, color: T_CLARO.faint, textTransform: "uppercase" } }, p._cierre ? "Termina pronto" : "Pr\xF3ximo panorama"), /* @__PURE__ */ React.createElement("button", { onClick: () => abrirDetalle(p), "aria-label": `Ver el detalle de ${p.titulo}`, style: { display: "block", width: "100%", textAlign: "left", background: "transparent", border: "none", padding: 0, cursor: "pointer", color: T_CLARO.txt } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_HAND2, fontSize: 26, fontWeight: 700, lineHeight: 1.05, margin: "2px 0 3px", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } }, p.titulo)), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 12, color: T_CLARO.dim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, [p._cierre ? `Cierra el ${corta(p.fin)}` : `${cuando(p._dias)} \xB7 ${corta(p._dias === 0 ? hoy : p.inicio)}`, p._cierre ? null : p.hora, p.lugar || p.comuna].filter(Boolean).join(" \xB7 ")), /* @__PURE__ */ React.createElement(Etiquetas, { e: p, nuevo: vm.esNuevo(p) })) : /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_HAND2, fontSize: 20, color: T_CLARO.dim } }, "Sin panoramas pr\xF3ximos")), /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", gap: 6, overflowX: "auto", padding: "2px 0 6px", WebkitOverflowScrolling: "touch" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setSoloSel((v) => !v), "aria-pressed": soloSel, style: { ...chip(T_CLARO, soloSel), minHeight: 34 } }, "\u2B50 Preseleccionados", vm && vm.nSel ? ` (${vm.nSel})` : ""), /* @__PURE__ */ React.createElement("button", { onClick: () => setSoloGratis((v) => !v), style: { ...chip(T_CLARO, soloGratis), minHeight: 34 } }, "Gratis"), /* @__PURE__ */ React.createElement("button", { onClick: () => setSoloCupos((v) => !v), style: { ...chip(T_CLARO, soloCupos), minHeight: 34 } }, "\u{1F39F} Cupos / inscripci\xF3n"), /* @__PURE__ */ React.createElement("button", { onClick: () => setSoloNuevos((v) => !v), style: { ...chip(T_CLARO, soloNuevos), minHeight: 34 } }, "\u2728 Nuevos", vm && vm.nNuevos ? ` (${vm.nNuevos})` : ""), vm && vm.comunas.length > 1 && /* @__PURE__ */ React.createElement("select", { value: comuna, onChange: (e) => setComuna(e.target.value), style: { ...chip(T_CLARO, !!comuna), minHeight: 34 } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Todas las comunas"), vm.comunas.map((c) => /* @__PURE__ */ React.createElement("option", { key: c, value: c }, c)))), !abiertaEf && vm && /* @__PURE__ */ React.createElement("div", { style: { flex: "none", fontFamily: F_SANS2, fontSize: 10, color: vm.rancias.length ? "#c77700" : T_CLARO.faint, padding: "0 2px 6px" } }, vm.rancias.length ? `\u26A0 ${vm.rancias.join(", ")}: la \xFAltima actualizaci\xF3n fall\xF3; se muestra lo anterior \xB7 ` : "", vm.total, " ", soloSel ? "preseleccionados" : "panoramas", actualizado ? ` \xB7 actualizado ${actualizado}` : ""), vm && vm.filas.map((f7) => {
       const open = f7.id === abiertaEf;
       return /* @__PURE__ */ React.createElement("div", { key: f7.id, style: { flex: open ? "1 1 0" : "none", minHeight: 0, display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement(FilaSeccion, { icon: ICONO[f7.id], label: f7.titulo, summary: `${f7.items.length} \xB7 ${f7.items[0].titulo}`, open, onToggle: () => setAbierta(open ? null : f7.id) }), open && /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 0", minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch", paddingBottom: 6 } }, f7.items.map((e) => {
         const en = entradaDe(e);

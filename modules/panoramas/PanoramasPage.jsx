@@ -20,7 +20,7 @@ const { useState, useEffect, useMemo, useRef } = React;
 const ACENTO = "#e0a030";
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
-const ICONO = { hoy: "📅", manana: "🌅", semana: "🗓️", quincena: "⏳", luego: "🔭", cierre: "⏳", curso: "🖼️" };
+const ICONO = { hoy: "📅", manana: "🌅", semana: "🗓️", quincena: "⏳", luego: "🔭", cierre: "⏳", mes: "🗓️", curso: "🖼️" };
 
 const pad = n => String(n).padStart(2, "0");
 const claveDe = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -55,6 +55,37 @@ export function elProximo(grupos, ahora) {
   return todos.find(e => e._dias > 0 || !e.hora || e.hora.slice(0, 5) >= hhmm) || null;
 }
 
+function ventanasPanoramas(eventos, hoy) {
+  const hastaDomingo = (7 - aFecha(hoy).getDay()) % 7;
+  const ventanas = [
+    ["hoy", "Hoy", 0], ["semana", "Esta semana", hastaDomingo],
+    ["quincena", "Próximos 15 días", 14], ["mes", "Próximo mes", 29],
+  ];
+  const visita = (e, n) => {
+    const desde = Math.max(0, diasEntre(hoy, e.inicio));
+    const hasta = Math.min(n, diasEntre(hoy, e.fin));
+    if (desde > hasta || !Number.isFinite(desde + hasta)) return false;
+    if (!Array.isArray(e.diasApertura) || !e.diasApertura.length) return true;
+    for (let i = desde; i <= hasta; i++) {
+      if (e.diasApertura.includes((aFecha(hoy).getDay() + i) % 7)) return true;
+    }
+    return false;
+  };
+  const largos = eventos.filter(e => e.enCurso || diasEntre(e.inicio, e.fin) >= 6);
+  const cortos = eventos.filter(e => !largos.includes(e) && e.fin >= hoy);
+  const porFin = (a,b) => a.fin.localeCompare(b.fin) || a.titulo.localeCompare(b.titulo, "es");
+  const filas = ventanas.map(([id, titulo, n]) => ({
+    id, titulo, items: [...cortos.filter(e => visita(e,n)), ...largos.filter(e => visita(e,n)).sort(porFin)],
+  }));
+  const cierres = largos.filter(e => {
+    const falta = diasEntre(hoy,e.fin);
+    return e.finPrecision !== "mes" && falta >= 0 && falta <= 7 && visita(e,7);
+  }).sort(porFin);
+  filas.push({ id: "cierre", titulo: "Termina pronto", items: cierres });
+  filas.push({ id: "luego", titulo: "Más adelante", items: eventos.filter(e => diasEntre(hoy,e.inicio) > 29) });
+  return { filas: filas.filter(f => f.items.length), cierres };
+}
+
 function Etiqueta({ children, color, fuerte }) {
   return <span style={{ fontFamily: F_SANS, fontSize: 11, lineHeight: 1, padding: "4px 8px", borderRadius: 10, whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", border: `1px solid ${color || "#ccc"}`, color: fuerte ? "#111" : (color || T.dim), background: fuerte ? color : "transparent" }}>{children}</span>;
 }
@@ -72,7 +103,7 @@ function Etiquetas({ e, nuevo }) {
       {e.gratis === false && <Etiqueta>{e.precio ? `$${e.precio.toLocaleString("es-CL")}` : "Con costo"}</Etiqueta>}
       {nuevo && <Etiqueta color="#1565c0">✨ Nuevo</Etiqueta>}
       {e.categoria && <Etiqueta>{e.categoria.length > 26 ? e.categoria.slice(0, 25) + "…" : e.categoria}</Etiqueta>}
-      {e.fin !== e.inicio && !e.enCurso && <Etiqueta>hasta {corta(e.fin)}</Etiqueta>}
+      {e.fin !== e.inicio && <Etiqueta>hasta {e.finPrecision === "mes" ? `${MESES[aFecha(e.fin).getMonth()]} ${aFecha(e.fin).getFullYear()}` : corta(e.fin)}</Etiqueta>}
       {e.rancio && <Etiqueta color="#c77700">dato sin actualizar</Etiqueta>}
     </div>
   );
@@ -192,15 +223,9 @@ export default function PanoramasPage({ onCrearTarea, tareaExiste }) {
     const comunas = [...new Set(todos.map(e => e.comuna).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
     const pasa = e => (!soloGratis || e.gratis === true) && (!soloCupos || e.inscripcion === true || e.ventaOnline) && (!soloNuevos || esNuevo(e)) && (!comuna || e.comuna === comuna);
     const filtrados = todos.filter(pasa);
-    const grupos = agrupar(filtrados.filter(e => !e.enCurso || e.inicio >= hoy), hoy);
-    const largasAbiertas = filtrados.filter(e => e.enCurso && e.inicio < hoy).sort((a, b) => a.fin.localeCompare(b.fin));
-    const cierraPronto = e => e.finPrecision !== "mes" && diasEntre(hoy, e.fin) <= 7;
-    const cierresProximos = largasAbiertas.filter(cierraPronto);
-    const enCurso = largasAbiertas.filter(e => !cierraPronto(e));
-    const filas = [...grupos];
-    if (cierresProximos.length) filas.push({ id: "cierre", titulo: "Cierran pronto", items: cierresProximos });
-    if (enCurso.length) filas.push({ id: "curso", titulo: "En curso", items: enCurso });
-    const cierre = cierresProximos[0];
+    const grupos = agrupar(filtrados.filter(e => e.inicio >= hoy), hoy);
+    const { filas, cierres } = ventanasPanoramas(filtrados, hoy);
+    const cierre = cierres[0];
     const rancias = datos ? Object.entries(datos.fuentes || {}).filter(([, f]) => f.rancio).map(([k]) => k) : [];
     return { filas, proximo: elProximo(grupos, new Date()) || (cierre ? { ...cierre, _cierre: true } : null), comunas, esNuevo, nNuevos: delJson.filter(esNuevo).length, nSel: entradas.length, total: filtrados.length, rancias };
   }, [datos, hoy, soloGratis, soloCupos, soloNuevos, soloSel, comuna, seleccion]);
@@ -232,10 +257,10 @@ export default function PanoramasPage({ onCrearTarea, tareaExiste }) {
       {/* Franja de estado (N2): en colapsado ocupa el espacio sobrante como ficha del próximo panorama; con una fila abierta pasa a una línea. */}
       <div style={abiertaEf ? { flex: "none", padding: "2px 2px 4px" } : { flex: "1 1 auto", minHeight: 100, maxHeight: 230, display: "flex", flexDirection: "column", justifyContent: "center", padding: "4px 2px", overflow: "hidden" }}>
         {mensaje ? <div style={{ fontFamily: F_HAND, fontSize: 20, color: error ? "#c62828" : T.dim }}>{mensaje}</div>
-          : abiertaEf ? <div style={{ fontFamily: F_SANS, fontSize: 12, color: T.dim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p ? <><b style={{ color: T.txt }}>{p._cierre ? "Cierra pronto:" : "Próximo:"}</b> {p.titulo} · {p._cierre ? corta(p.fin) : cuando(p._dias)}</> : "Sin panoramas próximos"}</div>
+          : abiertaEf ? <div style={{ fontFamily: F_SANS, fontSize: 12, color: T.dim, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p ? <><b style={{ color: T.txt }}>{p._cierre ? "Termina pronto:" : "Próximo:"}</b> {p.titulo} · {p._cierre ? corta(p.fin) : cuando(p._dias)}</> : "Sin panoramas próximos"}</div>
           : p ? (
             <>
-              <div style={{ fontFamily: F_SANS, fontSize: 10, letterSpacing: 1.2, color: T.faint, textTransform: "uppercase" }}>{p._cierre ? "Cierra pronto" : "Próximo panorama"}</div>
+              <div style={{ fontFamily: F_SANS, fontSize: 10, letterSpacing: 1.2, color: T.faint, textTransform: "uppercase" }}>{p._cierre ? "Termina pronto" : "Próximo panorama"}</div>
               <button onClick={() => abrirDetalle(p)} aria-label={`Ver el detalle de ${p.titulo}`} style={{ display: "block", width: "100%", textAlign: "left", background: "transparent", border: "none", padding: 0, cursor: "pointer", color: T.txt }}>
                 <div style={{ fontFamily: F_HAND, fontSize: 26, fontWeight: 700, lineHeight: 1.05, margin: "2px 0 3px", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.titulo}</div>
               </button>
