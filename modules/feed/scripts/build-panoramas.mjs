@@ -218,7 +218,57 @@ async function adaptadorArtdec() {
 }
 
 // ── Orquestación ────────────────────────────────────────────────────────────
-const ADAPTADORES = [["cclm", adaptadorCclm], ["artdec", adaptadorArtdec]];
+const PROVI_MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
+async function adaptadorProvidencia() {
+  const eventos = [];
+  let filas = 0, omitidas = 0, paginas = 0;
+  for (const offset of [0, 1]) {
+    const [y, m] = HOY.split('-').map(Number);
+    const mes = new Date(Date.UTC(y, m - 1 + offset, 1));
+    const ano = mes.getUTCFullYear(), numero = mes.getUTCMonth() + 1;
+    const nombre = PROVI_MESES[numero - 1];
+    const url = `https://providencia.cl/provi/${ano}-actividades-de-${nombre}`;
+    const r = await getTexto(url, `providencia-${ano}-${nombre}.html`);
+    if (!r.ok) continue;
+    const primero = eventos.length;
+    for (const [tabla] of r.text.matchAll(/<table\b[^>]*>[\s\S]*?<\/table>/gi)) {
+      const cabecera = tabla.match(/<tr\b[^>]*>[\s\S]*?<\/tr>/i);
+      if (!cabecera || !/fecha.*actividad.*lugar/.test(norm(limpio(cabecera[0])))) continue;
+      for (const [, fila] of tabla.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+        const celdas = [...fila.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(x => x[1]);
+        if (celdas.length !== 3) continue;
+        const [fecha, actividad, lugar] = celdas.map(limpio);
+        if (/fecha.*hora/i.test(fecha) && /^actividad$/i.test(actividad)) continue;
+        filas++;
+        const tit = actividad.split(/\s+(?:inscripci[oó]n(?:es)?|entrada liberada|m[aá]s info|gratuit[ao])\b/i)[0].trim();
+        const hora = horaDe(fecha);
+        const sedes = lugar.split(';').map(x => x.trim());
+        const bloques = fecha.toLowerCase().split(';');
+        const rangos = bloques.map(s => {
+          const f = s.split(/\d{1,2}:\d{2}/)[0].trim();
+          return new RegExp(`^(\\d{1,2})(?:\\s+(al|y)\\s+(\\d{1,2}))?\\s*(?:de\\s+)?${nombre}$`).exec(f);
+        });
+        const ultimo = new Date(Date.UTC(ano, numero, 0)).getUTCDate();
+        if (!tit || !lugar || /por confirmar/i.test(lugar) || (sedes.length !== 1 && sedes.length !== bloques.length) || rangos.some(f => !f || +f[1] < 1 || +(f[3] || f[1]) < +f[1] || +(f[3] || f[1]) > ultimo)) { omitidas++; continue; }
+        rangos.forEach((f, i) => {
+          const ini = +f[1], fin = +(f[3] || f[1]);
+          const sede = sedes.length === 1 ? sedes[0] : sedes[i];
+          const h = horaDe(bloques[i]) || (i < bloques.length - 1 && horaDe(bloques.at(-1)) && !bloques.slice(0,-1).some(horaDe) ? hora : null);
+          const agregar = (a,b) => {
+            const inicio = fechaYMD(ano, numero, a), fin = fechaYMD(ano, numero, b);
+            const clave = idDe('provi-fila', `${norm(tit)}|${inicio}|${norm(sede)}|${h?.inicio || ''}`).split(':')[1];
+            eventos.push({ titulo: tit, url: `${url}#${clave}`, inicio, fin, hora: h ? h.inicio + (h.fin ? '–' + h.fin : '') : null, lugar: sede, comuna: 'Providencia', categoria: 'Agenda municipal', gratis: /gratuit[ao]|entrada liberada/i.test(actividad) ? true : null, inscripcion: /inscripciones|previa inscripci[oó]n/i.test(actividad) && !/inscripci[oó]n cerrada/i.test(actividad) ? true : null, detalle: actividad, detalleFuente: 'resumen', fuenteId: 'providencia', fuente: 'Municipalidad de Providencia' });
+          };
+          if (f[2] === 'y' && fin !== ini + 1) { agregar(ini,ini); agregar(fin,fin); } else agregar(ini,fin);
+        });
+      }
+    }
+    if (eventos.length > primero) paginas++;
+  }
+  return { eventos, ok: paginas > 0, detalle: `${paginas} agendas legibles; ${filas} filas; ${omitidas} omitidas` };
+}
+
+const ADAPTADORES = [["cclm", adaptadorCclm], ["artdec", adaptadorArtdec], ["providencia", adaptadorProvidencia]];
 
 function normalizar(ev) {
   const id = idDe(ev.fuenteId, ev.url || `${ev.titulo}|${ev.inicio}`);
@@ -259,6 +309,7 @@ async function enriquecerDetalle(todos, previosPorId) {
   for (const ev of orden) {
     const p = previosPorId.get(ev.id);
     if (p && p.detalle && p.detalleFuente === "cf") { ev.detalle = p.detalle; ev.detalleFuente = "cf"; est.heredados++; continue; }
+    if (ev.fuenteId === "providencia") continue;
     if (!ev.detalle && p && p.detalle) { ev.detalle = p.detalle; ev.detalleFuente = p.detalleFuente || "resumen"; }   // respaldo anterior
     if (p && p.detalleIntento) ev.detalleIntento = p.detalleIntento;
     if (!est.activa || cortado || !ev.url || ev.detalleIntento === HOY) continue;            // un intento por evento y por día
