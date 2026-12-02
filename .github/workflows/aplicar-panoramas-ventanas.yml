@@ -1,0 +1,98 @@
+name: Aplicar ventanas de Panoramas
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/aplicar-panoramas-ventanas.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  aplicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Aplicar y verificar las ventanas de fechas
+        run: |
+          python3 - <<'PY'
+          import re, textwrap
+          from pathlib import Path
+          p = Path('modules/panoramas/PanoramasPage.jsx')
+          t = p.read_text(encoding='utf-8')
+          if 'function ventanasPanoramas(' in t:
+              raise SystemExit(0)
+          def cambiar(a, b):
+              global t
+              if t.count(a) != 1:
+                  raise SystemExit('Contexto inesperado: ' + a[:100])
+              t = t.replace(a, b, 1)
+          helper = textwrap.dedent('''
+            function ventanasPanoramas(eventos, hoy) {
+              const hastaDomingo = (7 - aFecha(hoy).getDay()) % 7;
+              const ventanas = [
+                ["hoy", "Hoy", 0], ["semana", "Esta semana", hastaDomingo],
+                ["quincena", "Próximos 15 días", 14], ["mes", "Próximo mes", 29],
+              ];
+              const visita = (e, n) => {
+                const desde = Math.max(0, diasEntre(hoy, e.inicio));
+                const hasta = Math.min(n, diasEntre(hoy, e.fin));
+                if (desde > hasta || !Number.isFinite(desde + hasta)) return false;
+                if (!Array.isArray(e.diasApertura) || !e.diasApertura.length) return true;
+                for (let i = desde; i <= hasta; i++) {
+                  if (e.diasApertura.includes((aFecha(hoy).getDay() + i) % 7)) return true;
+                }
+                return false;
+              };
+              const largos = eventos.filter(e => e.enCurso || diasEntre(e.inicio, e.fin) >= 6);
+              const cortos = eventos.filter(e => !largos.includes(e) && e.fin >= hoy);
+              const porFin = (a,b) => a.fin.localeCompare(b.fin) || a.titulo.localeCompare(b.titulo, "es");
+              const filas = ventanas.map(([id, titulo, n]) => ({
+                id, titulo, items: [...cortos.filter(e => visita(e,n)), ...largos.filter(e => visita(e,n)).sort(porFin)],
+              }));
+              const cierres = largos.filter(e => {
+                const falta = diasEntre(hoy,e.fin);
+                return e.finPrecision !== "mes" && falta >= 0 && falta <= 7 && visita(e,7);
+              }).sort(porFin);
+              filas.push({ id: "cierre", titulo: "Termina pronto", items: cierres });
+              filas.push({ id: "luego", titulo: "Más adelante", items: eventos.filter(e => diasEntre(hoy,e.inicio) > 29) });
+              return { filas: filas.filter(f => f.items.length), cierres };
+            }
+          ''').lstrip()
+          cambiar('function Etiqueta(', helper + '\\nfunction Etiqueta('.replace('\\n','\n'))
+          cambiar('cierre: "⏳",', 'cierre: "⏳", mes: "🗓️",')
+          pat = r'    const grupos = agrupar\(filtrados[^\n]*\n[\s\S]*?    const cierre = cierresProximos\[0\];'
+          t, n = re.subn(pat, '    const grupos = agrupar(filtrados.filter(e => e.inicio >= hoy), hoy);\n    const { filas, cierres } = ventanasPanoramas(filtrados, hoy);\n    const cierre = cierres[0];', t)
+          if n != 1: raise SystemExit('No se encontró el bloque anterior')
+          cambiar('Cierra pronto', 'Termina pronto') if t.count('Cierra pronto') == 1 else None
+          t = t.replace('Cierra pronto:', 'Termina pronto:').replace('"Cierra pronto"', '"Termina pronto"')
+          cambiar('e.fin !== e.inicio && !e.enCurso && <Etiqueta>hasta {corta(e.fin)}</Etiqueta>', 'e.fin !== e.inicio && <Etiqueta>hasta {e.finPrecision === "mes" ? `${MESES[aFecha(e.fin).getMonth()]} ${aFecha(e.fin).getFullYear()}` : corta(e.fin)}</Etiqueta>')
+          p.write_text(t, encoding='utf-8')
+          PY
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const src = readFileSync('modules/panoramas/PanoramasPage.jsx','utf8');
+          const aFecha = k => new Date(k+'T12:00:00Z');
+          const diasEntre = (a,b) => (aFecha(b)-aFecha(a))/86400000;
+          const fn = new Function('aFecha','diasEntre',src.split('function ventanasPanoramas(')[1].split('function Etiqueta(')[0].replace(/^/,'return function('))(aFecha,diasEntre);
+          const e = {id:'casa',titulo:'Casa Común',inicio:'2026-08-20',fin:'2026-12-06',enCurso:true};
+          const ids = (ev,hoy) => fn([ev],hoy).filas.map(f=>f.id);
+          assert.deepEqual(ids(e,'2026-12-02'),['hoy','semana','quincena','mes','cierre']);
+          assert.deepEqual(ids(e,'2026-12-07'),[]);
+          assert.deepEqual(ids({...e,diasApertura:[4]},'2026-12-02'),['semana','quincena','mes','cierre']);
+          assert.deepEqual(ids({...e,finPrecision:'mes'},'2026-12-02'),['hoy','semana','quincena','mes']);
+          assert.deepEqual(ids({...e,inicio:'2026-12-15',fin:'2027-01-10'},'2026-12-02'),['quincena','mes']);
+          JS
+      - run: npm ci
+      - run: npm run test:panoramas
+      - run: npm run build
+      - name: Publicar sin forzar main
+        run: |
+          git add -- modules/panoramas/PanoramasPage.jsx index.html
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=angst-build-bot -c user.email=actions@users.noreply.github.com commit -m 'Panoramas: mostrar ventanas superpuestas'
+          git push origin HEAD:main
