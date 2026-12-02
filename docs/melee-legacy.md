@@ -14,7 +14,7 @@ del más antiguo al más reciente, con criterio amplio ("que no me falte melee")
 No hay claves nuevas en `localStorage`: el interruptor Reciente/Legacy arranca siempre en Reciente. Los "vistos" siguen en `angst-feed-melee-vod-vistos-v1`.
 
 ## Flujo
-- `update-melee-legacy.yml` corre los lunes 13:30 UTC (o a mano con `forzar`). `build-melee-legacy.mjs` decide con `elegirSiguiente` (margen de 1 día para no perder una
+- `update-melee-legacy.yml` corre a diario 13:30 UTC (o a mano con `forzar` / `reprocesar`). Libera cada 7 días; el resto de los días solo completa clips pendientes (cada 20 h, hasta 4 veces) o no hace nada. `build-melee-legacy.mjs` decide con `elegirSiguiente` (margen de 1 día para no perder una
   semana por una liberación manual), toma el primero de la cola, y lo procesa con `fetchMeleeItems` (el mismo constructor de archivo que Reciente) con `{ torneos, permitirSinCanal, busquedaAbierta }`.
 - Un torneo que no produce archivo 3 veces se omite y queda en `omitidos`. Ritmo: `LEGACY_CADA_DIAS` (7 por defecto).
 - Cliente: `shared/catalog.js` trae `melee-legacy.json` como complemento (si falta no hay aviso de error) y marca `legacy: true`; `vitrina/melee.jsx` separa con el interruptor
@@ -37,3 +37,9 @@ Decisión: no enlazar por marca de tiempo; los clips de Top 8 / Upsets donde se 
 ## Push seguro de los workflows
 `.github/scripts/reaplicar-sobre-origin.sh` reemplaza a `git reset --soft origin/main` en los reintentos de push: ese comando commitea el árbol viejo del checkout y revierte lo que otros
 commits cambiaron mientras corría el job (así se borraron archivos de otra sonda el 29-nov-2026).
+
+## Cuota de YouTube (10.000 unidades por día, compartidas por todos los bots)
+Cada búsqueda (`search.list`) cuesta 100 unidades, pida 5 o 25 resultados. Una liberación puede necesitar ~60 búsquedas (6.000 u), así que el runner tiene un tope por corrida
+(`LEGACY_MAX_BUSQUEDAS`, 30 = 3.000 u: Top 8 y upsets más grandes primero) y deja de buscar al primer error de cuota. Lo que falte queda en `pendientesClips` y se completa solo.
+**Cuidado al probar:** reprocesar un torneo (`reprocesar`) gasta ~30 búsquedas cada vez; el 1-dic-2026 se agotó la cuota diaria con 5 reprocesos seguidos. La cuota se renueva a las 00:00 hora del Pacífico.
+Por qué el primer torneo salió sin Top 8 (no fue la cuota): la fase de respaldo era "la última de la lista" y tomó un bracket de consuelo; ahora `faseDelTop8` evita brackets secundarios.

@@ -684,6 +684,10 @@ function productionChannelFor(tournamentName) {
 // ventana de publicación. Se pierde recall (títulos con siglas tipo "BH10" no entran) a cambio de no colar videos de otro torneo.
 // Motivo por el que la última búsqueda de clip no devolvió video (diagnóstico: el log de Actions no se puede leer desde acá).
 let motivoBusqueda = "";
+// Tope de búsquedas por corrida (cada search.list cuesta 100 de las 10.000 unidades diarias de YouTube, compartidas por TODOS los bots). La puesta al día
+// lo usa para que una liberación no deje sin cuota al resto; null = sin tope (Reciente). Tras el primer error de cuota se dejan de intentar las demás.
+let busquedasRestantes = null;
+function setLimiteBusquedas(n) { busquedasRestantes = n == null ? null : Math.max(0, n); }
 let busquedaAbierta = false;
 function setBusquedaAbierta(v) { busquedaAbierta = !!v; }
 const CANAL_ABIERTO = { re: null, channelId: null, producer: "(búsqueda abierta)", style: "vgbc" };
@@ -770,6 +774,11 @@ async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roun
   motivoBusqueda = "";
   const canal = productionChannelFor(tournamentName) || (busquedaAbierta ? CANAL_ABIERTO : null);
   if (!canal) { motivoBusqueda = "sin canal"; return null; }
+  if (youtubeQuotaExhausted) { motivoBusqueda = "cuota de YouTube agotada"; return null; }
+  if (busquedasRestantes !== null) {
+    if (busquedasRestantes <= 0) { motivoBusqueda = "tope de búsquedas por corrida"; return null; }
+    busquedasRestantes--;
+  }
   // Estilo "vgbc": imita el título real (TORNEO ETIQUETA - Ganador vs Perdedor). Estilo "generic": los
   // títulos empiezan por los jugadores y no llevan "TOP 8"; solo se conserva la etiqueta de las
   // finales (GRAND/WINNERS/LOSERS FINALS), que sí aparece y desempata WF/GF/LF entre los mismos rivales.
@@ -1949,7 +1958,7 @@ async function main() {
   console.log(`✓ ${items.length} ítems de Melee (${allArchiveItems.length} archivo(s) permanente(s)) · ${Object.keys(mergedClipState).length} clip(s) en estado persistido`);
 }
 
-export { faseDelTop8, vodClipDebug, docClipDebug, fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta, tituloNombraElTorneo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
+export { setLimiteBusquedas, faseDelTop8, vodClipDebug, docClipDebug, fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta, tituloNombraElTorneo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
 
 // Solo corre el pipeline cuando se ejecuta como script (no al importarlo desde tests/).
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -1,10 +1,10 @@
 name: Melee legacy (puesta al día)
 
 # Libera UN torneo viejo de Melee por semana (#46), del más antiguo al más reciente, hasta alcanzar a los nuevos.
-# El ritmo lo decide build-melee-legacy.mjs (LEGACY_CADA_DIAS, 7 por defecto); el cron semanal solo lo despierta.
+# El ritmo lo decide build-melee-legacy.mjs (LEGACY_CADA_DIAS, 7 por defecto); el cron diario solo lo despierta. Un día sin nada que hacer no gasta búsquedas de YouTube.
 on:
   schedule:
-    - cron: '30 13 * * 1'   # lunes
+    - cron: '30 13 * * *'   # a diario: la liberación sigue siendo cada 7 días (build-melee-legacy.mjs), pero así los clips pendientes se completan solos
   workflow_dispatch:
     inputs:
       forzar:
