@@ -1,0 +1,59 @@
+name: Aplicar arreglo de próximos
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/aplicar-panoramas-proximos.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  aplicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Corregir la clasificación sin cambiar los datos del evento
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('modules/panoramas/PanoramasPage.jsx')
+          t = p.read_bytes().decode('utf-8')
+          if 'const cierresProximos =' in t:
+              raise SystemExit(0)
+          cambios = [
+              (' || todos[0] || null;', ' || null;'),
+              ('luego: "🔭", curso:', 'luego: "🔭", cierre: "⏳", curso:'),
+              ('    const grupos = agrupar(filtrados.filter(e => !e.enCurso), hoy);', '    const grupos = agrupar(filtrados.filter(e => !e.enCurso || e.inicio >= hoy), hoy);'),
+              ('    const enCurso = filtrados.filter(e => e.enCurso).sort((a, b) => a.fin.localeCompare(b.fin));', '''    const largasAbiertas = filtrados.filter(e => e.enCurso && e.inicio < hoy).sort((a, b) => a.fin.localeCompare(b.fin));
+              const cierraPronto = e => e.finPrecision !== "mes" && diasEntre(hoy, e.fin) <= 7;
+              const cierresProximos = largasAbiertas.filter(cierraPronto);
+              const enCurso = largasAbiertas.filter(e => !cierraPronto(e));'''),
+              ('    const filas = enCurso.length ? [...grupos, { id: "curso", titulo: "En curso", items: enCurso }] : grupos;', '''    const filas = [...grupos];
+              if (cierresProximos.length) filas.push({ id: "cierre", titulo: "Cierran pronto", items: cierresProximos });
+              if (enCurso.length) filas.push({ id: "curso", titulo: "En curso", items: enCurso });
+              const cierre = cierresProximos[0];'''),
+              ('proximo: elProximo(grupos, new Date()),', 'proximo: elProximo(grupos, new Date()) || (cierre ? { ...cierre, _cierre: true } : null),'),
+              ('<b style={{ color: T.txt }}>Próximo:</b> {p.titulo} · {cuando(p._dias)}', '<b style={{ color: T.txt }}>{p._cierre ? "Cierra pronto:" : "Próximo:"}</b> {p.titulo} · {p._cierre ? corta(p.fin) : cuando(p._dias)}'),
+              ('uppercase" }}>Próximo panorama</div>', 'uppercase" }}>{p._cierre ? "Cierra pronto" : "Próximo panorama"}</div>'),
+              ('{cuando(p._dias)} · {corta(p._dias === 0 ? hoy : p.inicio)}{p.hora ? ` · ${p.hora}` : ""} · {[p.lugar, p.comuna].filter(Boolean)[0]}', '{[p._cierre ? `Cierra el ${corta(p.fin)}` : `${cuando(p._dias)} · ${corta(p._dias === 0 ? hoy : p.inicio)}`, p._cierre ? null : p.hora, p.lugar || p.comuna].filter(Boolean).join(" · ")}'),
+          ]
+          for antes, despues in cambios:
+              if t.count(antes) != 1:
+                  raise SystemExit(f'Cambió el contexto, no se escribe nada: {antes[:80]}')
+              t = t.replace(antes, despues, 1)
+          p.write_bytes(t.encode('utf-8'))
+          PY
+      - run: npm ci
+      - run: npm run test:panoramas
+      - run: npm run build
+      - name: Subir solo la página corregida y el build sin forzar main
+        run: |
+          git add -- modules/panoramas/PanoramasPage.jsx index.html
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='angst-build-bot' -c user.email='actions@users.noreply.github.com' commit -m 'Panoramas: distinguir qué empieza y qué cierra pronto'
+          git push origin HEAD:main
