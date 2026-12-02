@@ -1256,8 +1256,15 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     const nuevas=pendientesDeCambio(inv,next).filter(c=>c._baja||!inv.some(x=>x.id===c.id));
     const cambios=[...nuevas,...parcheVariante(inv,next)];
     if(cambios.length) encolarPokecriptoPending(cambios);
-    const creadas=next.filter(x=>esFilaVariante(x)&&!inv.some(y=>y.id===x.id));
-    if(creadas.length) adjuntarHistorial(creadas,saveInventario,"pokemon",hoy);
+    // Cada variante lleva SU historial: las filas nuevas, las promovidas y las que reciben la variante («es mi carta») pierden el histMes de la carta base
+    // (que era de otro producto) y lo traen del archivo de su propio producto.
+    const cambiaron=next.filter(x=>esFilaVariante(x)&&(()=>{ const a=inv.find(y=>y.id===x.id); return !a||a.tcgcsvKey!==x.tcgcsvKey; })())
+      .map(({histMes,histHasta,histPend,histSin,...r})=>r);
+    if(cambiaron.length){
+      const ids=new Map(cambiaron.map(r=>[r.id,r]));
+      saveInventario(prev=>(prev||[]).map(f=>ids.get(f.id)||f));
+      adjuntarHistorial(cambiaron,saveInventario,"pokemon",hoy);
+    }
     if(!next.some(x=>x.id===fila.id)) setDarkDetailId(null);   // quité el ejemplar que tenía abierto
   }
   function updCarta(id,fields){ saveInventario(inv.map(c=>c.id===id?{...c,...fields}:c)); }

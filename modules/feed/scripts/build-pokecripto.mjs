@@ -30,7 +30,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fetchTCGBatch, addSnapshot, compactarHistorial } from "../../pokecripto/lib/pricing.mjs";
 import { marcarCortes, contarCortes, conservarNM, extrasSnapshot, plegarMeses } from "../../pokecripto/lib/historial.mjs";
 import { juegoDe, OTROS_JUEGOS, actualizarPreciosFilas } from "../../pokecripto/lib/juegos.mjs";
-import { esFilaVariante, gruposDeVariantes, actualizarPreciosPokeVariantes } from "../../pokecripto/lib/variantes-filas.mjs";
+import { esFilaVariante, esFilaTcgcsv, gruposTcgcsv, actualizarPreciosPorGrupo } from "../../pokecripto/lib/variantes-filas.mjs";
 import { completarHistorial } from "../../pokecripto/lib/historial-pool.mjs";
 import { aplicarOverrides, normalizarOverridesRemotos, fusionarPending, prioridadCarta } from "../../pokecripto/lib/review.mjs";
 import { fetchTCGPagina, fetchTCGSets, fetchTCGSetPagina, slugParaSet, paginasDeSet, claveCarta, PAUSA_RAFAGA_MS, asignarTcgIds, agruparPorSet, debeSaltarse, actualizarEstadoSet, presupuestoDescubrimiento, sumarDias, cupoRestante } from "../../pokecripto/lib/discovery.mjs";
@@ -139,16 +139,17 @@ async function main() {
   const otrasFilas = base.filter(c => juegoDe(c) !== "pokemon");
   const rj = actualizarPreciosFilas(otrasFilas, catalogosJuegos, hoy);
   rj.filas.forEach((f, i) => { if (f !== otrasFilas[i]) actualizadas.set(f.id, { tcgMarket: f.tcgMarket, tcgLow: f.tcgLow, tcgHigh: f.tcgHigh, tcgUpdated: f.tcgUpdated, priceHistory: f.priceHistory }); });
-  const gruposVar = gruposDeVariantes(base), preciosGrupo = {};
-  for (const g of gruposVar) {
-    for (let i = 0; i < 3 && !preciosGrupo[g]; i++) {
-      try { const r = await fetch(`https://tcgcsv.com/tcgplayer/3/${g}/prices`, { signal: AbortSignal.timeout(20000) }); if (r.ok) { const j = await r.json(); if (Array.isArray(j.results)) preciosGrupo[g] = j.results; } } catch (e) { /* se reintenta; sin precio ese día la fila conserva el anterior */ }
+  // Filas con producto de tcgcsv (variantes de Pokémon y cartas de Yu-Gi-Oh!/Digimon del pool): precio diario del grupo de SU producto, historial propio
+  const gruposVar = gruposTcgcsv(base), preciosGrupo = {};
+  for (const gk of gruposVar) {
+    for (let i = 0; i < 3 && !preciosGrupo[gk]; i++) {
+      try { const r = await fetch(`https://tcgcsv.com/tcgplayer/${gk}/prices`, { signal: AbortSignal.timeout(20000) }); if (r.ok) { const j = await r.json(); if (Array.isArray(j.results)) preciosGrupo[gk] = j.results; } } catch (e) { /* se reintenta; sin precio ese día la fila conserva el anterior */ }
     }
   }
-  const rv = actualizarPreciosPokeVariantes(base.filter(esFilaVariante), preciosGrupo, hoy);
-  const variantes = base.filter(esFilaVariante);
-  rv.filas.forEach((f, i) => { if (f !== variantes[i]) actualizadas.set(f.id, { tcgMarket: f.tcgMarket, tcgLow: f.tcgLow, tcgHigh: f.tcgHigh, tcgUpdated: f.tcgUpdated, priceHistory: f.priceHistory }); });
-  if (variantes.length) console.log(`✓ Variantes de Pokémon: ${variantes.length} fila(s) en ${gruposVar.length} grupo(s) de tcgcsv, ${rv.cambiadas} repreciada(s)`);
+  const delPool = base.filter(esFilaTcgcsv);
+  const rv = actualizarPreciosPorGrupo(delPool, preciosGrupo, hoy);
+  rv.filas.forEach((f, i) => { if (f !== delPool[i]) actualizadas.set(f.id, { tcgMarket: f.tcgMarket, tcgLow: f.tcgLow, tcgHigh: f.tcgHigh, tcgUpdated: f.tcgUpdated, priceHistory: f.priceHistory }); });
+  if (delPool.length) console.log(`✓ Filas con producto de tcgcsv: ${delPool.length} fila(s) en ${gruposVar.length} grupo(s), ${rv.cambiadas} repreciada(s)`);
   if (otrasFilas.length) console.log(`✓ Otros juegos: ${otrasFilas.length} fila(s), ${rj.cambiadas} repreciada(s) desde el catálogo de tcgcsv (sin consultas a API)`);
   // Cupo: el contador es POR DÍA (UTC), no por corrida, así dos corridas el mismo día (la programada + una manual) no
   // se pasan del cupo real; además se lee el cupo que reporta la API en las cabeceras cuando las manda.

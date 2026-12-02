@@ -2,7 +2,7 @@
 // Correr: node tests/pokecripto-variantes-filas.mjs
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { aplicarVariantePoke, hermanasDe, baseSinVariante, esFilaVariante, parcheVariante, precioDeResultados, actualizarPreciosPokeVariantes, gruposDeVariantes } from "../modules/pokecripto/lib/variantes-filas.mjs";
+import { esFilaTcgcsv, gruposTcgcsv, actualizarPreciosPorGrupo, aplicarVariantePoke, hermanasDe, baseSinVariante, esFilaVariante, parcheVariante, precioDeResultados, actualizarPreciosPokeVariantes, gruposDeVariantes } from "../modules/pokecripto/lib/variantes-filas.mjs";
 import { variantesDeShard } from "../modules/pokecripto/lib/variantes-pokemon.mjs";
 import { fusionarPending, colaSinPrecio } from "../modules/pokecripto/lib/review.mjs";
 import { filaTiene } from "../modules/pokecripto/lib/juegos.mjs";
@@ -95,5 +95,16 @@ t("precio diario desde tcgcsv: por producto y subtipo; la fila se repreciea una 
   assert.equal(r.filas[1].tcgMarket, 1);                                          // la de siempre no se toca
   assert.equal(actualizarPreciosPokeVariantes(r.filas, { [v1.grupoId]: res }, hoy).cambiadas, 0);   // idempotente
   assert.equal(actualizarPreciosPokeVariantes([f0], {}, hoy).cambiadas, 0);       // sin datos ese día: conserva
+});
+t("precio diario por grupo: una carta de Yu-Gi-Oh! del pool (fuera de las colecciones) y una variante de Pokémon se repreciean cada una desde SU producto", () => {
+  const ygo = { id: "y1", juego: "yugioh", name: "Ash Blossom", estado: "hunting", tcgcsvKey: "100|1st Edition", tcgcsvPid: 100, tcgcsvSub: "1st Edition", tcgcsvGrupo: 10, priceHistory: [], tcgMarket: 140 };
+  const b = base(); const [pk] = aplicarVariantePoke([b], { fila: b, v: v1, accion: "agregar", hoy: ayer });
+  assert.ok(esFilaTcgcsv(ygo) && esFilaTcgcsv(pk) && !esFilaTcgcsv({ ...ygo, tcgcsvGrupo: null }) && !esFilaTcgcsv({ ...ygo, estado: "vendida" }));
+  assert.deepEqual(gruposTcgcsv([ygo, pk, base()]).sort(), ["2/10", `3/${v1.grupoId}`].sort());
+  const por = { "2/10": [{ productId: 100, subTypeName: "1st Edition", marketPrice: 150, lowPrice: 110, highPrice: 200 }, { productId: 100, subTypeName: "Unlimited", marketPrice: 90 }], [`3/${v1.grupoId}`]: [{ productId: v1.pid, subTypeName: v1.sub, marketPrice: 7.5, lowPrice: 6, highPrice: 9 }] };
+  const r = actualizarPreciosPorGrupo([ygo, pk], por, hoy); assert.equal(r.cambiadas, 2);
+  assert.equal(r.filas[0].tcgMarket, 150); assert.equal(r.filas[0].priceHistory.length, 1); assert.equal(r.filas[1].tcgMarket, 7.5);
+  assert.equal(actualizarPreciosPorGrupo(r.filas, por, hoy).cambiadas, 0);       // idempotente
+  assert.equal(actualizarPreciosPorGrupo([ygo], {}, hoy).cambiadas, 0);          // sin datos ese día conserva el precio
 });
 console.log(`${n} pruebas en verde`);

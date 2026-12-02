@@ -8,7 +8,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync as leerJson } from "node:fs";
 const ygoDatos = JSON.parse(leerJson(new URL("../modules/feed/data/tcgcrypto-yugioh.json", import.meta.url), "utf-8"));
 const dgmDatos = JSON.parse(leerJson(new URL("../modules/feed/data/tcgcrypto-digimon.json", import.meta.url), "utf-8"));
-const ygoCarta = ygoDatos.cartas.find(x => x.c.includes("dark") && x.v.some(v => v[5] != null));
+const ygoCarta = ygoDatos.cartas.find(x => x.c.includes("zombie") && x.v.some(v => v[5] != null));
 const dgmCarta = dgmDatos.cartas.find(x => x.v.some(v => v[5] != null));
 
 let n = 0;
@@ -32,7 +32,7 @@ const inv = [
     { date: dia(-90), market: 1, low: 0.5, high: 2, src: "tpl" }, { date: dia(-80), market: 3, low: 0.4, high: 4, src: "tpl" },
     { date: dia(-60), market: 2, low: 1, high: 3, src: "tpl" }] }),
   // multi-juego: filas de otros juegos (no deben consumir cupo ni entrar a las fases de Pokémon; se repreciean del catálogo)
-  c("ygo1", ygoCarta.n, "1", "", "", { juego: "yugioh", cardId: ygoCarta.k, coleccion: "dark", carpeta: "Dark", estado: "en_mano", tcgMarket: 0.01, tcgUpdated: dia(-3), priceHistory: [] }),
+  c("ygo1", ygoCarta.n, "1", "", "", { juego: "yugioh", cardId: ygoCarta.k, coleccion: "zombie", carpeta: "Zombie", estado: "en_mano", tcgMarket: 0.01, tcgUpdated: dia(-3), priceHistory: [] }),
   c("dgm1", dgmCarta.n, "1", "", "", { juego: "digimon", cardId: dgmCarta.k, coleccion: "numemon", carpeta: "Numemon", estado: "hunting", tcgMarket: null, tcgUpdated: null, priceHistory: [] }),
   // lote 1: base NM. lp1 venía de NM hace 1 día y hoy la API solo trae LP -> se conserva; lp2 lleva 20 días sin precio -> se acepta LP.
   c("lp1", "Lp1", "1", "Alpha", "alp", { tcgId: "t-lp1", tcgMarket: 3, tcgUpdated: dia(-1), priceHistory: [{ date: dia(-1), market: 3, low: 2, high: 4, src: "tpl", base: "nm" }] }),
@@ -75,7 +75,7 @@ t("multi-juego: las filas de otros juegos se repreciean del catálogo de tcgcsv 
   assert.equal(por.ygo1.tcgMarket, minY); assert.equal(por.ygo1.tcgUpdated, hoy);
   assert.equal(por.ygo1.priceHistory.at(-1).src, "csv"); assert.ok(por.ygo1.priceHistory.at(-1).tid);
   assert.ok(por.dgm1.tcgMarket > 0); assert.equal(por.dgm1.priceHistory.at(-1).src, "csv");
-  assert.equal(por.ygo1.juego, "yugioh"); assert.equal(por.ygo1.carpeta, "Dark");              // los campos propios sobreviven al canónico
+  assert.equal(por.ygo1.juego, "yugioh"); assert.equal(por.ygo1.carpeta, "Zombie");              // los campos propios sobreviven al canónico
   assert.ok(!por.ygo1.tcgId && !por.dgm1.tcgId);                                               // nunca buscaron tcgId en tcgpricelookup
   assert.ok(/Otros juegos: 2 fila\(s\), 2 repreciada\(s\)/.test(out));
 });

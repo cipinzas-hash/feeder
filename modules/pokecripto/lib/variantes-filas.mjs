@@ -11,6 +11,7 @@
 //   fila PROMOVIDA     → la fila «hunting» de la carta que pasa a ser la variante que conseguiste (`variantePromovida`): así la
 //                        colección cuenta la carta como conseguida sin crear una fila de más.
 import { juegoDe, filaTiene, conSnapshot } from "./juegos.mjs";
+import { CAT_JUEGO } from "./historial-pool.mjs";
 
 export const esFilaVariante = f => !!f && !!f.tcgcsvKey && juegoDe(f) === "pokemon";
 export const cardIdRaiz = f => (f && (f.baseCardId || f.cardId)) || null;
@@ -105,6 +106,28 @@ export function actualizarPreciosPokeVariantes(inventario, porGrupo, hoy) {
     if (!esFilaVariante(f) || f.estado === "vendida" || !f.tcgcsvGrupo || !porGrupo || !porGrupo[f.tcgcsvGrupo]) return f;
     const p = precioDeResultados(porGrupo[f.tcgcsvGrupo], f.tcgcsvPid, f.tcgcsvSub);
     if (!p) return f;
+    const ult = (f.priceHistory || []).filter(h => h && h.date).sort((a, b) => a.date.localeCompare(b.date)).pop();
+    if (f.tcgMarket === p.market && f.tcgLow === p.low && f.tcgHigh === p.high && f.tcgUpdated === hoy && ult && ult.date === hoy && ult.tid === p.tid) return f;
+    cambiadas++;
+    return { ...f, tcgMarket: p.market, tcgLow: p.low, tcgHigh: p.high, tcgUpdated: hoy, priceHistory: conSnapshot(f.priceHistory, p, hoy) };
+  });
+  return { filas: cambiadas ? filas : inv, cambiadas };
+}
+
+// ── Precio diario de CUALQUIER fila con producto de tcgcsv (28-nov-2026) ───────────────────────────────────────────────────────────────
+// Las variantes de Pokémon y las cartas de Yu-Gi-Oh!/Digimon agregadas desde el pool (staples fuera de las colecciones, que el catálogo diario no trae)
+// se repreciean desde el grupo de tcgcsv de SU producto: cada fila acumula su propio historial, independiente de las demás variantes de la carta.
+// Clave de grupo: "<categoría>/<grupo>" (3 Pokémon · 2 Yu-Gi-Oh! · 63 Digimon).
+export const esFilaTcgcsv = f => !!f && !!f.tcgcsvKey && !!f.tcgcsvGrupo && f.estado !== "vendida" && !!CAT_JUEGO[juegoDe(f)];
+export const claveGrupoTcgcsv = f => `${CAT_JUEGO[juegoDe(f)]}/${f.tcgcsvGrupo}`;
+export const gruposTcgcsv = inv => [...new Set((inv || []).filter(esFilaTcgcsv).map(claveGrupoTcgcsv))];
+export function actualizarPreciosPorGrupo(inventario, porGrupo, hoy) {
+  const inv = Array.isArray(inventario) ? inventario : [];
+  let cambiadas = 0;
+  const filas = inv.map(f => {
+    if (!esFilaTcgcsv(f) || !porGrupo) return f;
+    const res = porGrupo[claveGrupoTcgcsv(f)]; if (!res) return f;
+    const p = precioDeResultados(res, f.tcgcsvPid, f.tcgcsvSub); if (!p) return f;
     const ult = (f.priceHistory || []).filter(h => h && h.date).sort((a, b) => a.date.localeCompare(b.date)).pop();
     if (f.tcgMarket === p.market && f.tcgLow === p.low && f.tcgHigh === p.high && f.tcgUpdated === hoy && ult && ult.date === hoy && ult.tid === p.tid) return f;
     cambiadas++;
