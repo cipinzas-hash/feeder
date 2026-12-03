@@ -20,13 +20,13 @@
 //    bracket.
 // Ver fetchMeleeItems() más abajo.
 
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { narrateResult, describirCaminoAlTitulo } from "./lib/melee-narration.mjs";
 
 const OUTPUT_PATH = new URL("../data/melee.json", import.meta.url);
 const STATE_PATH = new URL("../data/melee-state.json", import.meta.url);
-const SSBMRANK_PATH = new URL("../data/ssbmrank.json", import.meta.url);
+const SSBMRANK_DIR = new URL("../data/ssbmrank/", import.meta.url); // un JSON por edición (<año>.json) -- ver usarSSBMRankPara
 const RETENTION_DAYS = 30; // items de tracking en vivo (hype/proyección/seedreport/previews/upsets sueltos); el archivo permanente (esArchivo) queda exento, igual que antes
 
 const STARTGG_API_KEY = process.env.STARTGG_API_KEY;
@@ -61,13 +61,17 @@ const PROJECTION_TOP_CUTOFF = 8; // solo nos interesan choques proyectados entre
 // -- en un regional chico eso puede no significar nada (o directamente faltar,
 // ver el `continue` de abajo en detectUpsets cuando initialSeedNum es null).
 // SSBMRank es un panel de votación externo y anual, no una API en vivo: se
-// carga una vez del JSON estático en data/ssbmrank.json (mantenimiento manual,
-// ver comentario en ese archivo). Sirve como señal independiente de qué tan
+// carga una vez los JSON estáticos de data/ssbmrank/<año>.json (mantenimiento
+// manual, ver comentario en cada archivo). Cada torneo se evalúa contra la
+// edición de SU año (usarSSBMRankPara); si ese año no tuvo ranking (2020 y 2021)
+// se usa la última edición anterior (MPGR 2019). Sirve como señal independiente de qué tan
 // fuerte es un jugador *en términos absolutos*, sin depender del seeding local.
 const SSBMRANK_TOP_CUTOFF = 50; // un rankeado top 50 mundial perdiendo ya es noticia, sin importar seed
 const RANK_DIFF_THRESHOLD = 15; // diferencia mínima de puestos SSBMRank para contar como upset -- sin esto, "#3 vence a #2" contaba como sorpresa
 const UPSET_LOSER_SEED_CUTOFF = 32; // solo interesan upsets contra alguien seedeado top 32 -- perder ante peor seed en rondas tempranas del bracket es ruido
-let ssbmrankByTag = null;
+let ssbmrankByTag = null;        // edición activa (Map tag normalizado -> rank); la fija usarSSBMRankPara por torneo
+let ssbmrankEdiciones = null;    // Map año -> Map(tag -> rank)
+let ssbmrankEdicionActiva = null;
 
 function normalizeTag(name) {
   if (!name) return "";
@@ -78,15 +82,38 @@ function normalizeTag(name) {
 }
 
 async function loadSSBMRank() {
-  if (ssbmrankByTag) return ssbmrankByTag;
+  if (ssbmrankEdiciones) return ssbmrankEdiciones;
+  ssbmrankEdiciones = new Map();
   try {
-    const raw = JSON.parse(await readFile(SSBMRANK_PATH, "utf-8"));
-    ssbmrankByTag = new Map(raw.jugadores.map(j => [normalizeTag(j.tag), j.rank]));
+    const archivos = (await readdir(SSBMRANK_DIR)).filter(f => /^\d{4}\.json$/.test(f));
+    for (const f of archivos) {
+      const raw = JSON.parse(await readFile(new URL(f, SSBMRANK_DIR), "utf-8"));
+      ssbmrankEdiciones.set(Number(f.slice(0, 4)), new Map(raw.jugadores.map(j => [normalizeTag(j.tag), j.rank])));
+    }
   } catch (e) {
-    console.warn(`⚠ No se pudo cargar ssbmrank.json (${e.message}) -- upsets se detectan solo por seed esta corrida.`);
-    ssbmrankByTag = new Map();
+    console.warn(`⚠ No se pudo cargar data/ssbmrank/ (${e.message}) -- upsets se detectan solo por seed esta corrida.`);
   }
-  return ssbmrankByTag;
+  ssbmrankByTag = new Map();
+  return ssbmrankEdiciones;
+}
+
+// Elige la edición de ranking que corresponde a un torneo, por el año de su fecha de inicio: la del mismo año
+// si existe; si no (2020-2021 no tuvieron ranking), la última edición anterior; sin fecha, la más reciente.
+// Un torneo sin edición anterior disponible queda sin ranking (solo seed). Se llama una vez por torneo.
+function edicionSSBMRankPara(startAtSeconds, años) {
+  if (!años.length) return null;
+  if (!startAtSeconds) return Math.max(...años);
+  const año = new Date(startAtSeconds * 1000).getUTCFullYear();
+  const previos = años.filter(a => a <= año);
+  return previos.length ? Math.max(...previos) : null;
+}
+
+function usarSSBMRankPara(startAtSeconds) {
+  const ediciones = ssbmrankEdiciones ?? new Map();
+  const año = edicionSSBMRankPara(startAtSeconds, [...ediciones.keys()]);
+  ssbmrankEdicionActiva = año;
+  ssbmrankByTag = año != null ? ediciones.get(año) : new Map();
+  return año;
 }
 
 function ssbmrankOf(entrantName) {
@@ -507,6 +534,11 @@ function detectUpsets(sets) {
         rankUpset = true;
       }
     }
+
+    // El ranking no puede contradecir al seed: si ambos seeds existen y el ganador tenía mejor o igual seed,
+    // era el favorito y no hay sorpresa, aunque el perdedor esté rankeado y el ganador no (p. ej. Fiction seed 1
+    // sobre seed 6 y 8). rankUpset queda para cuando falta seed en alguno de los dos o el ganador tenía peor seed.
+    if (rankUpset && seedDiff != null && seedDiff <= 0) { rankUpset = false; rankDiff = null; }
 
     // Antes existía un tercer criterio ("top10Involved": cualquier set que
     // involucrara un seed top 10, ganara o perdiera) que metía ruido real --
@@ -1499,7 +1531,8 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
     if (!eventInfo) { meleeDebug.push({ slug, error: "eventInfo null" }); continue; }
     const tournamentName = t.name || eventInfo.tournament?.name || eventInfo.name;
     const state = eventInfo.state;
-    meleeDebug.push({ slug, tournamentName, state, eventId: eventInfo.id, yaProcesado: previousProcessedEventIds.includes(eventInfo.id) });
+    const edicionRank = usarSSBMRankPara(eventInfo.startAt); // ranking del año del torneo, no uno único para todas las épocas
+    meleeDebug.push({ slug, tournamentName, state, eventId: eventInfo.id, edicionRank, yaProcesado: previousProcessedEventIds.includes(eventInfo.id) });
 
     // Red de seguridad estructural: TODO el procesamiento de este torneo
     // (hype/active/completed, upsets, archivo, VOD) queda envuelto en un
@@ -1958,7 +1991,7 @@ async function main() {
   console.log(`✓ ${items.length} ítems de Melee (${allArchiveItems.length} archivo(s) permanente(s)) · ${Object.keys(mergedClipState).length} clip(s) en estado persistido`);
 }
 
-export { setLimiteBusquedas, faseDelTop8, vodClipDebug, docClipDebug, fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta, tituloNombraElTorneo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
+export { detectUpsets, loadSSBMRank, usarSSBMRankPara, edicionSSBMRankPara, setLimiteBusquedas, faseDelTop8, vodClipDebug, docClipDebug, fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta, tituloNombraElTorneo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
 
 // Solo corre el pipeline cuando se ejecuta como script (no al importarlo desde tests/).
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
