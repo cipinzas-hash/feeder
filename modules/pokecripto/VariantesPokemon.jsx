@@ -104,3 +104,33 @@ export function PanelVariantesPokemon({ set, number, name, filas, onMarcar }) {
       </div>
     </div>);
 }
+
+// «¿Qué versión es?» al agregar una carta: solo aparece si la carta tiene varias variantes (holo, reverse, Poké Ball, sellos de liga/prerelease/Prize Pack…).
+// Parte con la versión base marcada (Normal, si no la primera de acabado) para que se vea la elección; `onChange(v)` entrega la variante elegida (o null).
+const ordenAcabado = sub => ({ normal: 0, holofoil: 1, "reverse holofoil": 2 }[String(sub || "").toLowerCase()] ?? 9);
+export const varianteBase = vs => { const propias = (vs || []).filter(v => !v.esSello && v.tipo !== "patron"); return [...(propias.length ? propias : vs || [])].sort((a, b) => ordenAcabado(a.sub) - ordenAcabado(b.sub))[0] || null; };   // Normal, si no Holo, si no Reverse
+export function SelectorVariantePoke({ set, number, name, valor, onChange, claro = false }) {
+  const vs = useVariantesPokemon(set, number, name);
+  const [elegido, setElegido] = useState(false);
+  useEffect(() => { if (Array.isArray(vs) && vs.length > 1 && !valor && !elegido) onChange(varianteBase(vs)); }, [vs]);   // eslint-disable-line
+  useEffect(() => { if (Array.isArray(vs) && vs.length < 2 && valor) onChange(null); }, [vs]);                              // eslint-disable-line
+  if (!Array.isArray(vs) || vs.length < 2) return null;
+  const tx = claro ? "#222" : "#ddd", sub = claro ? "#888" : "#777", bg = claro ? "#f4f4f4" : "#151515", bd = claro ? "#ddd" : "#262626", sel = claro ? "#e3f1e8" : "#12301f", selBd = "#2e7d52";
+  return (
+    <div data-t="selector-variante" style={{ marginBottom: 12 }}>
+      <div style={{ ...f, fontSize: 10, color: sub, marginBottom: 6 }}>¿Qué versión es? <span style={{ color: "#c9a227" }}>({vs.length} disponibles)</span></div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4, maxHeight: 190, overflowY: "auto" }}>
+        {vs.map(v => { const act = valor && valor.key === v.key; return (
+          <div key={v.key + (v.grupoSello || "")} data-t="variante-opcion" data-activa={act ? "1" : "0"} onClick={() => { setElegido(true); onChange(v); }}
+            style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 9px", borderRadius: 9, background: act ? sel : bg, border: `1px solid ${act ? selBd : bd}`, cursor: "pointer" }}>
+            <span style={{ ...f, fontSize: 12, color: v.color, width: 16, textAlign: "center" }}>{v.icono}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ ...f, fontSize: 12, color: tx, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.etiqueta}</div>
+              {v.grupoSello && <div style={{ ...f, fontSize: 9, color: sub, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.grupoSello}</div>}
+            </div>
+            <span style={{ ...cv, fontSize: 15, fontWeight: 700, color: v.market != null ? "#5c9cff" : "#888" }}>{v.market != null ? fmtUSD(v.market) : "—"}</span>
+            <span style={{ ...f, fontSize: 13, color: act ? selBd : "#bbb" }}>{act ? "●" : "○"}</span>
+          </div>); })}
+      </div>
+    </div>);
+}

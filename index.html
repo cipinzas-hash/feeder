@@ -5404,6 +5404,13 @@ ${linea}`, url: ev.url };
     }
     return out;
   }
+  function nuevaConVariante(nueva, v, hoy, precioPuesto = false) {
+    if (!nueva || !v || !v.key) return nueva;
+    const limpia = { ...nueva, priceHistory: v.market != null ? [] : nueva.priceHistory };
+    const out = conVariante(limpia, v, hoy);
+    if (!precioPuesto && v.market != null) out.precioVentaUSD = v.market;
+    return out;
+  }
 
   // modules/pokecripto/VariantesPokemon.jsx
   var { useState: useState8, useEffect: useEffect6 } = React;
@@ -5474,6 +5481,43 @@ ${linea}`, url: ev.url };
       const fila = filaDeVariante(hs, v.key), tengo = !!fila && filaTiene(fila);
       return /* @__PURE__ */ React.createElement("div", { key: v.key + (v.grupoSello || ""), "data-t": "variante-poke", "data-tengo": tengo ? "1" : "0", style: { display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 9, background: tengo ? "#12301f" : "#151515", border: `1px solid ${tengo ? "#2e7d52" : v.esSello ? v.color : "#1f1f1f"}` } }, /* @__PURE__ */ React.createElement("span", { style: { ...f, fontSize: 12, color: v.color, fontWeight: 700, width: 16, textAlign: "center" } }, v.icono), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { ...f, fontSize: 11, color: "#ddd", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, v.etiqueta, v.esSello && m != null && m >= 1.5 ? /* @__PURE__ */ React.createElement("span", { style: { color: "#e6c229" } }, " \xB7 \xD7", m, " la base") : null), v.grupoSello && /* @__PURE__ */ React.createElement("div", { style: { ...f, fontSize: 9, color: "#666", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, v.grupoSello)), /* @__PURE__ */ React.createElement("span", { style: { ...cv, fontSize: 15, fontWeight: 700, color: v.market != null ? "#5c9cff" : "#555" } }, v.market != null ? fmtUSD(v.market) : "\u2014"), onMarcar && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4, flex: "none" } }, tengo ? /* @__PURE__ */ React.createElement("button", { "data-t": "var-quitar", onClick: () => onMarcar(v, "quitar"), title: "quitar esta variante", style: btn2(true, "#2e7d52", "#fff") }, "\u2713 la tengo") : /* @__PURE__ */ React.createElement(React.Fragment, null, baseTenida && /* @__PURE__ */ React.createElement("button", { "data-t": "var-asignar", onClick: () => onMarcar(v, "asignar"), title: "mi carta actual es esta variante", style: btn2(false, "transparent", "#999") }, "es mi carta"), /* @__PURE__ */ React.createElement("button", { "data-t": "var-agregar", onClick: () => onMarcar(v, "agregar"), style: btn2(false, "transparent", "#ccc") }, "\uFF0B la tengo"))));
     })), /* @__PURE__ */ React.createElement("div", { style: { ...f, fontSize: 8, color: "#444", marginTop: 4 } }, onMarcar ? "cada variante que marcas es su propio ejemplar, con costo, historial y gr\xE1fico propios \xB7 " : "", "precio inicial del cat\xE1logo semanal de tcgcsv; el bot lo actualiza cada d\xEDa"));
+  }
+  var ordenAcabado = (sub2) => ({ normal: 0, holofoil: 1, "reverse holofoil": 2 })[String(sub2 || "").toLowerCase()] ?? 9;
+  var varianteBase = (vs) => {
+    const propias = (vs || []).filter((v) => !v.esSello && v.tipo !== "patron");
+    return [...propias.length ? propias : vs || []].sort((a, b) => ordenAcabado(a.sub) - ordenAcabado(b.sub))[0] || null;
+  };
+  function SelectorVariantePoke({ set, number, name, valor, onChange, claro = false }) {
+    const vs = useVariantesPokemon(set, number, name);
+    const [elegido, setElegido] = useState8(false);
+    useEffect6(() => {
+      if (Array.isArray(vs) && vs.length > 1 && !valor && !elegido) onChange(varianteBase(vs));
+    }, [vs]);
+    useEffect6(() => {
+      if (Array.isArray(vs) && vs.length < 2 && valor) onChange(null);
+    }, [vs]);
+    if (!Array.isArray(vs) || vs.length < 2) return null;
+    const tx = claro ? "#222" : "#ddd", sub2 = claro ? "#888" : "#777", bg = claro ? "#f4f4f4" : "#151515", bd = claro ? "#ddd" : "#262626", sel = claro ? "#e3f1e8" : "#12301f", selBd = "#2e7d52";
+    return /* @__PURE__ */ React.createElement("div", { "data-t": "selector-variante", style: { marginBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { style: { ...f, fontSize: 10, color: sub2, marginBottom: 6 } }, "\xBFQu\xE9 versi\xF3n es? ", /* @__PURE__ */ React.createElement("span", { style: { color: "#c9a227" } }, "(", vs.length, " disponibles)")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 4, maxHeight: 190, overflowY: "auto" } }, vs.map((v) => {
+      const act = valor && valor.key === v.key;
+      return /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          key: v.key + (v.grupoSello || ""),
+          "data-t": "variante-opcion",
+          "data-activa": act ? "1" : "0",
+          onClick: () => {
+            setElegido(true);
+            onChange(v);
+          },
+          style: { display: "flex", alignItems: "center", gap: 8, padding: "6px 9px", borderRadius: 9, background: act ? sel : bg, border: `1px solid ${act ? selBd : bd}`, cursor: "pointer" }
+        },
+        /* @__PURE__ */ React.createElement("span", { style: { ...f, fontSize: 12, color: v.color, width: 16, textAlign: "center" } }, v.icono),
+        /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { ...f, fontSize: 12, color: tx, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, v.etiqueta), v.grupoSello && /* @__PURE__ */ React.createElement("div", { style: { ...f, fontSize: 9, color: sub2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, v.grupoSello)),
+        /* @__PURE__ */ React.createElement("span", { style: { ...cv, fontSize: 15, fontWeight: 700, color: v.market != null ? "#5c9cff" : "#888" } }, v.market != null ? fmtUSD(v.market) : "\u2014"),
+        /* @__PURE__ */ React.createElement("span", { style: { ...f, fontSize: 13, color: act ? selBd : "#bbb" } }, act ? "\u25CF" : "\u25CB")
+      );
+    })));
   }
 
   // modules/shared/catalog.js
@@ -6809,6 +6853,10 @@ ${item.link}`);
     const [editMode, setEditMode] = React.useState(false);
     const [editFields, setEditFields] = React.useState({});
     const [darkView, setDarkView] = React.useState("grid_small");
+    const [varianteNueva, setVarianteNueva] = React.useState(null);
+    React.useEffect(() => {
+      setVarianteNueva(null);
+    }, [addingCard && addingCard.id]);
     const [setsInvertidos, setSetsInvertidos] = React.useState(() => /* @__PURE__ */ new Set());
     const [soloSinPrecio, setSoloSinPrecio] = React.useState(false);
     const [autocolCarpeta, setAutocolCarpeta] = React.useState(null);
@@ -7375,7 +7423,8 @@ ${item.link}`);
       setTimeout(() => setRepoblando(false), 4e3);
     }
     function agregarCarta(card) {
-      const nueva = armarCartaNueva(card, newForm, cats, hoy);
+      const base = armarCartaNueva(card, newForm, cats, hoy);
+      const nueva = varianteNueva ? nuevaConVariante(base, varianteNueva, hoy, !!newForm.precioVentaUSD) : base;
       saveInventario([nueva, ...inv]);
       encolarPokecriptoPending([nueva]);
       adjuntarHistorial([nueva], saveInventario, "pokemon", hoy);
@@ -8275,7 +8324,7 @@ ${item.link}`);
           },
           "+ agregar"
         ))));
-      }), addingCard && /* @__PURE__ */ React.createElement("div", { onClick: () => setAddingCard(null), style: { position: "fixed", inset: 0, zIndex: 500, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" } }, /* @__PURE__ */ React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { width: "min(96vw,420px)", position: "relative", background: "#111", borderRadius: "16px 16px 0 0", padding: "22px 20px 40px", maxHeight: "90vh", overflowY: "auto" } }, /* @__PURE__ */ React.createElement(BotonCerrar, { onClick: () => setAddingCard(null) }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 16 } }, addingCard.images?.small && /* @__PURE__ */ React.createElement("img", { src: addingCard.images.small, style: { width: 52, borderRadius: 6, flexShrink: 0, cursor: "pointer" }, onClick: () => setZoomImage(addingCard.images?.large || addingCard.images?.small) }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.1 } }, addingCard.name), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "#888", marginTop: 2 } }, addingCard.set?.name, " \xB7 #", addingCard.number))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 0, marginBottom: 16, border: "1.5px solid #444", borderRadius: 10, overflow: "hidden" } }, [["inventario", "\u{1F4E6} en posesi\xF3n"], ["hunting", "\u{1F5E1}\uFE0F hunting"], ["watch", "\u{1F3AF} price watch"]].map(([k, l]) => /* @__PURE__ */ React.createElement(
+      }), addingCard && /* @__PURE__ */ React.createElement("div", { onClick: () => setAddingCard(null), style: { position: "fixed", inset: 0, zIndex: 500, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" } }, /* @__PURE__ */ React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { width: "min(96vw,420px)", position: "relative", background: "#111", borderRadius: "16px 16px 0 0", padding: "22px 20px 40px", maxHeight: "90vh", overflowY: "auto" } }, /* @__PURE__ */ React.createElement(BotonCerrar, { onClick: () => setAddingCard(null) }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 16 } }, addingCard.images?.small && /* @__PURE__ */ React.createElement("img", { src: addingCard.images.small, style: { width: 52, borderRadius: 6, flexShrink: 0, cursor: "pointer" }, onClick: () => setZoomImage(addingCard.images?.large || addingCard.images?.small) }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.1 } }, addingCard.name), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "#888", marginTop: 2 } }, addingCard.set?.name, " \xB7 #", addingCard.number))), /* @__PURE__ */ React.createElement(SelectorVariantePoke, { set: addingCard.set?.name, number: addingCard.number, name: addingCard.name, valor: varianteNueva, onChange: setVarianteNueva }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 0, marginBottom: 16, border: "1.5px solid #444", borderRadius: 10, overflow: "hidden" } }, [["inventario", "\u{1F4E6} en posesi\xF3n"], ["hunting", "\u{1F5E1}\uFE0F hunting"], ["watch", "\u{1F3AF} price watch"]].map(([k, l]) => /* @__PURE__ */ React.createElement(
         "button",
         {
           key: k,
@@ -15615,6 +15664,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     const [resultados, setResultados] = useState34([]);
     const [error, setError] = useState34(null);
     const [carta, setCarta] = useState34(null);
+    const [variante, setVariante] = useState34(null);
     const [hechos, setHechos] = useState34([]);
     const [ultima, setUltima] = useState34(null);
     const [form, setForm] = useState34({ destino: "inventario", carpeta: carpetasNormales[0] || "MLP", cantidad: 1, costoUSD: "", precioObjetivo: "", condicion: "NM" });
@@ -15636,12 +15686,14 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     const precioDe2 = (c) => cache7[c.id] && cache7[c.id].lastMarket || (getPrimaryPrice(c) || {}).market || null;
     function elegir(c) {
       setCarta(c);
+      setVariante(null);
       const carpetaBase = isDarkCard(c) && carpetasNormales.includes("Dark Collection") ? "Dark Collection" : carpetasNormales[0] || "MLP";
       setForm((f7) => ({ ...f7, destino: ultima ? ultima.destino : "inventario", carpeta: ultima ? ultima.carpeta : carpetaBase, cantidad: 1, costoUSD: "", precioObjetivo: "" }));
     }
     function guardar6() {
       const precio = precioDe2(carta);
-      const nueva = armarCartaNueva(carta, { ...form, precioVentaUSD: precio ? precio.toFixed(2) : "", fechaCompra: hoy, notas: "" }, cats, hoy);
+      const base = armarCartaNueva(carta, { ...form, precioVentaUSD: precio ? precio.toFixed(2) : "", fechaCompra: hoy, notas: "" }, cats, hoy);
+      const nueva = variante ? nuevaConVariante(base, variante, hoy) : base;
       try {
         saveInventario((prev) => [nueva, ...prev || []]);
       } catch (e) {
@@ -15649,6 +15701,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
         return;
       }
       encolarPokecriptoPending([nueva]);
+      adjuntarHistorial([nueva], saveInventario, "pokemon", hoy);
       if (onGuardado) onGuardado(`Guardado en ${nueva.carpeta} \u2713`);
       if (permanecer) {
         setHechos((h) => [...h, `${carta.name} \xB7 guardado en ${nueva.carpeta}`]);
@@ -15663,7 +15716,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     if (carta) {
       const watch = form.destino === "watch";
       return envoltorio(
-        /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 14 } }, carta.images && carta.images.small && /* @__PURE__ */ React.createElement("img", { src: carta.images.small, alt: carta.name, style: { width: 52, borderRadius: 6, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: C5, fontSize: 20, fontWeight: 700, color: "#111", lineHeight: 1.2 } }, carta.name), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F10, fontSize: 11, color: "#888" } }, carta.set && carta.set.name, " \xB7 #", carta.number, carta.rarity ? ` \xB7 ${carta.rarity}` : ""), precioDe2(carta) && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F10, fontSize: 12, fontWeight: 700, color: "#2e7d52", marginTop: 3 } }, fmtUSD3(precioDe2(carta)), " ", /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 400, color: "#bbb", fontSize: 10 } }, "TCGPlayer")))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", marginBottom: 14, border: "1.5px solid #111", borderRadius: 10, overflow: "hidden" } }, [["inventario", "\u{1F4E6} en posesi\xF3n"], ["hunting", "\u{1F5E1}\uFE0F hunting"], ["watch", "\u{1F3AF} price watch"]].map(([k, l]) => /* @__PURE__ */ React.createElement(
+        /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 14 } }, carta.images && carta.images.small && /* @__PURE__ */ React.createElement("img", { src: carta.images.small, alt: carta.name, style: { width: 52, borderRadius: 6, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: C5, fontSize: 20, fontWeight: 700, color: "#111", lineHeight: 1.2 } }, carta.name), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F10, fontSize: 11, color: "#888" } }, carta.set && carta.set.name, " \xB7 #", carta.number, carta.rarity ? ` \xB7 ${carta.rarity}` : ""), precioDe2(carta) && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F10, fontSize: 12, fontWeight: 700, color: "#2e7d52", marginTop: 3 } }, fmtUSD3(precioDe2(carta)), " ", /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 400, color: "#bbb", fontSize: 10 } }, "TCGPlayer")))), /* @__PURE__ */ React.createElement(SelectorVariantePoke, { claro: true, set: carta.set && carta.set.name, number: carta.number, name: carta.name, valor: variante, onChange: setVariante }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", marginBottom: 14, border: "1.5px solid #111", borderRadius: 10, overflow: "hidden" } }, [["inventario", "\u{1F4E6} en posesi\xF3n"], ["hunting", "\u{1F5E1}\uFE0F hunting"], ["watch", "\u{1F3AF} price watch"]].map(([k, l]) => /* @__PURE__ */ React.createElement(
           "button",
           {
             key: k,

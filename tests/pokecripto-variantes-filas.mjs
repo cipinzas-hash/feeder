@@ -2,7 +2,7 @@
 // Correr: node tests/pokecripto-variantes-filas.mjs
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { esFilaTcgcsv, gruposTcgcsv, actualizarPreciosPorGrupo, aplicarVariantePoke, hermanasDe, baseSinVariante, esFilaVariante, parcheVariante, precioDeResultados, actualizarPreciosPokeVariantes, gruposDeVariantes } from "../modules/pokecripto/lib/variantes-filas.mjs";
+import { nuevaConVariante, esFilaTcgcsv, gruposTcgcsv, actualizarPreciosPorGrupo, aplicarVariantePoke, hermanasDe, baseSinVariante, esFilaVariante, parcheVariante, precioDeResultados, actualizarPreciosPokeVariantes, gruposDeVariantes } from "../modules/pokecripto/lib/variantes-filas.mjs";
 import { variantesDeShard } from "../modules/pokecripto/lib/variantes-pokemon.mjs";
 import { fusionarPending, colaSinPrecio } from "../modules/pokecripto/lib/review.mjs";
 import { filaTiene } from "../modules/pokecripto/lib/juegos.mjs";
@@ -106,5 +106,15 @@ t("precio diario por grupo: una carta de Yu-Gi-Oh! del pool (fuera de las colecc
   assert.equal(r.filas[0].tcgMarket, 150); assert.equal(r.filas[0].priceHistory.length, 1); assert.equal(r.filas[1].tcgMarket, 7.5);
   assert.equal(actualizarPreciosPorGrupo(r.filas, por, hoy).cambiadas, 0);       // idempotente
   assert.equal(actualizarPreciosPorGrupo([ygo], {}, hoy).cambiadas, 0);          // sin datos ese día conserva el precio
+});
+t("agregar una carta eligiendo la versión: la fila nace con SU producto, precio e historial (sin mezclar con el de la API de la carta base)", () => {
+  const nueva = { id: "n1", cardId: "sv3-125", name: "Carta", set: "Set", number: "125", estado: "hunting", carpeta: "MLP", cantidad: 1, tcgMarket: 1, tcgLow: 0.5, tcgHigh: 2, precioVentaUSD: 1, priceHistory: [{ date: hoy, market: 1, src: "ptcg" }] };
+  const f = nuevaConVariante(nueva, v2, hoy, false);
+  assert.equal(f.estado, "hunting"); assert.equal(f.tcgcsvKey, v2.key); assert.equal(f.tcgcsvGrupo, v2.grupoId); assert.equal(f.varianteEtiqueta, v2.etiqueta);
+  assert.equal(f.tcgMarket, v2.market); assert.equal(f.priceHistory.length, 1); assert.equal(f.priceHistory[0].src, "csv"); assert.equal(f.priceHistory[0].tid, String(v2.pid));
+  assert.equal(f.precioVentaUSD, v2.market);                                                    // sin precio puesto por el usuario: el de la variante
+  assert.equal(nuevaConVariante(nueva, v2, hoy, true).precioVentaUSD, 1);                        // si el usuario puso un precio se respeta
+  assert.equal(nuevaConVariante(nueva, null, hoy), nueva);
+  assert.ok(esFilaTcgcsv({ ...f, juego: undefined }) || f.tcgcsvGrupo);                           // el bot la repreciea desde su grupo
 });
 console.log(`${n} pruebas en verde`);

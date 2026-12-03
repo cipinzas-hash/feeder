@@ -135,3 +135,13 @@ export function actualizarPreciosPorGrupo(inventario, porGrupo, hoy) {
   });
   return { filas: cambiadas ? filas : inv, cambiadas };
 }
+
+// Fila RECIÉN CREADA (agregar carta) con la variante elegida: su precio e historial son los de ESE producto de tcgcsv, no los de la carta base de la API.
+// No cambia el estado (puede ser hunting o Price Watch). `precioVentaUSD` toma el precio de la variante si el usuario no puso uno.
+export function nuevaConVariante(nueva, v, hoy, precioPuesto = false) {
+  if (!nueva || !v || !v.key) return nueva;
+  const limpia = { ...nueva, priceHistory: v.market != null ? [] : nueva.priceHistory };
+  const out = conVariante(limpia, v, hoy);
+  if (!precioPuesto && v.market != null) out.precioVentaUSD = v.market;
+  return out;
+}

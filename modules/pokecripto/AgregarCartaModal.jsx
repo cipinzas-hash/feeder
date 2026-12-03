@@ -4,6 +4,9 @@ import { CARPETAS_DEFAULT } from "./PokecriptoPage.jsx";
 import { getPrimaryPrice } from "./lib/pricing.mjs";
 import VentanaArriba, { Hechos } from "../../core/VentanaArriba.jsx";
 import { isDarkCard, buscarCartas, armarCartaNueva, encolarPokecriptoPending } from "./alta.js";
+import { SelectorVariantePoke } from "./VariantesPokemon.jsx";
+import { nuevaConVariante } from "./lib/variantes-filas.mjs";
+import { adjuntarHistorial } from "./historialAlAgregar.js";
 const { useState, useMemo } = React;
 
 const F = "'DM Sans',sans-serif";
@@ -28,6 +31,7 @@ function AgregarCartaModal({ inventario, carpetas, priceCache, saveInventario, p
   const [resultados, setResultados] = useState([]);
   const [error, setError] = useState(null);
   const [carta, setCarta] = useState(null);
+  const [variante, setVariante] = useState(null);   // versión elegida (holo, reverse, sello…)
   const [hechos, setHechos] = useState([]);
   const [ultima, setUltima] = useState(null);   // destino/carpeta de la última carta guardada: la siguiente parte desde ahí
   const [form, setForm] = useState({ destino: "inventario", carpeta: carpetasNormales[0] || "MLP", cantidad: 1, costoUSD: "", precioObjetivo: "", condicion: "NM" });
@@ -45,17 +49,19 @@ function AgregarCartaModal({ inventario, carpetas, priceCache, saveInventario, p
   const precioDe = (c) => (cache[c.id] && cache[c.id].lastMarket) || (getPrimaryPrice(c) || {}).market || null;
 
   function elegir(c) {
-    setCarta(c);
+    setCarta(c); setVariante(null);
     const carpetaBase = isDarkCard(c) && carpetasNormales.includes("Dark Collection") ? "Dark Collection" : (carpetasNormales[0] || "MLP");
     setForm(f => ({ ...f, destino: ultima ? ultima.destino : "inventario", carpeta: ultima ? ultima.carpeta : carpetaBase, cantidad: 1, costoUSD: "", precioObjetivo: "" }));
   }
   function guardar() {
     const precio = precioDe(carta);
-    const nueva = armarCartaNueva(carta, { ...form, precioVentaUSD: precio ? precio.toFixed(2) : "", fechaCompra: hoy, notas: "" }, cats, hoy);
+    const base = armarCartaNueva(carta, { ...form, precioVentaUSD: precio ? precio.toFixed(2) : "", fechaCompra: hoy, notas: "" }, cats, hoy);
+    const nueva = variante ? nuevaConVariante(base, variante, hoy) : base;   // con la versión elegida: su propio precio e historial
     try {
       saveInventario(prev => [nueva, ...(prev || [])]);
     } catch (e) { setError("No se pudo guardar la carta"); return; }
     encolarPokecriptoPending([nueva]);
+    adjuntarHistorial([nueva], saveInventario, "pokemon", hoy);   // historial completo al registrar; si aún no existe, queda histPend
     if (onGuardado) onGuardado(`Guardado en ${nueva.carpeta} ✓`);
     if (permanecer) {
       setHechos(h => [...h, `${carta.name} · guardado en ${nueva.carpeta}`]);
@@ -83,6 +89,7 @@ function AgregarCartaModal({ inventario, carpetas, priceCache, saveInventario, p
             {precioDe(carta) && <div style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: "#2e7d52", marginTop: 3 }}>{fmtUSD(precioDe(carta))} <span style={{ fontWeight: 400, color: "#bbb", fontSize: 10 }}>TCGPlayer</span></div>}
           </div>
         </div>
+        <SelectorVariantePoke claro set={carta.set && carta.set.name} number={carta.number} name={carta.name} valor={variante} onChange={setVariante} />
         <div style={{ display: "flex", marginBottom: 14, border: "1.5px solid #111", borderRadius: 10, overflow: "hidden" }}>
           {[["inventario", "📦 en posesión"], ["hunting", "🗡️ hunting"], ["watch", "🎯 price watch"]].map(([k, l]) => (
             <button key={k} onClick={() => setForm(f => ({ ...f, destino: k, carpeta: k === "watch" ? "Price Watch" : (f.carpeta === "Price Watch" ? (carpetasNormales[0] || "MLP") : f.carpeta) }))}

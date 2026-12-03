@@ -3,8 +3,8 @@
 // diverjan en matching/normalización (issue #9).
 import { POKE_BASE, fetchPoke, getPrimaryPrice, normNum, normName, fetchTCGPrice, fetchTCGCandidatos, addSnapshot, refreshPrecio as refreshPrecioCompartido, fuenteCompatible } from "./lib/pricing.mjs";
 import { marcarCortes, ultimoSegmento, esMercadoDelgado, serieSuave, extrasSnapshot, historialConMensual } from "./lib/historial.mjs";
-import { PanelVariantesPokemon, InsigniasPokemon } from "./VariantesPokemon.jsx";
-import { aplicarVariantePoke, parcheVariante, hermanasDe, esFilaVariante } from "./lib/variantes-filas.mjs";
+import { PanelVariantesPokemon, InsigniasPokemon, SelectorVariantePoke } from "./VariantesPokemon.jsx";
+import { aplicarVariantePoke, parcheVariante, hermanasDe, esFilaVariante, nuevaConVariante } from "./lib/variantes-filas.mjs";
 import EfectoCarta from "./EfectoCarta.jsx";
 import { VISTAS, normVista, gridDe, ratioDe, alturaFicha, abiertoPorDefecto } from "./lib/vistas.mjs";
 import { avisoHistorial } from "./lib/historial-pool.mjs";
@@ -576,6 +576,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   const [editMode,       setEditMode]       = React.useState(false);
   const [editFields,     setEditFields]     = React.useState({});
   const [darkView,       setDarkView]       = React.useState("grid_small");
+  const [varianteNueva,  setVarianteNueva]  = React.useState(null);   // versión elegida al agregar una carta de Pokémon (holo, reverse, sello…)
+  React.useEffect(()=>{ setVarianteNueva(null); },[addingCard&&addingCard.id]);
   const [setsInvertidos,  setSetsInvertidos]  = React.useState(()=>new Set());   // sets cuyo plegado se invirtió respecto del valor por defecto
   const [soloSinPrecio,  setSoloSinPrecio]  = React.useState(false); // filtro rápido por carpeta -- cartas con tcgMarket null
   const [autocolCarpeta, setAutocolCarpeta] = React.useState(null);
@@ -1240,7 +1242,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
 
   // ── CRUD inventario ──
   function agregarCarta(card){
-    const nueva=armarCartaNueva(card,newForm,cats,hoy);
+    const base=armarCartaNueva(card,newForm,cats,hoy);
+    const nueva=varianteNueva?nuevaConVariante(base,varianteNueva,hoy,!!newForm.precioVentaUSD):base;   // con la versión elegida: su propio precio e historial
     saveInventario([nueva,...inv]);
     encolarPokecriptoPending([nueva]);
     adjuntarHistorial([nueva],saveInventario,"pokemon",hoy);   // historial completo (3 datos por mes) al registrar; si aún no existe, queda histPend
@@ -2310,6 +2313,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                   <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#888",marginTop:2}}>{addingCard.set?.name} · #{addingCard.number}</div>
                 </div>
               </div>
+              <SelectorVariantePoke set={addingCard.set?.name} number={addingCard.number} name={addingCard.name} valor={varianteNueva} onChange={setVarianteNueva}/>
               {/* Destino (12-oct-2026): en posesión (inventario normal) · hunting (la busco para completar una colección, va a la
                   carpeta que elija) · price watch (solo sigo su precio y me avisa al llegar a mi objetivo; va siempre a Price Watch).
                   Antes hunting y Price Watch se pisaban: las dos eran "no la tengo, trackeo el precio". */}
