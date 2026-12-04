@@ -1613,7 +1613,7 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
         // Ya existe de una corrida anterior (probablemente generado durante
         // ACTIVE, sin VOD todavía). Si ahora el torneo está COMPLETED y
         // sigue sin VOD, se reintenta la búsqueda; si no, se deja tal cual.
-        if (state === "COMPLETED" && !already.videoId) {
+        if (state === "COMPLETED" && !already.videoId && !opciones.torneos) {
           const vod = (await findMatchClip(tournamentName, u.ganador.nombre, u.perdedor.nombre, productionRoundLabel(u.ronda), undefined, eventInfo.startAt)) || { videoId: null, startSeconds: 0 };
           if (vod.videoId) upsetItems.push({ ...already, videoId: vod.videoId, startSeconds: vod.startSeconds });
         }
@@ -1623,7 +1623,10 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
       // Durante ACTIVE no se busca VOD — el video de top 8 normalmente sube
       // recién terminado el torneo, así que sería gastar cuota de YouTube
       // buscando algo que casi seguro no existe todavía.
-      const vod = state === "COMPLETED" ? ((await findMatchClip(tournamentName, u.ganador.nombre, u.perdedor.nombre, productionRoundLabel(u.ronda), undefined, eventInfo.startAt)) || { videoId: null, startSeconds: 0 }) : { videoId: null, startSeconds: 0 };
+      // En modo legacy (opciones.torneos) estos upsetItems del feed se descartan (solo se usa el item de archivo,
+      // que busca sus propios clips más abajo): buscarles VOD gastaba el tope de búsquedas por corrida antes de
+      // llegar al Top 8 (Saving Mr. Lombardi 2 quedó 3 días con 2 de 14 sets).
+      const vod = state === "COMPLETED" && !opciones.torneos ? ((await findMatchClip(tournamentName, u.ganador.nombre, u.perdedor.nombre, productionRoundLabel(u.ronda), undefined, eventInfo.startAt)) || { videoId: null, startSeconds: 0 }) : { videoId: null, startSeconds: 0 };
       const pjGanador = u.ganador.pj ? ` (${u.ganador.pj})` : "";
       const pjPerdedor = u.perdedor.pj ? ` (${u.perdedor.pj})` : "";
       // Etiqueta: seed si el torneo lo tenía, si no SSBMRank, si no nada --
