@@ -25,6 +25,7 @@
     "test:pokecripto-variantes-filas": "node tests/pokecripto-variantes-filas.mjs",
     "test:historial-3datos": "node tests/pokecripto-historial-3datos.mjs",
     "test:historial-pool": "node tests/pokecripto-historial-pool.mjs",
+    "test:pokecripto-rotacion": "node tests/pokecripto-rotacion.mjs && node tests/pokecripto-sonda-rotacion.mjs",
     "test:mazos": "node tests/pokecripto-mazos.mjs",
     "test:tcgcrypto-pool": "node tests/tcgcrypto-pool.mjs",
     "test:tcgcrypto-historial-pool": "node tests/tcgcrypto-historial-pool.mjs",

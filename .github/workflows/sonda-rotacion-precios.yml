@@ -1,0 +1,73 @@
+name: Sonda rotación de precios
+
+# Sonda de viabilidad del análisis de rotación (4-dic-2026). SOLO LEE (pokemontcg.io y tcgcsv): no escribe datos de la app
+# ni toca el inventario. Universo = catálogo completo de Pokémon (no las listas de Cris). Deja el informe agregado en
+# docs/sonda-rotacion-precios.md (commit a la misma rama) y el detalle por set como artefacto del workflow.
+# Baja ~17 archivos diarios de tcgcsv (un puñado de MB cada uno) y revisa la disponibilidad de ~70 más con HEAD.
+# Corre a mano (Run workflow) y al subir cambios al script en la rama rotacion-sonda.
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [rotacion-sonda]
+    paths:
+      - modules/feed/scripts/sonda-rotacion-precios.mjs
+      - modules/pokecripto/lib/rotacion.mjs
+      - .github/workflows/sonda-rotacion-precios.yml
+
+concurrency:
+  group: sonda-rotacion-precios
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar 7z (los archivos diarios de tcgcsv vienen en .7z)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq p7zip-full
+
+      - name: Tests (helpers y sonda contra un servidor falso)
+        run: npm run test:pokecripto-rotacion
+
+      - name: Correr la sonda
+        env:
+          # opcional: sube el cupo de pokemontcg.io si algún día se agrega este secret (vacío = sin key)
+          POKEMONTCG_API_KEY: ${{ secrets.POKEMONTCG_API_KEY }}
+          SONDA_DETALLE_PATH: ${{ runner.temp }}/sonda-rotacion-precios-detalle.json
+        run: |
+          set -o pipefail
+          timeout -s TERM -k 15 50m node modules/feed/scripts/sonda-rotacion-precios.mjs 2>&1 | tee ${{ runner.temp }}/sonda-rotacion.log
+
+      - name: Subir el detalle por set (artefacto, 7 días)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonda-rotacion-precios-detalle
+          path: |
+            ${{ runner.temp }}/sonda-rotacion-precios-detalle.json
+            ${{ runner.temp }}/sonda-rotacion.log
+          retention-days: 7
+
+      - name: Commitear el informe agregado a la misma rama
+        if: always()
+        run: |
+          git config user.name "angst-feed-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/sonda-rotacion-precios.md
+          git diff --staged --quiet && { echo "sin cambios en el informe"; exit 0; }
+          git commit -m "Sonda rotación de precios $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            git push && break
+            echo "push falló, reintentando ($i/3)..."
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
