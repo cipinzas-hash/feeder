@@ -60,6 +60,12 @@ await t("no cuela un video de OTRO torneo ni de otra ronda, y dice por qué", ()
   assert.match(r.resumen, /otraRonda=2/);
   assert.match(r.resumen, /sinTorneo=1/);
 });
+await t("si falta el set, el motivo lista los títulos que nombran a uno solo de los dos jugadores", () => {
+  const r = elegirDelListado(subidas, { ...base, ganador: "S2J", perdedor: "Zain", ronda: "Winners Final" });
+  assert.equal(r.item, null);
+  assert.match(r.resumen, /títulos con solo uno de los dos: "Saving Mr\. Lombardi 2 - Professor Pro \(Fox\) VS S2J/);
+  assert.doesNotMatch(r.resumen, /Otro Torneo 5/);   // los de otro torneo no cuentan
+});
 await t("un video ya asignado a otro set no se reutiliza", () => {
   const r = elegirDelListado(subidas, { ...base, ganador: "Fiction", perdedor: "iBDW", ronda: "Grand Final", excluir: new Set(["b2"]) });
   assert.equal(r.item, null);

@@ -52,11 +52,17 @@ export function rondaCanonica(texto) {
 export function elegirDelListado(items, { ganador, perdedor, ronda, roundLabel, torneo, ventana, exigirTorneo, tituloNombraElTorneo, penalizar, excluir = new Set() }) {
   const querida = rondaCanonica(ronda) || rondaCanonica(roundLabel);
   const cuenta = { fueraDeVentana: 0, sinAmbos: 0, sinTorneo: 0, otraRonda: 0, yaAsignado: 0 };
+  const parciales = [];   // títulos del torneo que nombran a UNO de los dos jugadores: si el video existe con otra grafía, se ve acá
   const candidatos = [];
   for (const it of items) {
     if (ventana && it.publishedAt && (it.publishedAt < ventana.after || it.publishedAt > ventana.before)) { cuenta.fueraDeVentana++; continue; }
     const t = normalizar(sinParentesis(it.title));
-    if (!tituloTieneNombre(t, ganador) || !tituloTieneNombre(t, perdedor)) { cuenta.sinAmbos++; continue; }
+    const tieneG = tituloTieneNombre(t, ganador), tieneP = tituloTieneNombre(t, perdedor);
+    if (!tieneG || !tieneP) {
+      cuenta.sinAmbos++;
+      if ((tieneG || tieneP) && parciales.length < 6 && (!exigirTorneo || tituloNombraElTorneo(it.title, torneo))) parciales.push(String(it.title).slice(0, 90));
+      continue;
+    }
     if (exigirTorneo && !tituloNombraElTorneo(it.title, torneo)) { cuenta.sinTorneo++; continue; }
     const enTitulo = rondaCanonica(it.title);
     if (enTitulo && querida && enTitulo !== querida) { cuenta.otraRonda++; continue; }   // mismos rivales en otra ronda (WF vs GF): no es este set
@@ -69,7 +75,8 @@ export function elegirDelListado(items, { ganador, perdedor, ronda, roundLabel, 
   }
   candidatos.sort((a, b) => b.score - a.score || String(a.item.publishedAt).localeCompare(String(b.item.publishedAt)));
   if (candidatos.length) return { item: candidatos[0].item, score: candidatos[0].score };
-  return { item: null, resumen: Object.entries(cuenta).filter(([, n]) => n).map(([k, n]) => `${k}=${n}`).join(" ") || "sin candidatos" };
+  const conteo = Object.entries(cuenta).filter(([, n]) => n).map(([k, n]) => `${k}=${n}`).join(" ") || "sin candidatos";
+  return { item: null, resumen: parciales.length ? `${conteo}; títulos con solo uno de los dos: ${parciales.map(x => `"${x}"`).join(" | ")}` : conteo };
 }
 
 // ¿De qué canal(es) son estos videos? videos.list (1 unidad por 50 ids). Devuelve [{ channelId, votos }] de mayor a menor.
