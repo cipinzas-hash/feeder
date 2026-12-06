@@ -23,6 +23,7 @@
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { narrateResult, describirCaminoAlTitulo } from "./lib/melee-narration.mjs";
+import { elegirDelListado, canalDeVideos, listarSubidas } from "./lib/melee-canal.mjs";
 
 const OUTPUT_PATH = new URL("../data/melee.json", import.meta.url);
 const STATE_PATH = new URL("../data/melee-state.json", import.meta.url);
@@ -798,7 +799,71 @@ function clipCacheKey(ganadorNombre, perdedorNombre, ronda) {
   return `${ganadorNombre}|${perdedorNombre}|${ronda || ""}`;
 }
 
-async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roundLabel, excluir = new Set(), startAtSeconds = null, dbg = null, diasVentana = 75) {
+// ── Listado de subidas del canal (puesta al día, #46) ──────────────────────────────────────────────────────────────────────────────────────
+// Con setListadoCanal(true), findMatchClip empareja contra TODAS las subidas del canal (playlistItems, ~1 unidad por 50 videos) en vez de search.list
+// (100 unidades por 25 resultados por relevancia, donde un jugador con muchos videos deja fuera el set buscado). Si el canal del torneo no se puede
+// resolver (canal mapeado, o deducido de videos ya encontrados) o el listado falla, cae a la búsqueda clásica. Reciente no lo activa.
+let usarListadoCanal = false;
+function setListadoCanal(v) { usarListadoCanal = !!v; }
+const videosConocidos = new Map();     // torneo -> Set de videoId ya asignados a sus sets (de ahí se deduce el canal)
+const canalesMemo = new Map();         // torneo -> Promise<[{ channelId, votos }]>
+const listadoMemo = new Map();         // canal|ventana -> Promise<resultado de listarSubidas>
+const listadoCanalDebug = [];          // diagnóstico que persiste la puesta al día en melee-legacy.json (depuracion)
+const VENTANA_LISTADO_MIN_DIAS = 365;  // listar es barato: se mira un año de subidas (el título debe nombrar el torneo, así que no se cuelan otras ediciones)
+const getJsonYT = async url => (await fetch(url)).json();
+function registrarVideosConocidos(torneo, ids) {
+  const nuevos = (ids || []).filter(Boolean);
+  if (!torneo || !nuevos.length) return;
+  const set = videosConocidos.get(torneo) || new Set();
+  const antes = set.size;
+  for (const id of nuevos) set.add(id);
+  videosConocidos.set(torneo, set);
+  if (set.size !== antes) canalesMemo.delete(torneo);   // hay más votos: se vuelve a deducir el canal
+}
+async function canalesDelTorneo(torneo) {
+  if (!canalesMemo.has(torneo)) canalesMemo.set(torneo, (async () => {
+    const ids = [...(videosConocidos.get(torneo) || [])];
+    if (!ids.length) return [];
+    const votos = await canalDeVideos(ids, getJsonYT, YOUTUBE_API_KEY);
+    const fuertes = votos.filter(v => v.votos >= 2);
+    return fuertes.length ? fuertes : votos.slice(0, 1);   // un solo voto es el único dato que hay; con varios, solo los canales con al menos 2
+  })());
+  return canalesMemo.get(torneo);
+}
+function listadoDeCanal(channelId, ventana) {
+  const k = `${channelId}|${ventana.after}|${ventana.before}`;
+  if (!listadoMemo.has(k)) listadoMemo.set(k, listarSubidas(channelId, { desde: ventana.after, hasta: ventana.before }, getJsonYT, YOUTUBE_API_KEY));
+  return listadoMemo.get(k);
+}
+// { resuelto: true, clip } = el listado decidió (clip null = no está en el canal, con motivoBusqueda); { resuelto: false } = usar la búsqueda clásica.
+async function buscarEnListado(tournamentName, canal, ganadorNombre, perdedorNombre, roundLabel, rondaRaw, excluir, startAtSeconds, diasVentana) {
+  const base = ventanaPublicacion(startAtSeconds, Math.max(diasVentana, VENTANA_LISTADO_MIN_DIAS));
+  if (!base) return { resuelto: false };
+  try {
+    const canales = canal.channelId ? [{ channelId: canal.channelId, votos: 0 }] : await canalesDelTorneo(tournamentName);
+    if (!canales.length) return { resuelto: false };
+    const listas = await Promise.all(canales.map(c => listadoDeCanal(c.channelId, base)));
+    const items = listas.flatMap(l => l.items);
+    const completo = listas.every(l => l.completo);
+    const clave = `${tournamentName}|${canales.map(c => c.channelId).join(",")}`;
+    if (!listadoCanalDebug.some(d => d.clave === clave)) {
+      const conocidos = [...(videosConocidos.get(tournamentName) || [])];
+      const enLista = new Set(items.map(i => i.videoId));
+      listadoCanalDebug.push({ clave, torneo: tournamentName, canales: canales.map(c => `${c.channelId} (${c.votos} votos)`), paginas: listas.reduce((n, l) => n + l.paginas, 0), vistos: listas.reduce((n, l) => n + l.vistos, 0), enVentana: items.length, completo, masViejo: listas.map(l => l.masViejo), conocidosEnListado: `${conocidos.filter(id => enLista.has(id)).length}/${conocidos.length}` });
+    }
+    const sel = elegirDelListado(items, { ganador: stripSponsorTag(ganadorNombre), perdedor: stripSponsorTag(perdedorNombre), ronda: rondaRaw, roundLabel, torneo: tournamentName, ventana: base, exigirTorneo: canal === CANAL_ABIERTO, tituloNombraElTorneo, penalizar: CLIP_TITLE_PENALTY, excluir });
+    if (sel.item) return { resuelto: true, clip: { videoId: sel.item.videoId, startSeconds: 0 } };
+    if (!completo) return { resuelto: false };   // listado cortado por el tope de páginas: no concluyente
+    motivoBusqueda = `no está en el canal (${items.length} subidas en la ventana, listado completo; ${sel.resumen})`;
+    return { resuelto: true, clip: null };
+  } catch (e) {
+    if (/quota/i.test(e.message)) youtubeQuotaExhausted = true;
+    motivoBusqueda = `listado de canal falló: ${e.message.slice(0, 80)}`;
+    return { resuelto: false };
+  }
+}
+
+async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roundLabel, excluir = new Set(), startAtSeconds = null, dbg = null, diasVentana = 75, rondaRaw = null) {
   const sink = dbg || vodClipDebug, tope = dbg ? 60 : 20;
   if (!YOUTUBE_API_KEY) return null;
   if (youtubeQuotaExhausted) return null;
@@ -807,6 +872,11 @@ async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roun
   const canal = productionChannelFor(tournamentName) || (busquedaAbierta ? CANAL_ABIERTO : null);
   if (!canal) { motivoBusqueda = "sin canal"; return null; }
   if (youtubeQuotaExhausted) { motivoBusqueda = "cuota de YouTube agotada"; return null; }
+  if (usarListadoCanal) {
+    const r = await buscarEnListado(tournamentName, canal, ganadorNombre, perdedorNombre, roundLabel, rondaRaw, excluir, startAtSeconds, diasVentana);
+    if (r.resuelto) return r.clip;   // sin gastar búsquedas del tope
+    if (youtubeQuotaExhausted) return null;
+  }
   if (busquedasRestantes !== null) {
     if (busquedasRestantes <= 0) { motivoBusqueda = "tope de búsquedas por corrida"; return null; }
     busquedasRestantes--;
@@ -841,6 +911,7 @@ async function findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roun
     // para aceptar otro set del mismo jugador (un mismo video quedó en dos sets de Magi).
     if (!best || !best.ambos || best.score < 1) { motivoBusqueda = `sin match con ambos (mejor: ${best ? `${best.score} ambos=${best.ambos} "${(best.title || "").slice(0, 70)}"` : "ninguno"})`; return null; }
     if (canal === CANAL_ABIERTO && !tituloNombraElTorneo(best.title, tournamentName)) { motivoBusqueda = `guarda del título: "${(best.title || "").slice(0, 70)}"`; return null; }   // búsqueda abierta: el título debe nombrar el torneo
+    if (usarListadoCanal) registrarVideosConocidos(tournamentName, [best.videoId]);   // sirve para deducir el canal en las próximas llamadas
     return { videoId: best.videoId, startSeconds: 0 }; // el clip ES el partido -- no hace falta timestamp
   } catch (e) {
     console.error(`✗ Melee · clip de ${ganadorNombre} vs ${perdedorNombre} (${tournamentName}): ${e.message}`);
@@ -1413,6 +1484,7 @@ async function reintentarClipsSinVideo(items, newClipState) {
   let busquedas = 0;
   for (const item of items) {
     const inicioMs = item.startAt ? item.startAt * 1000 : (item.pubDate ? new Date(item.pubDate).getTime() - 4 * 86400000 : null);
+    if (usarListadoCanal) registrarVideosConocidos(item.source, ["docClips", "upsetClips", "top8Clips"].flatMap(sec => (item[sec] || []).map(c => c.videoId)));
     if (inicioMs == null || Date.now() > inicioMs + REINTENTO_VENTANA_MS) continue;   // fuera de ventana: ya no va a aparecer
     for (const seccion of ["docClips", "upsetClips", "top8Clips"]) {
       for (const clip of item[seccion] || []) {
@@ -1422,7 +1494,7 @@ async function reintentarClipsSinVideo(items, newClipState) {
         busquedas++;
         // Videos ya asignados a OTROS sets del mismo torneo no se reutilizan.
         const excluir = new Set(["docClips", "upsetClips", "top8Clips"].flatMap(sec => (item[sec] || []).filter(c => c !== clip && c.videoId).map(c => c.videoId)));
-        const hallado = await findMatchClip(item.source, clip.ganador.nombre, clip.perdedor.nombre, undefined, excluir, inicioMs / 1000, docClipDebug, REINTENTO_DIAS);
+        const hallado = await findMatchClip(item.source, clip.ganador.nombre, clip.perdedor.nombre, undefined, excluir, inicioMs / 1000, docClipDebug, REINTENTO_DIAS, clip.ronda);
         clip.ultimoIntento = new Date().toISOString();
         if (hallado?.videoId) {
           clip.videoId = hallado.videoId; clip.startSeconds = 0;
@@ -1531,6 +1603,7 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
     if (!eventInfo) { meleeDebug.push({ slug, error: "eventInfo null" }); continue; }
     const tournamentName = t.name || eventInfo.tournament?.name || eventInfo.name;
     const state = eventInfo.state;
+    if (usarListadoCanal) registrarVideosConocidos(tournamentName, [...clipStateByGuid].filter(([k]) => k.includes(slug)).map(([, v]) => v?.videoId));
     const edicionRank = usarSSBMRankPara(eventInfo.startAt); // ranking del año del torneo, no uno único para todas las épocas
     meleeDebug.push({ slug, tournamentName, state, eventId: eventInfo.id, edicionRank, yaProcesado: previousProcessedEventIds.includes(eventInfo.id) });
 
@@ -1740,7 +1813,7 @@ async function fetchMeleeItems(previousUpsetItemsByGuid, previousProcessedEventI
           const key = keyOf(ganadorNombre, perdedorNombre, ronda);
           if (clipCache.has(key)) return clipCache.get(key);
           const excluir = new Set([...videoOwner].filter(([, k]) => k !== key).map(([v]) => v));
-          const clip = await findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roundLabel, excluir, eventInfo.startAt, dbg);
+          const clip = await findMatchClip(tournamentName, ganadorNombre, perdedorNombre, roundLabel, excluir, eventInfo.startAt, dbg, undefined, ronda);
           if (!clip) clipMotivos.set(key, motivoBusqueda);
           clipCache.set(key, clip);
           if (clip?.videoId) videoOwner.set(clip.videoId, key);
@@ -1994,7 +2067,7 @@ async function main() {
   console.log(`✓ ${items.length} ítems de Melee (${allArchiveItems.length} archivo(s) permanente(s)) · ${Object.keys(mergedClipState).length} clip(s) en estado persistido`);
 }
 
-export { detectUpsets, loadSSBMRank, usarSSBMRankPara, edicionSSBMRankPara, setLimiteBusquedas, faseDelTop8, vodClipDebug, docClipDebug, fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta, tituloNombraElTorneo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
+export { setListadoCanal, registrarVideosConocidos, listadoCanalDebug, detectUpsets, loadSSBMRank, usarSSBMRankPara, edicionSSBMRankPara, setLimiteBusquedas, faseDelTop8, vodClipDebug, docClipDebug, fetchMeleeItems, reintentarClipsSinVideo, setBusquedaAbierta, tituloNombraElTorneo, top8RoundOrder, ronda7mos, buildTop8Ordered, pickBestMatchClip, findMatchClip, clipCacheKey, productionChannelFor, ventanaPublicacion, PRODUCTION_CHANNELS };
 
 // Solo corre el pipeline cuando se ejecuta como script (no al importarlo desde tests/).
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

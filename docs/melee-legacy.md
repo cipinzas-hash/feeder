@@ -14,7 +14,7 @@ del más antiguo al más reciente, con criterio amplio ("que no me falte melee")
 No hay claves nuevas en `localStorage`: el interruptor Reciente/Legacy arranca siempre en Reciente. Los "vistos" siguen en `angst-feed-melee-vod-vistos-v1`.
 
 ## Flujo
-- `update-melee-legacy.yml` corre a diario 13:30 UTC (o a mano con `forzar` / `reprocesar`). Libera cada 7 días; el resto de los días solo completa clips pendientes (cada 20 h, hasta 4 veces) o no hace nada. `build-melee-legacy.mjs` decide con `elegirSiguiente` (margen de 1 día para no perder una
+- `update-melee-legacy.yml` corre a diario 13:30 UTC (o a mano con `forzar` / `reprocesar`). Libera cada 7 días; el resto de los días solo completa clips pendientes (cada 20 h, durante 30 días desde que quedó pendiente; al vencer el torneo queda CERRADO en `estado.cerrados` con el motivo de cada set que falta) o no hace nada. `build-melee-legacy.mjs` decide con `elegirSiguiente` (margen de 1 día para no perder una
   semana por una liberación manual), toma el primero de la cola, y lo procesa con `fetchMeleeItems` (el mismo constructor de archivo que Reciente) con `{ torneos, permitirSinCanal, busquedaAbierta }`.
 - Un torneo que no produce archivo 3 veces se omite y queda en `omitidos`. Ritmo: `LEGACY_CADA_DIAS` (7 por defecto).
 - Cliente: `shared/catalog.js` trae `melee-legacy.json` como complemento (si falta no hay aviso de error) y marca `legacy: true`; `vitrina/melee.jsx` separa con el interruptor
@@ -43,3 +43,19 @@ Cada búsqueda (`search.list`) cuesta 100 unidades, pida 5 o 25 resultados. Una 
 (`LEGACY_MAX_BUSQUEDAS`, 30 = 3.000 u: Top 8 y upsets más grandes primero) y deja de buscar al primer error de cuota. Lo que falte queda en `pendientesClips` y se completa solo.
 **Cuidado al probar:** reprocesar un torneo (`reprocesar`) gasta ~30 búsquedas cada vez; el 1-dic-2026 se agotó la cuota diaria con 5 reprocesos seguidos. La cuota se renueva a las 00:00 hora del Pacífico.
 Por qué el primer torneo salió sin Top 8 (no fue la cuota): la fase de respaldo era "la última de la lista" y tomó un bracket de consuelo; ahora `faseDelTop8` evita brackets secundarios.
+
+## Emparejamiento por listado del canal (dic-2026)
+
+`search.list` (100 unidades, 25 resultados por relevancia) dejaba fuera sets de jugadores con muchos videos: Saving Mr. Lombardi 2 quedó con 2 de 14 clips del Top 8. Ahora la puesta al día
+(`setListadoCanal(true)` en `build-melee-legacy.mjs`) hace así:
+
+1. **Canal:** el mapeado en `PRODUCTION_CHANNELS`, o, en búsqueda abierta, el que subió los videos ya encontrados del torneo (`videos.list`, mayoría de votos).
+2. **Listado:** `playlistItems` de la lista de subidas del canal, de la más nueva hacia atrás hasta pasar el inicio de la ventana (1 unidad por 50 videos, máx. 120 páginas).
+   `completo=false` significa que se cortó por el tope: el resultado no es concluyente y se usa la búsqueda clásica como respaldo.
+3. **Emparejamiento local** (`lib/melee-canal.mjs`): ambos jugadores en el título (sin sponsor, con alias, ignorando el personaje entre paréntesis), el título nombra el torneo,
+   ventana de publicación (mín. 365 días), y la **ronda** del título no contradice la del set (WF vs GF entre los mismos rivales). Un listado completo sin match = el video no está en el canal.
+4. **Reintentos:** a diario durante 30 días (`LEGACY_REINTENTO_DIAS`), sin tope de intentos. Cada corrida deja en el log y en el resumen de GitHub Actions `Top 8 N/M` y, por cada set que falta, su motivo.
+   `melee-legacy.json > depuracion.listadoCanalDebug` dice qué canal se resolvió, cuántas subidas se vieron y si los videos ya conocidos aparecen en el listado (verificación de que el canal es el correcto).
+
+Reciente (`melee.json`) no usa el listado todavía.
+
