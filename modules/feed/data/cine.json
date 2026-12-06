@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T23:53:21.282Z",
+  "generatedAt": "2026-12-06T09:59:20.269Z",
   "categories": [
     {
       "cat": "Películas",
@@ -179,7 +179,7 @@
           "fullText": null,
           "rating": {
             "imdb": null,
-            "rt": null,
+            "rt": 69,
             "metascore": null,
             "tmdb": 6.5
           },
@@ -341,7 +341,7 @@
           "fullText": null,
           "rating": {
             "imdb": null,
-            "rt": null,
+            "rt": 38,
             "metascore": null,
             "tmdb": 7.1
           },
@@ -422,7 +422,7 @@
           "fullText": null,
           "rating": {
             "imdb": null,
-            "rt": null,
+            "rt": 79,
             "metascore": null,
             "tmdb": 7.5
           },
@@ -584,7 +584,7 @@
           "fullText": null,
           "rating": {
             "imdb": null,
-            "rt": null,
+            "rt": 91,
             "metascore": null,
             "tmdb": 7.6
           },
@@ -822,87 +822,6 @@
           "trending": false
         },
         {
-          "guid": "tmdb-movie-1400940",
-          "title": "Clayface",
-          "link": "https://www.themoviedb.org/movie/1400940",
-          "summary": "El meteórico ascenso de Matt Hagen, desde chico de la calle en Gotham hasta promesa de Hollywood, se ve trágicamente truncado cuando las acciones de un jefe del crimen local lo dejan horriblemente desfigurado. Abandonado por su equipo y sin nada que perder, Matt busca un tratamiento celular vanguardista que, milagrosamente, le devuelve su aspecto anterior… pero que también afecta inesperadamente a su percepción de la realidad, sumiéndolo en una espiral destructiva de venganza que lo consume por completo.",
-          "image": "https://image.tmdb.org/t/p/w500/6ihSDJlBNcvoTWzSA0jonZyOXTs.jpg",
-          "pubDate": "2026-10-19",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-11-20T00:22:24.150Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 7.5,
-            "rt": null,
-            "metascore": 59,
-            "tmdb": 7.4
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "f7jlCqdtwdM",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Tom Rhys Harries",
-              "character": "Matt Hagen / Clayface",
-              "order": 0
-            },
-            {
-              "name": "Naomi Ackie",
-              "character": "Caitlyn Corr",
-              "order": 1
-            },
-            {
-              "name": "Eddie Marsan",
-              "character": "Frank Fitzpatrick",
-              "order": 2
-            },
-            {
-              "name": "Max Minghella",
-              "character": "John Borrelli",
-              "order": 3
-            },
-            {
-              "name": "David Dencik",
-              "character": "Markos Szabo",
-              "order": 4
-            },
-            {
-              "name": "Francesca Corney",
-              "character": "Rosie",
-              "order": 5
-            },
-            {
-              "name": "Ruby Sear",
-              "character": "Theresa",
-              "order": 6
-            },
-            {
-              "name": "Wil Coban",
-              "character": "Bones",
-              "order": 7
-            },
-            {
-              "name": "Joshua James",
-              "character": "Corey Bowery",
-              "order": 8
-            },
-            {
-              "name": "Jake Curran",
-              "character": "Patches",
-              "order": 9
-            }
-          ],
-          "trending": true
-        },
-        {
           "guid": "tmdb-movie-1003596",
           "title": "Vengadores: Doomsday",
           "link": "https://www.themoviedb.org/movie/1003596",
@@ -978,6 +897,87 @@
             {
               "name": "Wyatt Russell",
               "character": "John Walker",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-1400940",
+          "title": "Clayface",
+          "link": "https://www.themoviedb.org/movie/1400940",
+          "summary": "El meteórico ascenso de Matt Hagen, desde chico de la calle en Gotham hasta promesa de Hollywood, se ve trágicamente truncado cuando las acciones de un jefe del crimen local lo dejan horriblemente desfigurado. Abandonado por su equipo y sin nada que perder, Matt busca un tratamiento celular vanguardista que, milagrosamente, le devuelve su aspecto anterior… pero que también afecta inesperadamente a su percepción de la realidad, sumiéndolo en una espiral destructiva de venganza que lo consume por completo.",
+          "image": "https://image.tmdb.org/t/p/w500/6ihSDJlBNcvoTWzSA0jonZyOXTs.jpg",
+          "pubDate": "2026-10-19",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-11-20T00:22:24.150Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 7.5,
+            "rt": null,
+            "metascore": 59,
+            "tmdb": 7.4
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "f7jlCqdtwdM",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Tom Rhys Harries",
+              "character": "Matt Hagen / Clayface",
+              "order": 0
+            },
+            {
+              "name": "Naomi Ackie",
+              "character": "Caitlyn Corr",
+              "order": 1
+            },
+            {
+              "name": "Eddie Marsan",
+              "character": "Frank Fitzpatrick",
+              "order": 2
+            },
+            {
+              "name": "Max Minghella",
+              "character": "John Borrelli",
+              "order": 3
+            },
+            {
+              "name": "David Dencik",
+              "character": "Markos Szabo",
+              "order": 4
+            },
+            {
+              "name": "Francesca Corney",
+              "character": "Rosie",
+              "order": 5
+            },
+            {
+              "name": "Ruby Sear",
+              "character": "Theresa",
+              "order": 6
+            },
+            {
+              "name": "Wil Coban",
+              "character": "Bones",
+              "order": 7
+            },
+            {
+              "name": "Joshua James",
+              "character": "Corey Bowery",
+              "order": 8
+            },
+            {
+              "name": "Jake Curran",
+              "character": "Patches",
               "order": 9
             }
           ],
@@ -1065,87 +1065,6 @@
           "trending": true
         },
         {
-          "guid": "tmdb-movie-1255833",
-          "title": "Whalefall",
-          "link": "https://www.themoviedb.org/movie/1255833",
-          "summary": "Un buzo decidido a finalmente econtrar a su padre se aventura a las profundidades del Cañón de Monterrey. Pero un inesperado encuentro con un cachalote lo deja atrapado, sin fórma de regresar a la superficie y con solo una hora de oxígeno restante. Allí reflexiona sobre la complicada relación que tenía con su padre ý se da cuenta de que todo lo que le enseñó podría ser la clave para sobrevivir.",
-          "image": "https://image.tmdb.org/t/p/w500/sNxXmID2GZT4dvQNDbKdTkZPyl6.jpg",
-          "pubDate": "2026-10-14",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-12-01T10:26:49.691Z",
-          "fullText": null,
-          "rating": {
-            "imdb": null,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 7.2
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "1dyCLoB0-nA",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Austin Abrams",
-              "character": "Jay Gardiner",
-              "order": 0
-            },
-            {
-              "name": "Josh Brolin",
-              "character": "Mitt Gardiner",
-              "order": 1
-            },
-            {
-              "name": "Elisabeth Shue",
-              "character": "Zara Gardiner",
-              "order": 2
-            },
-            {
-              "name": "John Ortiz",
-              "character": "Hewey",
-              "order": 3
-            },
-            {
-              "name": "Jane Levy",
-              "character": "Eva Gardiner",
-              "order": 4
-            },
-            {
-              "name": "Emily Rudd",
-              "character": "Nan Gardiner",
-              "order": 5
-            },
-            {
-              "name": "Kamy D. Bruder",
-              "character": "Whale Watcher Man",
-              "order": 6
-            },
-            {
-              "name": "Sam Franich",
-              "character": "Jay at 10",
-              "order": 8
-            },
-            {
-              "name": "Nicholas Gould",
-              "character": "US Coast Guard Petty Officer Third Class Whaley",
-              "order": 9
-            },
-            {
-              "name": "Laurel Lane Bowen",
-              "character": "Cafe Patron",
-              "order": 10
-            }
-          ],
-          "trending": true
-        },
-        {
           "guid": "tmdb-movie-1170608",
           "title": "Dune: Parte tres",
           "link": "https://www.themoviedb.org/movie/1170608",
@@ -1221,6 +1140,175 @@
             {
               "name": "Javier Bardem",
               "character": "Stilgar",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-1255833",
+          "title": "Whalefall",
+          "link": "https://www.themoviedb.org/movie/1255833",
+          "summary": "Un buzo decidido a finalmente econtrar a su padre se aventura a las profundidades del Cañón de Monterrey. Pero un inesperado encuentro con un cachalote lo deja atrapado, sin fórma de regresar a la superficie y con solo una hora de oxígeno restante. Allí reflexiona sobre la complicada relación que tenía con su padre ý se da cuenta de que todo lo que le enseñó podría ser la clave para sobrevivir.",
+          "image": "https://image.tmdb.org/t/p/w500/sNxXmID2GZT4dvQNDbKdTkZPyl6.jpg",
+          "pubDate": "2026-10-14",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-12-01T10:26:49.691Z",
+          "fullText": null,
+          "rating": {
+            "imdb": null,
+            "rt": 75,
+            "metascore": null,
+            "tmdb": 7.2
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "1dyCLoB0-nA",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Austin Abrams",
+              "character": "Jay Gardiner",
+              "order": 0
+            },
+            {
+              "name": "Josh Brolin",
+              "character": "Mitt Gardiner",
+              "order": 1
+            },
+            {
+              "name": "Elisabeth Shue",
+              "character": "Zara Gardiner",
+              "order": 2
+            },
+            {
+              "name": "John Ortiz",
+              "character": "Hewey",
+              "order": 3
+            },
+            {
+              "name": "Jane Levy",
+              "character": "Eva Gardiner",
+              "order": 4
+            },
+            {
+              "name": "Emily Rudd",
+              "character": "Nan Gardiner",
+              "order": 5
+            },
+            {
+              "name": "Kamy D. Bruder",
+              "character": "Whale Watcher Man",
+              "order": 6
+            },
+            {
+              "name": "Sam Franich",
+              "character": "Jay at 10",
+              "order": 8
+            },
+            {
+              "name": "Nicholas Gould",
+              "character": "US Coast Guard Petty Officer Third Class Whaley",
+              "order": 9
+            },
+            {
+              "name": "Laurel Lane Bowen",
+              "character": "Cafe Patron",
+              "order": 10
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-969681",
+          "title": "Spider-Man: Brand New Day",
+          "link": "https://www.themoviedb.org/movie/969681",
+          "summary": "Han pasado cuatro años desde los acontecimientos de No Way Home, y Peter Parker ahora es un adulto que vive completamente solo, ha desaparecido voluntariamente de las vidas y recuerdos de quienes ama. Combatiendo el crimen en una Nueva York que ya no conoce su nombre, se ha dedicado por completo a proteger su ciudad—un Spider-Man a tiempo completo—, pero a medida que aumentan las exigencias sobre él, la presión desencadena una evolución física que amenaza su existencia, al mismo tiempo que un extraño nuevo patrón de crímenes da lugar a una de las amenazas más poderosas a las que se ha enfrentado.",
+          "image": "https://image.tmdb.org/t/p/w500/tluwRNA7k0XfTtDkdLYKX1KOSCJ.jpg",
+          "pubDate": "2026-07-29",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-11-29T18:36:38.391Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 8,
+            "rt": null,
+            "metascore": 66,
+            "tmdb": 8.5
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": {
+            "top": {
+              "rating": 8,
+              "text": "(CASTELLANO)\r\n\r\nNo entré especialmente bien en Spider-Man: Un nuevo día. Durante buena parte del comienzo sentí que la película avanzaba sin terminar de encontrar algo que realmente me atrapara. Había espectáculo, personajes conocidos y todos los ingredientes que uno espera de una producción de este tamaño, pero me faltaba emoción. Y con Spider-Man eso es especialmente importante, porque nunca ha sido para mí simplemente un superhéroe más.\r\n\r\nLuego algo cambia.\r\n\r\nDestin Daniel Cretton empieza a reducir poco a poco la distancia entre el espectáculo y Peter Parker, y la película mejora muchísimo cuando recuerda que la verdadera fuerza del personaje nunca ha estado únicamente en trepar paredes, lanzar telarañas o enfrentarse a enemigos imposibles. Está en todo lo que pierde mientras intenta ",
+              "author": "Marco-Hugo Landeta Vacas"
+            },
+            "bottom": null
+          },
+          "trailer": {
+            "key": "P3uI5sLosKU",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Tom Holland",
+              "character": "Peter Parker / Spider-Man",
+              "order": 0
+            },
+            {
+              "name": "Sadie Sink",
+              "character": "Jean Grey",
+              "order": 1
+            },
+            {
+              "name": "Tramell Tillman",
+              "character": "William 'Bill' Metzger",
+              "order": 2
+            },
+            {
+              "name": "Zendaya",
+              "character": "MJ",
+              "order": 3
+            },
+            {
+              "name": "Jacob Batalon",
+              "character": "Ned Leeds",
+              "order": 4
+            },
+            {
+              "name": "Jon Bernthal",
+              "character": "Frank Castle / Punisher",
+              "order": 5
+            },
+            {
+              "name": "Mark Ruffalo",
+              "character": "Bruce Banner / Hulk",
+              "order": 6
+            },
+            {
+              "name": "Florence Pugh",
+              "character": "Yelena Belova / Black Widow",
+              "order": 7
+            },
+            {
+              "name": "Liza Colón-Zayas",
+              "character": "Detective Jean DeWolff",
+              "order": 8
+            },
+            {
+              "name": "Marisa Tomei",
+              "character": "May Parker",
               "order": 9
             }
           ],
@@ -1315,88 +1403,81 @@
           "trending": true
         },
         {
-          "guid": "tmdb-movie-969681",
-          "title": "Spider-Man: Brand New Day",
-          "link": "https://www.themoviedb.org/movie/969681",
-          "summary": "Han pasado cuatro años desde los acontecimientos de No Way Home, y Peter Parker ahora es un adulto que vive completamente solo, ha desaparecido voluntariamente de las vidas y recuerdos de quienes ama. Combatiendo el crimen en una Nueva York que ya no conoce su nombre, se ha dedicado por completo a proteger su ciudad—un Spider-Man a tiempo completo—, pero a medida que aumentan las exigencias sobre él, la presión desencadena una evolución física que amenaza su existencia, al mismo tiempo que un extraño nuevo patrón de crímenes da lugar a una de las amenazas más poderosas a las que se ha enfrentado.",
-          "image": "https://image.tmdb.org/t/p/w500/tluwRNA7k0XfTtDkdLYKX1KOSCJ.jpg",
-          "pubDate": "2026-07-29",
+          "guid": "tmdb-movie-1379537",
+          "title": "The Gallerist",
+          "link": "https://www.themoviedb.org/movie/1379537",
+          "summary": "Una marchante de arte guiada por la ambición se enfrentará a rivalidades y escándalos durante el Miami Art Basel.",
+          "image": "https://image.tmdb.org/t/p/w500/nUtibT5DJzOUOBbBHcVquRnmEqI.jpg",
+          "pubDate": "2026-12-04",
           "source": "TMDb",
           "categoria": "Películas",
-          "firstSeenAt": "2026-11-29T18:36:38.391Z",
+          "firstSeenAt": "2026-12-04T09:31:59.036Z",
           "fullText": null,
           "rating": {
-            "imdb": 8,
-            "rt": null,
-            "metascore": 66,
-            "tmdb": 8.5
+            "imdb": null,
+            "rt": 45,
+            "metascore": null,
+            "tmdb": 6.4
           },
           "status": "Released",
           "nextEpisodeDate": null,
           "numberOfSeasons": null,
           "seasons": null,
           "currentSeason": null,
-          "reviews": {
-            "top": {
-              "rating": 8,
-              "text": "(CASTELLANO)\r\n\r\nNo entré especialmente bien en Spider-Man: Un nuevo día. Durante buena parte del comienzo sentí que la película avanzaba sin terminar de encontrar algo que realmente me atrapara. Había espectáculo, personajes conocidos y todos los ingredientes que uno espera de una producción de este tamaño, pero me faltaba emoción. Y con Spider-Man eso es especialmente importante, porque nunca ha sido para mí simplemente un superhéroe más.\r\n\r\nLuego algo cambia.\r\n\r\nDestin Daniel Cretton empieza a reducir poco a poco la distancia entre el espectáculo y Peter Parker, y la película mejora muchísimo cuando recuerda que la verdadera fuerza del personaje nunca ha estado únicamente en trepar paredes, lanzar telarañas o enfrentarse a enemigos imposibles. Está en todo lo que pierde mientras intenta ",
-              "author": "Marco-Hugo Landeta Vacas"
-            },
-            "bottom": null
-          },
+          "reviews": null,
           "trailer": {
-            "key": "P3uI5sLosKU",
+            "key": "2ZW9QDB_PHA",
             "site": "YouTube"
           },
           "cast": [
             {
-              "name": "Tom Holland",
-              "character": "Peter Parker / Spider-Man",
+              "name": "Natalie Portman",
+              "character": "Polina Polinski",
               "order": 0
             },
             {
-              "name": "Sadie Sink",
-              "character": "Jean Grey",
+              "name": "Jenna Ortega",
+              "character": "Kiki Gorman",
               "order": 1
             },
             {
-              "name": "Tramell Tillman",
-              "character": "William 'Bill' Metzger",
+              "name": "Youssef Kerkour",
+              "character": "Piranha Doug",
               "order": 2
             },
             {
-              "name": "Zendaya",
-              "character": "MJ",
+              "name": "Zach Galifianakis",
+              "character": "Dalton Hardberry",
               "order": 3
             },
             {
-              "name": "Jacob Batalon",
-              "character": "Ned Leeds",
+              "name": "Da'Vine Joy Randolph",
+              "character": "Stella Burgess",
               "order": 4
             },
             {
-              "name": "Jon Bernthal",
-              "character": "Frank Castle / Punisher",
+              "name": "Lucie Fleming",
+              "character": "Patron",
               "order": 5
             },
             {
-              "name": "Mark Ruffalo",
-              "character": "Bruce Banner / Hulk",
+              "name": "Ciaran Cresswell",
+              "character": "Art Person 3",
               "order": 6
             },
             {
-              "name": "Florence Pugh",
-              "character": "Yelena Belova / Black Widow",
+              "name": "Lexie Baker",
+              "character": "Art Person 2",
               "order": 7
             },
             {
-              "name": "Liza Colón-Zayas",
-              "character": "Detective Jean DeWolff",
+              "name": "Pauline Chalamet",
+              "character": "Art Person 1",
               "order": 8
             },
             {
-              "name": "Marisa Tomei",
-              "character": "May Parker",
+              "name": "Catherine Zeta-Jones",
+              "character": "Marianne Gorman",
               "order": 9
             }
           ],
@@ -1478,87 +1559,6 @@
             {
               "name": "50 Cent",
               "character": "Balrog",
-              "order": 9
-            }
-          ],
-          "trending": true
-        },
-        {
-          "guid": "tmdb-movie-1379537",
-          "title": "The Gallerist",
-          "link": "https://www.themoviedb.org/movie/1379537",
-          "summary": "Una marchante de arte guiada por la ambición se enfrentará a rivalidades y escándalos durante el Miami Art Basel.",
-          "image": "https://image.tmdb.org/t/p/w500/nUtibT5DJzOUOBbBHcVquRnmEqI.jpg",
-          "pubDate": "2026-12-04",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-12-04T09:31:59.036Z",
-          "fullText": null,
-          "rating": {
-            "imdb": null,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 6.4
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "2ZW9QDB_PHA",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Natalie Portman",
-              "character": "Polina Polinski",
-              "order": 0
-            },
-            {
-              "name": "Jenna Ortega",
-              "character": "Kiki Gorman",
-              "order": 1
-            },
-            {
-              "name": "Youssef Kerkour",
-              "character": "Piranha Doug",
-              "order": 2
-            },
-            {
-              "name": "Zach Galifianakis",
-              "character": "Dalton Hardberry",
-              "order": 3
-            },
-            {
-              "name": "Da'Vine Joy Randolph",
-              "character": "Stella Burgess",
-              "order": 4
-            },
-            {
-              "name": "Lucie Fleming",
-              "character": "Patron",
-              "order": 5
-            },
-            {
-              "name": "Ciaran Cresswell",
-              "character": "Art Person 3",
-              "order": 6
-            },
-            {
-              "name": "Lexie Baker",
-              "character": "Art Person 2",
-              "order": 7
-            },
-            {
-              "name": "Pauline Chalamet",
-              "character": "Art Person 1",
-              "order": 8
-            },
-            {
-              "name": "Catherine Zeta-Jones",
-              "character": "Marianne Gorman",
               "order": 9
             }
           ],
