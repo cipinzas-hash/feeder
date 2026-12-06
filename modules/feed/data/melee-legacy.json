@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T21:22:50.924Z",
+ "generatedAt": "2026-12-06T13:44:01.551Z",
  "categories": [
   {
    "cat": "Melee",
@@ -8,7 +8,7 @@
      "guid": "melee-archivo-tournament/saving-mr-lombardi-2/event/melee-singles",
      "title": "Resultado final: Saving Mr. Lombardi 2",
      "link": "https://www.start.gg/tournament/saving-mr-lombardi-2/event/melee-singles",
-     "summary": "Saving Mr. Lombardi 2 se transformó en el escenario de una demolición técnica absoluta por parte de Fiction, quien llegó como primer cabeza de serie y nunca cedió un solo set durante el Top 8. Mientras el cuadro se desmoronaba ante las sorpresas de jugadores como Mr. Penis Man y Bizzarro Flame, el favorito cumplió con su jerarquía superando a Ginger y luego despachando a iBDW tanto en la final de ganadores como en la gran final. iBDW intentó sostener el ritmo tras caer a la llave de perdedores y superar a S2J, pero no encontró respuesta ante la solidez del campeón. Fiction impuso condiciones de principio a fin.",
+     "summary": "Saving Mr. Lombardi 2 fue el escenario de una tiranía técnica implacable, donde Fiction, partiendo como el primer preclasificado, desmanteló cualquier oposición sin ceder un solo set en todo el Top 8. La solidez de iBDW, que se abrió paso desde el lado de los ganadores tras superar a Lucky y Professor Pro, no fue suficiente para detener al favorito en la final de ganadores y, posteriormente, en una Grand Final donde la jerarquía del seed número uno se impuso con autoridad. Mientras tanto, el bracket fue sacudido por sorpresas de jugadores como Mr. Penis Man y Ringler, quienes escalaron posiciones desde el fondo de la tabla de registros dejando en el camino a nombres con mayor expectativa. Fue, en definitiva, el torneo de la consolidación para Fiction, quien cerró la jornada con una eficacia absoluta frente a un iBDW que terminó cayendo en sus dos enfrentamientos directos durante el cierre del evento.",
      "image": null,
      "pubDate": "2020-02-01T12:00:00.000Z",
      "source": "Saving Mr. Lombardi 2",
@@ -89,6 +89,30 @@
         "foto": null
        },
        "videoId": "RQZ37Nq5r60",
+       "startSeconds": 0
+      },
+      {
+       "guid": "melee-top8clip-tournament/saving-mr-lombardi-2/event/melee-singles-26316465",
+       "ronda": "Winners Quarter-Final",
+       "orden": 1,
+       "stages": [],
+       "ganador": {
+        "nombre": "Professor Pro",
+        "seed": 13,
+        "ssbmrank": 34,
+        "pj": null,
+        "juegosGanados": 0,
+        "foto": null
+       },
+       "perdedor": {
+        "nombre": "S2J",
+        "seed": 3,
+        "ssbmrank": 11,
+        "pj": null,
+        "juegosGanados": 0,
+        "foto": null
+       },
+       "videoId": "ajGlhDZzdYY",
        "startSeconds": 0
       },
       {
@@ -209,6 +233,30 @@
         "foto": null
        },
        "videoId": "9MdpbH6hSYI",
+       "startSeconds": 0
+      },
+      {
+       "guid": "melee-top8clip-tournament/saving-mr-lombardi-2/event/melee-singles-26316499",
+       "ronda": "Losers Semi-Final",
+       "orden": 6,
+       "stages": [],
+       "ganador": {
+        "nombre": "S2J",
+        "seed": 3,
+        "ssbmrank": 11,
+        "pj": null,
+        "juegosGanados": 0,
+        "foto": null
+       },
+       "perdedor": {
+        "nombre": "Professor Pro",
+        "seed": 13,
+        "ssbmrank": 34,
+        "pj": null,
+        "juegosGanados": 0,
+        "foto": null
+       },
+       "videoId": "GS0BvGWm9-E",
        "startSeconds": 0
       },
       {
@@ -420,6 +468,26 @@
        },
        "videoId": "WYh-hqGYX7w",
        "startSeconds": 0
+      },
+      {
+       "guid": "melee-upsetclip-tournament/saving-mr-lombardi-2/event/melee-singles-melee-tournament/saving-mr-lombardi-2/event/melee-singles-blassy-vs-lfg-|-bimbo-round-5",
+       "ronda": "Round 5",
+       "ganador": {
+        "nombre": "Blassy",
+        "seed": 17,
+        "ssbmrank": null,
+        "pj": null,
+        "foto": null
+       },
+       "perdedor": {
+        "nombre": "LFG | Bimbo",
+        "seed": 16,
+        "ssbmrank": 41,
+        "pj": null,
+        "foto": null
+       },
+       "videoId": "SsKM8VNQjRs",
+       "startSeconds": 0
       }
      ],
      "docClips": [],
@@ -435,10 +503,10 @@
   "liberados": 1,
   "omitidos": 0,
   "restantes": 97,
-  "conClipsPendientes": 0
+  "conClipsPendientes": 1
  },
  "depuracion": {
-  "corrida": "2026-12-05T21:22:50.924Z",
+  "corrida": "2026-12-06T13:44:01.551Z",
   "meleeDebug": [
    {
     "meleemajorsCount": 1,
@@ -472,28 +540,16 @@
     "tournamentName": "Saving Mr. Lombardi 2",
     "top8SinVideo": [
      {
-      "ronda": "Winners Quarter-Final",
-      "g": "Professor Pro",
-      "p": "S2J",
-      "motivo": "sin match con ambos (mejor: 3 ambos=false \"Saving Mr. Lombardi - HLC | S2J (Falcon) VS Westballz (Falco) - SSBM -\")"
-     },
-     {
       "ronda": "Losers Round 3",
       "g": "S2J",
       "p": "Mango's Friend | Lucky",
-      "motivo": "guarda del título: \"Nimbus #74 - MF | Lucky (Fox) VS S2J (Falcon) - SSBM Grand Final\""
+      "motivo": "no está en el canal (81 subidas en la ventana, listado completo; sinAmbos=81)"
      },
      {
       "ronda": "Losers Quarter-Final",
       "g": "S2J",
       "p": "Ginger",
-      "motivo": "sin match con ambos (mejor: 3 ambos=false \"Saving Mr. Lombardi - Nut (Sheik) VS Ginger (Falco) - SSBM - Top 8 [Ra\")"
-     },
-     {
-      "ronda": "Losers Semi-Final",
-      "g": "S2J",
-      "p": "Professor Pro",
-      "motivo": "sin match con ambos (mejor: 3 ambos=false \"Saving Mr. Lombardi - HLC | S2J (Falcon) VS Westballz (Falco) - SSBM -\")"
+      "motivo": "no está en el canal (81 subidas en la ventana, listado completo; sinAmbos=81)"
      }
     ]
    },
@@ -503,132 +559,34 @@
     "presupuestoAgotado": false,
     "top8Completo": false,
     "reintentaraProximaCorrida": true,
-    "top8ClipsEncontrados": 10,
+    "top8ClipsEncontrados": 12,
     "top8Candidatos": 14,
-    "upsetClipsEncontrados": 8,
+    "upsetClipsEncontrados": 9,
     "upsetCandidatos": 33,
     "docClipsEncontrados": 0,
     "docCandidatos": 0
    }
   ],
-  "vodClipDebug": [
+  "listadoCanalDebug": [
    {
-    "q": "Saving Mr. Lombardi 2 GRAND FINALS Fiction vs iBDW",
-    "itemsFound": 25,
-    "bestScore": 9,
-    "ambos": true,
-    "primerTitulo": "Saving Mr. Lombardi 2 - Fiction (Fox) VS iBDW (Fox) - SSBM - Grand Finals"
-   },
-   {
-    "q": "Saving Mr. Lombardi 2 TOP 8 Professor Pro vs S2J",
-    "itemsFound": 25,
-    "bestScore": 3,
-    "ambos": false,
-    "primerTitulo": "Saving Mr. Lombardi 2 - iBDW (Fox) VS S2J (Captain Falcon) - SSBM - Losers Finals"
-   },
-   {
-    "q": "S2J vs Lucky Saving Mr. Lombardi 2",
-    "itemsFound": 25,
-    "bestScore": 6,
-    "ambos": true,
-    "primerTitulo": "Saving Mr. Lombardi 2 - iBDW (Fox) VS S2J (Captain Falcon) - SSBM - Losers Finals"
-   },
-   {
-    "q": "Saving Mr. Lombardi 2 TOP 8 S2J vs Ginger",
-    "itemsFound": 25,
-    "bestScore": 3,
-    "ambos": false,
-    "primerTitulo": "Saving Mr. Lombardi 2 - iBDW (Fox) VS S2J (Captain Falcon) - SSBM - Losers Finals"
-   },
-   {
-    "q": "Saving Mr. Lombardi 2 TOP 8 S2J vs Professor Pro",
-    "itemsFound": 25,
-    "bestScore": 3,
-    "ambos": false,
-    "primerTitulo": "Saving Mr. Lombardi 2 - iBDW (Fox) VS S2J (Captain Falcon) - SSBM - Losers Finals"
-   },
-   {
-    "q": "Mr. Penis Man vs Zeo Saving Mr. Lombardi 2",
-    "itemsFound": 0
-   },
-   {
-    "q": "Bizzarro Flame vs HugS Saving Mr. Lombardi 2",
-    "itemsFound": 4,
-    "bestScore": 3,
-    "ambos": false,
-    "primerTitulo": "KYOTO | Bizzaro Flame (Ganondorf) VS DIGNITAS | HugS (Samus) - SSBM - Winners Round 4  (Pool A1)"
-   },
-   {
-    "q": "Ringler vs EastCoastJeff Saving Mr. Lombardi 2",
-    "itemsFound": 0
-   },
-   {
-    "q": "Mist vs CrazyDude Saving Mr. Lombardi 2",
-    "itemsFound": 0
-   },
-   {
-    "q": "Mr. Penis Man vs Azzu Saving Mr. Lombardi 2",
-    "itemsFound": 0
-   },
-   {
-    "q": "Ringler vs Venti Saving Mr. Lombardi 2",
-    "itemsFound": 0
-   },
-   {
-    "q": "Xela vs Cell Saving Mr. Lombardi 2",
-    "itemsFound": 0
-   },
-   {
-    "q": "Xela vs Noire Saving Mr. Lombardi 2",
-    "itemsFound": 1,
-    "bestScore": 0,
-    "ambos": false,
-    "primerTitulo": "SSBM NeTzA (Dr. Mario) vs gianniexe (Samus)"
-   },
-   {
-    "q": "Nishi vs Kürv Saving Mr. Lombardi 2",
-    "itemsFound": 0
-   },
-   {
-    "q": "LuigiKid vs ilovebagelz Saving Mr. Lombardi 2",
-    "itemsFound": 0
-   },
-   {
-    "q": "Professor Pro vs Nut Saving Mr. Lombardi 2",
-    "itemsFound": 20,
-    "bestScore": 3,
-    "ambos": false,
-    "primerTitulo": "Saving Mr. Lombardi 2 - Professor Pro (Fox) VS iBDW (Fox) - SSBM - Winners Semis"
-   },
-   {
-    "q": "Albert vs Squid Saving Mr. Lombardi 2",
-    "itemsFound": 5,
-    "bestScore": 3,
-    "ambos": false,
-    "primerTitulo": "Saving Mr. Lombardi 2 - Franz (Doctor Mario) VS Squid (Falco) - SSBM - Winners Quarters (Pool A1)"
-   },
-   {
-    "q": "MikeHaze vs Nut Saving Mr. Lombardi 2",
-    "itemsFound": 10,
-    "bestScore": 3,
-    "ambos": false,
-    "primerTitulo": "Saving Mr. Lombardi 2 - Fiction (Fox) VS ARMY (Ice Climbers) - SSBM - Winners Quarters"
-   },
-   {
-    "q": "Professor Pro vs KoDoRiN Saving Mr. Lombardi 2",
-    "itemsFound": 23,
-    "bestScore": 3,
-    "ambos": false,
-    "primerTitulo": "Saving Mr. Lombardi 2 - Professor Pro (Fox) VS iBDW (Fox) - SSBM - Winners Semis"
-   },
-   {
-    "q": "MikeHaze vs SFAT Saving Mr. Lombardi 2",
-    "itemsFound": 15,
-    "bestScore": 6,
-    "ambos": true,
-    "primerTitulo": "Saving Mr. Lombardi 2 - CLG | SFAT (Fox) VS Ginger (Falco) - SSBM - Winners Quarters"
+    "clave": "Saving Mr. Lombardi 2|UCLycZtjx0sWApnTa5pLgVsg,UC9suI9Dp49t-HAg9Gks67AQ",
+    "torneo": "Saving Mr. Lombardi 2",
+    "canales": [
+     "UCLycZtjx0sWApnTa5pLgVsg (18 votos)",
+     "UC9suI9Dp49t-HAg9Gks67AQ (3 votos)"
+    ],
+    "paginas": 15,
+    "vistos": 750,
+    "enVentana": 81,
+    "completo": true,
+    "masViejo": [
+     "2019-10-07T22:31:41Z",
+     "2019-05-13T03:24:30Z"
+    ],
+    "conocidosEnListado": "21/21"
    }
   ],
+  "vodClipDebug": [],
   "docClipDebug": []
  }
 }
