@@ -47,7 +47,7 @@ export function fechasMuestra(rot, hoy, margen = 3) {
 //  sin    = rareza vacía o "None"
 export function tierRareza(raw) {
   const r = String(raw ?? "").trim().toLowerCase();
-  if (!r || /^(none|null|n\/a|-)$/.test(r)) return "sin";
+  if (!r || /^(none|null|n\/a|-|unconfirmed)$/.test(r) || /code card/.test(r)) return "sin";   // las Code Card son cartas de código de TCG Online, no coleccionables
   if (/^(common|uncommon)$/.test(r)) return "comun";
   if (/promo/.test(r)) return "promo";
   if (/^(rare|holo rare|rare holo)$/.test(r)) return "rare";
@@ -113,3 +113,19 @@ export function grupoDeCarta({ marca, lanzamiento }, rot) {
 export const pct = (a, b) => (a > 0 && b > 0 ? b / a - 1 : null);
 export const fmtPct = x => (x == null ? "—" : (x >= 0 ? "+" : "") + (x * 100).toFixed(1) + " %");
 export const fmtUsd = x => (x == null ? "—" : "$" + x.toFixed(2));
+
+// ¿Es el mismo set? Para los casos que el cruce por nombre no resuelve (pokemontcg.io "Sword & Shield" vs tcgcsv
+// "SWSH01: Sword & Shield Base Set"): todas las palabras del nombre más corto están en el más largo (sin prefijo de serie ni
+// "base/set/and") Y las fechas de lanzamiento están a menos de `maxDias`. Las dos condiciones juntas evitan falsos cruces.
+const palabras = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/^[a-z]{1,5}\d{0,3}(\.\d)?\s*[—–:-]\s*/, "").replace(/&/g, " and ")
+  .split(/[^a-z0-9]+/).filter(w => w && !["the", "set", "base", "and"].includes(w));
+export function setCompatiblePorFecha(nombreA, fechaA, nombreB, fechaB, maxDias = 60) {
+  const fa = isoFecha(fechaA), fb = isoFecha(fechaB);
+  if (!fa || !fb || Math.abs(diasEntre(fa, fb)) > maxDias) return false;
+  const a = new Set(palabras(nombreA)), b = new Set(palabras(nombreB));
+  if (!a.size || !b.size) return false;
+  const [peq, gr] = a.size <= b.size ? [a, b] : [b, a];
+  for (const w of peq) if (!gr.has(w)) return false;
+  return true;
+}

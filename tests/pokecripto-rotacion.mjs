@@ -2,7 +2,7 @@
 // fechas de muestra y precio por acabado.
 import assert from "node:assert/strict";
 import { ROTACIONES, tierRareza, esElegible, grupoDeCarta, fechasMuestra, precioProducto, precioFila, sumaDias, diasEntre,
-  mediana, percentil, pct, isoFecha } from "../modules/pokecripto/lib/rotacion.mjs";
+  mediana, percentil, pct, isoFecha, setCompatiblePorFecha } from "../modules/pokecripto/lib/rotacion.mjs";
 
 // ── niveles de rareza ────────────────────────────────────────────────────────────────────────────────────────
 for (const r of ["Common", "Uncommon", " common ", "UNCOMMON"]) assert.equal(tierRareza(r), "comun", r);
@@ -10,7 +10,7 @@ for (const r of ["Rare", "Holo Rare", "Rare Holo", "rare"]) assert.equal(tierRar
 for (const r of ["Double Rare", "Ultra Rare", "Illustration Rare", "Special Illustration Rare", "Hyper Rare", "ACE SPEC Rare", "Rare Holo EX", "Rare Holo GX",
   "Rare Holo V", "Rare Holo VMAX", "Rare Holo VSTAR", "Radiant Rare", "Amazing Rare", "Shiny Rare", "Rare Secret", "Rare Rainbow", "Mega Hyper Rare"]) assert.equal(tierRareza(r), "alta", r);
 for (const r of ["Promo", "Black Star Promo"]) assert.equal(tierRareza(r), "promo", r);
-for (const r of ["", null, undefined, "None", "none", "N/A", "-"]) assert.equal(tierRareza(r), "sin", String(r));
+for (const r of ["", null, undefined, "None", "none", "N/A", "-", "Code Card", "Unconfirmed"]) assert.equal(tierRareza(r), "sin", String(r));
 
 // ── elegibilidad: sin comunes; el resto solo con precio al ancla ≥ corte ────────────────────────────────────
 assert.equal(esElegible("comun", 50), false, "un común nunca entra, aunque valga más de US$1");
@@ -75,5 +75,14 @@ assert.equal(percentil([1, 2, 3, 4], 0.5), 3);
 assert.ok(Math.abs(pct(10, 7) + 0.3) < 1e-9);
 assert.equal(pct(0, 5), null); assert.equal(pct(5, null), null);
 assert.equal(isoFecha("2024/03/22"), "2024-03-22");
+
+// ── set por nombre contenido + fecha cercana ───────────────────────────────────────────────────────────────────────
+assert.equal(setCompatiblePorFecha("Sword & Shield", "2020/02/07", "SWSH01: Sword & Shield Base Set", "2020-02-07T00:00:00"), true);
+assert.equal(setCompatiblePorFecha("Scarlet & Violet", "2023/03/31", "SV01: Scarlet & Violet Base Set", "2023-03-31T00:00:00"), true);
+assert.equal(setCompatiblePorFecha("Sword & Shield", "2020/02/07", "SWSH01: Sword & Shield Base Set", "2023-03-31T00:00:00"), false, "mismo nombre pero 3 años de diferencia: no es el mismo set");
+assert.equal(setCompatiblePorFecha("Brilliant Stars", "2022/02/25", "SWSH09: Brilliant Stars Trainer Gallery", "2022-02-25"), true, "las palabras del corto están en el largo");
+assert.equal(setCompatiblePorFecha("Evolving Skies", "2021/08/27", "SWSH07: Fusion Strike", "2021-11-12"), false, "otro set aunque cercano en fecha");
+assert.equal(setCompatiblePorFecha("Base", "1999/01/09", "Base Set", "1999-01-09"), false, "sin palabras útiles no se arriesga");
+assert.equal(setCompatiblePorFecha("X", "", "X", "2020-01-01"), false, "sin fecha no se cruza");
 
 console.log("✓ pokecripto-rotacion");

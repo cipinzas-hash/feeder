@@ -16,6 +16,7 @@ if (spawnSync("7z", ["--help"]).error) { console.log("⚠ pokecripto-sonda-rotac
 const RAREZAS = ["Common", "Uncommon", "Rare", "Double Rare", "Illustration Rare", "Special Illustration Rare"];
 const BASE = { Common: 0.10, Uncommon: 0.15, Rare: 1.5, "Double Rare": 2, "Illustration Rare": 6, "Special Illustration Rare": 40 };
 const SETS = [
+  { id: "swsh1", name: "Sword & Shield", rel: "2020/02/07", marca: () => "D", gid: 1000, gname: "SWSH01: Sword & Shield Base Set" },   // el nombre no coincide: se cruza por palabras + fecha
   { id: "swsh9", name: "Brilliant Stars", rel: "2022/02/25", marca: () => "F", gid: 1001, gname: "SWSH09: Brilliant Stars" },
   { id: "sv1", name: "Scarlet & Violet", rel: "2023/03/31", marca: () => "G", gid: 1002, gname: "SV01: Scarlet & Violet" },
   { id: "sv3", name: "Obsidian Flames", rel: "2023/08/11", marca: () => "G", gid: null },                       // sin grupo en tcgcsv
@@ -30,7 +31,7 @@ for (const s of SETS) {
   for (let n = 1; n <= 12; n++) {
     const rarity = RAREZAS[(n - 1) % 6], name = `Pokemon ${s.id.toUpperCase()} ${n}`;
     cartas.push({ id: `${s.id}-${n}`, name, number: String(n), rarity, regulationMark: s.marca(n), set: { id: s.id, name: s.name, releaseDate: s.rel } });
-    if (s.gid) productos.push({ pid: s.gid * 100 + n, gid: s.gid, name: `${name} - ${num3(n)}/012`, number: `${num3(n)}/012`, rarity, marca: s.marca(n), rel: s.rel.replace(/\//g, "-") });
+    if (s.gid) productos.push({ pid: s.gid * 100 + n, gid: s.gid, name: `${s.id === "sv8" && n === 5 ? name + " (Full Art)" : name} - ${num3(n)}/012`, number: `${num3(n)}/012`, rarity, marca: s.marca(n), rel: s.rel.replace(/\//g, "-") });
   }
 }
 // carta solo en pokemontcg.io (sin número en tcgcsv), producto solo en tcgcsv, y un sello hermano con el mismo número
@@ -81,7 +82,7 @@ const server = http.createServer((req, res) => {
     const b = archivo(m[1]); res.writeHead(200, { "content-length": b.length }); return res.end(b);
   }
   if (u.pathname === "/tcgplayer/categories") return json({ results: [{ categoryId: 3, name: "Pokémon" }, { categoryId: 85, name: "Pokemon Japan" }] });
-  if (u.pathname === "/tcgplayer/3/groups") return json({ results: SETS.filter(s => s.gid).map(s => ({ groupId: s.gid, name: s.gname })) });
+  if (u.pathname === "/tcgplayer/3/groups") return json({ results: SETS.filter(s => s.gid).map(s => ({ groupId: s.gid, name: s.gname, publishedOn: s.rel.replace(/\//g, "-") + "T00:00:00" })) });
   const g = u.pathname.match(/^\/tcgplayer\/3\/(\d+)\/(products|prices)$/);
   if (g) {
     const gid = Number(g[1]), ps = productos.filter(p => p.gid === gid);
@@ -89,7 +90,12 @@ const server = http.createServer((req, res) => {
     return json({ results: ps.flatMap(p => { const v = precioEn(p, "2026-12-04"); return v == null ? [] : [{ productId: p.pid, marketPrice: v, subTypeName: "Normal" }]; }) });
   }
   if (u.pathname === "/v2/sets") { const page = Number(u.searchParams.get("page") || 1); return json({ data: page === 1 ? SETS.map(s => ({ id: s.id, name: s.name, releaseDate: s.rel, series: "x" })) : [] }); }
-  if (u.pathname === "/v2/cards") { const page = Number(u.searchParams.get("page") || 1), size = Number(u.searchParams.get("pageSize") || 250); return json({ data: cartas.slice((page - 1) * size, page * size) }); }
+  if (u.pathname === "/v2/cards") {
+    const page = Number(u.searchParams.get("page") || 1), size = Number(u.searchParams.get("pageSize") || 250);
+    const q = (u.searchParams.get("q") || "").match(/^set\.id:(\S+)$/);
+    if (!q) { res.writeHead(500); return res.end(); }                       // la sonda NO debe paginar el catálogo entero (en la API real falla con 500/502)
+    return json({ data: cartas.filter(c => c.set.id === q[1]).slice((page - 1) * size, page * size).map(({ set, ...c }) => c) });
+  }
   res.writeHead(404); res.end();
 });
 await new Promise(r => server.listen(0, "127.0.0.1", r));
@@ -112,14 +118,17 @@ const fila = (texto, etiqueta) => { const l = texto.split("\n").find(x => x.star
 const seccion = (a, b) => { const i = informe.indexOf(a); assert.ok(i >= 0, "falta la sección " + a); const j = b ? informe.indexOf(b, i + 1) : informe.length; return informe.slice(i, j < 0 ? informe.length : j); };
 
 // 1. Cruce del catálogo
-assert.equal(det.motivos.ok, 72, "12 cartas × 6 sets con grupo");
+assert.equal(det.motivos.ok, 83, "12 cartas × 7 sets con grupo, menos la del producto con paréntesis");
+assert.equal(det.motivos.ok_con_parentesis, 1, "sv8 #5 solo existe como «(Full Art)»");
 assert.equal(det.motivos.set_sin_grupo, 12, "Obsidian Flames no tiene grupo");
 assert.equal(det.motivos.sin_numero, 1, "la carta fantasma");
 assert.equal(det.motivos.ambiguo, 0, "el sello hermano no debe volver ambiguo el cruce");
 assert.equal(det.motivos.solo_sello, 0);
-assert.match(fila(informe, "| Cruzadas")[1], /^72 \(85 ?%|^72 \(/);
+assert.match(fila(informe, "| Cruzadas")[1], /^84 \(/);
 assert.match(informe, /Sets de pokemontcg\.io sin grupo en tcgcsv \(1\): Obsidian Flames/);
 assert.match(informe, /Paldean Fates/, "set mixto G/H listado");
+assert.ok(!/Sets de pokemontcg\.io sin grupo[^\n]*Sword & Shield/.test(informe), "Sword & Shield debe cruzarse por palabras + fecha");
+assert.match(informe, /\*\*ok_con_parentesis\*\*/, "ejemplos de cruces con paréntesis en el informe");
 assert.match(informe, /Orphan|Surging Sparks \(1\)/, "producto de tcgcsv sin carta en pokemontcg.io");
 
 // 2. Rotación 2025: rotan (F)

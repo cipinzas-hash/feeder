@@ -23,7 +23,7 @@ import { normNum, normName } from "../../pokecripto/lib/pricing.mjs";
 import { nombreSetCompatible } from "../../pokecripto/lib/variantes.mjs";
 import {
   ROTACIONES, TIERS, tierRareza, esElegible, precioProducto, fechasMuestra, sumaDias, diasEntre,
-  grupoDeCarta, pct, fmtPct, mediana,
+  grupoDeCarta, pct, fmtPct, mediana, setCompatiblePorFecha, isoFecha,
 } from "../../pokecripto/lib/rotacion.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
@@ -81,22 +81,24 @@ for (let page = 1; ; page++) {
   if (d.length < 250) break;
 }
 const setPorId = new Map(setsPtcg.map(s => [s.id, s]));
-log(`pokemontcg.io: ${setsPtcg.length} sets; cartas…`);
+log(`pokemontcg.io: ${setsPtcg.length} sets; cartas set por set (la paginación profunda de la API falla con 500/502)…`);
 const cartas = [];
-let paginasFallidas = 0;
-for (let page = 1; ; page++) {
-  let j = null;
-  try { j = await getJson(`${PTCG}/cards?page=${page}&pageSize=250&select=id,name,number,rarity,regulationMark,set`, { headers: PTCG_HEADERS, timeout: 120000, intentos: 5 }); }
-  catch (e) { paginasFallidas++; avisos.push(`pokemontcg.io cartas página ${page}: ${String(e.message).slice(-80)}`); if (paginasFallidas >= 5) break; continue; }
-  const d = j.data || [];
-  for (const c of d) {
-    const s = (c.set && c.set.id && setPorId.get(c.set.id)) || c.set || {};
-    cartas.push({ id: c.id, name: c.name, number: c.number, rarity: c.rarity || "", marca: c.regulationMark || "", setId: s.id || (c.set && c.set.id) || "", setName: s.name || (c.set && c.set.name) || "", lanzamiento: s.releaseDate || (c.set && c.set.releaseDate) || "" });
+const setsFallidos = [];
+await enLote(setsPtcg, async s => {
+  const delSet = [];
+  for (let page = 1; ; page++) {
+    const j = await getJson(`${PTCG}/cards?q=${encodeURIComponent("set.id:" + s.id)}&page=${page}&pageSize=250&select=id,name,number,rarity,regulationMark`, { headers: PTCG_HEADERS, timeout: 120000, intentos: 6 });
+    const d = j.data || []; delSet.push(...d);
+    if (d.length < 250) break;
   }
-  if (d.length < 250) break;
-  await dormir(250);
+  for (const c of delSet) cartas.push({ id: c.id, name: c.name, number: c.number, rarity: c.rarity || "", marca: c.regulationMark || "", setId: s.id, setName: s.name, lanzamiento: s.releaseDate || "" });
+}, 3).then(() => 0);
+{ // reintento de los sets que no llegaron
+  const llegaron = new Set(cartas.map(c => c.setId));
+  for (const s of setsPtcg) if (!llegaron.has(s.id)) setsFallidos.push(s.id);
+  if (setsFallidos.length) { avisos.push(`pokemontcg.io: sin cartas de ${setsFallidos.length} sets: ${setsFallidos.slice(0, 12).join(", ")}`); }
 }
-log(`pokemontcg.io: ${cartas.length} cartas (${paginasFallidas} páginas fallidas)`);
+log(`pokemontcg.io: ${cartas.length} cartas (${setsFallidos.length} sets sin cartas)`);
 
 // ── 2. tcgcsv: categoría Pokémon, sets, productos (número y rareza) y precios de hoy ────────────────────────────
 log("tcgcsv: catálogo…");
@@ -129,30 +131,38 @@ log(`tcgcsv: ${grupos.length} sets, ${productos.size} cartas`);
 const gruposDeSet = new Map();   // setId -> [groupId]
 const setsSinGrupo = [];
 for (const s of setsPtcg) {
-  const gs = grupos.filter(g => nombreSetCompatible(s.name, g.name)).map(g => g.groupId);
+  const gs = grupos.filter(g => nombreSetCompatible(s.name, g.name) || setCompatiblePorFecha(s.name, s.releaseDate, g.name, g.publishedOn)).map(g => g.groupId);
   gruposDeSet.set(s.id, gs);
   if (!gs.length) setsSinGrupo.push(s.name);
 }
-const motivos = { ok: 0, ok_por_numero: 0, set_sin_grupo: 0, sin_numero: 0, solo_sello: 0, ambiguo: 0 };
+const motivos = { ok: 0, ok_por_numero: 0, ok_con_parentesis: 0, set_sin_grupo: 0, sin_numero: 0, solo_sello: 0, ambiguo: 0 };
+const ejemplos = { sin_numero: [], solo_sello: [], ambiguo: [], ok_con_parentesis: [] };
 const porMarcaCruce = new Map();   // marca -> {n, ok}
+let sinGrupoConMarca = 0;
 for (const c of cartas) {
   const gs = gruposDeSet.get(c.setId) || [];
-  let motivo, pid = null;
+  let motivo, pid = null, cands = [];
   if (!gs.length) motivo = "set_sin_grupo";
   else {
-    const cands = gs.flatMap(g => porGrupoNum.get(`${g}|${normNum(c.number)}`) || []).map(id => productos.get(id)).filter(Boolean);
+    cands = gs.flatMap(g => porGrupoNum.get(`${g}|${normNum(c.number)}`) || []).map(id => productos.get(id)).filter(Boolean);
+    const igualNombre = lista => lista.filter(p => normName(quitaParentesis(p.name)) === normName(c.name));
     if (!cands.length) motivo = "sin_numero";
     else {
       const limpios = cands.filter(p => !esSello(p.name));
-      const mismoNombre = limpios.filter(p => normName(quitaParentesis(p.name)) === normName(c.name));
+      const mismoNombre = igualNombre(limpios);
       if (mismoNombre.length === 1) { motivo = "ok"; pid = mismoNombre[0].pid; }
       else if (mismoNombre.length > 1) motivo = "ambiguo";
       else if (limpios.length === 1) { motivo = "ok_por_numero"; pid = limpios[0].pid; }
-      else if (!limpios.length) motivo = "solo_sello";
-      else motivo = "ambiguo";
+      else if (limpios.length > 1) motivo = "ambiguo";
+      else {                                        // todos los candidatos llevan paréntesis ("(Full Art)", "(TG05)"…)
+        const m = igualNombre(cands);
+        if (m.length === 1) { motivo = "ok_con_parentesis"; pid = m[0].pid; } else motivo = "solo_sello";
+      }
     }
   }
   motivos[motivo]++;
+  if (ejemplos[motivo] && ejemplos[motivo].length < 12) ejemplos[motivo].push({ set: c.setName, numero: c.number, carta: c.name, candidatos: cands.slice(0, 3).map(p => p.name) });
+  if (motivo === "set_sin_grupo" && c.marca) sinGrupoConMarca++;
   c.pid = pid; c.motivo = motivo;
   c.tier = tierRareza(pid ? productos.get(pid).rarity : c.rarity);
   c.tierPtcg = tierRareza(c.rarity);
@@ -307,11 +317,12 @@ L.push("# Sonda de rotación: precios por bloque (catálogo completo)", "",
   "Solo lectura: universo = todo el catálogo de Pokémon (pokemontcg.io ↔ tcgcsv), no el inventario de Cris.", "");
 L.push("## 1. Cruce del catálogo completo", "");
 tabla(["Dato", "Valor"], [
-  ["Cartas en pokemontcg.io", String(cartas.length) + (paginasFallidas ? ` (⚠ ${paginasFallidas} páginas fallidas)` : "")],
+  ["Cartas en pokemontcg.io", String(cartas.length) + (setsFallidos.length ? ` (⚠ ${setsFallidos.length} sets sin cartas)` : "")],
   ["Cartas en tcgcsv (con número o rareza)", String(productos.size)],
   ["Cruzadas (con producto y precio posible)", `${cruzadas.length} (${pc(cruzadas.length, cartas.length)})`],
-  ["…por set+número+nombre / solo por número", `${motivos.ok} / ${motivos.ok_por_numero}`],
+  ["…por set+número+nombre / solo por número / producto con paréntesis", `${motivos.ok} / ${motivos.ok_por_numero} / ${motivos.ok_con_parentesis}`],
   ["Sin cruce: set sin grupo / sin número / solo sello / ambiguo", `${motivos.set_sin_grupo} / ${motivos.sin_numero} / ${motivos.solo_sello} / ${motivos.ambiguo}`],
+  ["…de las «set sin grupo», cuántas tienen marca de regulación (D o posterior)", String(sinGrupoConMarca)],
   ["Nivel de rareza coincide entre ambas fuentes", pc(coincideTier, cruzadas.length)],
 ]);
 L.push("Cruce por marca de regulación:", "");
@@ -319,6 +330,8 @@ tabla(["Marca", "Cartas", "Cruzadas", "%"], [...porMarcaCruce].sort((a, b) => a[
 if (setsSinGrupo.length) L.push(`Sets de pokemontcg.io sin grupo en tcgcsv (${setsSinGrupo.length}): ${setsSinGrupo.slice(0, 25).join(", ")}${setsSinGrupo.length > 25 ? "…" : ""}`, "");
 const topSin = [...sinCartaPorGrupo].sort((a, b) => b[1] - a[1]).slice(0, 8);
 if (topSin.length) L.push("Sets de tcgcsv con más productos sin carta en pokemontcg.io: " + topSin.map(([g, n]) => `${nombreGrupo.get(g)} (${n})`).join("; "), "");
+L.push("Ejemplos de cartas que no cruzan o cruzan con paréntesis (para ajustar el cruce):", "");
+for (const [k, lista] of Object.entries(ejemplos)) { if (!lista.length) continue; L.push(`**${k}**`, "", ...lista.map(e => `- ${e.set} #${e.numero} «${e.carta}» ← ${e.candidatos.length ? e.candidatos.join(" | ") : "(sin candidatos)"}`), ""); }
 L.push("## 2. Bloques y sets mixtos", "");
 L.push(setsMixtos.length ? "Sets con más de una marca (la marca debe ir por carta, no por set):" : "Sin sets mixtos.", "");
 if (setsMixtos.length) tabla(["Set", "Cartas por marca"], setsMixtos.slice(0, 15).map(s => [s.set, Object.entries(s.marcas).map(([k, n]) => `${k}: ${n}`).join(", ")]));
@@ -340,7 +353,7 @@ for (const b of resultados) {
     tabla(cab.filter((_, i) => g !== "nuevos" || i < 5), g === "nuevos" ? filas.map(f => f.slice(0, 5)) : filas);
   }
 }
-L.push("Δ = mediana del % de cambio contra el precio al ancla, solo de cartas con precio ≥ US$" + MIN_MOV + " al ancla (n entre paréntesis; con menos de 5 se muestra solo n). «Elegibles» = no común y precio al ancla ≥ corte.", "");
+L.push("Δ = mediana del % de cambio contra el precio al ancla, solo de cartas con precio ≥ US$" + MIN_MOV + " al ancla (n entre paréntesis; con menos de 5 se muestra solo n). «Elegibles» = no común y precio al ancla ≥ corte.", "", "⚠ Elegir cartas por su precio al ancla favorece la regresión a la media: las baratas que estaban momentáneamente altas tienden a bajar y las que estaban momentáneamente bajas, a subir. Sin el grupo de control no se puede atribuir ningún cambio a la rotación.", "");
 L.push("## 4. Tamaño y descarga", "");
 tabla(["Dato", "Valor"], [
   ["Cartas elegibles (unión de años, sin repetir)", String(elegiblesUnion.size)],
@@ -359,5 +372,5 @@ fs.writeFileSync(SALIDA_MD, L.join("\n"));
 // detalle por set (artefacto, no se commitea)
 const detalleSets = {};
 for (const c of cartas) { const k = c.setName || c.setId; const d = detalleSets[k] || (detalleSets[k] = { lanzamiento: c.lanzamiento, cartas: 0, cruzadas: 0, marcas: {} }); d.cartas++; if (c.pid) d.cruzadas++; d.marcas[c.marca || "(sin marca)"] = (d.marcas[c.marca || "(sin marca)"] || 0) + 1; }
-fs.writeFileSync(DETALLE, JSON.stringify({ hoy, motivos, setsSinGrupo, detalleSets, huecos, inciertas, avisos }, null, 1));
+fs.writeFileSync(DETALLE, JSON.stringify({ hoy, motivos, ejemplos, setsFallidos, setsSinGrupo, detalleSets, huecos, inciertas, avisos }, null, 1));
 log(`✓ informe escrito en ${SALIDA_MD}; cruzadas ${cruzadas.length}/${cartas.length}; elegibles ${elegiblesUnion.size}; avisos ${avisos.length}`);
