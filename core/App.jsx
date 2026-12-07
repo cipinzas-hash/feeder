@@ -4,6 +4,7 @@ import { requestNotifPermission, scheduleTaskNotifs } from "./notifications.js";
 import { downloadBackupJSON, validarPayloadExport, leerCamposLocales, escribirCamposLocales } from "./persistence.js";
 import { memoriaDesdeHistorial, tieneMemoria, buscarSugerencias, recordarCompra, rangoPrecios, claveNombre } from "./comprasMemoria.js";
 import { marcarEdicionLocal, LOCAL_EDIT_KEY } from "../modules/shared/localedit.js";
+import { idbGet, idbSet, pedirPersistencia } from "./idbStore.js";
 import { rehidratarCineEstado } from "../modules/vitrina/estado.js";
 import { rehidratarOverlay } from "../modules/vitrina/avance.js";
 import { rehidratarMegusta } from "../modules/musica/megusta.js";
@@ -45,6 +46,16 @@ const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
 async function localGet(key){const val=localStorage.getItem(key);if(val===null)return null;return{value:val};}
 async function localSet(key,value){try{localStorage.setItem(key,value);return{value};}catch(e){console.error(e);return null;}}
+// El inventario de cartas vive en IndexedDB (core/idbStore.js). Una vez confirmada su copia allí, se saca de "angst-v12" (que se
+// reescribe entero en cada guardado y ya rozaba el tope de localStorage). Quirúrgico: no pasa por saveToStorage para no reescribir
+// el resto con closures viejos.
+function quitarInventarioDeAngstV12(){
+  try{
+    const raw=localStorage.getItem("angst-v12"); if(!raw) return;
+    const o=JSON.parse(raw);
+    if(o && typeof o==="object" && "pokeInventario" in o){ delete o.pokeInventario; localStorage.setItem("angst-v12",JSON.stringify(o)); }
+  }catch(e){ console.warn("No pude sacar el inventario de angst-v12:", e); }
+}
 function makeEmptyDay() {
   return { tasks:[], abasto:"", cookingMode:"", aseoMode:"", menu:"", summary:"", humors:[], humorCustom:[], compras:[], schedule:[] };
 }
@@ -415,6 +426,7 @@ function AngstApp() {
   const calMarksView = useMemo(()=>effectiveMarks(calMarks, kidsHealth.events), [calMarks, kidsHealth]);
   const [pokeInventario, setPokeInventario] = useState([]);
   const pokeInventarioRef = useRef([]);
+  const invEnIDBRef = useRef(false);   // true = el inventario ya vive confirmado en IndexedDB y angst-v12 no lo lleva
   const [pokeCarpetas, setPokeCarpetas] = useState([...CARPETAS_DEFAULT]);
   const pokeCarpetasRef = useRef([...CARPETAS_DEFAULT]);
   const [pokeDarkCatalogo, setPokeDarkCatalogo] = useState([]);
@@ -1017,6 +1029,21 @@ function AngstApp() {
             } catch(e){}
           }
         }
+        // Inventario de cartas: IndexedDB manda. Si aún no hay copia allí (primera carga tras este cambio), se migra desde angst-v12
+        // y SOLO se saca de localStorage cuando la copia se leyó de vuelta completa. Si IndexedDB no existe o falla, todo sigue
+        // como antes (el inventario queda en angst-v12).
+        try{
+          const enIDB = await idbGet("pokeInventario");
+          if(Array.isArray(enIDB) && !(enIDB.length===0 && pokeInventarioRef.current.length>0)){   // un IDB vacío NUNCA pisa un angst-v12 con cartas
+            setPokeInventario(enIDB); pokeInventarioRef.current=enIDB; invEnIDBRef.current=true;
+            quitarInventarioDeAngstV12();
+          } else if(pokeInventarioRef.current.length){
+            await idbSet("pokeInventario", pokeInventarioRef.current);
+            const copia = await idbGet("pokeInventario");
+            if(Array.isArray(copia) && copia.length===pokeInventarioRef.current.length){ invEnIDBRef.current=true; quitarInventarioDeAngstV12(); }
+          }
+        }catch(e){ console.warn("IndexedDB no disponible, el inventario sigue en angst-v12:", e); }
+        pedirPersistencia();   // mejor esfuerzo: que el navegador no desaloje los datos
       }catch(e){ console.warn("Load failed:", e); } finally { setLoaded(true); }
       // Request notification permission once
       requestNotifPermission().then(ok=>setNotifGranted(ok));
@@ -1072,14 +1099,21 @@ function AngstApp() {
       foodOverrides:overrides.foodOverrides?? foodOverridesRef.current,
       customEjercicios: overrides.customEjercicios ?? customEjerciciosRef.current,
       nutriDecks: overrides.nutriDecks ?? nutriDecksRef.current,
-      pokeInventario: overrides.pokeInventario ?? pokeInventarioRef.current,
+      // Con el inventario ya en IndexedDB, angst-v12 no lo lleva (era lo que llenaba localStorage). Si IndexedDB falla, vuelve acá.
+      ...(invEnIDBRef.current ? {} : { pokeInventario: overrides.pokeInventario ?? pokeInventarioRef.current }),
       pokeCarpetas: overrides.pokeCarpetas ?? pokeCarpetasRef.current,
       pokeDarkCatalogo: overrides.pokeDarkCatalogo ?? pokeDarkCatalogoRef.current,
       pokePriceCache: overrides.pokePriceCache ?? pokePriceCacheRef.current,
     };
     try {
       const serialized = JSON.stringify(payload);
-      await localSet("angst-v12", serialized);
+      const guardado = await localSet("angst-v12", serialized);
+      if(!guardado){
+        // Antes este fallo era silencioso: salía "guardado ✓" y la edición solo quedaba en memoria. Ahora se avisa y no se marca como guardada.
+        setLoadMsg("✗ sin espacio en el navegador: lo último NO se guardó");
+        setTimeout(()=>setLoadMsg(m=>m&&m.startsWith("✗ sin espacio")?null:m), 8000);
+        return;
+      }
       // El rollover diario (housekeeping, corre solo al montar / al volver
       // a foreground) llama a saveToStorage aunque no haya edición real --
       // en un navegador nuevo eso marcaba "edición local" con cero datos
@@ -1521,7 +1555,7 @@ function AngstApp() {
     if(d.foodOverrides){ setFoodOverrides(d.foodOverrides); foodOverridesRef.current=d.foodOverrides; }
     if(d.customEjercicios){ setCustomEjercicios(d.customEjercicios); customEjerciciosRef.current=d.customEjercicios; }
     if(d.nutriDecks){ setNutriDecks(d.nutriDecks); nutriDecksRef.current=d.nutriDecks; }
-    if(d.pokeInventario){ setPokeInventario(d.pokeInventario); pokeInventarioRef.current=d.pokeInventario; }
+    if(d.pokeInventario){ setPokeInventario(d.pokeInventario); pokeInventarioRef.current=d.pokeInventario; persistirInventario(d.pokeInventario); }
     if(d.pokeCarpetas){ setPokeCarpetas(d.pokeCarpetas); pokeCarpetasRef.current=d.pokeCarpetas; }
     if(d.pokeDarkCatalogo){ setPokeDarkCatalogo(d.pokeDarkCatalogo); pokeDarkCatalogoRef.current=d.pokeDarkCatalogo; }
     if(d.pokePriceCache){ setPokePriceCache(d.pokePriceCache); pokePriceCacheRef.current=d.pokePriceCache; }
@@ -1536,7 +1570,8 @@ function AngstApp() {
       aseoOpts: d.aseoOpts!==undefined ? d.aseoOpts : aseoOpts,
       custody: d.custody!==undefined ? d.custody : custody,
     };
-    try { localStorage.setItem("angst-v12", JSON.stringify(merged)); } catch(e){}
+    if(invEnIDBRef.current) delete merged.pokeInventario;   // el inventario va a IndexedDB (persistirInventario, arriba), no a angst-v12
+    try { localStorage.setItem("angst-v12", JSON.stringify(merged)); } catch(e){ setLoadMsg("✗ sin espacio en el navegador: la restauración NO se guardó completa"); }
     // Feed/Vitrina/Pokécripto no viven en angst-v12 (son claves propias): se
     // escriben directo desde LOCAL_KEY_FIELDS si el JSON importado las trae.
     escribirCamposLocales(d);
@@ -1662,9 +1697,27 @@ function AngstApp() {
 
   // Guardado de nutriLog / inventario de cartas: UNA sola definición, usada por las páginas y por ➕ Registrar.
   const guardarNutriLog = d=>{setNutriLog(d);nutriLogRef.current=d;saveToStorage({nutriLog:d});};
+  // Escritura del inventario a IndexedDB. Las escrituras se encolan en orden (misma tienda): gana la última.
+  // Si falla, se vuelve a angst-v12 para esa edición y se avisa; nunca queda "guardado ✓" sin guardar.
+  async function persistirInventario(next){
+    const eraFallback = !invEnIDBRef.current;
+    try{
+      await idbSet("pokeInventario", next);
+      invEnIDBRef.current = true;
+      if(eraFallback) quitarInventarioDeAngstV12();
+    }catch(e){
+      console.warn("IndexedDB: no se pudo guardar el inventario:", e);
+      invEnIDBRef.current = false;
+      setLoadMsg("✗ no pude guardar el inventario en IndexedDB; usando respaldo");
+      setTimeout(()=>setLoadMsg(m=>m&&m.startsWith("✗ no pude guardar el inventario")?null:m), 8000);
+      saveToStorage({pokeInventario:pokeInventarioRef.current}, {skipEditMark:true});
+    }
+  }
   const guardarInventario = d=>{
     const next = typeof d === 'function' ? d(pokeInventarioRef.current) : d;
-    setPokeInventario(next);pokeInventarioRef.current=next;saveToStorage({pokeInventario:next});
+    setPokeInventario(next);pokeInventarioRef.current=next;
+    persistirInventario(next);
+    saveToStorage({pokeInventario:next});
   };
   // Registros de texto de ➕ Registrar. Todos pasan por mutarDia (mismo patrón que updateTask: setDayData + ref + storage).
   const mutarDia = (dk, fn)=>{

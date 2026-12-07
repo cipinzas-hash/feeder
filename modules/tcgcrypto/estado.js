@@ -5,6 +5,8 @@
 // Forma: { tcg: "yugioh", vista: "edicion" | "az", cartas: { [tcg]: { [coleccion]: { [claveCarta]: marca } } } }
 // marca = { c: 1 si la tenés, e: "productId|subtipo" de la versión elegida, q: cantidad, cu: costo en USD, nt: notas }
 // Cada colección es INDIVIDUAL (misma regla que Pokécripto, issue #39): la misma carta en dos colecciones son dos marcas.
+import { marcarEdicionLocal } from "../shared/localedit.js";
+
 const KEY = "angst-tcgcrypto-estado-v1";
 
 const obj = o => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
@@ -24,6 +26,7 @@ const oyentes = new Set();
 function guardar(next) {
   cache = next;
   try { globalThis.localStorage.setItem(KEY, JSON.stringify(next)); } catch (e) { /* sin cuota: queda en memoria */ }
+  marcarEdicionLocal();   // cuenta como edición local: sin esto la lectura automática de Angst-data podía pisar las marcas con un snapshot más viejo
   oyentes.forEach(fn => fn(next));
 }
 

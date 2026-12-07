@@ -3061,6 +3061,70 @@ var __angst = (() => {
     }
   }
 
+  // core/idbStore.js
+  var DB_NOMBRE = "AngstIDB";
+  var STORE = "kv";
+  var dbPromesa = null;
+  function abrir() {
+    if (dbPromesa) return dbPromesa;
+    dbPromesa = new Promise((res, rej) => {
+      try {
+        if (typeof indexedDB === "undefined") return rej(new Error("este navegador no tiene IndexedDB"));
+        const r = indexedDB.open(DB_NOMBRE, 1);
+        r.onupgradeneeded = () => {
+          if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE);
+        };
+        r.onsuccess = () => {
+          const db = r.result;
+          db.onversionchange = () => {
+            try {
+              db.close();
+            } catch (e) {
+            }
+            dbPromesa = null;
+          };
+          res(db);
+        };
+        r.onerror = () => rej(r.error || new Error("no se pudo abrir IndexedDB"));
+        r.onblocked = () => rej(new Error("IndexedDB bloqueada por otra pesta\xF1a"));
+      } catch (e) {
+        rej(e);
+      }
+    }).catch((e) => {
+      dbPromesa = null;
+      throw e;
+    });
+    return dbPromesa;
+  }
+  async function idbGet(clave) {
+    const db = await abrir();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(STORE, "readonly");
+      const rq = tx.objectStore(STORE).get(clave);
+      rq.onsuccess = () => res(rq.result === void 0 ? null : rq.result);
+      rq.onerror = () => rej(rq.error);
+      tx.onabort = () => rej(tx.error || new Error("lectura abortada"));
+    });
+  }
+  async function idbSet(clave, valor) {
+    const db = await abrir();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(valor, clave);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => rej(tx.error || new Error("escritura fallida"));
+      tx.onabort = () => rej(tx.error || new Error("escritura abortada (\xBFsin espacio?)"));
+    });
+  }
+  async function pedirPersistencia() {
+    try {
+      if (navigator.storage?.persisted && await navigator.storage.persisted()) return true;
+      return navigator.storage?.persist ? await navigator.storage.persist() : false;
+    } catch (e) {
+      return false;
+    }
+  }
+
   // modules/vitrina/estado.js
   var { useState: useState4, useEffect: useEffect2, useRef: useRef3 } = React;
   var STATUS_BADGE = {
@@ -3967,6 +4031,7 @@ var __angst = (() => {
       globalThis.localStorage.setItem(KEY4, JSON.stringify(next));
     } catch (e) {
     }
+    marcarEdicionLocal();
     oyentes4.forEach((fn) => fn(next));
   }
   function rehidratarEstado2() {
@@ -7663,17 +7728,17 @@ ${item.link}`);
     }
     function DarkCard({ d, list }) {
       const cons = getEstadoDark(d) === "conseguida";
-      const abrir = guardLongPressClick(() => {
+      const abrir2 = guardLongPressClick(() => {
         setDarkDetailId(d.cardId);
         setDarkDetailList(list || []);
       });
       const press = bindLongPress(d.imageHd || d.image, d.cardId, list);
-      if (normVista(darkView) === "lista") return /* @__PURE__ */ React.createElement("div", { onClick: abrir, ...press, style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #f0f0f0", cursor: "pointer" } }, d.image && /* @__PURE__ */ React.createElement(DarkArt, { src: d.image, alt: d.name, cons, wrapStyle: { width: 36, borderRadius: 4, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: cons ? "#111" : "#888", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: cons ? 600 : 400 } }, d.name), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#bbb" } }, "#", d.number)), d.tcgMarket && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 14, fontWeight: 700, color: "#5c9cff", flexShrink: 0 } }, fmtUSD2(d.tcgMarket)), /* @__PURE__ */ React.createElement("div", { style: { width: 18, height: 18, borderRadius: "50%", border: `1.5px solid ${cons ? "#2e7d52" : "#e53935"}`, background: cons ? "#2e7d52" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, cons && /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: 9, fontWeight: 700 } }, "\u2713")));
+      if (normVista(darkView) === "lista") return /* @__PURE__ */ React.createElement("div", { onClick: abrir2, ...press, style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #f0f0f0", cursor: "pointer" } }, d.image && /* @__PURE__ */ React.createElement(DarkArt, { src: d.image, alt: d.name, cons, wrapStyle: { width: 36, borderRadius: 4, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: cons ? "#111" : "#888", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: cons ? 600 : 400 } }, d.name), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#bbb" } }, "#", d.number)), d.tcgMarket && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 14, fontWeight: 700, color: "#5c9cff", flexShrink: 0 } }, fmtUSD2(d.tcgMarket)), /* @__PURE__ */ React.createElement("div", { style: { width: 18, height: 18, borderRadius: "50%", border: `1.5px solid ${cons ? "#2e7d52" : "#e53935"}`, background: cons ? "#2e7d52" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, cons && /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: 9, fontWeight: 700 } }, "\u2713")));
       const isSmall = normVista(darkView) === "S";
       return /* @__PURE__ */ React.createElement(
         "div",
         {
-          onClick: abrir,
+          onClick: abrir2,
           ...press,
           style: {
             position: "relative",
@@ -8962,11 +9027,11 @@ ${item.link}`);
     const cons = ownSet.size > 0, nTengo = it.vs.filter((v) => ownSet.has(v.key)).length;
     const tam = TAMANOS.find((t) => t[0] === view), grande = view === "L" || view === "XL";
     const color2 = cons ? "#2e7d52" : "#e53935";
-    const abrir = () => abrirRef.current(it);
+    const abrir2 = () => abrirRef.current(it);
     const multi = it.vs.length > 1;
-    if (view === "lista") return /* @__PURE__ */ React.createElement("div", { "data-t": "carta", onClick: abrir, style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #1a1a1a", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("div", { style: { width: 40, flexShrink: 0, borderRadius: 4, overflow: "hidden" } }, /* @__PURE__ */ React.createElement(ImagenCarta, { datos, pid: it.rep.pid, alt: c.n, cons })), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { ...f3, fontSize: 13, color: cons ? "#fff" : "#888", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: cons ? 600 : 400 } }, c.n), /* @__PURE__ */ React.createElement("div", { style: { ...f3, fontSize: 10, color: "#555", marginBottom: 2 } }, it.num ? `#${it.num}` : ""), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 3 } }, it.vs.slice(0, 6).map((v) => /* @__PURE__ */ React.createElement(Insignia, { key: v.key, v, tengo: ownSet.has(v.key), px: 8 })), it.vs.length > 6 && /* @__PURE__ */ React.createElement("span", { style: { ...f3, fontSize: 8, color: "#666" } }, "+", it.vs.length - 6))), it.min != null && /* @__PURE__ */ React.createElement("div", { style: { ...cv2, fontSize: 14, fontWeight: 700, color: "#5c9cff", flexShrink: 0, textAlign: "right" } }, rangoTxt(it)), /* @__PURE__ */ React.createElement("div", { style: { width: 18, height: 18, borderRadius: "50%", border: `1.5px solid ${color2}`, background: cons ? color2 : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, cons && /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: 9, fontWeight: 700 } }, "\u2713")));
+    if (view === "lista") return /* @__PURE__ */ React.createElement("div", { "data-t": "carta", onClick: abrir2, style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #1a1a1a", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("div", { style: { width: 40, flexShrink: 0, borderRadius: 4, overflow: "hidden" } }, /* @__PURE__ */ React.createElement(ImagenCarta, { datos, pid: it.rep.pid, alt: c.n, cons })), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { ...f3, fontSize: 13, color: cons ? "#fff" : "#888", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: cons ? 600 : 400 } }, c.n), /* @__PURE__ */ React.createElement("div", { style: { ...f3, fontSize: 10, color: "#555", marginBottom: 2 } }, it.num ? `#${it.num}` : ""), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 3 } }, it.vs.slice(0, 6).map((v) => /* @__PURE__ */ React.createElement(Insignia, { key: v.key, v, tengo: ownSet.has(v.key), px: 8 })), it.vs.length > 6 && /* @__PURE__ */ React.createElement("span", { style: { ...f3, fontSize: 8, color: "#666" } }, "+", it.vs.length - 6))), it.min != null && /* @__PURE__ */ React.createElement("div", { style: { ...cv2, fontSize: 14, fontWeight: 700, color: "#5c9cff", flexShrink: 0, textAlign: "right" } }, rangoTxt(it)), /* @__PURE__ */ React.createElement("div", { style: { width: 18, height: 18, borderRadius: "50%", border: `1.5px solid ${color2}`, background: cons ? color2 : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, cons && /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: 9, fontWeight: 700 } }, "\u2713")));
     const chico = view === "S";
-    return /* @__PURE__ */ React.createElement("div", { "data-t": "carta", onClick: abrir, style: { position: "relative", cursor: "pointer", borderRadius: chico ? 6 : 9, overflow: "hidden", border: `2px solid ${color2}`, boxShadow: `0 2px 8px ${cons ? "rgba(46,125,82,0.3)" : "rgba(229,57,53,0.3)"}`, background: "#111" } }, /* @__PURE__ */ React.createElement(ImagenCarta, { datos, pid: it.rep.pid, alt: c.n, cons, grande }), cons && /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", top: 3, right: 3, background: "#2e7d52", borderRadius: "50%", minWidth: chico ? 12 : 17, height: chico ? 12 : 17, padding: multi && !chico ? "0 4px" : 0, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: chico ? 7 : 9, fontWeight: 700 } }, multi && !chico ? `${nTengo}/${it.vs.length}` : "\u2713")), it.vs.some((v) => v.esSello) && /* @__PURE__ */ React.createElement("div", { title: "tiene variante de sello", style: { position: "absolute", top: 3, left: 3, fontSize: chico ? 9 : 12, lineHeight: 1 } }, "\u{1F3C5}"), /* @__PURE__ */ React.createElement("div", { style: { background: "rgba(0,0,0,0.78)", padding: chico ? "2px 3px" : "4px 5px" } }, grande && /* @__PURE__ */ React.createElement("div", { style: { ...f3, fontSize: view === "XL" ? 13 : 11, color: "#eee", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", marginBottom: 2 } }, c.n), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 4, alignItems: "baseline" } }, /* @__PURE__ */ React.createElement("span", { style: { ...f3, fontSize: chico ? 8 : 9, color: "#aac756", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, it.num || "\xB7"), !chico && it.min != null && /* @__PURE__ */ React.createElement("span", { style: { ...f3, fontSize: grande ? 10 : 8, color: "#5c9cff", whiteSpace: "nowrap" } }, rangoTxt(it))), chico ? multi && /* @__PURE__ */ React.createElement("div", { style: { ...f3, fontSize: 7, color: "#888", textAlign: "center" } }, "+", it.vs.length) : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 2, marginTop: 3 } }, it.vs.slice(0, view === "M" ? 3 : 8).map((v) => /* @__PURE__ */ React.createElement(Insignia, { key: v.key, v, tengo: ownSet.has(v.key), px: grande ? 9 : 7 })), it.vs.length > (view === "M" ? 3 : 8) && /* @__PURE__ */ React.createElement("span", { style: { ...f3, fontSize: 8, color: "#777" } }, "+", it.vs.length - (view === "M" ? 3 : 8)))));
+    return /* @__PURE__ */ React.createElement("div", { "data-t": "carta", onClick: abrir2, style: { position: "relative", cursor: "pointer", borderRadius: chico ? 6 : 9, overflow: "hidden", border: `2px solid ${color2}`, boxShadow: `0 2px 8px ${cons ? "rgba(46,125,82,0.3)" : "rgba(229,57,53,0.3)"}`, background: "#111" } }, /* @__PURE__ */ React.createElement(ImagenCarta, { datos, pid: it.rep.pid, alt: c.n, cons, grande }), cons && /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", top: 3, right: 3, background: "#2e7d52", borderRadius: "50%", minWidth: chico ? 12 : 17, height: chico ? 12 : 17, padding: multi && !chico ? "0 4px" : 0, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: chico ? 7 : 9, fontWeight: 700 } }, multi && !chico ? `${nTengo}/${it.vs.length}` : "\u2713")), it.vs.some((v) => v.esSello) && /* @__PURE__ */ React.createElement("div", { title: "tiene variante de sello", style: { position: "absolute", top: 3, left: 3, fontSize: chico ? 9 : 12, lineHeight: 1 } }, "\u{1F3C5}"), /* @__PURE__ */ React.createElement("div", { style: { background: "rgba(0,0,0,0.78)", padding: chico ? "2px 3px" : "4px 5px" } }, grande && /* @__PURE__ */ React.createElement("div", { style: { ...f3, fontSize: view === "XL" ? 13 : 11, color: "#eee", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", marginBottom: 2 } }, c.n), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 4, alignItems: "baseline" } }, /* @__PURE__ */ React.createElement("span", { style: { ...f3, fontSize: chico ? 8 : 9, color: "#aac756", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, it.num || "\xB7"), !chico && it.min != null && /* @__PURE__ */ React.createElement("span", { style: { ...f3, fontSize: grande ? 10 : 8, color: "#5c9cff", whiteSpace: "nowrap" } }, rangoTxt(it))), chico ? multi && /* @__PURE__ */ React.createElement("div", { style: { ...f3, fontSize: 7, color: "#888", textAlign: "center" } }, "+", it.vs.length) : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 2, marginTop: 3 } }, it.vs.slice(0, view === "M" ? 3 : 8).map((v) => /* @__PURE__ */ React.createElement(Insignia, { key: v.key, v, tengo: ownSet.has(v.key), px: grande ? 9 : 7 })), it.vs.length > (view === "M" ? 3 : 8) && /* @__PURE__ */ React.createElement("span", { style: { ...f3, fontSize: 8, color: "#777" } }, "+", it.vs.length - (view === "M" ? 3 : 8)))));
   }
   var TarjetaMem = React.memo(TarjetaImpresion, (x, y) => x.it === y.it && x.view === y.view && x.datos === y.datos && x.own === y.own);
   function Detalle({ datos, col: col2, carta, tile, filasCarta, lista, onIr, onCerrar, onMarca, zoomInicial, onZoomEstado }) {
@@ -19972,7 +20037,7 @@ ${enlace2}` : texto2);
     return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("b", null, "HOY"), " ", hoy.total === 0 ? "sin tareas" : hoy.proxima ? `${hoy.proxima.hora} ${hoy.proxima.texto}` : "sin horas pendientes", hoy.total > 0 && /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, " \xB7 ", hoy.hechas, "/", hoy.total, " \u2713"), hoy.ejercicio && /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, " \xB7 \u{1F3CB}\uFE0F \u2713"), hoy.kcal > 0 && /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, " \xB7 ", hoy.kcal.toLocaleString("es-CL"), " kcal"));
   }
   function SemanaDashboard({ abierto, onToggle, onAbrirDia, navegacion, ...args }) {
-    const abrir = (k) => {
+    const abrir2 = (k) => {
       if (onAbrirDia) onAbrirDia(k);
     };
     const r = buildResumen(args);
@@ -19981,17 +20046,17 @@ ${enlace2}` : texto2);
       {
         key: c.k,
         className: "dw-col" + (c.hoy ? " hoy" : "") + (c.pasado ? " pasado" : ""),
-        onClick: () => abrir(c.k),
+        onClick: () => abrir2(c.k),
         style: { cursor: "pointer" }
       },
       /* @__PURE__ */ React.createElement("span", { className: "dw-dow" }, DIA_LARGO[c.dow]),
       /* @__PURE__ */ React.createElement(Aro, { score: c.score }, c.num),
       /* @__PURE__ */ React.createElement("span", { className: "dw-ic" }, iconosDia(c, 3)),
       /* @__PURE__ */ React.createElement("i", { className: "dw-kid" + (c.conNinos ? " on" : ""), title: c.conNinos ? "con los ni\xF1os" : "sin los ni\xF1os" })
-    ))), /* @__PURE__ */ React.createElement("div", { className: "dp-info" }, /* @__PURE__ */ React.createElement("div", { className: "dp-lineas" }, /* @__PURE__ */ React.createElement("div", { className: "dp-l1", onClick: r.proxima ? () => abrir(r.proxima.dateKey) : void 0, style: r.proxima ? { cursor: "pointer" } : void 0 }, r.proxima ? /* @__PURE__ */ React.createElement(React.Fragment, null, r.proxima.icono, " ", cuando3(r.proxima.dias), " \xB7 ", DIA_LARGO[r.proxima.dow], " ", r.proxima.hora ? r.proxima.hora + " " : "", r.proxima.texto, r.proxima.extra > 0 ? ` +${r.proxima.extra}` : "") : r.hoy ? /* @__PURE__ */ React.createElement(HoyLinea, { hoy: r.hoy }) : /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, "sin balizas")), r.proxima && r.hoy && /* @__PURE__ */ React.createElement("div", { className: "dp-l2" }, /* @__PURE__ */ React.createElement(HoyLinea, { hoy: r.hoy }))), /* @__PURE__ */ React.createElement("button", { className: "min-btn", onClick: (e) => {
+    ))), /* @__PURE__ */ React.createElement("div", { className: "dp-info" }, /* @__PURE__ */ React.createElement("div", { className: "dp-lineas" }, /* @__PURE__ */ React.createElement("div", { className: "dp-l1", onClick: r.proxima ? () => abrir2(r.proxima.dateKey) : void 0, style: r.proxima ? { cursor: "pointer" } : void 0 }, r.proxima ? /* @__PURE__ */ React.createElement(React.Fragment, null, r.proxima.icono, " ", cuando3(r.proxima.dias), " \xB7 ", DIA_LARGO[r.proxima.dow], " ", r.proxima.hora ? r.proxima.hora + " " : "", r.proxima.texto, r.proxima.extra > 0 ? ` +${r.proxima.extra}` : "") : r.hoy ? /* @__PURE__ */ React.createElement(HoyLinea, { hoy: r.hoy }) : /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, "sin balizas")), r.proxima && r.hoy && /* @__PURE__ */ React.createElement("div", { className: "dp-l2" }, /* @__PURE__ */ React.createElement(HoyLinea, { hoy: r.hoy }))), /* @__PURE__ */ React.createElement("button", { className: "min-btn", onClick: (e) => {
       e.stopPropagation();
       onToggle();
-    }, "aria-label": abierto ? "cerrar resumen" : "abrir resumen" }, abierto ? "\u25B4" : "\u25BE")), abierto && /* @__PURE__ */ React.createElement("div", { className: "dash-det" }, r.hoy && /* @__PURE__ */ React.createElement("div", { className: "dash-hoy" }, /* @__PURE__ */ React.createElement(HoyLinea, { hoy: r.hoy })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "dash-sec" }, "balizas", r.balizasSemana > 0 ? ` \xB7 ${r.balizasSemana} esta semana` : ""), r.agenda.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "dash-dim" }, r.proxima ? `la pr\xF3xima es ${cuando3(r.proxima.dias)}` : "sin balizas por delante") : r.agenda.map((d) => /* @__PURE__ */ React.createElement("div", { key: d.k, className: "dq-row" + (d.hoy ? " hoy" : ""), onClick: () => abrir(d.k), style: { cursor: "pointer" } }, /* @__PURE__ */ React.createElement("span", { className: "dq-d" }, DIA_LARGO[d.dow], " ", d.num), /* @__PURE__ */ React.createElement("span", { className: "dq-t" }, d.balizas.map((b, i) => /* @__PURE__ */ React.createElement("span", { key: i }, b.icono, " ", b.hora ? /* @__PURE__ */ React.createElement("span", { className: "dq-h" }, b.hora, " ") : null, b.texto, b.detalle ? /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, " \xB7 ", b.detalle) : null)))))), r.eventos.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "dash-sec" }, "eventos"), r.eventos.slice(0, 3).map((ev, i) => /* @__PURE__ */ React.createElement("a", { key: i, className: "dash-ev", href: ev.url, target: "_blank", rel: "noopener", style: { opacity: ev.terminado ? 0.5 : 1 } }, /* @__PURE__ */ React.createElement("b", { style: { background: EVENTO_COLOR[ev.tipo] || "#888" } }), /* @__PURE__ */ React.createElement("span", { className: "dash-ev-n" }, ev.name), /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, ev.estado, ev.finals && !ev.terminado ? ` \xB7 finals ${ev.finals}` : ""))), r.eventos.length > 3 && /* @__PURE__ */ React.createElement("div", { className: "dash-dim" }, "+", r.eventos.length - 3, " m\xE1s")), r.feriados.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "dash-dim" }, "feriado: ", r.feriados.map((f7) => DIA_LARGO[f7.dow]).join(", "))));
+    }, "aria-label": abierto ? "cerrar resumen" : "abrir resumen" }, abierto ? "\u25B4" : "\u25BE")), abierto && /* @__PURE__ */ React.createElement("div", { className: "dash-det" }, r.hoy && /* @__PURE__ */ React.createElement("div", { className: "dash-hoy" }, /* @__PURE__ */ React.createElement(HoyLinea, { hoy: r.hoy })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "dash-sec" }, "balizas", r.balizasSemana > 0 ? ` \xB7 ${r.balizasSemana} esta semana` : ""), r.agenda.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "dash-dim" }, r.proxima ? `la pr\xF3xima es ${cuando3(r.proxima.dias)}` : "sin balizas por delante") : r.agenda.map((d) => /* @__PURE__ */ React.createElement("div", { key: d.k, className: "dq-row" + (d.hoy ? " hoy" : ""), onClick: () => abrir2(d.k), style: { cursor: "pointer" } }, /* @__PURE__ */ React.createElement("span", { className: "dq-d" }, DIA_LARGO[d.dow], " ", d.num), /* @__PURE__ */ React.createElement("span", { className: "dq-t" }, d.balizas.map((b, i) => /* @__PURE__ */ React.createElement("span", { key: i }, b.icono, " ", b.hora ? /* @__PURE__ */ React.createElement("span", { className: "dq-h" }, b.hora, " ") : null, b.texto, b.detalle ? /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, " \xB7 ", b.detalle) : null)))))), r.eventos.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "dash-sec" }, "eventos"), r.eventos.slice(0, 3).map((ev, i) => /* @__PURE__ */ React.createElement("a", { key: i, className: "dash-ev", href: ev.url, target: "_blank", rel: "noopener", style: { opacity: ev.terminado ? 0.5 : 1 } }, /* @__PURE__ */ React.createElement("b", { style: { background: EVENTO_COLOR[ev.tipo] || "#888" } }), /* @__PURE__ */ React.createElement("span", { className: "dash-ev-n" }, ev.name), /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, ev.estado, ev.finals && !ev.terminado ? ` \xB7 finals ${ev.finals}` : ""))), r.eventos.length > 3 && /* @__PURE__ */ React.createElement("div", { className: "dash-dim" }, "+", r.eventos.length - 3, " m\xE1s")), r.feriados.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "dash-dim" }, "feriado: ", r.feriados.map((f7) => DIA_LARGO[f7.dow]).join(", "))));
   }
   var SemanaDashboard_default = SemanaDashboard;
 
@@ -20009,6 +20074,19 @@ ${enlace2}` : texto2);
     } catch (e) {
       console.error(e);
       return null;
+    }
+  }
+  function quitarInventarioDeAngstV12() {
+    try {
+      const raw = localStorage.getItem("angst-v12");
+      if (!raw) return;
+      const o = JSON.parse(raw);
+      if (o && typeof o === "object" && "pokeInventario" in o) {
+        delete o.pokeInventario;
+        localStorage.setItem("angst-v12", JSON.stringify(o));
+      }
+    } catch (e) {
+      console.warn("No pude sacar el inventario de angst-v12:", e);
     }
   }
   function makeEmptyDay() {
@@ -20376,6 +20454,7 @@ ${enlace2}` : texto2);
     const calMarksView = useMemo17(() => effectiveMarks(calMarks, kidsHealth.events), [calMarks, kidsHealth]);
     const [pokeInventario, setPokeInventario] = useState45([]);
     const pokeInventarioRef = useRef25([]);
+    const invEnIDBRef = useRef25(false);
     const [pokeCarpetas, setPokeCarpetas] = useState45([...CARPETAS_DEFAULT]);
     const pokeCarpetasRef = useRef25([...CARPETAS_DEFAULT]);
     const [pokeDarkCatalogo, setPokeDarkCatalogo] = useState45([]);
@@ -20751,12 +20830,12 @@ ${enlace2}` : texto2);
     function toggleDia(dateKey) {
       setDashAbierto(false);
       setMinimized((m) => {
-        const abrir = !!m[dateKey];
+        const abrir2 = !!m[dateKey];
         const next = { ...m };
         semanaKeys.forEach((k) => {
           next[k] = true;
         });
-        if (abrir) next[dateKey] = false;
+        if (abrir2) next[dateKey] = false;
         return next;
       });
     }
@@ -21098,6 +21177,25 @@ ${enlace2}` : texto2);
               }
             }
           }
+          try {
+            const enIDB = await idbGet("pokeInventario");
+            if (Array.isArray(enIDB) && !(enIDB.length === 0 && pokeInventarioRef.current.length > 0)) {
+              setPokeInventario(enIDB);
+              pokeInventarioRef.current = enIDB;
+              invEnIDBRef.current = true;
+              quitarInventarioDeAngstV12();
+            } else if (pokeInventarioRef.current.length) {
+              await idbSet("pokeInventario", pokeInventarioRef.current);
+              const copia = await idbGet("pokeInventario");
+              if (Array.isArray(copia) && copia.length === pokeInventarioRef.current.length) {
+                invEnIDBRef.current = true;
+                quitarInventarioDeAngstV12();
+              }
+            }
+          } catch (e) {
+            console.warn("IndexedDB no disponible, el inventario sigue en angst-v12:", e);
+          }
+          pedirPersistencia();
         } catch (e) {
           console.warn("Load failed:", e);
         } finally {
@@ -21150,14 +21248,20 @@ ${enlace2}` : texto2);
         foodOverrides: overrides.foodOverrides ?? foodOverridesRef.current,
         customEjercicios: overrides.customEjercicios ?? customEjerciciosRef.current,
         nutriDecks: overrides.nutriDecks ?? nutriDecksRef.current,
-        pokeInventario: overrides.pokeInventario ?? pokeInventarioRef.current,
+        // Con el inventario ya en IndexedDB, angst-v12 no lo lleva (era lo que llenaba localStorage). Si IndexedDB falla, vuelve acá.
+        ...invEnIDBRef.current ? {} : { pokeInventario: overrides.pokeInventario ?? pokeInventarioRef.current },
         pokeCarpetas: overrides.pokeCarpetas ?? pokeCarpetasRef.current,
         pokeDarkCatalogo: overrides.pokeDarkCatalogo ?? pokeDarkCatalogoRef.current,
         pokePriceCache: overrides.pokePriceCache ?? pokePriceCacheRef.current
       };
       try {
         const serialized = JSON.stringify(payload);
-        await localSet("angst-v12", serialized);
+        const guardado = await localSet("angst-v12", serialized);
+        if (!guardado) {
+          setLoadMsg("\u2717 sin espacio en el navegador: lo \xFAltimo NO se guard\xF3");
+          setTimeout(() => setLoadMsg((m) => m && m.startsWith("\u2717 sin espacio") ? null : m), 8e3);
+          return;
+        }
         if (!opts.skipEditMark) markLocalEdit();
         setSaved(true);
         setTimeout(() => setSaved(false), 2e3);
@@ -21637,6 +21741,7 @@ ${enlace2}` : texto2);
       if (d.pokeInventario) {
         setPokeInventario(d.pokeInventario);
         pokeInventarioRef.current = d.pokeInventario;
+        persistirInventario(d.pokeInventario);
       }
       if (d.pokeCarpetas) {
         setPokeCarpetas(d.pokeCarpetas);
@@ -21656,9 +21761,11 @@ ${enlace2}` : texto2);
         aseoOpts: d.aseoOpts !== void 0 ? d.aseoOpts : aseoOpts,
         custody: d.custody !== void 0 ? d.custody : custody
       };
+      if (invEnIDBRef.current) delete merged.pokeInventario;
       try {
         localStorage.setItem("angst-v12", JSON.stringify(merged));
       } catch (e) {
+        setLoadMsg("\u2717 sin espacio en el navegador: la restauraci\xF3n NO se guard\xF3 completa");
       }
       escribirCamposLocales(d);
       rehidratarCineEstado();
@@ -21793,10 +21900,25 @@ ${enlace2}` : texto2);
       nutriLogRef.current = d;
       saveToStorage({ nutriLog: d });
     };
+    async function persistirInventario(next) {
+      const eraFallback = !invEnIDBRef.current;
+      try {
+        await idbSet("pokeInventario", next);
+        invEnIDBRef.current = true;
+        if (eraFallback) quitarInventarioDeAngstV12();
+      } catch (e) {
+        console.warn("IndexedDB: no se pudo guardar el inventario:", e);
+        invEnIDBRef.current = false;
+        setLoadMsg("\u2717 no pude guardar el inventario en IndexedDB; usando respaldo");
+        setTimeout(() => setLoadMsg((m) => m && m.startsWith("\u2717 no pude guardar el inventario") ? null : m), 8e3);
+        saveToStorage({ pokeInventario: pokeInventarioRef.current }, { skipEditMark: true });
+      }
+    }
     const guardarInventario = (d) => {
       const next = typeof d === "function" ? d(pokeInventarioRef.current) : d;
       setPokeInventario(next);
       pokeInventarioRef.current = next;
+      persistirInventario(next);
       saveToStorage({ pokeInventario: next });
     };
     const mutarDia = (dk, fn) => {
