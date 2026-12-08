@@ -16,7 +16,13 @@ const CARPETAS_OTROS = ["Para cambio", "Staples & Meta", "Price Watch"];   // ML
 const esDeJuego = (c, j) => (j === "pokemon" ? !String(c).includes(SEP) : String(c).startsWith(j + SEP));
 
 export default function PokecriptoRaiz(props) {
-  const [juego, setJuego] = useState("pokemon");
+  const [juego, setJuego] = useState((props.irA && props.irA.juego) || "pokemon");
+  const [pend, setPend] = useState(props.irA || null);   // pedido de «abrir el buscador de este juego» (desde ➕ Registrar); lo consume PokecriptoPage
+  useEffect(() => {
+    if (!props.irA) return;
+    setPend(props.irA); setJuego(props.irA.juego);
+    if (props.onIrAUsado) props.onIrAUsado();
+  }, [props.irA]);
   const esPoke = juego === "pokemon";
   const todas = props.inventario || [];
   const hayOtros = useMemo(() => todas.some(f => juegoDe(f) !== "pokemon"), [todas]);
@@ -56,7 +62,7 @@ export default function PokecriptoRaiz(props) {
             {j.emoji} {j.nombre}
           </button>))}
       </div>
-      <PokecriptoPage key={juego} {...props} juego={juego} inventario={filas} saveInventario={esPoke && !hayOtros ? props.saveInventario : save}
+      <PokecriptoPage key={juego} {...props} juego={juego} abrirBuscar={pend && pend.juego === juego ? pend.n : null} onBuscarAbierto={() => setPend(null)} inventario={filas} saveInventario={esPoke && !hayOtros ? props.saveInventario : save}
         carpetas={carpetas} saveCarpetas={saveCarpetas}
         darkCatalogo={esPoke ? props.darkCatalogo : []} saveDarkCatalogo={esPoke ? props.saveDarkCatalogo : () => {}}
         explorador={esPoke ? null : p => <PokecriptoJuego juego={juego} inventario={filas} saveInventario={save} onSalir={p.volver} />}

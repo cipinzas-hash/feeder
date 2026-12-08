@@ -7,6 +7,7 @@ import { isDarkCard, buscarCartas, armarCartaNueva, encolarPokecriptoPending } f
 import { SelectorVariantePoke } from "./VariantesPokemon.jsx";
 import { nuevaConVariante } from "./lib/variantes-filas.mjs";
 import { adjuntarHistorial } from "./historialAlAgregar.js";
+import { JUEGOS } from "./lib/juegos.mjs";
 const { useState, useMemo } = React;
 
 const F = "'DM Sans',sans-serif";
@@ -18,7 +19,7 @@ const campo = { width: "100%", border: "1px dashed #ccc", borderRadius: 8, paddi
 const fmtUSD = (n) => "$" + parseFloat(n || 0).toFixed(2);
 
 // permanecer: la ventana queda abierta al guardar para registrar varias cartas seguidas (se cierra tocando fuera).
-function AgregarCartaModal({ inventario, carpetas, priceCache, saveInventario, permanecer, onClose, onGuardado }) {
+function AgregarCartaModal({ inventario, carpetas, priceCache, saveInventario, permanecer, onClose, onGuardado, onIrJuego }) {
   const inv = inventario || [];
   const cache = priceCache || {};
   const hoy = new Date().toISOString().slice(0, 10);
@@ -142,6 +143,11 @@ function AgregarCartaModal({ inventario, carpetas, priceCache, saveInventario, p
   return envoltorio(
     <div>
       <div style={{ fontFamily: C, fontSize: 22, fontWeight: 700, color: "#111", marginBottom: 10 }}>🃏 registrar carta</div>
+      {onIrJuego && (
+        <div data-t="selector-juego" style={{ display: "flex", gap: 6, marginBottom: 12 }}>
+          {JUEGOS.map(j => <button key={j.id} data-juego={j.id} onClick={() => { if (j.id !== "pokemon") onIrJuego(j.id); }} style={{ ...chip(j.id === "pokemon"), padding: "6px 12px" }}>{j.emoji} {j.nombre}</button>)}
+        </div>
+      )}
       <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
         <input value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => e.key === "Enter" && buscar()} autoFocus placeholder="nombre · sv3-125 · OBF 125"
           style={{ flex: 1, border: "none", borderBottom: "2px solid #111", padding: "8px 4px", fontSize: 18, fontFamily: C, outline: "none", background: "transparent", color: "#111", minWidth: 0 }} />

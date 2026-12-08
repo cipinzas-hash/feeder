@@ -98,6 +98,7 @@ function AngstApp() {
   const [menuRegOpen, setMenuRegOpen] = useState(false);     // ➕ Registrar: gasto, ingesta, cartas
   const [ingestaOpen, setIngestaOpen] = useState(false);
   const [cartaOpen, setCartaOpen] = useState(false);
+  const [pokeIr, setPokeIr] = useState(null);   // ➕ Registrar → Yu-Gi-Oh!/Digimon: abre el buscador del pool de ese juego en Pokécripto
   const [saludReg, setSaludReg] = useState(null);         // {type?, date?} → ventana de Salud (➕ Registrar / pincel Doctor)
   const [registroTipo, setRegistroTipo] = useState(null);   // "nota" | "tarea" | "compra" (ventana de texto de ➕ Registrar)
   const [regMsg, setRegMsg] = useState(null);                // leyenda temporal de los registros rápidos
@@ -2496,7 +2497,8 @@ function AngstApp() {
           initial={saludReg} onClose={()=>setSaludReg(null)} onGuardado={avisarRegistro}/>}
         {registroTipo&&<RegistroRapido tipo={registroTipo} onNota={agregarNotaRapida} onTarea={agregarTareaRapida} compras={{hoy:fmtFull(new Date()), items:((dayData[fmtFull(new Date())]||{}).compras)||[], api:comprasApi, onPatch:(id,f)=>updateComprasItem(fmtFull(new Date()),id,f), onAdd:item=>agregarCompraEn(fmtFull(new Date()),item), onDelete:id=>quitarCompraEn(fmtFull(new Date()),id)}} onGuardado={avisarRegistro} onClose={()=>setRegistroTipo(null)}/>}
         {cartaOpen&&<AgregarCartaModal inventario={pokeInventario} carpetas={pokeCarpetas.filter(c=>!String(c).includes("::"))} priceCache={pokePriceCache}
-          saveInventario={guardarInventario} permanecer onClose={()=>setCartaOpen(false)} onGuardado={avisarRegistro}/>}
+          saveInventario={guardarInventario} permanecer onClose={()=>setCartaOpen(false)} onGuardado={avisarRegistro}
+          onIrJuego={j=>{setCartaOpen(false);setPokeIr({juego:j,n:Date.now()});setPage(8);}}/>}
         {page===2&&<NutriaPage data={nutria} saveData={updateNutria} budgets={budgets} onSaveBudget={updateBudgetForMonth}/>}
         {page===3&&<EspritPage dayData={dayData} calMarks={calMarks} updateDay={updateDay} kidsHealth={kidsHealth}/>}
         {page===4&&<SaludPage kidsHealth={kidsHealth} saveKidsHealth={saveKidsHealth} dayData={dayData} updateDay={updateDay} calMarks={calMarks} saveCalMarks={(nm)=>{setCalMarks(nm);calMarksRef.current=nm;saveToStorage({calMarks:nm});}}/>}
@@ -2522,7 +2524,7 @@ function AngstApp() {
           customEjercicios={customEjercicios} saveCustomEjercicios={d=>{setCustomEjercicios(d);customEjerciciosRef.current=d;saveToStorage({customEjercicios:d});}}
           ejercicioDecks={ejercicioDecks} saveEjercicioDecks={d=>{setEjercicioDecks(d);ejercicioDecksRef.current=d;saveToStorage({ejercicioDecks:d});}}
         />}
-        {page===8&&<PokecriptoRaiz
+        {page===8&&<PokecriptoRaiz irA={pokeIr} onIrAUsado={()=>setPokeIr(null)}
           inventario={pokeInventario}
           saveInventario={guardarInventario}
           carpetas={pokeCarpetas}

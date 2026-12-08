@@ -530,7 +530,7 @@ export function PriceChartFill(props){
 // Los otros juegos usan las mismas carpetas, fichas, estados, Price Watch, historial y ventas; lo propio de Pokémon (sus APIs, el catálogo
 // Dark y las colecciones por ilustrador, revisar precio) queda apagado, y el explorador de colecciones y el buscador de cada juego
 // llegan por `explorador` y `buscador` (los arma PokecriptoRaiz).
-function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCatalogo,saveDarkCatalogo,priceCache,savePriceCache,apiKey,saveApiKey,juego="pokemon",explorador=null,buscador=null}){
+function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCatalogo,saveDarkCatalogo,priceCache,savePriceCache,apiKey,saveApiKey,juego="pokemon",explorador=null,buscador=null,abrirBuscar=null,onBuscarAbierto=null}){
   const esPoke=juego==="pokemon";
   const FIJA1=esPoke?"MLP":"Para cambio";   // la primera carpeta fija: MLP en Pokémon, «Para cambio» en Yu-Gi-Oh! y Digimon
   const inv     = inventario||[];
@@ -545,7 +545,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   const alertasWatch = inv.filter(c=>c.carpeta==="Price Watch"&&c.estado!=="vendida"&&c.precioObjetivo>0&&c.tcgMarket!=null&&c.tcgMarket<=c.precioObjetivo);
 
   // ── Estado principal ──
-  const [view,           setView]           = React.useState("coleccion");
+  const [view,           setView]           = React.useState(abrirBuscar&&buscador?"buscar":"coleccion");
+  React.useEffect(()=>{ if(abrirBuscar){ if(buscador) setView("buscar"); if(onBuscarAbierto) onBuscarAbierto(); } },[abrirBuscar]);   // ➕ Registrar → este juego: abre su buscador
   const [carpetaView,    setCarpetaView]    = React.useState(null); // nombre de carpeta hardcodeada
   // ── Búsqueda por chips (26-sep-2026, a pedido de Cristopher) ──
   // Reemplaza los filtros single-select de abajo. Dos modos:
