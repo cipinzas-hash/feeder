@@ -75,6 +75,32 @@ export function aplicarVariantePoke(inventario, { fila, v, accion, hoy }) {
   return [...inv, conVariante(nueva, v, hoy)];
 }
 
+// ── Franja de variantes unificada (8-dic-2026): lo que decide la pantalla, sin React ─────────────────────────────────────────────────────
+// Casilla «la tengo» de una variante en la franja (la misma de Yu-Gi-Oh!/Digimon):
+//   "quitar"    → ya la tengo: se desmarca
+//   "preguntar" → tengo la carta de siempre sin variante asignada: hay que saber si ES esta variante (asignar) o es OTRO ejemplar (agregar)
+//   "agregar"   → no tengo nada de esta carta o ya tengo otras variantes: ejemplar nuevo / promover la fila hunting
+export function accionCasilla(filas, key) {
+  const hs = filas || [];
+  const f = filaDeVariante(hs, key);
+  if (f && filaTiene(f)) return "quitar";
+  const base = baseSinVariante(hs);
+  return base && filaTiene(base) ? "preguntar" : "agregar";
+}
+// Variante que queda seleccionada al abrir la ficha (decide precio, gráfico y métricas): la de la fila abierta; si no, la primera que tengo;
+// si tengo la carta de siempre sin variante asignada, ninguna (se ve tal cual, como hasta hoy); si no, la base (`claveBase`: Normal, Holo, Reverse…).
+export function claveInicial(vs, filas, filaAbierta, claveBase) {
+  if (!vs || !vs.length) return null;
+  if (filaAbierta && filaAbierta.tcgcsvKey && vs.some(v => v.key === filaAbierta.tcgcsvKey)) return filaAbierta.tcgcsvKey;
+  const mia = vs.find(v => { const f = filaDeVariante(filas || [], v.key); return !!f && filaTiene(f); });
+  if (mia) return mia.key;
+  const base = baseSinVariante(filas || []);
+  if (base && filaTiene(base)) return null;
+  return (claveBase && vs.some(v => v.key === claveBase)) ? claveBase : vs[0].key;
+}
+// Filas de una carta de colección (la fila de inventario ligada a la entrada del catálogo, sus variantes y sus ejemplares extra)
+export const filasDeColeccion = (inv, filaBase) => (filaBase ? hermanasDe(inv, filaBase) : []);
+
 // Campos que el bot debe conocer de una fila existente cuya variante cambió ({id, _patch}); las filas nuevas se encolan enteras.
 export function parcheVariante(antes, despues) {
   const out = [];

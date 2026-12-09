@@ -2,15 +2,16 @@
 // (build-pokecripto.mjs) -- se importa acá para que cliente y bot nunca
 // diverjan en matching/normalización (issue #9).
 import { POKE_BASE, fetchPoke, getPrimaryPrice, normNum, normName, fetchTCGPrice, fetchTCGCandidatos, addSnapshot, refreshPrecio as refreshPrecioCompartido, fuenteCompatible } from "./lib/pricing.mjs";
-import { marcarCortes, ultimoSegmento, esMercadoDelgado, serieSuave, extrasSnapshot, historialConMensual } from "./lib/historial.mjs";
-import { PanelVariantesPokemon, InsigniasPokemon, SelectorVariantePoke } from "./VariantesPokemon.jsx";
-import { aplicarVariantePoke, parcheVariante, hermanasDe, esFilaVariante, nuevaConVariante } from "./lib/variantes-filas.mjs";
+import { marcarCortes, ultimoSegmento, esMercadoDelgado, serieSuave, extrasSnapshot, historialConMensual, mezclarHistMes } from "./lib/historial.mjs";
+import { PanelVariantesPokemon, InsigniasPokemon, SelectorVariantePoke, useVariantesPokemon, varianteBase, marcarConPreguntas } from "./VariantesPokemon.jsx";
+import { aplicarVariantePoke, parcheVariante, hermanasDe, esFilaVariante, nuevaConVariante, claveInicial, filaDeVariante, cardIdRaiz } from "./lib/variantes-filas.mjs";
+import { fetchDataJson } from "../shared/catalog.js";
 import EfectoCarta from "./EfectoCarta.jsx";
 import { VISTAS, normVista, gridDe, ratioDe, alturaFicha, abiertoPorDefecto } from "./lib/vistas.mjs";
-import { avisoHistorial } from "./lib/historial-pool.mjs";
+import { avisoHistorial, histMesDeShard, rutaHist, CAT_JUEGO } from "./lib/historial-pool.mjs";
 import { fechaSetISO, fmtFechaSet, compararSetsPorFecha } from "./lib/fechas-sets.mjs";
 import { adjuntarHistorial } from "./historialAlAgregar.js";
-import { pendientesDeCambio } from "./lib/juegos.mjs";
+import { pendientesDeCambio, filaTiene } from "./lib/juegos.mjs";
 import { mergePreciosBot, colaSinPrecio, planBusquedas, rankCandidatos, mezclarCandidatos, matchAutomatico, mergeOverrides, claveCandidato, urlsFoto, mismoSet } from "./lib/review.mjs";
 import { marcarEdicionLocal } from "../shared/localedit.js";
 import { esDoubleRare, esAceSpec, carpetaDeCat, carpetaDeInv, invEnCarpeta, invDeCarta, rarezaConocida, sobraPorRareza, entradasFaltantes,
@@ -584,6 +585,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   React.useEffect(()=>{ setVarianteNueva(null); },[addingCard&&addingCard.id]);
   const [setsInvertidos,  setSetsInvertidos]  = React.useState(()=>new Set());   // sets cuyo plegado se invirtió respecto del valor por defecto
   const [soloSinPrecio,  setSoloSinPrecio]  = React.useState(false); // filtro rápido por carpeta -- cartas con tcgMarket null
+  const [dkPanel,         setDkPanel]         = React.useState(false); // 🔎 buscar dentro de la colección (igual que en Yu-Gi-Oh!/Digimon)
+  const [dkTexto,         setDkTexto]         = React.useState("");
+  const [dkModo,          setDkModo]          = React.useState("todas"); // todas | faltan | tengo
   const [autocolCarpeta, setAutocolCarpeta] = React.useState(null);
 
   // ── Memoria de posición de scroll entre pantallas (26-sep-2026, a pedido
@@ -648,6 +652,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   // Ficha
   const [chartRange,     setChartRange]     = React.useState("todo");
   const [selectedPoint,  setSelectedPoint]  = React.useState(null);
+  const [selVar,         setSelVar]         = React.useState(null);   // variante elegida en la ficha: {id: referencia abierta, key}
+  const [poolHmPoke,     setPoolHmPoke]     = React.useState(null);   // historial mensual (media, mín, máx) de la variante elegida, del pool
   const [confirmDelSnap, setConfirmDelSnap] = React.useState(null);
   const schedAbort = React.useRef(false);
   // Detalle de carta en Dark Collection / pool hunting (cambio 2 de la sesión)
@@ -1532,7 +1538,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         {d.image&&<DarkArt src={d.image} alt={d.name} cons={cons} wrapStyle={{width:36,borderRadius:4,flexShrink:0}}/>}
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:13,color:cons?"#fff":"#888",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontWeight:cons?600:400}}>{d.name}</div>
-          <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#666"}}>#{d.number}</div>
+          <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#666",marginBottom:2}}>#{d.number}</div>
+          <InsigniasPokemon set={d.setName||d.set} number={d.number} name={d.name} view="lista" tengo={poseidasPoke.get(d.cardId)}/>
         </div>
         {d.tcgMarket&&<div style={{fontFamily:"'Caveat',cursive",fontSize:14,fontWeight:700,color:"#5c9cff",flexShrink:0}}>{fmtUSD(d.tcgMarket)}</div>}
         <div style={{width:18,height:18,borderRadius:"50%",border:`1.5px solid ${cons?"#2e7d52":"#e53935"}`,background:cons?"#2e7d52":"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
@@ -1555,8 +1562,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         </div>}
         <div style={{background:"rgba(0,0,0,0.7)",padding:isSmall?"2px 3px":"3px 4px",textAlign:"center"}}>
           <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:isSmall?8:9,color:"#aac756"}}>{d.number}</div>
+          {(normVista(darkView)==="L"||normVista(darkView)==="XL")&&<div style={{fontFamily:"'DM Sans',sans-serif",fontSize:normVista(darkView)==="XL"?13:11,color:"#eee",lineHeight:1.2,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",marginBottom:2}}>{d.name}</div>}
           {!isSmall&&d.tcgMarket&&<div style={{fontFamily:"'DM Sans',sans-serif",fontSize:8,color:"#5c9cff"}}>{fmtUSD(d.tcgMarket)}</div>}
-          {!isSmall&&<InsigniasPokemon set={d.setName||d.set} number={d.number} name={d.name}/>}
+          <InsigniasPokemon set={d.setName||d.set} number={d.number} name={d.name} view={normVista(darkView)} tengo={poseidasPoke.get(d.cardId)}/>
         </div>
       </div>
     );
@@ -1894,6 +1902,36 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   // snapshots. `darkDetailId` guarda una referencia: un cardId (colección / historial viejo) o "inv:<id>" (fila de
   // inventario: carpeta, Price Watch). Mismo cierre (×), mismas flechas (laterales, junto a la ilustración), mismo orden
   // y mismos bloques en las tres; solo cambian los datos propios y las acciones según el contexto.
+  // ── Variantes en la ficha (unificación 8-dic-2026) ──────────────────────────────────────────────────────────────────────────────
+  // El precio, las métricas y el gráfico dependen de la variante elegida, así que se calculan ANTES de dibujar la ficha (hooks a nivel de pantalla).
+  // Cada variante que tengo es su propio ejemplar (lib/variantes-filas.mjs) y se pueden tener varias de la misma carta.
+  const rVar=esPoke&&darkDetailId?resolverDetalle(darkDetailId):null;
+  const vsPoke=useVariantesPokemon(rVar?.detalle?.setName||rVar?.detalle?.set,rVar?.detalle?.number,rVar?.detalle?.name,!!rVar);
+  const filaBasePoke=rVar?(rVar.row||(rVar.detalle.id?inv.find(c=>c.id===rVar.detalle.id)||null:null)):null;   // en una colección: la fila de inventario ligada a la entrada del catálogo
+  const filasPoke=filaBasePoke?hermanasDe(inv,filaBasePoke):[];
+  const claveSelPoke=(()=>{
+    if(!rVar||!Array.isArray(vsPoke)||!vsPoke.length) return null;
+    if(selVar&&selVar.id===darkDetailId&&vsPoke.some(v=>v.key===selVar.key)) return selVar.key;
+    return claveInicial(vsPoke,filasPoke,filaBasePoke,(varianteBase(vsPoke)||{}).key);
+  })();
+  const vSelPoke=claveSelPoke?vsPoke.find(v=>v.key===claveSelPoke)||null:null;
+  const filaSelPoke=vSelPoke?filaDeVariante(filasPoke,vSelPoke.key):null;
+  const elegirVarPoke=v=>setSelVar({id:darkDetailId,key:v.key});
+  const marcarVarPoke=(v,acc)=>{ if(filaBasePoke) marcarVariante(filaBasePoke,v,acc); };
+  React.useEffect(()=>{
+    setPoolHmPoke(null);
+    if(!vSelPoke||!vSelPoke.grupoId||!CAT_JUEGO.pokemon) return undefined;
+    let vivo=true;
+    fetchDataJson(rutaHist(CAT_JUEGO.pokemon,vSelPoke.grupoId)).then(sh=>{ if(vivo) setPoolHmPoke(histMesDeShard(sh,vSelPoke.key)); }).catch(()=>{});
+    return ()=>{ vivo=false; };
+  },[vSelPoke?vSelPoke.key:null,vSelPoke?vSelPoke.grupoId:null]);   // eslint-disable-line
+  // variantes que tengo por carta (para rellenar las insignias de las tarjetas)
+  const poseidasPoke=React.useMemo(()=>{
+    const m=new Map();
+    for(const x of inv){ if(!esFilaVariante(x)||!filaTiene(x)) continue; const k=cardIdRaiz(x); if(!m.has(k)) m.set(k,new Set()); m.get(k).add(x.tcgcsvKey); }
+    return m;
+  },[inv]);
+
   function resolverDetalle(ref){
     if(!ref) return null;
     if(typeof ref==="string"&&ref.startsWith("inv:")){
@@ -1958,13 +1996,29 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     if(!r) return null;
     const {detalle,ctx,catalogEntry}=r;
     const esWatch=ctx==="watch", esCarpeta=ctx==="carpeta";
-    const carta=ctx==="coleccion"?null:r.row;               // fila de inventario editable (carpeta / Price Watch)
-    const hist=historialConMensual(detalle); // + meses anteriores (histMes, de tcgcsv) si la fila los tiene
+    // Variante elegida en la franja (Pokémon): decide precio, métricas, gráfico y a qué ejemplar apuntan las acciones. Sin variante elegida
+    // (la carta de siempre, sin variante asignada) la ficha se ve tal cual hasta hoy.
+    const conVar=esPoke&&!!vSelPoke;
+    const carta=ctx==="coleccion"
+      ?(conVar?(filaSelPoke&&filaTiene(filaSelPoke)?filaSelPoke:null):(esPoke&&filaBasePoke&&filaTiene(filaBasePoke)?filaBasePoke:null))
+      :(conVar?(filaSelPoke||null):r.row);                   // fila de inventario editable (colección / carpeta / Price Watch)
+    const dd=conVar?(filaSelPoke||{}):detalle;               // datos propios (costo, cantidad, notas…) de lo que se está viendo
+    const mkt=conVar?(filaSelPoke&&filaSelPoke.tcgMarket!=null?filaSelPoke.tcgMarket:vSelPoke.market):detalle.tcgMarket;
+    const lowV=conVar?(filaSelPoke&&filaSelPoke.tcgLow!=null?filaSelPoke.tcgLow:vSelPoke.low):detalle.tcgLow;
+    const highV=conVar?(filaSelPoke&&filaSelPoke.tcgHigh!=null?filaSelPoke.tcgHigh:vSelPoke.high):detalle.tcgHigh;
+    const filaGraf=conVar?filaSelPoke:(ctx==="coleccion"?null:r.row);   // fila a la que pertenece el historial que se ve (para borrar snapshots)
+    // Historial de la variante elegida: el de su fila (si la tengo) y SIEMPRE el del pool (media, mín y máx por mes), como en Yu-Gi-Oh!/Digimon.
+    // Si no la tengo y no hay fila, el precio del catálogo cierra la línea en «hoy».
+    const hist=conVar
+      ?historialConMensual({priceHistory:filaSelPoke?(filaSelPoke.priceHistory||[]):(vSelPoke.market!=null?[{date:hoy,market:vSelPoke.market,low:vSelPoke.low??null,high:vSelPoke.high??null,src:"cat"}]:[]),histMes:mezclarHistMes(poolHmPoke,filaSelPoke&&filaSelPoke.histMes)})
+      :historialConMensual(detalle); // + meses anteriores (histMes, de tcgcsv) si la fila los tiene
     const cons=ctx==="coleccion"?(catalogEntry?getEstadoDark(detalle)==="conseguida":true):detalle.estado!=="hunting";
+    const consV=conVar?!!filaSelPoke&&filaTiene(filaSelPoke):cons;      // ¿tengo ESTA variante?
+    const nTengoPoke=conVar?vsPoke.filter(v=>{const fl=filaDeVariante(filasPoke,v.key);return !!fl&&filaTiene(fl);}).length:0;
     const {ath,athDate,atl,atlDate,vol,volLabel}=computeHistMetrics(hist,darkDetailRange);
     const idx=darkDetailList.indexOf(darkDetailId), nav=darkDetailList.length>1;
     const cerrar=()=>{setDarkDetailId(null);setDarkDetailRange("todo");setEditMode(false);};
-    const est=ctx==="coleccion"?(cons?{label:"conseguida",bg:"rgba(76,175,128,0.16)",color:"#4caf80"}:{label:"falta",bg:"#222",color:"#888"}):(ESTADOS[detalle.estado]||ESTADOS.sin_publicar);
+    const est=ctx==="coleccion"?(cons?{label:esPoke&&Array.isArray(vsPoke)&&vsPoke.length>1&&nTengoPoke>0?`conseguida · ${nTengoPoke}/${vsPoke.length} variantes`:"conseguida",bg:"rgba(76,175,128,0.16)",color:"#4caf80"}:{label:"falta",bg:"#222",color:"#888"}):(ESTADOS[detalle.estado]||ESTADOS.sin_publicar);
     const colLabel=detalle.carpeta||(catalogEntry?carpetaDeCat(catalogEntry):"");
     const dias=carta?.fechaCompra?Math.round((new Date(hoy+"T12:00:00")-new Date(carta.fechaCompra+"T12:00:00"))/86400000):null;
     const objetivo=carta?.precioObjetivo>0?carta.precioObjetivo:null;
@@ -1977,11 +2031,12 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     const btnAcc=(bg,color,extra)=>({flex:1,minWidth:0,background:bg,border:bg==="transparent"?"1px dashed #444":"none",borderRadius:10,padding:"10px 6px",...f,fontSize:12,color:color||"#fff",cursor:"pointer",whiteSpace:"nowrap",...extra});
     // datos propios en una sola línea bajo el precio
     const datosLinea=[];
-    if(detalle.varianteEtiqueta) datosLinea.push(detalle.varianteEtiqueta);
-    if(esCarpeta){ if(detalle.condicion) datosLinea.push(detalle.condicion); if((detalle.cantidad||1)>1) datosLinea.push(`×${detalle.cantidad}`); if(dias!=null) datosLinea.push(`${dias}d`); }
-    else if(esWatch){ if(detalle.condicion) datosLinea.push(detalle.condicion); }
-    else if(cons&&catalogEntry){ if(detalle.condicion) datosLinea.push(detalle.condicion); if((detalle.cantidad||1)>1) datosLinea.push(`×${detalle.cantidad}`); }
-    const pagado=detalle.precioUSD||detalle.costoUSD;
+    if(!conVar&&detalle.varianteEtiqueta) datosLinea.push(detalle.varianteEtiqueta);
+    if(esCarpeta){ if(dd.condicion) datosLinea.push(dd.condicion); if((dd.cantidad||1)>1&&dd.id) datosLinea.push(`×${dd.cantidad}`); if(dias!=null) datosLinea.push(`${dias}d`); }
+    else if(esWatch){ if(dd.condicion) datosLinea.push(dd.condicion); }
+    else if(consV&&catalogEntry){ if(dd.condicion) datosLinea.push(dd.condicion); if((dd.cantidad||1)>1&&dd.id) datosLinea.push(`×${dd.cantidad}`); }
+    const pagado=conVar?(filaSelPoke?filaSelPoke.costoUSD:0):(detalle.precioUSD||detalle.costoUSD);
+    const avisoH=dd.id?avisoHistorial(dd,hoy):null;
     const flechaLado=(delta,txt)=>(
       <button onClick={e=>{e.stopPropagation();irADetalle(delta);}} title={delta<0?"anterior":"siguiente"}
         style={{flex:"none",width:30,height:alturaFicha(juego),background:"rgba(255,255,255,0.09)",border:"none",borderRadius:12,color:"#fff",fontSize:26,cursor:"pointer"}}>{txt}</button>
@@ -2017,11 +2072,11 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                 <div style={{...f,fontSize:10,color:"#777",lineHeight:1.3}}>#{detalle.number} · {detalle.setName}{colLabel?` · ${colLabel}`:""}</div>
                 <div><span style={{...f,fontSize:9,background:est.bg,color:est.color,borderRadius:20,padding:"2px 9px",fontWeight:600}}>{est.label}</span></div>
                 <div style={{marginTop:2}}>
-                  <div style={lbl}>mercado</div>
-                  {detalle.tcgMarket
-                    ?<div style={{fontFamily:"'Caveat',cursive",fontSize:28,fontWeight:700,color:"#5c9cff",lineHeight:1}}>{fmtUSD(detalle.tcgMarket)}</div>
+                  <div style={lbl}>mercado{conVar?` · ${vSelPoke.etiqueta}`:""}</div>
+                  {mkt
+                    ?<div style={{fontFamily:"'Caveat',cursive",fontSize:28,fontWeight:700,color:"#5c9cff",lineHeight:1}}>{fmtUSD(mkt)}</div>
                     :<div style={{...f,fontSize:12,color:"rgba(255,255,255,0.3)"}}>sin precio aún</div>}
-                  {(detalle.tcgLow||detalle.tcgHigh)&&<div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:1}}>rango {detalle.tcgLow?fmtUSD(detalle.tcgLow):"—"} – {detalle.tcgHigh?fmtUSD(detalle.tcgHigh):"—"}</div>}
+                  {(lowV||highV)&&<div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:1}}>rango {lowV?fmtUSD(lowV):"—"} – {highV?fmtUSD(highV):"—"}</div>}
                 </div>
                 <div style={{...f,fontSize:11,color:"#aaa",display:"flex",gap:8,flexWrap:"wrap"}}>
                   {esWatch&&objetivo&&<span style={{color:objAlcanzado?"#4caf80":"#ddd"}}>🎯 {fmtUSD(objetivo)}{objAlcanzado?" · alcanzado":""}</span>}
@@ -2029,8 +2084,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                   {esCarpeta&&detalle.precioVentaUSD>0&&<span style={{color:detalle.tcgMarket?(detalle.precioVentaUSD>detalle.tcgMarket?"#4caf80":"#e57373"):"#aaa"}}>venta {fmtUSD(detalle.precioVentaUSD)}</span>}
                 </div>
                 {datosLinea.length>0&&<div style={{...f,fontSize:10,color:"#888"}}>{datosLinea.join(" · ")}</div>}
-                {avisoHistorial(detalle,hoy)&&<div data-t="aviso-historial" style={{...f,fontSize:10,color:"#c9a227"}}>{avisoHistorial(detalle,hoy)}</div>}
-                {detalle.notas&&<div style={{fontFamily:"'Caveat',cursive",fontSize:13,color:"rgba(255,255,255,0.5)",fontStyle:"italic",display:"-webkit-box",WebkitLineClamp:1,WebkitBoxOrient:"vertical",overflow:"hidden"}}>"{detalle.notas}"</div>}
+                {avisoH&&<div data-t="aviso-historial" style={{...f,fontSize:10,color:"#c9a227"}}>{avisoH}</div>}
+                {dd.notas&&<div style={{fontFamily:"'Caveat',cursive",fontSize:13,color:"rgba(255,255,255,0.5)",fontStyle:"italic",display:"-webkit-box",WebkitLineClamp:1,WebkitBoxOrient:"vertical",overflow:"hidden"}}>"{dd.notas}"</div>}
                 <div style={{marginTop:"auto"}}>
                   {detalle.id&&esPoke&&!detalle.tcgcsvKey&&<button onClick={()=>abrirRevisionCarta(detalle.id)} style={{...f,fontSize:9,fontWeight:700,border:"1px solid rgba(255,255,255,0.2)",background:"transparent",color:"rgba(255,255,255,0.6)",borderRadius:99,padding:"2px 8px",cursor:"pointer"}}>🔍 revisar precio</button>}
                 </div>
@@ -2038,8 +2093,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             </div>
             {/* variantes (holo, reverse, Poké Ball, logo de tipo, sellos): mismo formato que Yu-Gi-Oh!/Digimon */}
             {!esPoke&&<EfectoCarta juego={juego} nombre={detalle.name}/>}
-            {esPoke&&<PanelVariantesPokemon set={detalle.setName||detalle.set} number={detalle.number} name={detalle.name}
-              filas={esPoke&&r.row?hermanasDe(inv,r.row):[]} onMarcar={esPoke&&r.row?((v,acc)=>{ if(acc!=="quitar"||window.confirm("¿Quitar esta variante? Si es un ejemplar aparte se borra con su historial.")) marcarVariante(r.row,v,acc); }):null}/>}
+            {esPoke&&<PanelVariantesPokemon vs={vsPoke} filas={filasPoke} selKey={claveSelPoke} onSel={elegirVarPoke} onMarcar={filaBasePoke?marcarVarPoke:null}/>}
             {/* métricas y variación por periodo: una sola rejilla de 4 columnas (ATH · ATL · σ · 7D / 30D · 90D · 180D · 360D) */}
             {hist.length>=2&&(()=>{
               const deltas=computeTimeframeDeltas(hist);
@@ -2062,7 +2116,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             {hist.length>=2?(
               <div style={{flex:"1 1 150px",minHeight:150,background:"#1a1a1a",borderRadius:10,padding:"8px 12px",display:"flex",flexDirection:"column"}}>
                 <div style={{flex:"none",display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
-                  <div style={{...lbl,letterSpacing:2}}>historial · {hist.length}</div>
+                  <div style={{...lbl,letterSpacing:2}}>historial{conVar?` · ${vSelPoke.corta}`:""} · {hist.length}</div>
                   <div style={{display:"flex",gap:4}}>
                     {["7d","30d","todo"].map(rg=>(
                       <button key={rg} onClick={()=>{setDarkDetailRange(rg);setSelectedPoint(null);}}
@@ -2083,11 +2137,11 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                     {selectedPoint.agg?null:confirmDelSnap?.date===selectedPoint.date&&confirmDelSnap?.market===selectedPoint.market
                       ?<>
                         <span style={{...f,fontSize:11,color:"#ff8080"}}>¿borrar?</span>
-                        <button onClick={()=>deleteSnapshot(detalle,selectedPoint)} style={{background:"#e53935",border:"none",borderRadius:6,padding:"3px 10px",cursor:"pointer",...f,fontSize:11,color:"#fff"}}>sí</button>
+                        <button onClick={()=>deleteSnapshot(filaGraf,selectedPoint)} style={{background:"#e53935",border:"none",borderRadius:6,padding:"3px 10px",cursor:"pointer",...f,fontSize:11,color:"#fff"}}>sí</button>
                         <button onClick={()=>setConfirmDelSnap(null)} style={{background:"transparent",border:"1px dashed #444",borderRadius:6,padding:"3px 10px",cursor:"pointer",...f,fontSize:11,color:"#999"}}>no</button>
                       </>
-                      :<button onClick={()=>setConfirmDelSnap(selectedPoint)} disabled={!detalle.id}
-                        style={{background:"transparent",border:"1px dashed #5a2020",borderRadius:8,padding:"3px 9px",...f,fontSize:10,color:"#e08080",cursor:detalle.id?"pointer":"default"}}>× borrar</button>}
+                      :<button onClick={()=>setConfirmDelSnap(selectedPoint)} disabled={!(filaGraf&&filaGraf.id)}
+                        style={{background:"transparent",border:"1px dashed #5a2020",borderRadius:8,padding:"3px 9px",...f,fontSize:10,color:"#e08080",cursor:(filaGraf&&filaGraf.id)?"pointer":"default"}}>× borrar</button>}
                   </div>
                 )}
               </div>
@@ -2098,16 +2152,20 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             )}
             {/* acciones en una sola fila, según el contexto */}
             <div style={{display:"flex",gap:6,flex:"none"}}>
-              {ctx==="coleccion"&&catalogEntry&&<button onClick={()=>toggleDark(detalle.cardId)} style={btnAcc(cons?"transparent":"#2e7d52",cons?"#999":"#fff")}>{cons?"↺ volver a hunting":"✓ marcar conseguida"}</button>}
+              {ctx==="coleccion"&&catalogEntry&&conVar&&filaBasePoke&&<button data-t="tengo" onClick={()=>marcarConPreguntas(filasPoke,vSelPoke,marcarVarPoke)} style={btnAcc(consV?"transparent":"#2e7d52",consV?"#999":"#fff")}>{consV?"↺ volver a hunting":"✓ marcar conseguida"}</button>}
+              {ctx==="coleccion"&&catalogEntry&&!(conVar&&filaBasePoke)&&<button onClick={()=>toggleDark(detalle.cardId)} style={btnAcc(cons?"transparent":"#2e7d52",cons?"#999":"#fff")}>{cons?"↺ volver a hunting":"✓ marcar conseguida"}</button>}
               {carta&&<>
                 {carta.estado==="hunting"&&<button onClick={()=>updCarta(carta.id,{estado:"sin_publicar",fechaCompra:carta.fechaCompra||hoy})} style={btnAcc("#7c4dff")}>✓ ya la conseguí</button>}
                 {esCarpeta&&carta.estado!=="vendida"&&carta.estado!=="hunting"&&<>
                   <button onClick={()=>updCarta(carta.id,{estado:carta.estado==="sin_publicar"?"a_la_venta":"sin_publicar"})} style={btnAcc("#2a2a2a")}>{carta.estado==="sin_publicar"?"🏷️ a la venta":"📦 quitar"}</button>
                   <button onClick={()=>setVendModal(true)} style={btnAcc("#2e7d52")}>✓ vender</button>
                 </>}
-                <button onClick={()=>setEditMode(true)} style={btnAcc("transparent","#999")}>{esWatch?"✎ objetivo":"✎ editar"}</button>
-                <button onClick={()=>{if(window.confirm(`¿Eliminar ${carta.name}?`)){deleteCarta(carta.id);cerrar();}}} title="eliminar carta"
-                  style={btnAcc("transparent","#777",{flex:"none",padding:"10px 12px"})}>🗑</button>
+                <button onClick={()=>{setEditFields({costoUSD:carta.costoUSD||0,precioVentaUSD:carta.precioVentaUSD||0,condicion:carta.condicion||"NM",notas:carta.notas||"",carpeta:carta.carpeta||cats[0],fechaCompra:carta.fechaCompra||hoy,cantidad:carta.cantidad||1,precioObjetivo:carta.precioObjetivo||""});setEditMode(true);}} style={btnAcc("transparent","#999")}>{esWatch?"✎ objetivo":"✎ editar"}</button>
+                {ctx==="coleccion"
+                  ?(conVar&&filaBasePoke&&<button onClick={()=>marcarConPreguntas(filasPoke,vSelPoke,marcarVarPoke)} title="quitar esta variante de tu inventario"
+                      style={btnAcc("transparent","#777",{flex:"none",padding:"10px 12px"})}>🗑</button>)
+                  :<button onClick={()=>{if(window.confirm(`¿Eliminar ${carta.name}?`)){deleteCarta(carta.id);cerrar();}}} title="eliminar carta"
+                      style={btnAcc("transparent","#777",{flex:"none",padding:"10px 12px"})}>🗑</button>}
               </>}
             </div>
           </div>
@@ -2656,7 +2714,11 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     const cardIdsOrdenados=setGroupsFull.flatMap(g=>g.cards.map(c=>c.cardId)); // orden real completo, para ‹› e impresión
     const faltantes=cardIdsOrdenados.map(id=>catMerged.find(d=>d.cardId===id)).filter(d=>d&&getEstadoDark(d)!=="conseguida");
     // Grilla visible: respeta el filtro "sin precio" cuando está prendido.
-    const catParaGrid=soloSinPrecio?catMerged.filter(d=>d.tcgMarket==null):catMerged;
+    const qDk=normName(dkTexto);
+    const catParaGrid=catMerged.filter(d=>(!soloSinPrecio||d.tcgMarket==null)
+      &&(!qDk||normName(`${d.name} ${d.number}`).includes(qDk))
+      &&(dkModo==="todas"||(dkModo==="tengo")===(getEstadoDark(d)==="conseguida")));
+    const hayFiltroDk=!!qDk||dkModo!=="todas";
     const porSet={};
     catParaGrid.forEach(d=>{
       const k=d.setId||d.setName||"Sin set";
@@ -2711,6 +2773,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
               {hayOpciones&&<>
                 <div style={{width:1,background:"#222",flex:"none"}}/>
                 <div style={{flex:1,minWidth:0,display:"flex",flexWrap:"wrap",gap:6,alignContent:"center",justifyContent:"center"}}>
+                  {catMerged.length>0&&<ChipHerramienta activo={dkPanel||hayFiltroDk} onClick={()=>setDkPanel(v=>!v)} title="buscar y filtrar">🔎</ChipHerramienta>}
                   {catMerged.length>0&&<ChipHerramienta onClick={()=>setHojaImprimir(true)} title="imprimir placeholders">🖨️</ChipHerramienta>}
                   {sinPrecioCount>0&&<ChipHerramienta activo={soloSinPrecio} onClick={()=>setSoloSinPrecio(v=>!v)} title={soloSinPrecio?"mostrando solo sin precio":"filtrar sin precio"}>{soloSinPrecio?"✕":"🔍"} {sinPrecioCount}</ChipHerramienta>}
                   {serieCol.length>0&&<ChipHerramienta activo={histColAbierto} onClick={()=>setHistColAbierto(v=>!v)} title="historial mensual">
@@ -2721,6 +2784,14 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             </div>
           );
         })()}
+        {dkPanel&&<div data-t="dk-panel" style={{background:"#151515",borderRadius:10,padding:"8px 12px",marginBottom:10,display:"flex",flexDirection:"column",gap:8}}>
+          <input value={dkTexto} onChange={e=>setDkTexto(e.target.value)} placeholder="nombre o número" style={{width:"100%",background:"#111",border:"1px dashed #444",borderRadius:8,padding:"7px 10px",fontSize:14,color:"#fff",fontFamily:"'DM Sans',sans-serif",outline:"none",boxSizing:"border-box"}}/>
+          <div style={{display:"flex",gap:6}}>
+            {[["todas","todas"],["faltan","me faltan"],["tengo","las tengo"]].map(([k,l])=>(
+              <button key={k} onClick={()=>setDkModo(k)} style={{flex:1,fontFamily:"'DM Sans',sans-serif",fontSize:11,padding:"5px 4px",borderRadius:8,border:"1px dashed "+(dkModo===k?"#fff":"#444"),background:dkModo===k?"#fff":"transparent",color:dkModo===k?"#111":"#999",cursor:"pointer"}}>{l}</button>))}
+          </div>
+          {hayFiltroDk&&<button onClick={()=>{setDkTexto("");setDkModo("todas");}} style={{alignSelf:"flex-start",background:"transparent",border:"none",color:"#888",fontFamily:"'DM Sans',sans-serif",fontSize:10,cursor:"pointer",padding:0}}>✕ quitar filtros</button>}
+        </div>}
         {histColAbierto&&serieCol.length>0&&<div style={{background:"#151515",borderRadius:10,padding:"8px 14px",marginBottom:10}}>
           {vmCol&&<VariacionMes v={vmCol}/>}
           <HistorialMensual serie={serieCol}/>
@@ -2761,7 +2832,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
           <div style={{fontFamily:"'Caveat',cursive",fontSize:16,color:"#333",marginBottom:6}}>{esDark?"cargando cartas dark...":`buscando cartas de ${cat} en ~200 sets, puede tardar unos minutos...`}</div>
         </div>}
         {!catLoading&&total>0&&setGroups.length===0&&<div style={{textAlign:"center",padding:"32px 0"}}>
-          <div style={{fontFamily:"'Caveat',cursive",fontSize:16,color:"#333"}}>cargando catálogo...</div>
+          <div style={{fontFamily:"'Caveat',cursive",fontSize:16,color:"#333"}}>{hayFiltroDk||soloSinPrecio?"ninguna carta coincide con el filtro":"cargando catálogo..."}</div>
         </div>}
         {setGroups.map(({setName,setId,cards,releaseDate})=>{
           // Avance del set sobre TODAS sus cartas (no sobre las visibles con el filtro "sin precio"), con valor (issue #40).

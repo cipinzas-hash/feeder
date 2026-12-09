@@ -5,8 +5,8 @@
 // cuesta cada una, y deja MARCAR cuál tienes: cada variante es su propio ejemplar (ver lib/variantes-filas.mjs).
 import { pokemonVariantesUrl, fetchJsonSafe } from "../shared/constants.js";
 import { grupoDeSet, variantesDeShard } from "./lib/variantes-pokemon.mjs";
-import { multiploSobreBase } from "./lib/variantes-comunes.mjs";
-import { filaDeVariante, baseSinVariante } from "./lib/variantes-filas.mjs";
+import { filaDeVariante, accionCasilla } from "./lib/variantes-filas.mjs";
+import { FranjaVariantes, Insignia } from "./FranjaVariantes.jsx";
 import { filaTiene } from "./lib/juegos.mjs";
 
 const { useState, useEffect } = React;
@@ -36,72 +36,55 @@ function leer(setNombre, numero, nombre) {
   const sh = cache.shards.get(g.id);
   return sh ? variantesDeShard(sh, cache.indice, numero, nombre) : [];
 }
-export function useVariantesPokemon(setNombre, numero, nombre) {
+// `activo` = false: no carga nada (para engancharlo en la pantalla principal sin pedir el índice hasta que haya una ficha abierta)
+export function useVariantesPokemon(setNombre, numero, nombre, activo = true) {
   const [, tick] = useState(0);
   useEffect(() => {
+    if (!activo) return undefined;
     const fn = () => tick(n => n + 1);
     cache.subs.add(fn);
     cargarIndice().then(idx => { if (!idx) return; const g = grupoDeSet(idx, setNombre); if (g) cargarShard(g.id); });
     return () => { cache.subs.delete(fn); };
-  }, [setNombre]);
-  return leer(setNombre, numero, nombre);
+  }, [setNombre, activo]);
+  return activo ? leer(setNombre, numero, nombre) : undefined;
 }
 
-// Insignias pequeñas (tarjetas de las colecciones): solo si la carta tiene varias variantes. Hasta 3 + «+n».
-export function InsigniasPokemon({ set, number, name, max = 3 }) {
+// Insignias de las tarjetas de las colecciones, IGUALES a las de Yu-Gi-Oh!/Digimon (misma insignia, mismos máximos por tamaño): llena si la tienes,
+// con borde si no. Solo si la carta tiene varias variantes. `tengo` = Set de claves de las variantes que tengo.
+export function InsigniasPokemon({ set, number, name, view = "M", tengo }) {
   const vs = useVariantesPokemon(set, number, name);
   if (!vs || vs.length < 2) return null;
+  if (view === "S") return <div data-t="insignias-poke" style={{ ...f, fontSize: 7, color: "#888", textAlign: "center" }}>+{vs.length}</div>;
+  const lista = view === "lista", max = view === "M" ? 3 : lista ? 6 : 8, px = view === "L" || view === "XL" ? 9 : lista ? 8 : 7, own = tengo || new Set();
   return (
-    <div data-t="insignias-poke" style={{ display: "flex", flexWrap: "wrap", gap: 2, justifyContent: "center", marginTop: 2 }}>
-      {vs.slice(0, max).map(v => <span key={v.key} title={`${v.etiqueta}${v.market != null ? " · " + fmtUSD(v.market) : ""}`} style={{ ...f, fontSize: 7, lineHeight: 1.15, padding: "0 3px", borderRadius: 5, color: v.color, border: `1px solid ${v.color}`, whiteSpace: "nowrap" }}>{v.icono} {v.corta}</span>)}
-      {vs.length > max && <span style={{ ...f, fontSize: 7, color: "#777" }}>+{vs.length - max}</span>}
+    <div data-t="insignias-poke" style={{ display: "flex", flexWrap: "wrap", gap: lista ? 3 : 2, justifyContent: lista ? "flex-start" : "center", marginTop: lista ? 0 : 3 }}>
+      {vs.slice(0, max).map(v => <Insignia key={v.key} v={v} tengo={own.has(v.key)} px={px} />)}
+      {vs.length > max && <span style={{ ...f, fontSize: 8, color: "#777" }}>+{vs.length - max}</span>}
     </div>);
 }
 
-// Panel del detalle: todas las variantes de esa carta con precio, el múltiplo sobre la base para los sellos y, si se pasa `onMarcar`, qué
-// variante tienes. `filas` = las filas de esa carta en esa carpeta (la base y sus variantes); `onMarcar(v, accion)` con accion
-// "agregar" | "asignar" | "quitar".
-export function PanelVariantesPokemon({ set, number, name, filas, onMarcar }) {
-  const vs = useVariantesPokemon(set, number, name);
+// Casilla «la tengo» de una variante: decide la acción (lib/variantes-filas.mjs → accionCasilla) y pregunta solo cuando hace falta.
+export function marcarConPreguntas(filas, v, onMarcar) {
+  const acc = accionCasilla(filas, v.key);
+  if (acc === "quitar") { if (window.confirm("¿Quitar esta variante? Si es un ejemplar aparte se borra con su historial.")) onMarcar(v, "quitar"); return; }
+  if (acc === "preguntar") { onMarcar(v, window.confirm("Ya tienes esta carta sin variante asignada.\n\nAceptar = ES esta variante (la carta que ya tengo).\nCancelar = es OTRO ejemplar (se suma aparte).") ? "asignar" : "agregar"); return; }
+  onMarcar(v, "agregar");
+}
+
+// Franja de variantes de la ficha, la MISMA de Yu-Gi-Oh!/Digimon (FranjaVariantes): casilla «la tengo» por variante (se pueden marcar varias; cada
+// una es su propio ejemplar, ver lib/variantes-filas.mjs), y tocar la variante la selecciona (cambia precio, métricas y gráfico).
+// `vs` ya viene leído (undefined = cargando, [] = la carta no tiene varias); `filas` = las filas de esa carta en esa carpeta (la base y sus
+// variantes); `onMarcar(v, accion)` con accion "agregar" | "asignar" | "quitar"; sin `onMarcar` las casillas no hacen nada.
+export function PanelVariantesPokemon({ vs, filas, selKey, onSel, onMarcar }) {
   if (vs === undefined) return <div data-t="variantes-poke" style={{ ...f, fontSize: 10, color: "#555", padding: "4px 0" }}>buscando variantes…</div>;
   if (!vs.length) return null;
-  const precios = vs.map(v => v.market).filter(p => p != null);
   const hs = filas || [];
-  const base = baseSinVariante(hs);
-  const baseTenida = !!base && filaTiene(base);
-  const btn = (act, bg, col) => ({ ...f, fontSize: 10, fontWeight: 700, padding: "4px 8px", borderRadius: 8, border: act ? "none" : "1px dashed #444", background: bg, color: col, cursor: "pointer", whiteSpace: "nowrap" });
+  const tiene = key => { const fl = filaDeVariante(hs, key); return !!fl && filaTiene(fl); };
+  const alternar = v => { if (onMarcar) marcarConPreguntas(hs, v, onMarcar); };
   return (
     <div data-t="variantes-poke" style={{ flex: "none", marginTop: 4 }}>
-      <div style={{ ...f, fontSize: 8, color: "rgba(255,255,255,0.35)", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>
-        variantes · {vs.length}{precios.length > 1 && Math.min(...precios) !== Math.max(...precios) ? ` · ${fmtUSD(Math.min(...precios))} a ${fmtUSD(Math.max(...precios))}` : ""}
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        {vs.map(v => {
-          const m = multiploSobreBase(v, vs);
-          const fila = filaDeVariante(hs, v.key), tengo = !!fila && filaTiene(fila);
-          return (
-            <div key={v.key + (v.grupoSello || "")} data-t="variante-poke" data-tengo={tengo ? "1" : "0"} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 9, background: tengo ? "#12301f" : "#151515", border: `1px solid ${tengo ? "#2e7d52" : v.esSello ? v.color : "#1f1f1f"}` }}>
-              <span style={{ ...f, fontSize: 12, color: v.color, fontWeight: 700, width: 16, textAlign: "center" }}>{v.icono}</span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ ...f, fontSize: 11, color: "#ddd", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.etiqueta}{v.esSello && m != null && m >= 1.5 ? <span style={{ color: "#e6c229" }}> · ×{m} la base</span> : null}</div>
-                {v.grupoSello && <div style={{ ...f, fontSize: 9, color: "#666", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.grupoSello}</div>}
-              </div>
-              <span style={{ ...cv, fontSize: 15, fontWeight: 700, color: v.market != null ? "#5c9cff" : "#555" }}>{v.market != null ? fmtUSD(v.market) : "—"}</span>
-              {onMarcar && (
-                <div style={{ display: "flex", gap: 4, flex: "none" }}>
-                  {tengo
-                    ? <button data-t="var-quitar" onClick={() => onMarcar(v, "quitar")} title="quitar esta variante" style={btn(true, "#2e7d52", "#fff")}>✓ la tengo</button>
-                    : <>
-                        {baseTenida && <button data-t="var-asignar" onClick={() => onMarcar(v, "asignar")} title="mi carta actual es esta variante" style={btn(false, "transparent", "#999")}>es mi carta</button>}
-                        <button data-t="var-agregar" onClick={() => onMarcar(v, "agregar")} style={btn(false, "transparent", "#ccc")}>＋ la tengo</button>
-                      </>}
-                </div>)}
-            </div>);
-        })}
-      </div>
-      <div style={{ ...f, fontSize: 8, color: "#444", marginTop: 4 }}>
-        {onMarcar ? "cada variante que marcas es su propio ejemplar, con costo, historial y gráfico propios · " : ""}precio inicial del catálogo semanal de tcgcsv; el bot lo actualiza cada día
-      </div>
+      <FranjaVariantes vs={vs} selKey={selKey} onSel={onSel} tiene={tiene} onToggle={alternar}
+        nota={`${onMarcar ? "cada variante que marcas es su propio ejemplar, con costo, historial y gráfico propios · " : ""}precio inicial del catálogo semanal de tcgcsv; el bot lo actualiza cada día`} />
     </div>);
 }
 

@@ -10,6 +10,7 @@ import { histMesDeShard, rutaHist, CAT_JUEGO } from "./lib/historial-pool.mjs";
 import { TAMANOS_VISTA, ratioDe, alturaFicha, abiertoPorDefecto as plegadoPorDefecto } from "./lib/vistas.mjs";
 import { fmtFechaSet, compararSetsPorFecha } from "./lib/fechas-sets.mjs";
 import EfectoCarta from "./EfectoCarta.jsx";
+import { FranjaVariantes, Insignia } from "./FranjaVariantes.jsx";
 import {
   MarcoPoke, PriceChartFill, fmtUSD, BarraSet, ChipHerramienta, fmtDateShort, computeHistMetrics, computeTimeframeDeltas, BotonCerrar,
 } from "./PokecriptoPage.jsx";
@@ -48,11 +49,6 @@ function ImagenCarta({ datos, pid, alt, cons, grande, style }) {
   return <img src={urls[i]} alt={alt} referrerPolicy="no-referrer" onError={() => setI(k => k + 1)} style={{ display: "block", width: "100%", aspectRatio: String(aspectoDe(datos)), objectFit: "cover", background: "#0d0d0d", filter: filtro, ...style }} />;
 }
 
-// Insignia de variante: llena si la tienes, con borde si existe y no la tienes.
-function Insignia({ v, tengo, px = 9 }) {
-  return <span data-t="insignia" data-tengo={tengo ? "1" : "0"} title={v.etiqueta + (v.market != null ? ` · ${fmtUSD(v.market)}` : "")}
-    style={{ ...f, fontSize: px, lineHeight: 1.15, padding: "1px 4px", borderRadius: 6, whiteSpace: "nowrap", background: tengo ? v.color : "transparent", color: tengo ? "#111" : v.color, border: `1px solid ${v.color}`, fontWeight: tengo ? 700 : 500 }}>{v.icono} {v.corta}</span>;
-}
 const rangoTxt = it => (it.min == null ? "" : it.min === it.max ? fmtUSD(it.min) : `${fmtUSD(it.min)}–${fmtUSD(it.max)}`);
 
 function TarjetaImpresion({ it, datos, own, view, abrirRef }) {
@@ -163,25 +159,7 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
             </div>
           </div>
           {datos.tcg && <EfectoCarta juego={datos.tcg} nombre={carta.n} />}
-          <div style={{ flex: "none" }}>
-            <div style={{ ...lbl, marginBottom: 4 }}>variantes · {tile.vs.length}{tile.min != null && tile.max !== tile.min ? ` · ${fmtUSD(tile.min)} a ${fmtUSD(tile.max)}` : ""}</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              {tile.vs.map(x => {
-                const on = selKey === x.key, mia = tiene(x.key), m = multiploSobreBase(x, tile.vs);
-                return (
-                  <div key={x.key} data-t="variante" data-key={x.key} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 9, background: on ? "#1d1d1d" : "#151515", border: `1px solid ${on ? x.color : "#1f1f1f"}` }}>
-                    <button data-t="var-tengo" title={mia ? "la tengo: tocar para marcar que no" : "marcar que la tengo"} onClick={() => onMarca(x.key, { c: mia ? 0 : 1 })}
-                      style={{ flex: "none", width: 22, height: 22, borderRadius: 6, border: `1.5px solid ${mia ? "#2e7d52" : "#555"}`, background: mia ? "#2e7d52" : "transparent", color: "#fff", fontSize: 12, cursor: "pointer", padding: 0 }}>{mia ? "✓" : ""}</button>
-                    <button data-t="var-sel" onClick={() => setSelKey(x.key)} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 6, background: "transparent", border: "none", cursor: "pointer", padding: 0, textAlign: "left" }}>
-                      <span style={{ ...f, fontSize: 11, color: x.color, fontWeight: 700 }}>{x.icono}</span>
-                      <span style={{ ...f, fontSize: 11, color: "#ddd", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.etiqueta}</span>
-                      {x.esSello && m != null && m >= 1.5 && <span style={{ ...f, fontSize: 9, color: "#e6c229" }}>×{m}</span>}
-                    </button>
-                    <span style={{ ...cv, fontSize: 15, fontWeight: 700, color: x.market != null ? "#5c9cff" : "#555" }}>{x.market != null ? fmtUSD(x.market) : "—"}</span>
-                  </div>);
-              })}
-            </div>
-          </div>
+          <FranjaVariantes vs={tile.vs} selKey={selKey} onSel={x => setSelKey(x.key)} tiene={tiene} onToggle={x => onMarca(x.key, { c: tiene(x.key) ? 0 : 1 })} />
           {celdas.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 6, flex: "none" }}>
             {celdas.map(c => (
               <div key={c.label} style={{ background: "#1a1a1a", borderRadius: 8, padding: "6px 8px", minWidth: 0 }}>
@@ -202,7 +180,7 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
               </div>
               {sel && <div style={{ flex: "none", marginTop: 6, display: "flex", alignItems: "center", gap: 8, borderTop: "1px dashed #2a2a2a", paddingTop: 6 }}>
                 <span style={{ ...cv, fontSize: 15, fontWeight: 700, color: "#fff" }}>{fmtUSD(sel.market)}</span>
-                <span style={{ ...f, fontSize: 10, color: "rgba(255,255,255,0.4)", flex: 1 }}>{sel.date}</span>
+                <span style={{ ...f, fontSize: 10, color: "rgba(255,255,255,0.4)", flex: 1 }}>{sel.agg ? `${sel.date.slice(0, 7)} · media${sel.low > 0 && sel.high > 0 ? ` · mín ${fmtUSD(sel.low)} · máx ${fmtUSD(sel.high)}` : ""}` : sel.date}</span>
               </div>}
             </div>
           ) : (
@@ -221,8 +199,17 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
     {zoom != null && <div onClick={() => setZoom(null)} style={{ position: "fixed", inset: 0, zIndex: 800, background: "rgba(0,0,0,0.92)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "12px 0", boxSizing: "border-box" }}>
       <button onClick={e => { e.stopPropagation(); setZoom(null); }} title="cerrar" style={{ position: "fixed", top: 12, right: 14, background: "rgba(255,255,255,0.12)", border: "none", borderRadius: 99, width: 36, height: 36, color: "#fff", fontSize: 18, cursor: "pointer", zIndex: 2 }}>×</button>
       {nav && idx >= 0 && <div style={{ position: "fixed", top: 20, left: 0, right: 0, textAlign: "center", ...f, fontSize: 10, color: "rgba(255,255,255,0.4)", pointerEvents: "none" }}>{idx + 1} / {lista.length}</div>}
-      <div style={{ width: "min(80vw,380px)", maxHeight: datos.tcg ? "62vh" : "90vh" }}><ImagenCarta datos={datos} pid={zoom} alt={carta.n} cons grande style={{ borderRadius: 10, objectFit: "contain" }} /></div>
-      {datos.tcg && <div onClick={e => e.stopPropagation()} style={{ width: "min(88vw,420px)", maxHeight: "30vh", overflowY: "auto" }}><EfectoCarta juego={datos.tcg} nombre={carta.n} grande /></div>}
+      <div style={{ width: "min(80vw,380px)", maxHeight: "52vh" }}><ImagenCarta datos={datos} pid={zoom} alt={carta.n} cons grande style={{ borderRadius: 10, objectFit: "contain" }} /></div>
+      <div data-t="zoom-datos" onClick={e => e.stopPropagation()} style={{ marginTop: 10, textAlign: "center", maxWidth: "86vw" }}>
+        <div style={{ ...cv, fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.15 }}>{carta.n}</div>
+        <div style={{ ...f, fontSize: 11, color: "#999", marginTop: 2 }}>{tile.num ? `#${tile.num} · ` : ""}{datos.sets[tile.setIdx] || ""} · {col.nombre}</div>
+        <div style={{ ...f, fontSize: 12, marginTop: 4, display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+          <span style={{ color: v.market != null ? "#5c9cff" : "rgba(255,255,255,0.35)", fontWeight: 700 }}>{v.market != null ? fmtUSD(v.market) : "sin precio"}</span>
+          <span style={{ color: "#ccc" }}>{v.etiqueta}</span>
+          <span style={{ color: nTengo ? "#4caf80" : "#999" }}>{nTengo ? "conseguida" : "falta"}</span>
+        </div>
+      </div>
+      {datos.tcg && <div onClick={e => e.stopPropagation()} style={{ width: "min(88vw,420px)", maxHeight: "24vh", overflowY: "auto", marginTop: 6 }}><EfectoCarta juego={datos.tcg} nombre={carta.n} grande /></div>}
       {nav && [["left", -1, "‹"], ["right", 1, "›"]].map(([lado, d, t]) => <button key={lado} data-t={"zoom-" + lado} onClick={e => { e.stopPropagation(); onIr(d); }} title={d < 0 ? "anterior" : "siguiente"} style={{ position: "fixed", [lado]: 6, top: "42%", transform: "translateY(-50%)", background: "rgba(255,255,255,0.12)", border: "none", borderRadius: 16, width: 64, height: 110, color: "#fff", fontSize: 30, cursor: "pointer", zIndex: 2 }}>{t}</button>)}
     </div>}
     {editar && <div onClick={() => setEditar(false)} style={{ position: "fixed", inset: 0, zIndex: 700, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
