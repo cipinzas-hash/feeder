@@ -9,6 +9,7 @@ import { fetchTcgCryptoData, fetchDataJson } from "../shared/catalog.js";
 import { histMesDeShard, rutaHist, CAT_JUEGO } from "./lib/historial-pool.mjs";
 import { TAMANOS_VISTA, ratioDe, alturaFicha, abiertoPorDefecto as plegadoPorDefecto } from "./lib/vistas.mjs";
 import { fmtFechaSet, compararSetsPorFecha } from "./lib/fechas-sets.mjs";
+import { htmlPlaceholders } from "./lib/imprimir.mjs";
 import EfectoCarta from "./EfectoCarta.jsx";
 import { FranjaVariantes, Insignia } from "./FranjaVariantes.jsx";
 import {
@@ -242,6 +243,7 @@ const VistaColeccion = React.memo(function VistaColeccion({ juego, datos, col, f
   const setView = v => { guardarTamano(juego, v); setViewRaw(v); };
   const [soloSinPrecio, setSoloSinPrecio] = useState(false);
   const [panel, setPanel] = useState(false);
+  const [hojaImprimir, setHojaImprimir] = useState(false);       // 🖨️ imprimir placeholders (la misma hoja que en Pokémon)
   const [texto, setTexto] = useState("");
   const [modo, setModo] = useState("todas");
   const [filtros, setFiltros] = useState({});
@@ -312,6 +314,17 @@ const VistaColeccion = React.memo(function VistaColeccion({ juego, datos, col, f
   const detCarta = detalle ? cartaDe(datos, detalle.k) : null;
   const detTile = detalle ? indice.get(`${detalle.k}|${detalle.setIdx}|${detalle.num}`) : null;
   const irA = d => { const i = detalle.lista.findIndex(x => x.k === detalle.k && x.setIdx === detalle.setIdx && x.num === detalle.num); const j = i + d; if (j >= 0 && j < detalle.lista.length) setDetalle({ ...detalle, ...detalle.lista[j] }); };
+  const imprimir = soloFaltan => {
+    const w = window.open("", "_blank");
+    if (!w) { window.alert("El navegador bloqueó la ventana de impresión: revisa el bloqueador de pop-ups para este sitio e inténtalo de nuevo."); return; }
+    const cartas = [];
+    for (const g of [...grupos].reverse()) for (const it of g.items) {                 // del lanzamiento más antiguo al más nuevo, como en Pokémon
+      if (soloFaltan && ownDe(it)) continue;
+      cartas.push({ image: urlImagenGrande(it.rep.pid), col: col.nombre, set: g.setName, num: it.num ? `#${it.num}` : "" });
+    }
+    w.document.open(); w.document.write(htmlPlaceholders({ titulo: col.nombre, tipo: soloFaltan ? "faltantes" : "todas", cartas, ancho: juego === "yugioh" ? 59 : 63, alto: juego === "yugioh" ? 86 : 88 })); w.document.close();
+  };
+  const nFaltan = grupos.reduce((n, g) => n + g.items.filter(it => !ownDe(it)).length, 0), nTodas = grupos.reduce((n, g) => n + g.items.length, 0);
   const hayFiltros = nF > 0 || !!texto || modo !== "todas" || filtroSet !== "" || filtroVar !== "";
   const nSellos = useMemo(() => grupos.reduce((n, g) => n + g.items.filter(it => it.vs.some(v => v.esSello)).length, 0), [grupos]);
   return (
@@ -334,9 +347,19 @@ const VistaColeccion = React.memo(function VistaColeccion({ juego, datos, col, f
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6, alignContent: "center", justifyContent: "center" }}>
           {r.sinPrecio > 0 && <ChipHerramienta activo={soloSinPrecio} onClick={() => setSoloSinPrecio(v => !v)} title={soloSinPrecio ? "mostrando solo sin precio" : "filtrar sin precio"}>{soloSinPrecio ? "✕" : "🔍"} {r.sinPrecio}</ChipHerramienta>}
           {nSellos > 0 && <ChipHerramienta activo={filtroVar === "sello"} onClick={() => setFiltroVar(v => (v === "sello" ? "" : "sello"))} title="solo cartas con variante de sello (liga, prerelease, campeonato…)">🏅 {nSellos}</ChipHerramienta>}
+          <ChipHerramienta onClick={() => setHojaImprimir(true)} title="imprimir placeholders">🖨️</ChipHerramienta>
           <ChipHerramienta activo={panel || hayFiltros} onClick={() => setPanel(v => !v)} title="buscar, filtrar y elegir set">🔎{nF ? ` ${nF}` : ""}</ChipHerramienta>
         </div>
       </div>
+      {hojaImprimir && <div onClick={() => setHojaImprimir(false)} style={{ position: "fixed", inset: 0, zIndex: 500, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+        <div onClick={e => e.stopPropagation()} style={{ position: "relative", width: "min(96vw,420px)", background: "#111", borderRadius: "16px 16px 0 0", padding: "18px 18px 28px", boxSizing: "border-box" }}>
+          <BotonCerrar onClick={() => setHojaImprimir(false)} />
+          <div style={{ ...cv, fontSize: 20, fontWeight: 700, color: "#fff" }}>🖨️ imprimir placeholders</div>
+          <div style={{ ...f, fontSize: 10, color: "#666", margin: "2px 0 12px" }}>papel 19×25 · 6 por hoja</div>
+          <button data-t="imprimir-todas" onClick={() => { setHojaImprimir(false); imprimir(false); }} style={{ width: "100%", background: "transparent", border: "1px solid #333", borderRadius: 10, padding: 12, marginBottom: 8, ...f, fontSize: 13, color: "#ddd", cursor: "pointer" }}>todas las {nTodas}</button>
+          {nFaltan > 0 && <button data-t="imprimir-faltan" onClick={() => { setHojaImprimir(false); imprimir(true); }} style={{ width: "100%", background: "transparent", border: "1px solid #333", borderRadius: 10, padding: 12, ...f, fontSize: 13, color: "#ddd", cursor: "pointer" }}>solo las {nFaltan} que me faltan</button>}
+        </div>
+      </div>}
       {panel && <div style={{ background: "#121212", borderRadius: 10, padding: 10, marginBottom: 10 }}>
         <input value={texto} onChange={e => setTexto(e.target.value)} placeholder="buscar por nombre, número, edición…" style={{ width: "100%", boxSizing: "border-box", background: "#151515", border: "1px solid #262626", borderRadius: 8, color: "#fff", padding: "8px 10px", fontSize: 12, marginBottom: 8 }} />
         <div style={{ ...f, fontSize: 9, color: "#666", marginBottom: 3 }}>Set ({grupos.length})</div>

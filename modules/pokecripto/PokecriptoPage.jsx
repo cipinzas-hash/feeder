@@ -10,6 +10,7 @@ import EfectoCarta from "./EfectoCarta.jsx";
 import { VISTAS, normVista, gridDe, ratioDe, alturaFicha, abiertoPorDefecto } from "./lib/vistas.mjs";
 import { avisoHistorial, histMesDeShard, rutaHist, CAT_JUEGO } from "./lib/historial-pool.mjs";
 import { fechaSetISO, fmtFechaSet, compararSetsPorFecha } from "./lib/fechas-sets.mjs";
+import { htmlPlaceholders } from "./lib/imprimir.mjs";
 import { adjuntarHistorial } from "./historialAlAgregar.js";
 import { pendientesDeCambio, filaTiene } from "./lib/juegos.mjs";
 import { mergePreciosBot, colaSinPrecio, planBusquedas, rankCandidatos, mezclarCandidatos, matchAutomatico, mergeOverrides, claveCandidato, urlsFoto, mismoSet } from "./lib/review.mjs";
@@ -1348,7 +1349,6 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   function imprimirPlaceholders(cartas,cat,tipo){
     const w=window.open("","_blank");
     if(!w){ alert("El navegador bloqueó la ventana de impresión — revisá el bloqueador de pop-ups para este sitio e intentá de nuevo."); return; }
-    const esc=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const totalDeSet=d=>{ const st=allSets.find(x=>x.id===d.setId); return st?.printedTotal||st?.total||null; };
     const numFmt=d=>{
       const n=String(d.number||"");
@@ -1360,36 +1360,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
       String(a.releaseDate||"").localeCompare(String(b.releaseDate||""))
       ||String(a.setName||"").localeCompare(String(b.setName||""))
       ||String(a.number||"").localeCompare(String(b.number||""),undefined,{numeric:true}));
-    const paginas=[];
-    for(let i=0;i<ordenadas.length;i+=6) paginas.push(ordenadas.slice(i,i+6));
-    const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(cat)} — ${esc(tipo||"placeholders")}</title><style>
-      @page{size:250mm 190mm;margin:0;}
-      *{box-sizing:border-box;}
-      body{margin:0;font-family:sans-serif;background:#fff;}
-      .page{width:250mm;height:189mm;display:grid;grid-template-columns:repeat(3,63mm);grid-template-rows:repeat(2,88mm);gap:2mm;justify-content:center;align-content:center;page-break-after:always;overflow:hidden;}
-      .page:last-child{page-break-after:auto;}
-      .card{width:63mm;height:88mm;position:relative;border:0.3mm dashed #999;overflow:hidden;background:#fff;}
-      .card img{width:100%;height:100%;object-fit:cover;filter:grayscale(1);display:block;}
-      .label{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,0.88);font-size:7pt;padding:1mm 1.5mm;text-align:center;color:#000;line-height:1.2;overflow-wrap:anywhere;}
-      .label .col{font-weight:bold;}
-      .label .num{font-weight:bold;}
-      .proxy{position:absolute;top:2mm;right:2mm;background:#fff;border:0.3mm solid #000;font-size:6pt;padding:0.5mm 1.5mm;font-weight:bold;color:#000;}
-    </style></head><body>
-      ${paginas.map(pagina=>`<div class="page">${pagina.map(d=>`
-        <div class="card">
-          ${d.image?`<img src="${esc(d.imageHd||d.image)}"/>`:""}
-          <div class="label"><div class="col">${esc(d.carpeta||"Dark Collection")}</div><div>${esc(d.setName||d.setId||"")}</div><div class="num">${esc(numFmt(d))}</div></div>
-          <div class="proxy">PROXY</div>
-        </div>`).join("")}</div>`).join("")}
-      <script>
-        window.onload=function(){
-          var imgs=Array.prototype.slice.call(document.images);
-          Promise.all(imgs.map(function(img){
-            return img.complete?Promise.resolve():new Promise(function(res){img.onload=img.onerror=res;});
-          })).then(function(){ window.print(); });
-        };
-      <\/script>
-    </body></html>`;
+    // plantilla única de los tres juegos (lib/imprimir.mjs)
+    const html=htmlPlaceholders({titulo:cat,tipo:tipo||"placeholders",ancho:63,alto:88,
+      cartas:ordenadas.map(d=>({image:d.imageHd||d.image,col:d.carpeta||"Dark Collection",set:d.setName||d.setId||"",num:numFmt(d)}))});
     w.document.open(); w.document.write(html); w.document.close();
   }
   // Imagen de una carta por cardId, sea de Dark/ilustrador (vía catálogo) o

@@ -5930,6 +5930,42 @@ ${linea}`, url: ev.url };
     return fb.localeCompare(fa) || (desempate ? desempate(a, b) : 0);
   };
 
+  // modules/pokecripto/lib/imprimir.mjs
+  var escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var POR_HOJA = 6;
+  function htmlPlaceholders({ titulo = "", tipo = "placeholders", cartas = [], ancho = 63, alto = 88 }) {
+    const paginas = [];
+    for (let i = 0; i < cartas.length; i += POR_HOJA) paginas.push(cartas.slice(i, i + POR_HOJA));
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escHtml(titulo)} \u2014 ${escHtml(tipo)}</title><style>
+      @page{size:250mm 190mm;margin:0;}
+      *{box-sizing:border-box;}
+      body{margin:0;font-family:sans-serif;background:#fff;}
+      .page{width:250mm;height:189mm;display:grid;grid-template-columns:repeat(3,${ancho}mm);grid-template-rows:repeat(2,${alto}mm);gap:2mm;justify-content:center;align-content:center;page-break-after:always;overflow:hidden;}
+      .page:last-child{page-break-after:auto;}
+      .card{width:${ancho}mm;height:${alto}mm;position:relative;border:0.3mm dashed #999;overflow:hidden;background:#fff;}
+      .card img{width:100%;height:100%;object-fit:cover;filter:grayscale(1);display:block;}
+      .label{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,0.88);font-size:7pt;padding:1mm 1.5mm;text-align:center;color:#000;line-height:1.2;overflow-wrap:anywhere;}
+      .label .col{font-weight:bold;}
+      .label .num{font-weight:bold;}
+      .proxy{position:absolute;top:2mm;right:2mm;background:#fff;border:0.3mm solid #000;font-size:6pt;padding:0.5mm 1.5mm;font-weight:bold;color:#000;}
+    </style></head><body>
+      ${paginas.map((pagina) => `<div class="page">${pagina.map((d) => `
+        <div class="card">
+          ${d.image ? `<img src="${escHtml(d.image)}"/>` : ""}
+          <div class="label"><div class="col">${escHtml(d.col)}</div><div>${escHtml(d.set)}</div><div class="num">${escHtml(d.num)}</div></div>
+          <div class="proxy">PROXY</div>
+        </div>`).join("")}</div>`).join("")}
+      <script>
+        window.onload=function(){
+          var imgs=Array.prototype.slice.call(document.images);
+          Promise.all(imgs.map(function(img){
+            return img.complete?Promise.resolve():new Promise(function(res){img.onload=img.onerror=res;});
+          })).then(function(){ window.print(); });
+        };
+      <\/script>
+    </body></html>`;
+  }
+
   // modules/pokecripto/historialAlAgregar.js
   async function adjuntarHistorial(filas, saveInventario, juego, hoy) {
     if (!filas || !filas.length) return;
@@ -7690,7 +7726,6 @@ ${item.link}`);
         alert("El navegador bloque\xF3 la ventana de impresi\xF3n \u2014 revis\xE1 el bloqueador de pop-ups para este sitio e intent\xE1 de nuevo.");
         return;
       }
-      const esc = (s) => String(s ?? "").replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
       const totalDeSet = (d) => {
         const st = allSets.find((x) => x.id === d.setId);
         return st?.printedTotal || st?.total || null;
@@ -7702,36 +7737,13 @@ ${item.link}`);
         return "#" + num4 + (t ? "/" + String(t).padStart(3, "0") : "");
       };
       const ordenadas = [...cartas].sort((a, b) => String(a.releaseDate || "").localeCompare(String(b.releaseDate || "")) || String(a.setName || "").localeCompare(String(b.setName || "")) || String(a.number || "").localeCompare(String(b.number || ""), void 0, { numeric: true }));
-      const paginas = [];
-      for (let i = 0; i < ordenadas.length; i += 6) paginas.push(ordenadas.slice(i, i + 6));
-      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(cat)} \u2014 ${esc(tipo || "placeholders")}</title><style>
-      @page{size:250mm 190mm;margin:0;}
-      *{box-sizing:border-box;}
-      body{margin:0;font-family:sans-serif;background:#fff;}
-      .page{width:250mm;height:189mm;display:grid;grid-template-columns:repeat(3,63mm);grid-template-rows:repeat(2,88mm);gap:2mm;justify-content:center;align-content:center;page-break-after:always;overflow:hidden;}
-      .page:last-child{page-break-after:auto;}
-      .card{width:63mm;height:88mm;position:relative;border:0.3mm dashed #999;overflow:hidden;background:#fff;}
-      .card img{width:100%;height:100%;object-fit:cover;filter:grayscale(1);display:block;}
-      .label{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,0.88);font-size:7pt;padding:1mm 1.5mm;text-align:center;color:#000;line-height:1.2;overflow-wrap:anywhere;}
-      .label .col{font-weight:bold;}
-      .label .num{font-weight:bold;}
-      .proxy{position:absolute;top:2mm;right:2mm;background:#fff;border:0.3mm solid #000;font-size:6pt;padding:0.5mm 1.5mm;font-weight:bold;color:#000;}
-    </style></head><body>
-      ${paginas.map((pagina) => `<div class="page">${pagina.map((d) => `
-        <div class="card">
-          ${d.image ? `<img src="${esc(d.imageHd || d.image)}"/>` : ""}
-          <div class="label"><div class="col">${esc(d.carpeta || "Dark Collection")}</div><div>${esc(d.setName || d.setId || "")}</div><div class="num">${esc(numFmt(d))}</div></div>
-          <div class="proxy">PROXY</div>
-        </div>`).join("")}</div>`).join("")}
-      <script>
-        window.onload=function(){
-          var imgs=Array.prototype.slice.call(document.images);
-          Promise.all(imgs.map(function(img){
-            return img.complete?Promise.resolve():new Promise(function(res){img.onload=img.onerror=res;});
-          })).then(function(){ window.print(); });
-        };
-      <\/script>
-    </body></html>`;
+      const html = htmlPlaceholders({
+        titulo: cat,
+        tipo: tipo || "placeholders",
+        ancho: 63,
+        alto: 88,
+        cartas: ordenadas.map((d) => ({ image: d.imageHd || d.image, col: d.carpeta || "Dark Collection", set: d.setName || d.setId || "", num: numFmt(d) }))
+      });
       w.document.open();
       w.document.write(html);
       w.document.close();
@@ -9285,6 +9297,7 @@ ${item.link}`);
     };
     const [soloSinPrecio, setSoloSinPrecio] = useState12(false);
     const [panel, setPanel] = useState12(false);
+    const [hojaImprimir, setHojaImprimir] = useState12(false);
     const [texto2, setTexto] = useState12("");
     const [modo, setModo] = useState12("todas");
     const [filtros, setFiltros] = useState12({});
@@ -9386,9 +9399,31 @@ ${item.link}`);
       const j = i + d;
       if (j >= 0 && j < detalle.lista.length) setDetalle({ ...detalle, ...detalle.lista[j] });
     };
+    const imprimir = (soloFaltan) => {
+      const w = window.open("", "_blank");
+      if (!w) {
+        window.alert("El navegador bloque\xF3 la ventana de impresi\xF3n: revisa el bloqueador de pop-ups para este sitio e int\xE9ntalo de nuevo.");
+        return;
+      }
+      const cartas = [];
+      for (const g of [...grupos].reverse()) for (const it of g.items) {
+        if (soloFaltan && ownDe(it)) continue;
+        cartas.push({ image: urlImagenGrande(it.rep.pid), col: col2.nombre, set: g.setName, num: it.num ? `#${it.num}` : "" });
+      }
+      w.document.open();
+      w.document.write(htmlPlaceholders({ titulo: col2.nombre, tipo: soloFaltan ? "faltantes" : "todas", cartas, ancho: juego === "yugioh" ? 59 : 63, alto: juego === "yugioh" ? 86 : 88 }));
+      w.document.close();
+    };
+    const nFaltan = grupos.reduce((n, g) => n + g.items.filter((it) => !ownDe(it)).length, 0), nTodas = grupos.reduce((n, g) => n + g.items.length, 0);
     const hayFiltros = nF > 0 || !!texto2 || modo !== "todas" || filtroSet !== "" || filtroVar !== "";
     const nSellos = useMemo2(() => grupos.reduce((n, g) => n + g.items.filter((it) => it.vs.some((v) => v.esSello)).length, 0), [grupos]);
-    return /* @__PURE__ */ React.createElement(MarcoPoke, null, detCarta && detTile && /* @__PURE__ */ React.createElement(Detalle, { key: `${detalle.k}|${detalle.setIdx}|${detalle.num}`, datos, col: col2, carta: detCarta, tile: detTile, filasCarta: propiasPorCarta.get(detCarta.k) || [], lista: detalle.lista, onIr: irA, onCerrar: () => setDetalle(null), onMarca: (vkey, p) => marcar(col2, detCarta.k, vkey, p), zoomInicial: zoomAbierto, onZoomEstado: setZoomAbierto }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("button", { onClick: onVolver, style: { background: "transparent", border: "none", fontSize: 20, color: "#444", cursor: "pointer", padding: 0 } }, "\u2190"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 22, fontWeight: 700, color: "#fff" } }, col2.emoji, " ", col2.nombre))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "stretch", gap: 12, background: "#151515", borderRadius: 10, padding: "10px 14px", marginBottom: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { ...cv3, fontSize: 20, fontWeight: 700, color: "#aac756" } }, r.conseguidas, "/", r.total), /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 12, color: "#888" } }, r.pct, "%")), /* @__PURE__ */ React.createElement("div", { style: { height: 3, background: "#1f1f1f", borderRadius: 99, overflow: "hidden", margin: "4px 0 6px" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", width: `${r.total ? r.conseguidas / r.total * 100 : 0}%`, background: "#2e7d52", borderRadius: 99 } })), r.valorTotal > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { ...cv3, fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(r.valorConseguido), " ", /* @__PURE__ */ React.createElement("span", { style: { color: "#555", fontSize: 13 } }, "/ ", fmtUSD3(r.valorTotal))), /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 10, color: "#aac756" } }, Math.round(r.valorConseguido / r.valorTotal * 100), "% del valor"))), /* @__PURE__ */ React.createElement("div", { style: { width: 1, background: "#222", flex: "none" } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6, alignContent: "center", justifyContent: "center" } }, r.sinPrecio > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: soloSinPrecio, onClick: () => setSoloSinPrecio((v) => !v), title: soloSinPrecio ? "mostrando solo sin precio" : "filtrar sin precio" }, soloSinPrecio ? "\u2715" : "\u{1F50D}", " ", r.sinPrecio), nSellos > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: filtroVar === "sello", onClick: () => setFiltroVar((v) => v === "sello" ? "" : "sello"), title: "solo cartas con variante de sello (liga, prerelease, campeonato\u2026)" }, "\u{1F3C5} ", nSellos), /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: panel || hayFiltros, onClick: () => setPanel((v) => !v), title: "buscar, filtrar y elegir set" }, "\u{1F50E}", nF ? ` ${nF}` : ""))), panel && /* @__PURE__ */ React.createElement("div", { style: { background: "#121212", borderRadius: 10, padding: 10, marginBottom: 10 } }, /* @__PURE__ */ React.createElement("input", { value: texto2, onChange: (e) => setTexto(e.target.value), placeholder: "buscar por nombre, n\xFAmero, edici\xF3n\u2026", style: { width: "100%", boxSizing: "border-box", background: "#151515", border: "1px solid #262626", borderRadius: 8, color: "#fff", padding: "8px 10px", fontSize: 12, marginBottom: 8 } }), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 9, color: "#666", marginBottom: 3 } }, "Set (", grupos.length, ")"), /* @__PURE__ */ React.createElement("select", { "data-t": "filtro-set", value: filtroSet, onChange: (e) => setFiltroSet(e.target.value), style: { width: "100%", background: "#151515", color: "#ddd", border: "1px solid #262626", borderRadius: 8, padding: "6px 8px", fontSize: 11, marginBottom: 8 } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "todos los sets"), grupos.map((g) => /* @__PURE__ */ React.createElement("option", { key: g.setIdx, value: String(g.setIdx) }, g.setName, " (", g.items.length, ")"))), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 9, color: "#666", marginBottom: 3 } }, "Variantes"), /* @__PURE__ */ React.createElement("select", { "data-t": "filtro-var", value: filtroVar, onChange: (e) => setFiltroVar(e.target.value), style: { width: "100%", background: "#151515", color: "#ddd", border: "1px solid #262626", borderRadius: 8, padding: "6px 8px", fontSize: 11, marginBottom: 8 } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "todas las cartas"), /* @__PURE__ */ React.createElement("option", { value: "multi" }, "con m\xE1s de una variante"), /* @__PURE__ */ React.createElement("option", { value: "sello" }, "con variante de sello (liga, prerelease, campeonato\u2026)")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, marginBottom: 8 } }, [["todas", "todas"], ["faltan", "me faltan"], ["tengo", "las tengo"]].map(([k, l]) => /* @__PURE__ */ React.createElement("button", { key: k, onClick: () => setModo(k), style: { padding: "5px 10px", background: modo === k ? "#fff" : "transparent", color: modo === k ? "#111" : "#777", border: "1px solid", borderColor: modo === k ? "#fff" : "#333", borderRadius: 8, cursor: "pointer", ...f4, fontSize: 11 } }, l))), (datos.filtros || []).map((fl) => /* @__PURE__ */ React.createElement("div", { key: fl.id, style: { marginBottom: 6 } }, /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 9, color: "#666", marginBottom: 3 } }, fl.nombre || fl.id), /* @__PURE__ */ React.createElement("select", { value: (filtros[fl.id] || [])[0] || "", onChange: (e) => setFiltros((p) => {
+    return /* @__PURE__ */ React.createElement(MarcoPoke, null, detCarta && detTile && /* @__PURE__ */ React.createElement(Detalle, { key: `${detalle.k}|${detalle.setIdx}|${detalle.num}`, datos, col: col2, carta: detCarta, tile: detTile, filasCarta: propiasPorCarta.get(detCarta.k) || [], lista: detalle.lista, onIr: irA, onCerrar: () => setDetalle(null), onMarca: (vkey, p) => marcar(col2, detCarta.k, vkey, p), zoomInicial: zoomAbierto, onZoomEstado: setZoomAbierto }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("button", { onClick: onVolver, style: { background: "transparent", border: "none", fontSize: 20, color: "#444", cursor: "pointer", padding: 0 } }, "\u2190"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 22, fontWeight: 700, color: "#fff" } }, col2.emoji, " ", col2.nombre))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "stretch", gap: 12, background: "#151515", borderRadius: 10, padding: "10px 14px", marginBottom: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { ...cv3, fontSize: 20, fontWeight: 700, color: "#aac756" } }, r.conseguidas, "/", r.total), /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 12, color: "#888" } }, r.pct, "%")), /* @__PURE__ */ React.createElement("div", { style: { height: 3, background: "#1f1f1f", borderRadius: 99, overflow: "hidden", margin: "4px 0 6px" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", width: `${r.total ? r.conseguidas / r.total * 100 : 0}%`, background: "#2e7d52", borderRadius: 99 } })), r.valorTotal > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { ...cv3, fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(r.valorConseguido), " ", /* @__PURE__ */ React.createElement("span", { style: { color: "#555", fontSize: 13 } }, "/ ", fmtUSD3(r.valorTotal))), /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 10, color: "#aac756" } }, Math.round(r.valorConseguido / r.valorTotal * 100), "% del valor"))), /* @__PURE__ */ React.createElement("div", { style: { width: 1, background: "#222", flex: "none" } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6, alignContent: "center", justifyContent: "center" } }, r.sinPrecio > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: soloSinPrecio, onClick: () => setSoloSinPrecio((v) => !v), title: soloSinPrecio ? "mostrando solo sin precio" : "filtrar sin precio" }, soloSinPrecio ? "\u2715" : "\u{1F50D}", " ", r.sinPrecio), nSellos > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: filtroVar === "sello", onClick: () => setFiltroVar((v) => v === "sello" ? "" : "sello"), title: "solo cartas con variante de sello (liga, prerelease, campeonato\u2026)" }, "\u{1F3C5} ", nSellos), /* @__PURE__ */ React.createElement(ChipHerramienta, { onClick: () => setHojaImprimir(true), title: "imprimir placeholders" }, "\u{1F5A8}\uFE0F"), /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: panel || hayFiltros, onClick: () => setPanel((v) => !v), title: "buscar, filtrar y elegir set" }, "\u{1F50E}", nF ? ` ${nF}` : ""))), hojaImprimir && /* @__PURE__ */ React.createElement("div", { onClick: () => setHojaImprimir(false), style: { position: "fixed", inset: 0, zIndex: 500, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" } }, /* @__PURE__ */ React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { position: "relative", width: "min(96vw,420px)", background: "#111", borderRadius: "16px 16px 0 0", padding: "18px 18px 28px", boxSizing: "border-box" } }, /* @__PURE__ */ React.createElement(BotonCerrar, { onClick: () => setHojaImprimir(false) }), /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 20, fontWeight: 700, color: "#fff" } }, "\u{1F5A8}\uFE0F imprimir placeholders"), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#666", margin: "2px 0 12px" } }, "papel 19\xD725 \xB7 6 por hoja"), /* @__PURE__ */ React.createElement("button", { "data-t": "imprimir-todas", onClick: () => {
+      setHojaImprimir(false);
+      imprimir(false);
+    }, style: { width: "100%", background: "transparent", border: "1px solid #333", borderRadius: 10, padding: 12, marginBottom: 8, ...f4, fontSize: 13, color: "#ddd", cursor: "pointer" } }, "todas las ", nTodas), nFaltan > 0 && /* @__PURE__ */ React.createElement("button", { "data-t": "imprimir-faltan", onClick: () => {
+      setHojaImprimir(false);
+      imprimir(true);
+    }, style: { width: "100%", background: "transparent", border: "1px solid #333", borderRadius: 10, padding: 12, ...f4, fontSize: 13, color: "#ddd", cursor: "pointer" } }, "solo las ", nFaltan, " que me faltan"))), panel && /* @__PURE__ */ React.createElement("div", { style: { background: "#121212", borderRadius: 10, padding: 10, marginBottom: 10 } }, /* @__PURE__ */ React.createElement("input", { value: texto2, onChange: (e) => setTexto(e.target.value), placeholder: "buscar por nombre, n\xFAmero, edici\xF3n\u2026", style: { width: "100%", boxSizing: "border-box", background: "#151515", border: "1px solid #262626", borderRadius: 8, color: "#fff", padding: "8px 10px", fontSize: 12, marginBottom: 8 } }), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 9, color: "#666", marginBottom: 3 } }, "Set (", grupos.length, ")"), /* @__PURE__ */ React.createElement("select", { "data-t": "filtro-set", value: filtroSet, onChange: (e) => setFiltroSet(e.target.value), style: { width: "100%", background: "#151515", color: "#ddd", border: "1px solid #262626", borderRadius: 8, padding: "6px 8px", fontSize: 11, marginBottom: 8 } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "todos los sets"), grupos.map((g) => /* @__PURE__ */ React.createElement("option", { key: g.setIdx, value: String(g.setIdx) }, g.setName, " (", g.items.length, ")"))), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 9, color: "#666", marginBottom: 3 } }, "Variantes"), /* @__PURE__ */ React.createElement("select", { "data-t": "filtro-var", value: filtroVar, onChange: (e) => setFiltroVar(e.target.value), style: { width: "100%", background: "#151515", color: "#ddd", border: "1px solid #262626", borderRadius: 8, padding: "6px 8px", fontSize: 11, marginBottom: 8 } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "todas las cartas"), /* @__PURE__ */ React.createElement("option", { value: "multi" }, "con m\xE1s de una variante"), /* @__PURE__ */ React.createElement("option", { value: "sello" }, "con variante de sello (liga, prerelease, campeonato\u2026)")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, marginBottom: 8 } }, [["todas", "todas"], ["faltan", "me faltan"], ["tengo", "las tengo"]].map(([k, l]) => /* @__PURE__ */ React.createElement("button", { key: k, onClick: () => setModo(k), style: { padding: "5px 10px", background: modo === k ? "#fff" : "transparent", color: modo === k ? "#111" : "#777", border: "1px solid", borderColor: modo === k ? "#fff" : "#333", borderRadius: 8, cursor: "pointer", ...f4, fontSize: 11 } }, l))), (datos.filtros || []).map((fl) => /* @__PURE__ */ React.createElement("div", { key: fl.id, style: { marginBottom: 6 } }, /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 9, color: "#666", marginBottom: 3 } }, fl.nombre || fl.id), /* @__PURE__ */ React.createElement("select", { value: (filtros[fl.id] || [])[0] || "", onChange: (e) => setFiltros((p) => {
       const n = { ...p };
       if (e.target.value) n[fl.id] = [e.target.value];
       else delete n[fl.id];
