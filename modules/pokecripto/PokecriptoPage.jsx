@@ -8,6 +8,7 @@ import { aplicarVariantePoke, parcheVariante, hermanasDe, esFilaVariante, nuevaC
 import EfectoCarta from "./EfectoCarta.jsx";
 import { VISTAS, normVista, gridDe, ratioDe, alturaFicha, abiertoPorDefecto } from "./lib/vistas.mjs";
 import { avisoHistorial } from "./lib/historial-pool.mjs";
+import { fechaSetISO, fmtFechaSet, compararSetsPorFecha } from "./lib/fechas-sets.mjs";
 import { adjuntarHistorial } from "./historialAlAgregar.js";
 import { pendientesDeCambio } from "./lib/juegos.mjs";
 import { mergePreciosBot, colaSinPrecio, planBusquedas, rankCandidatos, mezclarCandidatos, matchAutomatico, mergeOverrides, claveCandidato, urlsFoto, mismoSet } from "./lib/review.mjs";
@@ -576,7 +577,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   const [vendFecha,      setVendFecha]      = React.useState(hoy);
   const [editMode,       setEditMode]       = React.useState(false);
   const [editFields,     setEditFields]     = React.useState({});
-  const [darkView,       setDarkView]       = React.useState("grid_small");
+  // Tamaño de las caras: S por defecto y se recuerda por dispositivo, con la misma clave que usan Yu-Gi-Oh!/Digimon (`angst-caras-<juego>`)
+  const [darkView,       setDarkViewRaw]    = React.useState(()=>{ try{ const v=window.localStorage.getItem("angst-caras-pokemon"); return v?normVista(v):"S"; }catch(e){ return "S"; } });
+  const setDarkView=v=>{ try{ window.localStorage.setItem("angst-caras-pokemon",normVista(v)); }catch(e){ /* sin almacenamiento */ } setDarkViewRaw(v); };
   const [varianteNueva,  setVarianteNueva]  = React.useState(null);   // versión elegida al agregar una carta de Pokémon (holo, reverse, sello…)
   React.useEffect(()=>{ setVarianteNueva(null); },[addingCard&&addingCard.id]);
   const [setsInvertidos,  setSetsInvertidos]  = React.useState(()=>new Set());   // sets cuyo plegado se invirtió respecto del valor por defecto
@@ -1525,11 +1528,11 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     const abrir=guardLongPressClick(()=>{setDarkDetailId(d.cardId);setDarkDetailList(list||[]);});
     const press=bindLongPress(d.imageHd||d.image,d.cardId,list);
     if(normVista(darkView)==="lista") return(
-      <div onClick={abrir} {...press} style={{display:"flex",alignItems:"center",gap:8,padding:"7px 0",borderBottom:"1px solid #f0f0f0",cursor:"pointer"}}>
+      <div onClick={abrir} {...press} style={{display:"flex",alignItems:"center",gap:8,padding:"7px 0",borderBottom:"1px solid #1f1f1f",cursor:"pointer"}}>
         {d.image&&<DarkArt src={d.image} alt={d.name} cons={cons} wrapStyle={{width:36,borderRadius:4,flexShrink:0}}/>}
         <div style={{flex:1,minWidth:0}}>
-          <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:13,color:cons?"#111":"#888",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontWeight:cons?600:400}}>{d.name}</div>
-          <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#bbb"}}>#{d.number}</div>
+          <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:13,color:cons?"#fff":"#888",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontWeight:cons?600:400}}>{d.name}</div>
+          <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#666"}}>#{d.number}</div>
         </div>
         {d.tcgMarket&&<div style={{fontFamily:"'Caveat',cursive",fontSize:14,fontWeight:700,color:"#5c9cff",flexShrink:0}}>{fmtUSD(d.tcgMarket)}</div>}
         <div style={{width:18,height:18,borderRadius:"50%",border:`1.5px solid ${cons?"#2e7d52":"#e53935"}`,background:cons?"#2e7d52":"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
@@ -2256,13 +2259,13 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
       <MarcoPoke scrollRef={mainRef}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16}}>
           <button onClick={()=>{setView("coleccion");setResults([]);setQuery("");}} style={{background:"transparent",border:"none",fontSize:20,color:"#bbb",cursor:"pointer",padding:0}}>←</button>
-          <span style={{fontFamily:"'Caveat',cursive",fontSize:20,fontWeight:700,color:"#111"}}>agregar carta</span>
+          <span style={{fontFamily:"'Caveat',cursive",fontSize:20,fontWeight:700,color:"#fff"}}>agregar carta</span>
         </div>
         <div style={{display:"flex",gap:8,marginBottom:14}}>
           <input value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>e.key==="Enter"&&doSearch()}
             autoFocus placeholder="nombre · sv3-125 · OBF 125"
-            style={{flex:1,border:"none",borderBottom:"2px solid #111",padding:"8px 4px",fontSize:18,fontFamily:"'Caveat',cursive",outline:"none",background:"transparent",color:"#111"}}/>
-          <button onClick={doSearch} style={{background:"#111",color:"#fff",border:"none",borderRadius:8,padding:"8px 16px",fontFamily:"'Caveat',cursive",fontSize:15,cursor:"pointer"}}>buscar</button>
+            style={{flex:1,border:"none",borderBottom:"2px solid #666",padding:"8px 4px",fontSize:18,fontFamily:"'Caveat',cursive",outline:"none",background:"transparent",color:"#fff"}}/>
+          <button onClick={doSearch} style={{background:"#fff",color:"#111",border:"none",borderRadius:8,padding:"8px 16px",fontFamily:"'Caveat',cursive",fontSize:15,cursor:"pointer"}}>buscar</button>
         </div>
         {/* Zoom de imagen */}
         {renderZoom()}
@@ -2276,7 +2279,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
           const yaWatch=inv.some(c=>c.cardId===card.id&&c.carpeta==="Price Watch"); // ya la estoy siguiendo
           const dark=isDarkCard(card);
           return(
-            <div key={card.id} style={{padding:"12px 0",borderBottom:"1px solid #f0f0f0"}}>
+            <div key={card.id} style={{padding:"12px 0",borderBottom:"1px solid #1f1f1f"}}>
               <div style={{display:"flex",gap:10,alignItems:"flex-start"}}>
                 <div style={{position:"relative",flexShrink:0,cursor:"pointer"}} onClick={()=>setZoomImage(card.images?.large||card.images?.small||null)}>
                   {card.images?.small&&<img src={card.images.small} alt={card.name} style={{width:52,borderRadius:6,boxShadow:"0 2px 8px rgba(0,0,0,0.12)"}}/>}
@@ -2284,19 +2287,19 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                   <div style={{position:"absolute",bottom:2,right:2,background:"rgba(0,0,0,0.5)",borderRadius:3,padding:"1px 3px",fontSize:8,color:"#fff"}}>🔍</div>
                 </div>
                 <div style={{flex:1,minWidth:0}}>
-                  <div style={{fontFamily:"'Caveat',cursive",fontSize:18,fontWeight:700,lineHeight:1.2,color:"#111"}}>{card.name}</div>
+                  <div style={{fontFamily:"'Caveat',cursive",fontSize:18,fontWeight:700,lineHeight:1.2,color:"#fff"}}>{card.name}</div>
                   <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#888",marginTop:1}}>{card.set?.name} · #{card.number}{card.rarity?` · ${card.rarity}`:""}</div>
-                  {tcgPrice&&<div style={{fontFamily:"'DM Sans',sans-serif",fontSize:12,fontWeight:700,color:"#2e7d52",marginTop:4}}>{fmtUSD(tcgPrice)} <span style={{fontWeight:400,color:"#bbb",fontSize:10}}>TCGPlayer</span></div>}
+                  {tcgPrice&&<div style={{fontFamily:"'DM Sans',sans-serif",fontSize:12,fontWeight:700,color:"#2e7d52",marginTop:4}}>{fmtUSD(tcgPrice)} <span style={{fontWeight:400,color:"#777",fontSize:10}}>TCGPlayer</span></div>}
                 </div>
                 <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0,alignSelf:"center"}}>
                   {yaWatch
                     ?<span style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#2e7d52",padding:"6px"}}>🎯 siguiéndola</span>
                     :<button onClick={()=>{setAddingCard(card);setNewForm(f=>({...f,precioVentaUSD:tcgPrice?tcgPrice.toFixed(2):"",carpeta:"Price Watch",destino:"watch",precioObjetivo:""}));}}
-                      title="seguir su precio en Price Watch" style={{background:"transparent",border:"1px dashed #bbb",borderRadius:8,padding:"7px 9px",cursor:"pointer",fontSize:13}}>🎯</button>}
+                      title="seguir su precio en Price Watch" style={{background:"transparent",border:"1px dashed #555",borderRadius:8,padding:"7px 9px",cursor:"pointer",fontSize:13}}>🎯</button>}
                   {yaInv
-                    ?<span style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#aaa",padding:"6px"}}>ya en tu pool</span>
+                    ?<span style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#777",padding:"6px"}}>ya en tu pool</span>
                     :<button onClick={()=>{setAddingCard(card);setNewForm(f=>({...f,precioVentaUSD:tcgPrice?tcgPrice.toFixed(2):"",destino:"inventario",carpeta:isDarkCard(card)?"Dark Collection":(cats.find(c=>c!=="Price Watch")||FIJA1)}));}}
-                      style={{background:"#111",border:"none",borderRadius:8,padding:"7px 12px",cursor:"pointer",fontFamily:"'Caveat',cursive",fontSize:14,color:"#fff"}}>+ agregar</button>}
+                      style={{background:"#fff",border:"none",borderRadius:8,padding:"7px 12px",cursor:"pointer",fontFamily:"'Caveat',cursive",fontSize:14,color:"#111"}}>+ agregar</button>}
                 </div>
               </div>
             </div>
@@ -2646,10 +2649,10 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     const porSetFull={};
     catMerged.forEach(d=>{
       const k=d.setId||d.setName||"Sin set";
-      if(!porSetFull[k]) porSetFull[k]={setName:d.setName||k,setId:d.setId||k,releaseDate:d.releaseDate||"",cards:[]};
+      if(!porSetFull[k]) porSetFull[k]={setName:d.setName||k,setId:d.setId||k,releaseDate:fechaSetISO(d.releaseDate),cards:[]};
       porSetFull[k].cards.push(d);
     });
-    const setGroupsFull=Object.values(porSetFull).sort((a,b)=>b.releaseDate.localeCompare(a.releaseDate));
+    const setGroupsFull=Object.values(porSetFull).sort(compararSetsPorFecha(g=>g.releaseDate,(a,b)=>String(a.setName).localeCompare(String(b.setName))));
     const cardIdsOrdenados=setGroupsFull.flatMap(g=>g.cards.map(c=>c.cardId)); // orden real completo, para ‹› e impresión
     const faltantes=cardIdsOrdenados.map(id=>catMerged.find(d=>d.cardId===id)).filter(d=>d&&getEstadoDark(d)!=="conseguida");
     // Grilla visible: respeta el filtro "sin precio" cuando está prendido.
@@ -2657,10 +2660,10 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     const porSet={};
     catParaGrid.forEach(d=>{
       const k=d.setId||d.setName||"Sin set";
-      if(!porSet[k]) porSet[k]={setName:d.setName||k,setId:d.setId||k,releaseDate:d.releaseDate||"",cards:[]};
+      if(!porSet[k]) porSet[k]={setName:d.setName||k,setId:d.setId||k,releaseDate:fechaSetISO(d.releaseDate),cards:[]};
       porSet[k].cards.push(d);
     });
-    const setGroups=Object.values(porSet).sort((a,b)=>b.releaseDate.localeCompare(a.releaseDate));
+    const setGroups=Object.values(porSet).sort(compararSetsPorFecha(g=>g.releaseDate,(a,b)=>String(a.setName).localeCompare(String(b.setName))));
     const totalVisibles=setGroups.reduce((n,g)=>n+g.cards.length,0), plegadoPorDefecto=abiertoPorDefecto(totalVisibles);   // pocas cartas: todo abierto; muchas: sets cerrados y se abren al tocar
     const setAbierto=id=>plegadoPorDefecto!==setsInvertidos.has(id);
     const alternarSet=id=>setSetsInvertidos(prev=>{const n=new Set(prev); if(n.has(id)) n.delete(id); else n.add(id); return n;});
@@ -2760,7 +2763,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         {!catLoading&&total>0&&setGroups.length===0&&<div style={{textAlign:"center",padding:"32px 0"}}>
           <div style={{fontFamily:"'Caveat',cursive",fontSize:16,color:"#333"}}>cargando catálogo...</div>
         </div>}
-        {setGroups.map(({setName,setId,cards})=>{
+        {setGroups.map(({setName,setId,cards,releaseDate})=>{
           // Avance del set sobre TODAS sus cartas (no sobre las visibles con el filtro "sin precio"), con valor (issue #40).
           const rs=resumenAvance(porSetFull[setId]?.cards||cards,c=>getEstadoDark(c)==="conseguida");
           // Diagnóstico holo/estándar (cambio 7): si hay más objetos de carta
@@ -2772,7 +2775,10 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
           return(
             <div key={setId} data-t="set" style={{marginBottom:setAbierto(setId)?20:10}}>
               <div data-t="set-cab" onClick={()=>alternarSet(setId)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6,gap:6,cursor:"pointer"}}>
-                <div style={{fontFamily:"'Caveat',cursive",fontSize:17,fontWeight:700,color:"#fff",flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}><span style={{fontFamily:"'DM Sans',sans-serif",color:"#555",fontSize:11}}>{setAbierto(setId)?"▾":"▸"} </span>{setName}</div>
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{fontFamily:"'Caveat',cursive",fontSize:17,fontWeight:700,color:"#fff",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}><span style={{fontFamily:"'DM Sans',sans-serif",color:"#555",fontSize:11}}>{setAbierto(setId)?"▾":"▸"} </span>{setName}</div>
+                  <div data-t="set-fecha" style={{fontFamily:"'DM Sans',sans-serif",fontSize:9,color:"#666",marginLeft:15}}>{fmtFechaSet(releaseDate)}</div>
+                </div>
                 {hayVariantes&&<span title={`${cards.length} cartas · ${numerosUnicos} números únicos — hay variantes holo/estándar como entradas separadas`}
                   style={{fontFamily:"'DM Sans',sans-serif",fontSize:8,color:"#5c9cff",background:"rgba(92,156,255,0.12)",borderRadius:6,padding:"1px 5px",flexShrink:0}}>2 var.</span>}
                 <div style={{textAlign:"right",flexShrink:0}}>
@@ -2884,7 +2890,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
               <div style={{fontSize:20,marginBottom:4}}>{cat==="Colecciones"?"🗂️":CARPETAS_ICONS[cat]}</div>
               <div style={{fontFamily:"'Caveat',cursive",fontSize:13,color:"#fff",lineHeight:1.2}}>{cat}</div>
               <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:9,color:"rgba(255,255,255,0.35)",marginTop:3}}>
-                {cat==="Colecciones"?(esPoke?"9 en curso":"explorar"):`${n} cartas${cat==="Price Watch"&&alertasWatch.length?` · 🎯 ${alertasWatch.length}`:""}`}
+                {cat==="Colecciones"?(esPoke?`${1+COLECCIONES_ILUSTRADOR.length} en curso`:"explorar"):`${n} cartas${cat==="Price Watch"&&alertasWatch.length?` · 🎯 ${alertasWatch.length}`:""}`}
               </div>
             </button>
           );

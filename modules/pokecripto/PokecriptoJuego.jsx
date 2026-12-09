@@ -8,6 +8,7 @@
 import { fetchTcgCryptoData, fetchDataJson } from "../shared/catalog.js";
 import { histMesDeShard, rutaHist, CAT_JUEGO } from "./lib/historial-pool.mjs";
 import { TAMANOS_VISTA, ratioDe, alturaFicha, abiertoPorDefecto as plegadoPorDefecto } from "./lib/vistas.mjs";
+import { fmtFechaSet, compararSetsPorFecha } from "./lib/fechas-sets.mjs";
 import EfectoCarta from "./EfectoCarta.jsx";
 import {
   MarcoPoke, PriceChartFill, fmtUSD, BarraSet, ChipHerramienta, fmtDateShort, computeHistMetrics, computeTimeframeDeltas, BotonCerrar,
@@ -26,10 +27,10 @@ const hoyISO = () => new Date().toISOString().slice(0, 10);
 const lbl = { ...f, fontSize: 8, color: "rgba(255,255,255,0.35)", letterSpacing: 1, textTransform: "uppercase" };
 const numCmp = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
 
-// Tamaño de las caras (preferencia de este dispositivo, por juego). Las cartas de Yu-Gi-Oh!/Digimon llevan texto: por defecto L.
+// Tamaño de las caras (preferencia de este dispositivo, por juego). Por defecto S, igual que en Pokémon (8-dic-2026).
 export const TAMANOS = TAMANOS_VISTA;   // mismos botones y tamaños que en Pokémon (lib/vistas.mjs)
 const prefClave = j => `angst-caras-${j}`;
-const leerTamano = j => { try { const v = window.localStorage.getItem(prefClave(j)); if (v === "lista" || TAMANOS.some(t => t[0] === v)) return v; } catch (e) { /* sin almacenamiento */ } return "L"; };
+const leerTamano = j => { try { const v = window.localStorage.getItem(prefClave(j)); if (v === "lista" || TAMANOS.some(t => t[0] === v)) return v; } catch (e) { /* sin almacenamiento */ } return "S"; };
 const guardarTamano = (j, v) => { try { window.localStorage.setItem(prefClave(j), v); } catch (e) { /* sin almacenamiento */ } };
 
 // Ilustración con cadena de respaldos (200w → 400w → 1000x1000 del CDN de TCGplayer), sin enviar referer y con el alto reservado
@@ -296,7 +297,7 @@ const VistaColeccion = React.memo(function VistaColeccion({ juego, datos, col, f
       }
     }
     for (const g of porSet.values()) g.items.sort((a, b) => numCmp(a.num, b.num) || a.c.n.localeCompare(b.c.n));
-    return { grupos: [...porSet.values()].sort((a, b) => (rank[b.setIdx] ?? -1) - (rank[a.setIdx] ?? -1)), indice };
+    return { grupos: [...porSet.values()].sort(compararSetsPorFecha(g => datos.setFechas && datos.setFechas[g.setIdx], (a, b) => (rank[b.setIdx] ?? -1) - (rank[a.setIdx] ?? -1))), indice };
   }, [todas, datos, rank, juego]);
   const ownDe = it => { const mias = propiasPorCarta.get(it.c.k); if (!mias) return ""; const ks = new Set(mias.filter(filaTiene).map(x => x.tcgcsvKey)); return it.vs.filter(v => ks.has(v.key)).map(v => v.key).sort().join(","); };
   const resumenSet = g => {
@@ -383,7 +384,10 @@ const VistaColeccion = React.memo(function VistaColeccion({ juego, datos, col, f
         return (
           <div key={g.setIdx} data-t="set" style={{ marginBottom: open ? 20 : 10 }}>
             <div data-t="set-cab" onClick={() => alternar(g.setIdx)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, gap: 6, cursor: "pointer" }}>
-              <div style={{ ...cv, fontSize: 17, fontWeight: 700, color: "#fff", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ ...f, color: "#555", fontSize: 11 }}>{open ? "▾" : "▸"}</span> {g.setName} <span style={{ ...f, fontSize: 9, color: "#555" }}>({g.vis.length})</span></div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ ...cv, fontSize: 17, fontWeight: 700, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><span style={{ ...f, color: "#555", fontSize: 11 }}>{open ? "▾" : "▸"}</span> {g.setName} <span style={{ ...f, fontSize: 9, color: "#555" }}>({g.vis.length})</span></div>
+                <div data-t="set-fecha" style={{ ...f, fontSize: 9, color: "#666", marginLeft: 15 }}>{fmtFechaSet(datos.setFechas && datos.setFechas[g.setIdx])}</div>
+              </div>
               <div style={{ textAlign: "right", flexShrink: 0 }}>
                 {rs.total > 0 && rs.conseg === rs.total && <div style={{ ...f, fontSize: 11, fontWeight: 700, color: "#d4af37" }}>¡completada!</div>}
                 <div style={{ ...f, fontSize: 9, color: "#666", marginTop: 1 }}>{rs.conseg}/{rs.total}{rs.vTot > 0 ? ` · ${fmtUSD(rs.vCons)} / ${fmtUSD(rs.vTot)}` : ""}</div>
