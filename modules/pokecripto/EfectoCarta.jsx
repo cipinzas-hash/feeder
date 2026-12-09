@@ -15,7 +15,9 @@ export function useEfectoCarta(juego, nombre) {
   }, [juego, nombre]);
   return d;
 }
-export const lineaMeta = m => !m ? "" : [m.ct || m.t, m.a, m.lv != null && m.lv !== "" ? `nivel ${m.lv}` : "", m.atk != null && m.atk !== "" ? `ATK ${m.atk}${m.def != null && m.def !== "" ? ` / DEF ${m.def}` : ""}` : ""].filter(Boolean).join(" · ");
+// Línea de datos de la carta. Yu-Gi-Oh!: tipo · atributo · nivel · ATK/DEF. Digimon (agregado 8-dic-2026): tipo · color · atributo · forma · nivel · DP.
+const hay = x => x != null && x !== "";
+export const lineaMeta = m => !m ? "" : [m.ct || m.t, m.col, m.a, m.f, hay(m.lv) ? `nivel ${m.lv}` : "", hay(m.dp) ? `DP ${m.dp}` : "", hay(m.atk) ? `ATK ${m.atk}${hay(m.def) ? ` / DEF ${m.def}` : ""}` : ""].filter(Boolean).join(" · ");
 
 export default function EfectoCarta({ juego, nombre, carta, grande = false }) {
   const d0 = useEfectoCarta(juego, carta ? null : nombre);

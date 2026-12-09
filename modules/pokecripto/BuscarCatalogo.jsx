@@ -16,6 +16,7 @@ import ImportarMazo from "./ImportarMazo.jsx";
 const { useState, useEffect, useMemo, useRef } = React;
 const f = { fontFamily: "'DM Sans',sans-serif" }, cv = { fontFamily: "'Caveat',cursive" };
 const hoyISO = () => new Date().toISOString().slice(0, 10);
+const CONDICIONES = ["NM", "LP", "MP", "HP", "DMG"];   // las mismas que en Pokémon
 
 export default function BuscarCatalogo({ juego, filas, saveInventario, carpetas, crearCarpeta, onVolver }) {
   const info = JUEGOS.find(j => j.id === juego);
@@ -23,6 +24,9 @@ export default function BuscarCatalogo({ juego, filas, saveInventario, carpetas,
   const [idx, setIdx] = useState(null), [aviso, setAviso] = useState(null), [error, setError] = useState(null);
   const [q, setQ] = useState(""), [sel, setSel] = useState(null);
   const [vkey, setVkey] = useState(null), [carpeta, setCarpeta] = useState((carpetas && carpetas[0]) || "Para cambio"), [tengo, setTengo] = useState(true);
+  // Los mismos datos del alta que en Pokémon: cantidad, costo, condición, fecha de compra, notas y (si solo la sigo) precio objetivo
+  const [form, setForm] = useState({ cantidad: 1, costo: "", condicion: "NM", fecha: hoyISO(), notas: "", objetivo: "" });
+  const setF = parche => setForm(x => ({ ...x, ...parche }));
   const normados = useRef(null);
   useEffect(() => {
     let vivo = true;
@@ -56,7 +60,10 @@ export default function BuscarCatalogo({ juego, filas, saveInventario, carpetas,
   function agregar() {
     if (!carta || !vkey) return;
     const hoy = hoyISO();
-    const next = aplicarMarca(filas, { juego, datos: datosDe(carta), col: { id: "carpeta:" + carpeta, nombre: carpeta }, k: carta.k, vkey, parche: tengo ? { c: 1 } : {}, hoy, forzar: true });
+    const cantidad = Math.max(1, parseInt(form.cantidad, 10) || 1), costo = parseFloat(form.costo) || 0, objetivo = parseFloat(form.objetivo) || 0;
+    const parche = tengo ? { c: 1, q: cantidad, cu: costo, nt: form.notas.trim() } : { nt: form.notas.trim() };
+    const extra = { condicion: form.condicion, ...(tengo && form.fecha ? { fechaCompra: form.fecha } : {}), ...(!tengo && objetivo ? { precioObjetivo: objetivo } : {}) };
+    const next = aplicarMarca(filas, { juego, datos: datosDe(carta), col: { id: "carpeta:" + carpeta, nombre: carpeta }, k: carta.k, vkey, parche, hoy, forzar: true, extra });
     saveInventario(next);
     const nuevos = pendientesDeCambio(filas, next).filter(c => c._baja || !filas.some(x => x.id === c.id));
     if (nuevos.length) encolarPokecriptoPending(nuevos);
@@ -105,7 +112,25 @@ export default function BuscarCatalogo({ juego, filas, saveInventario, carpetas,
             </div>
             <div style={{ ...f, fontSize: 8, color: "rgba(255,255,255,0.35)", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 }}>carpeta</div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>{(carpetas || []).map(c => chip(carpeta === c, () => { setCarpeta(c); setTengo(c !== "Price Watch"); }, c, c))}</div>
-            <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>{chip(tengo, () => setTengo(true), "la tengo", "t")}{chip(!tengo, () => setTengo(false), "solo la sigo", "s")}</div>
+            <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>{chip(tengo, () => setTengo(true), "la tengo", "t")}{chip(!tengo, () => setTengo(false), "solo la sigo", "s")}</div>
+            <div data-t="alta-datos" style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
+              {tengo ? <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <label style={{ ...f, fontSize: 9, color: "#777" }}>Cantidad
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 3 }}>
+                    <button onClick={() => setF({ cantidad: Math.max(1, (parseInt(form.cantidad, 10) || 1) - 1) })} style={{ width: 28, height: 28, borderRadius: 6, border: "1px dashed #444", background: "transparent", fontSize: 16, cursor: "pointer", color: "#ccc" }}>−</button>
+                    <span data-t="alta-cantidad" style={{ ...cv, fontSize: 22, fontWeight: 700, color: "#fff", minWidth: 24, textAlign: "center" }}>{form.cantidad}</span>
+                    <button onClick={() => setF({ cantidad: (parseInt(form.cantidad, 10) || 1) + 1 })} style={{ width: 28, height: 28, borderRadius: 6, border: "1px dashed #444", background: "transparent", fontSize: 16, cursor: "pointer", color: "#ccc" }}>+</button>
+                  </div></label>
+                <label style={{ ...f, fontSize: 9, color: "#777" }}>Costo USD (por todas)
+                  <input data-t="alta-costo" type="number" step="0.01" value={form.costo} onChange={e => setF({ costo: e.target.value })} placeholder="0 si fue regalo" style={{ width: "100%", boxSizing: "border-box", marginTop: 3, background: "#000", border: "1px dashed #444", borderRadius: 6, padding: "6px 8px", color: "#fff", fontSize: 13 }} /></label>
+              </div> : <label style={{ ...f, fontSize: 9, color: "#777" }}>Precio objetivo USD (aviso 🎯 cuando llegue)
+                <input data-t="alta-objetivo" type="number" step="0.01" value={form.objetivo} onChange={e => setF({ objetivo: e.target.value })} style={{ width: "100%", boxSizing: "border-box", marginTop: 3, background: "#000", border: "1px dashed #444", borderRadius: 6, padding: "6px 8px", color: "#fff", fontSize: 13 }} /></label>}
+              <div><div style={{ ...f, fontSize: 9, color: "#777", marginBottom: 3 }}>Condición</div><div style={{ display: "flex", gap: 5 }}>{CONDICIONES.map(c => chip(form.condicion === c, () => setF({ condicion: c }), c, c))}</div></div>
+              {tengo && <label style={{ ...f, fontSize: 9, color: "#777" }}>Fecha de compra
+                <input data-t="alta-fecha" type="date" value={form.fecha} onChange={e => setF({ fecha: e.target.value })} style={{ width: "100%", boxSizing: "border-box", marginTop: 3, background: "#000", border: "1px dashed #444", borderRadius: 6, padding: "6px 8px", color: "#fff", fontSize: 13 }} /></label>}
+              <label style={{ ...f, fontSize: 9, color: "#777" }}>Notas (opcional)
+                <input data-t="alta-notas" value={form.notas} onChange={e => setF({ notas: e.target.value })} style={{ width: "100%", boxSizing: "border-box", marginTop: 3, background: "#000", border: "1px dashed #444", borderRadius: 6, padding: "6px 8px", color: "#fff", fontSize: 13 }} /></label>
+            </div>
             <button data-t="agregar" onClick={agregar} style={{ width: "100%", background: "#aac756", border: "none", borderRadius: 10, padding: "11px", ...f, fontSize: 13, fontWeight: 700, color: "#111", cursor: "pointer" }}>agregar a {carpeta}</button>
             <div style={{ ...f, fontSize: 9, color: "#555", marginTop: 6 }}>el historial de precios (media, mínimo y máximo por mes) se carga solo; si todavía no existe, la ficha avisa cuándo llega</div>
           </div>)}
