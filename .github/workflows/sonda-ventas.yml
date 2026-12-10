@@ -1,0 +1,17 @@
+name: Sonda de ventas (manual)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node modules/feed/scripts/sonda-ventas.mjs
+        env:
+          TCG_API_KEY: ${{ secrets.TCG_API_KEY }}
