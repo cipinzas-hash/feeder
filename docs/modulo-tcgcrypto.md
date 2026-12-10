@@ -9,6 +9,11 @@ tcgcrypto esté probado.
   (arquetipo Eldlich y su soporte, por arquetipo, nombre o texto). Una carta = un nombre; sus impresiones son "versiones" y se
   elige la que gusta.
 - **Digimon** — Numemon: solo cartas de Numemon, todas sus artes. Cada producto de TCGplayer es una carta distinta.
+- **Yu-Gi-Oh! · Hobby League** 🎟️ (10-dic-2026) — colección **por impresión**, no por atributos de la carta: los 7 sets «Hobby League 1» a «Hobby League 7»
+  de TCGplayer (2004-2008, 43 cartas hoy). La definición lleva `sets` (índices de esos sets en el archivo, los arma el bot); `cartasDeColeccion`
+  (`modules/tcgcrypto/logica.js`) devuelve cada carta solo con las versiones de esos sets y la marca `soloImpresiones`, y `resumenFilas` solo cuenta las
+  variantes de esa impresión (la misma carta de otro set no la completa). El archivo conserva todas las versiones de la carta (se comparten con el pool y
+  las demás colecciones). Prueba: `npm run test:hobbyleague` y la sección Hobby League de `tests/tcgcrypto-pool.mjs`.
 - Cada colección es **individual** (misma regla que Pokécripto, issue #39): la misma carta en dos colecciones son dos marcas.
 
 ## Qué muestra
@@ -42,6 +47,7 @@ El valor de una carta es el de la versión elegida; sin elegir, el de la versió
 
 ## Agregar una colección o un juego
 Colecciones: criterio en `COLECCIONES_YGO` / `coleccionesYgo()` (Yu-Gi-Oh!) o en el filtro de `construirDigimon()`.
+Colección por impresión (sets concretos): ver Hobby League en `COLECCIONES_YGO` y `esSetHobbyLeague()`; basta declarar `sets` en la definición del archivo.
 Juego nuevo: función `construir<Juego>()` en el bot (categoría de tcgcsv), una entrada en `TCGS` de `TcgCryptoPage.jsx`.
 
 ## Pendiente respecto de Pokécripto (no replicado todavía)

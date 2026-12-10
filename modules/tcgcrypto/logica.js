@@ -25,7 +25,21 @@ export function precioReferencia(carta, marca) {
 }
 
 export const tieneCarta = m => !!(m && m.c);
-export const cartasDeColeccion = (datos, colec) => (datos ? datos.cartas : []).filter(c => c.c.includes(colec));
+// Colección por IMPRESIÓN (p. ej. Hobby League): la definición trae `sets` (índices) y cada carta se devuelve solo con las versiones de esos sets,
+// marcada con `soloImpresiones` (resumenFilas no cuenta ahí filas de otras impresiones). El resultado se memoiza por catálogo: misma identidad entre llamadas.
+const cacheColeccionesPorSets = new WeakMap();
+export function cartasDeColeccion(datos, colec) {
+  if (!datos) return [];
+  const todas = datos.cartas.filter(c => c.c.includes(colec));
+  const col = (datos.colecciones || []).find(x => x.id === colec);
+  if (!col || !Array.isArray(col.sets) || !col.sets.length) return todas;
+  let porCol = cacheColeccionesPorSets.get(datos); if (!porCol) { porCol = new Map(); cacheColeccionesPorSets.set(datos, porCol); }
+  if (!porCol.has(colec)) {
+    const sets = new Set(col.sets);
+    porCol.set(colec, todas.map(c => ({ ...c, v: c.v.filter(v => sets.has(v[2])), soloImpresiones: true })).filter(c => c.v.length));
+  }
+  return porCol.get(colec);
+}
 
 // Avance y valor de una colección: un solo cálculo para la fila, la cabecera y el resumen (no pueden divergir).
 export function resumenColeccion(cartas, marcas) {

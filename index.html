@@ -5025,7 +5025,23 @@ ${linea}`, url: ev.url };
     return min;
   }
   var tieneCarta = (m) => !!(m && m.c);
-  var cartasDeColeccion = (datos, colec) => (datos ? datos.cartas : []).filter((c) => c.c.includes(colec));
+  var cacheColeccionesPorSets = /* @__PURE__ */ new WeakMap();
+  function cartasDeColeccion(datos, colec) {
+    if (!datos) return [];
+    const todas = datos.cartas.filter((c) => c.c.includes(colec));
+    const col2 = (datos.colecciones || []).find((x) => x.id === colec);
+    if (!col2 || !Array.isArray(col2.sets) || !col2.sets.length) return todas;
+    let porCol = cacheColeccionesPorSets.get(datos);
+    if (!porCol) {
+      porCol = /* @__PURE__ */ new Map();
+      cacheColeccionesPorSets.set(datos, porCol);
+    }
+    if (!porCol.has(colec)) {
+      const sets = new Set(col2.sets);
+      porCol.set(colec, todas.map((c) => ({ ...c, v: c.v.filter((v) => sets.has(v[2])), soloImpresiones: true })).filter((c) => c.v.length));
+    }
+    return porCol.get(colec);
+  }
   function resumenColeccion(cartas, marcas) {
     let conseguidas = 0, valorTotal = 0, valorConseguido = 0, sinPrecio = 0;
     for (const c of cartas) {
@@ -5314,7 +5330,12 @@ ${linea}`, url: ev.url };
       const p = precioDeCarta2(c, null);
       if (p) valorTotal += p.market;
       else sinPrecio++;
-      const mias = porCarta.get(c.k);
+      let mias = porCarta.get(c.k);
+      if (mias && c.soloImpresiones) {
+        const claves = new Set(c.v.map(claveVersion));
+        mias = mias.filter((f8) => claves.has(f8.tcgcsvKey));
+        if (!mias.length) mias = null;
+      }
       if (mias) {
         conseguidas++;
         for (const f8 of mias) valorConseguido += (f8.tcgMarket || 0) * Math.max(1, f8.cantidad || 1);

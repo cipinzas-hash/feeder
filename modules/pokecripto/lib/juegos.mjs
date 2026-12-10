@@ -164,7 +164,9 @@ export function resumenFilas(cartas, filasCol) {
   for (const c of cartas) {
     const p = precioDeCarta(c, null);
     if (p) valorTotal += p.market; else sinPrecio++;
-    const mias = porCarta.get(c.k);
+    let mias = porCarta.get(c.k);
+    // Colección por impresión (Hobby League): solo cuentan las variantes de ESA impresión; una fila de la misma carta en otro set no suma
+    if (mias && c.soloImpresiones) { const claves = new Set(c.v.map(claveVersion)); mias = mias.filter(f => claves.has(f.tcgcsvKey)); if (!mias.length) mias = null; }
     if (mias) { conseguidas++; for (const f of mias) valorConseguido += (f.tcgMarket || 0) * Math.max(1, f.cantidad || 1); }
   }
   const total = cartas.length;

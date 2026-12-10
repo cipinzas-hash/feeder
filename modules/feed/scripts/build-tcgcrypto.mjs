@@ -134,7 +134,11 @@ const FILTROS_DIGIMON = [{ id: "t", nombre: "Tipo de carta" }, { id: "col", nomb
 const COLECCIONES_YGO = [
   { id: "zombie", nombre: "Zombie", emoji: "🧟", criterio: "Monstruos de tipo Zombie y cartas que mencionan Zombie en su texto (soporte)" },
   { id: "eldlich", nombre: "Eldlich", emoji: "💀", criterio: "Arquetipo Eldlich y su soporte (Golden Land), por arquetipo, nombre o texto" },
+  // Colección POR IMPRESIÓN (no por atributos de la carta): solo cuentan las impresiones de los sets «Hobby League 1» a «Hobby League 7».
+  // Al armar el archivo se le agrega `sets` (índices de esos sets en `sets`); la pantalla restringe las versiones de cada carta a ellos.
+  { id: "hobbyleague", nombre: "Hobby League", emoji: "🎟️", criterio: "Cartas promocionales de Hobby League 1 a 7 (2004-2008): solo cuenta la impresión de esos sets" },
 ];
+const esSetHobbyLeague = nombre => /^Hobby League \d+$/i.test(String(nombre || "").trim());
 function coleccionesYgo(f) {
   const out = [];
   if (f.tipo === "Zombie" || /\bzombie\b/i.test(f.texto)) out.push("zombie");
@@ -148,11 +152,13 @@ async function construirYugioh() {
   let ygo = null;
   try { ygo = await mapaYgopro(); d.ygoproCartas = ygo.total; } catch (e) { diag.avisos.push("YGOPRODeck no respondió; se clasifica solo con datos de tcgcsv: " + e.message); }
   const nombresSets = [], setFechas = [], setIds = [], cartas = new Map(), pool = new Map();
+  const setsHL = [], clavesHL = new Set();            // índices de los sets Hobby League y cartas con alguna impresión en ellos
   let sinClasificar = 0, porCodigo = 0, porNombre = 0, porExt = 0;
   const muestraSin = [], vistos = new Set();
   for (const s of sets) {
     const setIdx = nombresSets.push(s.grp.name) - 1;
     setFechas.push(String(s.grp.publishedOn || "").slice(0, 10)); setIds.push(s.grp.groupId);
+    const esHL = esSetHobbyLeague(s.grp.name); if (esHL) setsHL.push(setIdx);
     const precios = new Map();
     for (const r of s.precios) { if (!precios.has(r.productId)) precios.set(r.productId, []); precios.get(r.productId).push(r); }
     for (const p of s.productos) {
@@ -170,6 +176,7 @@ async function construirYugioh() {
       vistos.add(norm(f.nombre || p.name));
       const colecs = coleccionesYgo(f);
       const k = norm(f.nombre || p.name);
+      if (esHL) clavesHL.add(k);
       let pc = pool.get(k);
       if (!pc) { pc = { k, n: f.nombre || quitaParentesis(p.name), m: metaYgo(f), x: f.texto || "", i: f.codigos || [], v: [] }; pool.set(k, pc); }
       const filas = precios.get(p.productId) || [null];
@@ -178,6 +185,13 @@ async function construirYugioh() {
       }
       if (colecs.length && !cartas.has(k)) cartas.set(k, { k, n: pc.n, c: colecs, m: pc.m, v: pc.v });   // comparte las versiones con el pool
     }
+  }
+  // Hobby League: la pertenencia es por impresión, así que una carta puede haberse creado antes (o no) por otra colección: se le suma la marca aquí.
+  for (const k of clavesHL) {
+    const pc = pool.get(k); if (!pc) continue;
+    let e = cartas.get(k);
+    if (!e) { e = { k, n: pc.n, c: [], m: pc.m, v: pc.v }; cartas.set(k, e); }
+    if (!e.c.includes("hobbyleague")) e.c.push("hobbyleague");
   }
   Object.assign(d, { cartas: cartas.size, versiones: [...cartas.values()].reduce((a, c) => a + c.v.length, 0), clasificadasPorCodigo: porCodigo, clasificadasPorNombre: porNombre, clasificadasPorTcgcsv: porExt, sinClasificar, muestraSinClasificar: muestraSin });
   d.porColeccion = Object.fromEntries(COLECCIONES_YGO.map(x => [x.id, [...cartas.values()].filter(c => c.c.includes(x.id)).length]));
@@ -197,7 +211,7 @@ async function construirYugioh() {
   }
   d.muestraMeta = [...cartas.values()].slice(0, 3).map(c => c.m);
   d.poolCartas = pool.size;
-  return { pool: [...pool.values()], tcg: "yugioh", nombre: "Yu-Gi-Oh!", emoji: "🃏", agrupar: "nombre", imgTpl: plantillaImagen(sets), colecciones: COLECCIONES_YGO, filtros: FILTROS_YGO, sets: nombresSets, setFechas, setIds, cartas: [...cartas.values()].sort((a, b) => a.n.localeCompare(b.n)) };
+  return { pool: [...pool.values()], tcg: "yugioh", nombre: "Yu-Gi-Oh!", emoji: "🃏", agrupar: "nombre", imgTpl: plantillaImagen(sets), colecciones: COLECCIONES_YGO.map(x => (x.id === "hobbyleague" ? { ...x, sets: setsHL } : x)), filtros: FILTROS_YGO, sets: nombresSets, setFechas, setIds, cartas: [...cartas.values()].sort((a, b) => a.n.localeCompare(b.n)) };
 }
 
 // ── Digimon: el catálogo sale de tcgcsv (cada arte es un producto distinto) ─────────────────────────────────────────
@@ -211,6 +225,7 @@ async function construirDigimon() {
   for (const s of sets) {
     const setIdx = nombresSets.push(s.grp.name) - 1;
     setFechas.push(String(s.grp.publishedOn || "").slice(0, 10)); setIds.push(s.grp.groupId);
+    const esHL = esSetHobbyLeague(s.grp.name); if (esHL) setsHL.push(setIdx);
     const precios = new Map();
     for (const r of s.precios) { if (!precios.has(r.productId)) precios.set(r.productId, []); precios.get(r.productId).push(r); }
     for (const p of s.productos) {
