@@ -15,7 +15,7 @@ import { FranjaVariantes, Insignia } from "./FranjaVariantes.jsx";
 import {
   MarcoPoke, PriceChartFill, fmtUSD, BarraSet, ChipHerramienta, fmtDateShort, computeHistMetrics, computeTimeframeDeltas, BotonCerrar,
 } from "./PokecriptoPage.jsx";
-import { JUEGOS, juegoDe, idFila, filaTiene, marcasDeFilas, aplicarMarca, actualizarPreciosFilas, cartaDe, variantesDeImpresion, resumenFilas, pendientesDeCambio } from "./lib/juegos.mjs";
+import { JUEGOS, juegoDe, idFila, filaTiene, marcasDeFilas, aplicarMarca, actualizarPreciosFilas, migrarCardIds, cartaDe, variantesDeImpresion, resumenFilas, pendientesDeCambio } from "./lib/juegos.mjs";
 import { encolarPokecriptoPending } from "./alta.js";
 import { multiploSobreBase } from "./lib/variantes-comunes.mjs";
 import { historialConMensual, mezclarHistMes } from "./lib/historial.mjs";
@@ -429,7 +429,17 @@ export default function PokecriptoJuego({ juego, inventario, saveInventario, onS
   // Con el catálogo del día se repreciean las filas de este juego (sin consultas a ninguna API) y se guarda solo si cambió algo.
   useEffect(() => {
     if (!datos) return;
-    saveInventario(prev => { const r = actualizarPreciosFilas(prev || [], { [juego]: datos }, hoyISO()); return r.cambiadas ? r.filas : prev; });
+    // Digimon: lo que registraste bajo un arte alternativo pasa a la carta principal (remapK del catálogo). Se avisa al bot de los ids que cambian.
+    if (datos.remapK) {
+      const antes = inventario || [], despues = migrarCardIds(antes, juego, datos.remapK);
+      if (despues !== antes) { const cambios = pendientesDeCambio(antes, despues); if (cambios.length) encolarPokecriptoPending(cambios); }
+    }
+    saveInventario(prev => {
+      const base = datos.remapK ? migrarCardIds(prev || [], juego, datos.remapK) : (prev || []);
+      const r = actualizarPreciosFilas(base, { [juego]: datos }, hoyISO());
+      const fin = r.cambiadas ? r.filas : base;
+      return fin === (prev || []) ? prev : fin;
+    });
   }, [datos]);
 
   const cols = datos ? datos.colecciones : [];

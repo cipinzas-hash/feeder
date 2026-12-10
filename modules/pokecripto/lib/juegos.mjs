@@ -20,6 +20,27 @@ export const JUEGOS = [
   { id: "digimon", nombre: "Digimon", emoji: "🐉" },
 ];
 export const OTROS_JUEGOS = JUEGOS.filter(j => j.id !== "pokemon").map(j => j.id);
+// Digimon (8-dic-2026): los artes alternativos pasaron a ser variantes de la carta principal (lib/digimon-grupos.mjs). `remap` = { k viejo: k nuevo }
+// (lo publica el generador en los datos). Las filas guardadas bajo un k viejo pasan al nuevo, con el id recalculado; su variante (`tcgcsvKey`, pid|sub)
+// no cambia. Es idempotente y devuelve el MISMO arreglo si no hay nada que cambiar (así quien lo llama sabe que no debe guardar).
+export function migrarCardIds(inventario, juego, remap) {
+  const inv = Array.isArray(inventario) ? inventario : [];
+  if (!remap || !Object.keys(remap).length) return inv;
+  let cambio = false;
+  const vistos = new Set(), out = [];
+  for (const f of inv) {
+    let g = f;
+    if (juegoDe(f) === juego && f.cardId != null && remap[f.cardId] != null && String(remap[f.cardId]) !== String(f.cardId)) {
+      g = { ...f, cardId: String(remap[f.cardId]), id: idFila(juego, f.coleccion, String(remap[f.cardId]), f.tcgcsvKey) };
+      cambio = true;
+    }
+    if (g.id != null && vistos.has(g.id)) { cambio = true; continue; }   // dos filas que quedaron con el mismo id: se conserva la primera
+    if (g.id != null) vistos.add(g.id);
+    out.push(g);
+  }
+  return cambio ? out : inv;
+}
+
 export const juegoDe = c => (c && typeof c.juego === "string" && c.juego) || "pokemon";
 export const esPokemon = c => juegoDe(c) === "pokemon";
 // Una fila por VARIANTE de la carta (cada variante es su propio ejemplar: costo, historial y gráfico propios). `vkey` = "pid|subtipo".
@@ -115,7 +136,7 @@ export function aplicarMarca(inventario, { juego, datos, col, k, vkey, parche, h
     name: carta.n, set: (datos.sets && datos.sets[v[2]]) || "", setCode: "", number: v[3] || "", rarity: v[4] || "",
     image: urlImagen(datos.imgTpl, v[0], 200), imageHd: urlImagenGrande(v[0]),
     tcgcsvKey: vkey, tcgcsvPid: v[0], tcgcsvSub: v[1] || "", tcgcsvGrupo: (datos.setIds && datos.setIds[v[2]]) || (prev && prev.tcgcsvGrupo) || null,   // grupo de tcgcsv: ubica su historial (lib/historial-pool.mjs)
-    varianteEtiqueta: describirVariante({ juego, sub: v[1], rareza: v[4], grupo: (datos.sets && datos.sets[v[2]]) || "" }).etiqueta,
+    varianteEtiqueta: describirVariante({ juego, sub: v[1], rareza: v[4], sufijo: v[8] || "", grupo: (datos.sets && datos.sets[v[2]]) || "" }).etiqueta,
     tcgMarket: p ? p.market : (prev ? prev.tcgMarket : null), tcgLow: p ? p.low : (prev ? prev.tcgLow : null), tcgHigh: p ? p.high : (prev ? prev.tcgHigh : null),
     tcgUpdated: p ? hoy : (prev ? prev.tcgUpdated : null),
     priceHistory: conSnapshot(prev ? prev.priceHistory : [], p, hoy),
@@ -131,7 +152,7 @@ export function aplicarMarca(inventario, { juego, datos, col, k, vkey, parche, h
 // descritas con el formato común. `key` = "pid|subtipo".
 export function variantesDeImpresion(datos, carta, setIdx, numero, juego = "yugioh") {
   const vs = carta.v.filter(v => v[2] === setIdx && (v[3] || "") === (numero || ""));
-  return ordenarVariantes(vs.map(v => ({ ...describirVariante({ juego, sub: v[1], rareza: v[4], grupo: datos.sets[v[2]], market: precioVersion(v), low: v[6], high: v[7], pid: v[0] }), key: claveVersion(v), v })));
+  return ordenarVariantes(vs.map(v => ({ ...describirVariante({ juego, sub: v[1], rareza: v[4], sufijo: v[8] || "", grupo: datos.sets[v[2]], market: precioVersion(v), low: v[6], high: v[7], pid: v[0] }), key: claveVersion(v), v })));
 }
 
 // Resumen de una colección sobre FILAS: cartas conseguidas (alguna variante), valor conseguido (cada variante que tienes × cantidad)

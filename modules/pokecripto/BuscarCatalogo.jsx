@@ -56,7 +56,7 @@ export default function BuscarCatalogo({ juego, filas, saveInventario, carpetas,
     if (!c) { setSel(null); return; }
     setCarta(c); const p = precioDeCarta(c, null); setVkey(p ? claveVersion(p.version) : claveVersion(c.v[0])); setTengo(carpeta !== "Price Watch");
   }
-  const versiones = useMemo(() => (carta && idx ? carta.v.map(v => ({ key: claveVersion(v), set: (idx.sets && idx.sets[v[2]]) || "", num: v[3] || "", market: precioVersion(v), d: describirVariante({ juego, sub: v[1], rareza: v[4], grupo: (idx.sets && idx.sets[v[2]]) || "" }) })).sort((a, b) => (b.market ?? -1) - (a.market ?? -1)) : []), [carta, idx, juego]);
+  const versiones = useMemo(() => (carta && idx ? carta.v.map(v => ({ key: claveVersion(v), set: (idx.sets && idx.sets[v[2]]) || "", num: v[3] || "", market: precioVersion(v), d: describirVariante({ juego, sub: v[1], rareza: v[4], sufijo: v[8] || "", grupo: (idx.sets && idx.sets[v[2]]) || "" }) })).sort((a, b) => (b.market ?? -1) - (a.market ?? -1)) : []), [carta, idx, juego]);
   function agregar() {
     if (!carta || !vkey) return;
     const hoy = hoyISO();

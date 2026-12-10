@@ -90,6 +90,8 @@ export function describirVariante({ juego = "pokemon", sub = "", rareza = "", su
   if (sello) { tipo = "sello"; clave = sello.id; icono = sello.ico; partes.push(sello.largo); }
   else if (fueraDeSet && grupo && !patron && !sufijo) { tipo = "sello"; clave = "grp-" + norm(grupo).replace(/\s+/g, "-").slice(0, 24); icono = "🎁"; partes.push(grupoCorto(grupo)); }   // producto de otro grupo sin etiqueta: el grupo es el sello
   if (patron) { if (tipo === "base") { tipo = "patron"; clave = patron.id; icono = patron.ico; } partes.push(patron.largo); }
+  // Digimon: el arte alternativo de una impresión (lib/digimon-grupos.mjs) llega como `sufijo` («Alternative Art», «Parallel»…): se muestra como patrón
+  if (juego === "digimon" && sufijo && tipo === "base" && !partes.length) { tipo = "patron"; clave = "arte-" + norm(sufijo).replace(/\s+/g, "-").slice(0, 24); icono = "◈"; partes.push(sufijo); }
   if (acabado && !(acabado.id === "normal" && partes.length)) { if (tipo === "base") { tipo = acabado.id === "normal" ? "base" : "acabado"; clave = acabado.id; icono = acabado.ico; } partes.push(acabado.largo); }
   const ab = abreviarRareza(rareza);
   if (juego === "yugioh" && ab) { if (tipo === "base") { tipo = "rareza"; clave = "r-" + ab; icono = "◆"; } partes.unshift(ab); }

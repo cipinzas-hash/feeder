@@ -17,8 +17,8 @@ const mock = {
   "/2/11/products": { results: [prod(200, "Ash Blossom & Joyous Spring (Secret Rare)", "GFP2-EN001", "Secret Rare"), prod(201, "Token", "TKN-1", "Common")] },
   "/2/11/prices": { results: [precio(200, "Unlimited", 4.5, 3, 6), precio(201, "Unlimited", 0.1, 0.05, 0.2)] },
   "/63/groups": { results: [{ groupId: 20, name: "Release Special Booster", publishedOn: "2021-01-01T00:00:00" }] },
-  "/63/20/products": { results: [prod(300, "Agumon", "BT1-010", "Common", { Description: "[Main] Gain 1 memory." }), prod(301, "Numemon", "BT1-084", "Uncommon")] },
-  "/63/20/prices": { results: [precio(300, "Normal", 0.3, 0.1, 0.9), precio(301, "Normal", 0.2, 0.1, 0.5)] },
+  "/63/20/products": { results: [prod(300, "Agumon", "BT1-010", "Common", { Description: "[Main] Gain 1 memory." }), prod(301, "Numemon", "BT1-084", "Uncommon"), prod(302, "Numemon (Alternative Art)", "BT1-084", "Uncommon")] },
+  "/63/20/prices": { results: [precio(300, "Normal", 0.3, 0.1, 0.9), precio(301, "Normal", 0.2, 0.1, 0.5), precio(302, "Foil", 3.1, 2, 4)] },
   "/ygopro": { data: [
     { id: 14558127, name: "Ash Blossom & Joyous Spring", desc: "When a card or effect is activated that includes any of these effects.", type: "Tuner Monster", race: "Zombie", attribute: "FIRE", level: 3, atk: 0, def: 1800, card_sets: [{ set_code: "LOB-001" }, { set_code: "GFP2-EN001" }], card_images: [{ id: 14558127 }, { id: 14558128 }] },
     { id: 46986414, name: "Dark Magician", desc: "The ultimate wizard in terms of attack and defense.", type: "Normal Monster", race: "Spellcaster", attribute: "DARK", level: 7, atk: 2500, def: 2100, card_sets: [{ set_code: "LOB-005" }], card_images: [{ id: 46986414 }] },
@@ -57,6 +57,16 @@ t("pool Digimon: cada arte es su carta (clave = producto), con índice y archivo
   assert.deepEqual(idx.n.map(x => x[1]).sort(), ["Agumon", "Numemon"]);
   assert.equal(leer("tcgcrypto-pool/digimon-a.json").cartas[0].x, "[Main] Gain 1 memory.");
   assert.deepEqual(leer("tcgcrypto-digimon.json").cartas.map(x => x.n), ["Numemon"]);               // la colección sigue siendo solo Numemon
+});
+t("pool Digimon: el arte alternativo del mismo set y número es una VARIANTE de la carta (no otra carta) y remapK dice a dónde pasó", () => {
+  const d = leer("tcgcrypto-digimon.json");
+  assert.equal(d.cartas.length, 1);                                                    // Numemon + su arte alternativo = una carta
+  assert.deepEqual(d.cartas[0].v.map(x => [x[0], x[1], x[8] || ""]), [[301, "Normal", ""], [302, "Foil", "Alternative Art"]]);
+  assert.deepEqual(d.remapK, { 302: "301" });
+  assert.deepEqual(leer("tcgcrypto-pool/digimon-index.json").remapK, { 302: "301" });
+  const n = leer("tcgcrypto-pool/digimon-n.json").cartas;
+  assert.equal(n.length, 1); assert.equal(n[0].k, "301"); assert.equal(n[0].v.length, 2);
+  assert.equal(leer("tcgcrypto-diag.json").juegos.digimon.absorbidos, 1);
 });
 t("el diagnóstico informa el peso del pool para decidir con datos reales", () => {
   const d = leer("tcgcrypto-diag.json"); assert.ok(d.juegos.yugioh.poolBytes > 0 && d.juegos.yugioh.poolCartas === 3 && d.juegos.yugioh.poolMayorArchivoKB >= 0);

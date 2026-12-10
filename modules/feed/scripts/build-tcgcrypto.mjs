@@ -13,6 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { agruparImpresiones } from "../../pokecripto/lib/digimon-grupos.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const DATA = process.env.DATA_DIR || path.join(AQUI, "..", "data");
@@ -206,7 +207,7 @@ const COLECCIONES_DIGIMON = [
 async function construirDigimon() {
   const sets = await leerCategoria(63, "digimon");
   const d = diag.juegos.digimon;
-  const nombresSets = [], setFechas = [], setIds = [], cartas = new Map(), pool = [];
+  const nombresSets = [], setFechas = [], setIds = [], items = [];
   for (const s of sets) {
     const setIdx = nombresSets.push(s.grp.name) - 1;
     setFechas.push(String(s.grp.publishedOn || "").slice(0, 10)); setIds.push(s.grp.groupId);
@@ -220,17 +221,22 @@ async function construirDigimon() {
       for (const kk of Object.keys(m)) if (!m[kk]) delete m[kk];
       const v = [];
       for (const r of precios.get(p.productId) || [null]) v.push([p.productId, r ? r.subTypeName || "" : "", setIdx, numero, rareza, r2(precioDe(r)), r2(r && r.lowPrice), r2(r && r.highPrice)]);
-      pool.push({ k, n: p.name, m, x: ext(p, "Description", "Card Text", "Text", "Effect"), i: [], v });
-      if (/\bnumemon\b/i.test(p.name || "")) cartas.set(k, { k, n: p.name, c: ["numemon"], m, v });
+      items.push({ k, name: p.name, setIdx, numero, m, x: ext(p, "Description", "Card Text", "Text", "Effect"), v });
     }
   }
+  // Una carta = una impresión (set + número): los artes alternativos pasan a ser variantes de la misma carta (lib/digimon-grupos.mjs).
+  // `remapK` ({ k viejo: k nuevo }) le dice a la app a qué carta pasó cada producto absorbido, para no perder lo que ya registraste.
+  const { cartas: unidas, remap: remapK } = agruparImpresiones(items);
+  const pool = unidas.map(c => ({ k: c.k, n: c.n, m: c.m, x: c.x, i: [], v: c.v }));
+  const cartas = new Map(unidas.filter(c => c.nombres.some(nm => /\bnumemon\b/i.test(nm || ""))).map(c => [c.k, { k: c.k, n: c.n, c: ["numemon"], m: c.m, v: c.v }]));
+  d.productos = items.length; d.absorbidos = Object.keys(remapK).length;
   d.cartas = cartas.size;
   d.setsConFecha = setFechas.filter(Boolean).length;
   d.muestraMeta = [...cartas.values()].slice(0, 3).map(c => c.m);
   d.versiones = [...cartas.values()].reduce((a, c) => a + c.v.length, 0);
   d.muestraNombres = [...cartas.values()].slice(0, 12).map(c => c.n);
   d.poolCartas = pool.length;
-  return { pool, tcg: "digimon", nombre: "Digimon", emoji: "🐉", agrupar: "producto", imgTpl: plantillaImagen(sets), colecciones: COLECCIONES_DIGIMON, filtros: FILTROS_DIGIMON, sets: nombresSets, setFechas, setIds, cartas: [...cartas.values()].sort((a, b) => a.n.localeCompare(b.n)) };
+  return { pool, tcg: "digimon", nombre: "Digimon", emoji: "🐉", agrupar: "producto", remapK, imgTpl: plantillaImagen(sets), colecciones: COLECCIONES_DIGIMON, filtros: FILTROS_DIGIMON, sets: nombresSets, setFechas, setIds, cartas: [...cartas.values()].sort((a, b) => a.n.localeCompare(b.n)) };
 }
 
 // ── Escritura ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -251,7 +257,7 @@ function emitirPool(clave, out) {
   const porLetra = new Map();
   for (const c of out.pool) { const l = letraDe(c.n); if (!porLetra.has(l)) porLetra.set(l, []); porLetra.get(l).push(c); }
   let bytes = 0;
-  const idx = { generatedAt: new Date().toISOString(), tcg: clave, imgTpl: out.imgTpl, sets: out.sets, setFechas: out.setFechas, setIds: out.setIds, n: out.pool.map(c => [c.k, c.n, letraDe(c.n)]).sort((a, b) => a[1].localeCompare(b[1])) };
+  const idx = { generatedAt: new Date().toISOString(), tcg: clave, imgTpl: out.imgTpl, sets: out.sets, setFechas: out.setFechas, setIds: out.setIds, ...(out.remapK ? { remapK: out.remapK } : {}), n: out.pool.map(c => [c.k, c.n, letraDe(c.n)]).sort((a, b) => a[1].localeCompare(b[1])) };
   bytes += w(`${clave}-index.json`, idx);
   for (const [l, cs] of porLetra) bytes += w(`${clave}-${l}.json`, { cartas: cs });
   if (clave === "yugioh") { const cod = {}; for (const c of out.pool) for (const id of c.i) cod[id] = c.k; bytes += w("yugioh-codigos.json", cod); diag.juegos[clave].codigos = Object.keys(cod).length; }
