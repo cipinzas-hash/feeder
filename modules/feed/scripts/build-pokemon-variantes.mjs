@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { normNum, normName } from "../../pokecripto/lib/pricing.mjs";
 import { describirVariante, aceptaDeOtroGrupo } from "../../pokecripto/lib/variantes-comunes.mjs";
 
-import { firmaCarta, esExcluido } from "../../pokecripto/lib/reimpresiones.mjs";
+import { firmaCarta, esExcluido, claveFirma, mismaHabilidad } from "../../pokecripto/lib/reimpresiones.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.join(AQUI, "..", "..", "..");
@@ -78,7 +78,7 @@ for (const p of productos) {
 }
 
 const porFirma = new Map();
-for (const p of productos) if (p.firma && !esExcluido(nombreGrupo.get(p.grupo))) { if (!porFirma.has(p.firma)) porFirma.set(p.firma, []); porFirma.get(p.firma).push(p); }
+for (const p of productos) if (p.firma && !esExcluido(nombreGrupo.get(p.grupo))) { const k = claveFirma(p.firma); if (!porFirma.has(k)) porFirma.set(k, []); porFirma.get(k).push(p); }
 let reimpresiones = 0;
 const salida = new Map();               // grupo -> {clave: variantes[]}
 const unicas = new Map();               // grupo -> {clave: [pid, subtipo, rareza]} de las cartas con UNA sola variante
@@ -101,8 +101,8 @@ for (const [k1, hermanos] of porGrupoNumNombre) {
   }
   // reimpresiones y promos con otro número, arte o set (9º campo = número de esa impresión)
   const ya = new Set(lista.map(v => v[0]));
-  for (const r of porFirma.get(base.firma) || []) {
-    if (ya.has(r.pid)) continue;
+  for (const r of porFirma.get(claveFirma(base.firma)) || []) {
+    if (ya.has(r.pid) || !mismaHabilidad(base.firma, r.firma)) continue;
     lista.push(...variantesDe(r, r.grupo).map(v => [...v, r.numero || "s/n"])); reimpresiones++;
   }
   const conPrecio = lista.filter(v => v[3] != null || v[4] != null);
