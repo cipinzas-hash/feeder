@@ -3,7 +3,7 @@
 // diverjan en matching/normalización (issue #9).
 import { POKE_BASE, fetchPoke, getPrimaryPrice, normNum, normName, fetchTCGPrice, fetchTCGCandidatos, addSnapshot, refreshPrecio as refreshPrecioCompartido, fuenteCompatible } from "./lib/pricing.mjs";
 import { marcarCortes, ultimoSegmento, esMercadoDelgado, serieSuave, extrasSnapshot, historialConMensual, mezclarHistMes } from "./lib/historial.mjs";
-import { PanelVariantesPokemon, InsigniasPokemon, SelectorVariantePoke, useVariantesPokemon, varianteBase, marcarConPreguntas } from "./VariantesPokemon.jsx";
+import { PanelVariantesPokemon, InsigniasPokemon, SelectorVariantePoke, useVariantesPokemon, useSellosPokemon, varianteBase, marcarConPreguntas } from "./VariantesPokemon.jsx";
 import { aplicarVariantePoke, parcheVariante, hermanasDe, esFilaVariante, nuevaConVariante, claveInicial, filaDeVariante, cardIdRaiz } from "./lib/variantes-filas.mjs";
 import { fetchDataJson } from "../shared/catalog.js";
 import EfectoCarta from "./EfectoCarta.jsx";
@@ -149,7 +149,7 @@ function mesLabel(m){ const [a,mm]=String(m||"").split("-"); return (MESES_ABR[(
 function fmtDeltaUSD(n){ return (n>=0?"+":"−")+"$"+Math.abs(n).toFixed(2); }
 function fmtPct(n){ return n==null?"":` (${n>0?"+":""}${n}%)`; }
 function colorDelta(n){ return n>0?"#2e9d62":n<0?"#d9534f":"#777"; }
-function VariacionMes({v}){
+export function VariacionMes({v}){
   const base={fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#666",marginBottom:8,paddingLeft:2};
   if(!v) return <div style={base}>variación mensual: aparece cuando el bot tenga guardado un mes anterior</div>;
   const flecha=v.delta>0?"▲":v.delta<0?"▼":"■";
@@ -215,7 +215,7 @@ function Sparkline({valores}){
   const pts=valores.map((v,i)=>`${(i/(valores.length-1)*w).toFixed(1)},${(h-3-(v-min)/rango*(h-6)).toFixed(1)}`).join(" ");
   return <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} preserveAspectRatio="none" style={{display:"block",margin:"6px 0"}}><polyline points={pts} fill="none" stroke="#aac756" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/></svg>;
 }
-function HistorialMensual({serie}){
+export function HistorialMensual({serie}){
   const filas=serie.map((s,i)=>({...s,pct:i>0&&serie[i-1].v>0?Math.round((s.v-serie[i-1].v)/serie[i-1].v*1000)/10:null})).reverse().slice(0,36);
   const f={fontFamily:"'DM Sans',sans-serif",fontSize:10};
   return(
@@ -589,6 +589,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   const [dkPanel,         setDkPanel]         = React.useState(false); // 🔎 buscar dentro de la colección (igual que en Yu-Gi-Oh!/Digimon)
   const [dkTexto,         setDkTexto]         = React.useState("");
   const [dkModo,          setDkModo]          = React.useState("todas"); // todas | faltan | tengo
+  const [dkSello,         setDkSello]         = React.useState(false);   // 🏅 solo cartas con alguna variante de sello
   const [autocolCarpeta, setAutocolCarpeta] = React.useState(null);
 
   // ── Memoria de posición de scroll entre pantallas (26-sep-2026, a pedido
@@ -1898,6 +1899,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     fetchDataJson(rutaHist(CAT_JUEGO.pokemon,vSelPoke.grupoId)).then(sh=>{ if(vivo) setPoolHmPoke(histMesDeShard(sh,vSelPoke.key)); }).catch(()=>{});
     return ()=>{ vivo=false; };
   },[vSelPoke?vSelPoke.key:null,vSelPoke?vSelPoke.grupoId:null]);   // eslint-disable-line
+  // 🏅 cartas de la colección abierta que tienen alguna variante de sello (liga, prerelease, campeonato…)
+  const cartasAutocol=React.useMemo(()=>esPoke&&autocolCarpeta?darkCat.filter(d=>carpetaDeCat(d)===autocolCarpeta):[],[darkCat,autocolCarpeta,esPoke]);
+  const {ids:selloIds}=useSellosPokemon(cartasAutocol,esPoke&&!!autocolCarpeta);
   // variantes que tengo por carta (para rellenar las insignias de las tarjetas)
   const poseidasPoke=React.useMemo(()=>{
     const m=new Map();
@@ -2690,8 +2694,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     const qDk=normName(dkTexto);
     const catParaGrid=catMerged.filter(d=>(!soloSinPrecio||d.tcgMarket==null)
       &&(!qDk||normName(`${d.name} ${d.number}`).includes(qDk))
-      &&(dkModo==="todas"||(dkModo==="tengo")===(getEstadoDark(d)==="conseguida")));
-    const hayFiltroDk=!!qDk||dkModo!=="todas";
+      &&(dkModo==="todas"||(dkModo==="tengo")===(getEstadoDark(d)==="conseguida"))
+      &&(!dkSello||selloIds.has(d.cardId)));
+    const hayFiltroDk=!!qDk||dkModo!=="todas"||dkSello;
     const porSet={};
     catParaGrid.forEach(d=>{
       const k=d.setId||d.setName||"Sin set";
@@ -2746,6 +2751,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
               {hayOpciones&&<>
                 <div style={{width:1,background:"#222",flex:"none"}}/>
                 <div style={{flex:1,minWidth:0,display:"flex",flexWrap:"wrap",gap:6,alignContent:"center",justifyContent:"center"}}>
+                  {selloIds.size>0&&<ChipHerramienta activo={dkSello} onClick={()=>setDkSello(v=>!v)} title="solo cartas con variante de sello (liga, prerelease, campeonato…)">🏅 {selloIds.size}</ChipHerramienta>}
                   {catMerged.length>0&&<ChipHerramienta activo={dkPanel||hayFiltroDk} onClick={()=>setDkPanel(v=>!v)} title="buscar y filtrar">🔎</ChipHerramienta>}
                   {catMerged.length>0&&<ChipHerramienta onClick={()=>setHojaImprimir(true)} title="imprimir placeholders">🖨️</ChipHerramienta>}
                   {sinPrecioCount>0&&<ChipHerramienta activo={soloSinPrecio} onClick={()=>setSoloSinPrecio(v=>!v)} title={soloSinPrecio?"mostrando solo sin precio":"filtrar sin precio"}>{soloSinPrecio?"✕":"🔍"} {sinPrecioCount}</ChipHerramienta>}
@@ -2763,7 +2769,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             {[["todas","todas"],["faltan","me faltan"],["tengo","las tengo"]].map(([k,l])=>(
               <button key={k} onClick={()=>setDkModo(k)} style={{flex:1,fontFamily:"'DM Sans',sans-serif",fontSize:11,padding:"5px 4px",borderRadius:8,border:"1px dashed "+(dkModo===k?"#fff":"#444"),background:dkModo===k?"#fff":"transparent",color:dkModo===k?"#111":"#999",cursor:"pointer"}}>{l}</button>))}
           </div>
-          {hayFiltroDk&&<button onClick={()=>{setDkTexto("");setDkModo("todas");}} style={{alignSelf:"flex-start",background:"transparent",border:"none",color:"#888",fontFamily:"'DM Sans',sans-serif",fontSize:10,cursor:"pointer",padding:0}}>✕ quitar filtros</button>}
+          {hayFiltroDk&&<button onClick={()=>{setDkTexto("");setDkModo("todas");setDkSello(false);}} style={{alignSelf:"flex-start",background:"transparent",border:"none",color:"#888",fontFamily:"'DM Sans',sans-serif",fontSize:10,cursor:"pointer",padding:0}}>✕ quitar filtros</button>}
         </div>}
         {histColAbierto&&serieCol.length>0&&<div style={{background:"#151515",borderRadius:10,padding:"8px 14px",marginBottom:10}}>
           {vmCol&&<VariacionMes v={vmCol}/>}

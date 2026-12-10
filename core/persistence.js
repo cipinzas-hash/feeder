@@ -138,6 +138,8 @@ export const LOCAL_KEY_FIELDS = {
   feedSeriesOverlay: "angst-series-overlay-v1",           // marcas de episodios aún no reflejadas por Simkl (TTL 48 h)
   pokeAgotadas: "angst-pokecripto-agotadas-v1",           // cartas agotadas en la revisión (cooldown 7 días)
   pokeColeccionesHistorial: "angst-pokecripto-colecciones-historial-v1", // snapshots mensuales del valor de cada colección de Pokécripto (issue #40)
+  yugiohColeccionesHistorial: "angst-yugioh-colecciones-historial-v1",   // lo mismo para Yu-Gi-Oh! (lo registra la propia app al abrir el catálogo; 8-dic-2026)
+  digimonColeccionesHistorial: "angst-digimon-colecciones-historial-v1",   // ... y para Digimon
   gcalInbox: "angst-gcal-inbox-v1",                       // bandeja Familia → Angst: eventos ya pasados a tarea o ignorados (el sync borra de Google los importados)
   musicaMegusta: "angst-musica-megusta-v1",                // ♥ de Música: lanzamientos guardados (de ahí sale el directorio de artistas)
   gameEnhancedEstado: "angst-game-enhanced-estado-v1",     // Game enhanced: ítems guardados ("me interesa") y ocultos ("no me interesa")
@@ -152,6 +154,7 @@ export const EXPORT_EXEMPT_KEYS = {
   "angst-simkl-auth-v1": "secreto (AUTH_SECRET del Worker): nunca viaja en un .json",
   "angst-tcg-price-key": "secreto (API key de precios): nunca viaja en un .json",
   "angst-last-local-edit-v1": "metadato del guard de sync; viaja como exportedAt",
+  "angst-caras-pokemon": "tamaño de las caras de Pokécripto: preferencia de este dispositivo (igual que angst-caras-yugioh / angst-caras-digimon, claves que arma el código por juego)",
   "angst-podcast-player-pos-v1": "posición del cuadrado flotante: preferencia de pantalla, por dispositivo",
   "angst-simkl-pending-v1": "cola hacia Simkl: se vacía sola hacia Angst-data (simkl-state.json); restaurarla reenviaría acciones viejas y podría revertir marcas nuevas",
   "angst-usdclp-v1": "caché diaria del dólar: se recalcula sola",

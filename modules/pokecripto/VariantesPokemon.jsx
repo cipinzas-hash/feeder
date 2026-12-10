@@ -9,7 +9,7 @@ import { filaDeVariante, accionCasilla } from "./lib/variantes-filas.mjs";
 import { FranjaVariantes, Insignia } from "./FranjaVariantes.jsx";
 import { filaTiene } from "./lib/juegos.mjs";
 
-const { useState, useEffect } = React;
+const { useState, useEffect, useMemo } = React;
 const fmtUSD = n => "$" + parseFloat(n || 0).toFixed(2);   // (copia local: PokecriptoPage importa este módulo)
 const f = { fontFamily: "'DM Sans',sans-serif" }, cv = { fontFamily: "'Caveat',cursive" };
 
@@ -47,6 +47,34 @@ export function useVariantesPokemon(setNombre, numero, nombre, activo = true) {
     return () => { cache.subs.delete(fn); };
   }, [setNombre, activo]);
   return activo ? leer(setNombre, numero, nombre) : undefined;
+}
+
+// Cartas de una colección que tienen alguna variante de SELLO (liga, prerelease, campeonato…): para el chip 🏅, igual que en Yu-Gi-Oh!/Digimon.
+// `cartas`: [{cardId, setName|set, number, name}]. Carga el catálogo de variantes de los sets de la colección (uno por set, ≤135 KB, en memoria)
+// y devuelve { ids: Set de cardId con sello, pendientes: cuántas cartas aún no se pueden saber }.
+export function useSellosPokemon(cartas, activo) {
+  const [version, setVersion] = useState(0);
+  const claveSets = activo ? [...new Set((cartas || []).map(c => c.setName || c.set))].join("|") : "";
+  useEffect(() => {
+    if (!activo) return undefined;
+    const fn = () => setVersion(n => n + 1);
+    cache.subs.add(fn);
+    cargarIndice().then(idx => {
+      if (!idx) return;
+      const vistos = new Set();
+      for (const c of cartas || []) { const g = grupoDeSet(idx, c.setName || c.set); if (g && !vistos.has(g.id)) { vistos.add(g.id); cargarShard(g.id); } }
+    });
+    return () => { cache.subs.delete(fn); };
+  }, [activo, claveSets]);   // eslint-disable-line
+  return useMemo(() => {
+    const ids = new Set(); let pendientes = 0;
+    if (!activo) return { ids, pendientes };
+    for (const c of cartas || []) {
+      const vs = leer(c.setName || c.set, c.number, c.name);
+      if (vs === undefined) pendientes++; else if (vs.some(v => v.esSello)) ids.add(c.cardId);
+    }
+    return { ids, pendientes };
+  }, [activo, claveSets, version]);   // eslint-disable-line
 }
 
 // Insignias de las tarjetas de las colecciones, IGUALES a las de Yu-Gi-Oh!/Digimon (misma insignia, mismos máximos por tamaño): llena si la tienes,

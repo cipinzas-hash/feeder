@@ -10,10 +10,13 @@ import { histMesDeShard, rutaHist, CAT_JUEGO } from "./lib/historial-pool.mjs";
 import { TAMANOS_VISTA, ratioDe, alturaFicha, abiertoPorDefecto as plegadoPorDefecto } from "./lib/vistas.mjs";
 import { fmtFechaSet, compararSetsPorFecha } from "./lib/fechas-sets.mjs";
 import { htmlPlaceholders } from "./lib/imprimir.mjs";
+import { avancesDeJuego, claveHistorial } from "./lib/historial-colecciones-juegos.mjs";
+import { registrarSnapshotMes, serieColeccion, variacionMensual, mesDe } from "./lib/colecciones.mjs";
+import { marcarEdicionLocal } from "../shared/localedit.js";
 import EfectoCarta from "./EfectoCarta.jsx";
 import { FranjaVariantes, Insignia } from "./FranjaVariantes.jsx";
 import {
-  MarcoPoke, PriceChartFill, fmtUSD, BarraSet, ChipHerramienta, fmtDateShort, computeHistMetrics, computeTimeframeDeltas, BotonCerrar,
+  MarcoPoke, VariacionMes, HistorialMensual, PriceChartFill, fmtUSD, BarraSet, ChipHerramienta, fmtDateShort, computeHistMetrics, computeTimeframeDeltas, BotonCerrar,
 } from "./PokecriptoPage.jsx";
 import { JUEGOS, juegoDe, idFila, filaTiene, marcasDeFilas, aplicarMarca, actualizarPreciosFilas, migrarCardIds, cartaDe, variantesDeImpresion, resumenFilas, pendientesDeCambio } from "./lib/juegos.mjs";
 import { encolarPokecriptoPending } from "./alta.js";
@@ -57,10 +60,15 @@ function TarjetaImpresion({ it, datos, own, view, abrirRef }) {
   const cons = ownSet.size > 0, nTengo = it.vs.filter(v => ownSet.has(v.key)).length;
   const tam = TAMANOS.find(t => t[0] === view), grande = view === "L" || view === "XL";
   const color = cons ? "#2e7d52" : "#e53935";
-  const abrir = () => abrirRef.current(it);
+  // Mantener apretado abre la imagen grande (como en Pokémon); el toque normal abre la ficha. `fired` evita que al soltar se abra también la ficha.
+  const pr = React.useRef({ t: null, fired: false });
+  const cancelar = () => clearTimeout(pr.current.t);
+  const empezar = () => { pr.current.fired = false; clearTimeout(pr.current.t); pr.current.t = setTimeout(() => { pr.current.fired = true; abrirRef.current(it, true); }, 380); };
+  const press = { onTouchStart: empezar, onTouchEnd: cancelar, onTouchMove: cancelar, onMouseDown: empezar, onMouseUp: cancelar, onMouseLeave: cancelar };
+  const abrir = () => { if (pr.current.fired) { pr.current.fired = false; return; } abrirRef.current(it); };
   const multi = it.vs.length > 1;
   if (view === "lista") return (
-    <div data-t="carta" onClick={abrir} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #1a1a1a", cursor: "pointer" }}>
+    <div data-t="carta" onClick={abrir} {...press} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #1a1a1a", cursor: "pointer" }}>
       <div style={{ width: 40, flexShrink: 0, borderRadius: 4, overflow: "hidden" }}><ImagenCarta datos={datos} pid={it.rep.pid} alt={c.n} cons={cons} /></div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ ...f, fontSize: 13, color: cons ? "#fff" : "#888", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: cons ? 600 : 400 }}>{c.n}</div>
@@ -72,7 +80,7 @@ function TarjetaImpresion({ it, datos, own, view, abrirRef }) {
     </div>);
   const chico = view === "S";
   return (
-    <div data-t="carta" onClick={abrir} style={{ position: "relative", cursor: "pointer", borderRadius: chico ? 6 : 9, overflow: "hidden", border: `2px solid ${color}`, boxShadow: `0 2px 8px ${cons ? "rgba(46,125,82,0.3)" : "rgba(229,57,53,0.3)"}`, background: "#111" }}>
+    <div data-t="carta" onClick={abrir} {...press} style={{ position: "relative", cursor: "pointer", borderRadius: chico ? 6 : 9, overflow: "hidden", border: `2px solid ${color}`, boxShadow: `0 2px 8px ${cons ? "rgba(46,125,82,0.3)" : "rgba(229,57,53,0.3)"}`, background: "#111" }}>
       <ImagenCarta datos={datos} pid={it.rep.pid} alt={c.n} cons={cons} grande={grande} />
       {cons && <div style={{ position: "absolute", top: 3, right: 3, background: "#2e7d52", borderRadius: "50%", minWidth: chico ? 12 : 17, height: chico ? 12 : 17, padding: multi && !chico ? "0 4px" : 0, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ color: "#fff", fontSize: chico ? 7 : 9, fontWeight: 700 }}>{multi && !chico ? `${nTengo}/${it.vs.length}` : "✓"}</span></div>}
       {it.vs.some(v => v.esSello) && <div title="tiene variante de sello" style={{ position: "absolute", top: 3, left: 3, fontSize: chico ? 9 : 12, lineHeight: 1 }}>🏅</div>}
@@ -235,7 +243,7 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
 }
 
 const sameFilas = (a, b) => a.datos === b.datos && a.col === b.col && a.filas === b.filas && a.juego === b.juego;
-const VistaColeccion = React.memo(function VistaColeccion({ juego, datos, col, filas, saveInventario, onVolver }) {
+const VistaColeccion = React.memo(function VistaColeccion({ juego, datos, col, filas, hist, saveInventario, onVolver }) {
   const rank = useMemo(() => rankSets(datos), [datos]);
   const [detalle, setDetalle] = useState(null);                // {k, setIdx, num, lista}
   const [zoomAbierto, setZoomAbierto] = useState(false);       // el zoom grande sigue abierto al pasar de una carta a otra con ‹ ›
@@ -243,6 +251,7 @@ const VistaColeccion = React.memo(function VistaColeccion({ juego, datos, col, f
   const setView = v => { guardarTamano(juego, v); setViewRaw(v); };
   const [soloSinPrecio, setSoloSinPrecio] = useState(false);
   const [panel, setPanel] = useState(false);
+  const [histAbierto, setHistAbierto] = useState(false);          // 📈 historial mensual de la colección (el mismo de Pokémon)
   const [hojaImprimir, setHojaImprimir] = useState(false);       // 🖨️ imprimir placeholders (la misma hoja que en Pokémon)
   const [texto, setTexto] = useState("");
   const [modo, setModo] = useState("todas");
@@ -308,12 +317,13 @@ const VistaColeccion = React.memo(function VistaColeccion({ juego, datos, col, f
   const abierto = g => abiertoPorDefecto !== invertidos.has(g.setIdx);
   const alternar = idx => setInvertidos(prev => { const n = new Set(prev); if (n.has(idx)) n.delete(idx); else n.add(idx); return n; });
   // ‹ › recorren solo las cartas del set que se está viendo (igual que en Pokémon)
-  abrirRef.current = it => { const g = gruposVis.find(x => x.setIdx === it.setIdx); setDetalle({ k: it.c.k, setIdx: it.setIdx, num: it.num, lista: (g ? g.vis : []).map(i => ({ k: i.c.k, setIdx: i.setIdx, num: i.num })) }); };
+  abrirRef.current = (it, conZoom) => { if (conZoom) setZoomAbierto(true); const g = gruposVis.find(x => x.setIdx === it.setIdx); setDetalle({ k: it.c.k, setIdx: it.setIdx, num: it.num, lista: (g ? g.vis : []).map(i => ({ k: i.c.k, setIdx: i.setIdx, num: i.num })) }); };
   const tam = TAMANOS.find(t => t[0] === view);
   const gridCols = tam ? `repeat(auto-fill,minmax(${tam[2]}px,1fr))` : null, gap = tam ? tam[3] : 0;
   const detCarta = detalle ? cartaDe(datos, detalle.k) : null;
   const detTile = detalle ? indice.get(`${detalle.k}|${detalle.setIdx}|${detalle.num}`) : null;
   const irA = d => { const i = detalle.lista.findIndex(x => x.k === detalle.k && x.setIdx === detalle.setIdx && x.num === detalle.num); const j = i + d; if (j >= 0 && j < detalle.lista.length) setDetalle({ ...detalle, ...detalle.lista[j] }); };
+  const serieCol = serieColeccion(hist, col.nombre), vmCol = variacionMensual(hist, col.nombre, mesDe(hoyISO()));
   const imprimir = soloFaltan => {
     const w = window.open("", "_blank");
     if (!w) { window.alert("El navegador bloqueó la ventana de impresión: revisa el bloqueador de pop-ups para este sitio e inténtalo de nuevo."); return; }
@@ -347,10 +357,15 @@ const VistaColeccion = React.memo(function VistaColeccion({ juego, datos, col, f
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6, alignContent: "center", justifyContent: "center" }}>
           {r.sinPrecio > 0 && <ChipHerramienta activo={soloSinPrecio} onClick={() => setSoloSinPrecio(v => !v)} title={soloSinPrecio ? "mostrando solo sin precio" : "filtrar sin precio"}>{soloSinPrecio ? "✕" : "🔍"} {r.sinPrecio}</ChipHerramienta>}
           {nSellos > 0 && <ChipHerramienta activo={filtroVar === "sello"} onClick={() => setFiltroVar(v => (v === "sello" ? "" : "sello"))} title="solo cartas con variante de sello (liga, prerelease, campeonato…)">🏅 {nSellos}</ChipHerramienta>}
+          {serieCol.length > 0 && <ChipHerramienta activo={histAbierto} onClick={() => setHistAbierto(v => !v)} title="historial mensual">📈</ChipHerramienta>}
           <ChipHerramienta onClick={() => setHojaImprimir(true)} title="imprimir placeholders">🖨️</ChipHerramienta>
           <ChipHerramienta activo={panel || hayFiltros} onClick={() => setPanel(v => !v)} title="buscar, filtrar y elegir set">🔎{nF ? ` ${nF}` : ""}</ChipHerramienta>
         </div>
       </div>
+      {histAbierto && serieCol.length > 0 && <div style={{ background: "#151515", borderRadius: 10, padding: "8px 14px", marginBottom: 10 }}>
+        {vmCol && <VariacionMes v={vmCol} />}
+        <HistorialMensual serie={serieCol} />
+      </div>}
       {hojaImprimir && <div onClick={() => setHojaImprimir(false)} style={{ position: "fixed", inset: 0, zIndex: 500, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
         <div onClick={e => e.stopPropagation()} style={{ position: "relative", width: "min(96vw,420px)", background: "#111", borderRadius: "16px 16px 0 0", padding: "18px 18px 28px", boxSizing: "border-box" }}>
           <BotonCerrar onClick={() => setHojaImprimir(false)} />
@@ -420,6 +435,21 @@ export default function PokecriptoJuego({ juego, inventario, saveInventario, onS
   const [error, setError] = useState(null);
   const [vista, setVista] = useState({ t: "menu" });          // menu | col {colId}
   const filas = useMemo(() => (inventario || []).filter(x => juegoDe(x) === juego), [inventario, juego]);
+  // Historial mensual del valor de cada colección (como el de Pokémon): un snapshot por colección y mes, en este dispositivo y en el export 💾.
+  const leerHist = () => { try { const v = JSON.parse(localStorage.getItem(claveHistorial(juego)) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const [hist, setHist] = useState(leerHist);
+  useEffect(() => {
+    setHist(leerHist());
+    const releer = () => setHist(leerHist());
+    window.addEventListener("angst:restaurado", releer);
+    return () => window.removeEventListener("angst:restaurado", releer);
+  }, [juego]);
+  useEffect(() => {
+    if (!datos) return;
+    const base = leerHist();
+    const next = registrarSnapshotMes(base, hoyISO(), avancesDeJuego(datos.colecciones, id => cartasDeColeccion(datos, id), filas));
+    if (next !== base) { try { localStorage.setItem(claveHistorial(juego), JSON.stringify(next)); marcarEdicionLocal(); } catch (e) { /* sin almacenamiento */ } setHist(next); }
+  }, [datos, filas]);
 
   useEffect(() => {
     let vivo = true; setDatos(null); setError(null); setVista({ t: "menu" });
@@ -450,7 +480,7 @@ export default function PokecriptoJuego({ juego, inventario, saveInventario, onS
   if (!datos) return <MarcoPoke><div style={{ ...f, color: "#666", fontSize: 12 }}>cargando catálogo de {info.nombre}…</div></MarcoPoke>;
 
   // ── Colección ─────────────────────────────────────────────────────────────
-  if (col) return <VistaColeccion key={col.id} juego={juego} datos={datos} col={col} filas={filas} saveInventario={saveInventario} onVolver={() => setVista({ t: "menu" })} />;
+  if (col) return <VistaColeccion key={col.id} juego={juego} datos={datos} col={col} filas={filas} hist={hist} saveInventario={saveInventario} onVolver={() => setVista({ t: "menu" })} />;
 
   // ── Menú de colecciones (igual al «🗂️ Colecciones» de Pokémon) ────────────
   let total = 0, tengo = 0, vTot = 0, vCons = 0;

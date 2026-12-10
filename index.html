@@ -2989,6 +2989,10 @@ var __angst = (() => {
     // cartas agotadas en la revisión (cooldown 7 días)
     pokeColeccionesHistorial: "angst-pokecripto-colecciones-historial-v1",
     // snapshots mensuales del valor de cada colección de Pokécripto (issue #40)
+    yugiohColeccionesHistorial: "angst-yugioh-colecciones-historial-v1",
+    // lo mismo para Yu-Gi-Oh! (lo registra la propia app al abrir el catálogo; 8-dic-2026)
+    digimonColeccionesHistorial: "angst-digimon-colecciones-historial-v1",
+    // ... y para Digimon
     gcalInbox: "angst-gcal-inbox-v1",
     // bandeja Familia → Angst: eventos ya pasados a tarea o ignorados (el sync borra de Google los importados)
     musicaMegusta: "angst-musica-megusta-v1",
@@ -5561,7 +5565,7 @@ ${linea}`, url: ev.url };
   }
 
   // modules/pokecripto/VariantesPokemon.jsx
-  var { useState: useState8, useEffect: useEffect6 } = React;
+  var { useState: useState8, useEffect: useEffect6, useMemo: useMemo2 } = React;
   var fmtUSD2 = (n) => "$" + parseFloat(n || 0).toFixed(2);
   var f2 = { fontFamily: "'DM Sans',sans-serif" };
   var cv2 = { fontFamily: "'Caveat',cursive" };
@@ -5610,6 +5614,40 @@ ${linea}`, url: ev.url };
       };
     }, [setNombre, activo]);
     return activo ? leer6(setNombre, numero, nombre) : void 0;
+  }
+  function useSellosPokemon(cartas, activo) {
+    const [version2, setVersion] = useState8(0);
+    const claveSets = activo ? [...new Set((cartas || []).map((c) => c.setName || c.set))].join("|") : "";
+    useEffect6(() => {
+      if (!activo) return void 0;
+      const fn = () => setVersion((n) => n + 1);
+      cache6.subs.add(fn);
+      cargarIndice().then((idx) => {
+        if (!idx) return;
+        const vistos = /* @__PURE__ */ new Set();
+        for (const c of cartas || []) {
+          const g = grupoDeSet(idx, c.setName || c.set);
+          if (g && !vistos.has(g.id)) {
+            vistos.add(g.id);
+            cargarShard(g.id);
+          }
+        }
+      });
+      return () => {
+        cache6.subs.delete(fn);
+      };
+    }, [activo, claveSets]);
+    return useMemo2(() => {
+      const ids = /* @__PURE__ */ new Set();
+      let pendientes2 = 0;
+      if (!activo) return { ids, pendientes: pendientes2 };
+      for (const c of cartas || []) {
+        const vs = leer6(c.setName || c.set, c.number, c.name);
+        if (vs === void 0) pendientes2++;
+        else if (vs.some((v) => v.esSello)) ids.add(c.cardId);
+      }
+      return { ids, pendientes: pendientes2 };
+    }, [activo, claveSets, version2]);
   }
   function InsigniasPokemon({ set, number, name, view = "M", tengo }) {
     const vs = useVariantesPokemon(set, number, name);
@@ -6291,6 +6329,25 @@ ${linea}`, url: ev.url };
   var TOTAL_COLECCIONES = "*";
   var mesDe = (fecha2) => String(fecha2 || "").slice(0, 7);
   var r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  function snapshotDeAvance(r) {
+    return { v: r2(r.valorTotal), vc: r2(r.valorConseguido), n: r.total, c: r.conseguidas, p: r.conPrecio };
+  }
+  var igualSnap = (a, b) => !!a && !!b && a.v === b.v && a.vc === b.vc && a.n === b.n && a.c === b.c && a.p === b.p;
+  function registrarSnapshotMes(historial, fecha2, avances) {
+    const mes = mesDe(fecha2);
+    if (!/^\d{4}-\d{2}$/.test(mes)) return historial || [];
+    const base = Array.isArray(historial) ? historial : [];
+    const nuevos = {};
+    for (const [nombre, r] of Object.entries(avances || {})) {
+      if (r && r.total > 0 && r.conPrecio > 0) nuevos[nombre] = snapshotDeAvance(r);
+    }
+    if (!Object.keys(nuevos).length) return base;
+    const previo = base.find((h) => h.mes === mes);
+    const cambia = !previo || Object.entries(nuevos).some(([n, s]) => !igualSnap(previo.colecciones?.[n], s));
+    if (!cambia) return base;
+    const entrada2 = { mes, fecha: fecha2, colecciones: { ...previo?.colecciones || {}, ...nuevos } };
+    return [...base.filter((h) => h.mes !== mes), entrada2].sort((a, b) => a.mes.localeCompare(b.mes));
+  }
   function serieColeccion(historial, nombre) {
     return (historial || []).filter((h) => h.colecciones?.[nombre]).map((h) => ({ mes: h.mes, ...h.colecciones[nombre] }));
   }
@@ -7112,6 +7169,7 @@ ${item.link}`);
     const [dkPanel, setDkPanel] = React.useState(false);
     const [dkTexto, setDkTexto] = React.useState("");
     const [dkModo, setDkModo] = React.useState("todas");
+    const [dkSello, setDkSello] = React.useState(false);
     const [autocolCarpeta, setAutocolCarpeta] = React.useState(null);
     const mainRef = React.useRef(null);
     const scrollPosRef = React.useRef({});
@@ -8246,6 +8304,8 @@ ${item.link}`);
         vivo = false;
       };
     }, [vSelPoke ? vSelPoke.key : null, vSelPoke ? vSelPoke.grupoId : null]);
+    const cartasAutocol = React.useMemo(() => esPoke && autocolCarpeta ? darkCat.filter((d) => carpetaDeCat(d) === autocolCarpeta) : [], [darkCat, autocolCarpeta, esPoke]);
+    const { ids: selloIds } = useSellosPokemon(cartasAutocol, esPoke && !!autocolCarpeta);
     const poseidasPoke = React.useMemo(() => {
       const m = /* @__PURE__ */ new Map();
       for (const x of inv) {
@@ -8858,8 +8918,8 @@ ${item.link}`);
       const cardIdsOrdenados = setGroupsFull.flatMap((g) => g.cards.map((c) => c.cardId));
       const faltantes = cardIdsOrdenados.map((id) => catMerged.find((d) => d.cardId === id)).filter((d) => d && getEstadoDark(d) !== "conseguida");
       const qDk = normName(dkTexto);
-      const catParaGrid = catMerged.filter((d) => (!soloSinPrecio || d.tcgMarket == null) && (!qDk || normName(`${d.name} ${d.number}`).includes(qDk)) && (dkModo === "todas" || dkModo === "tengo" === (getEstadoDark(d) === "conseguida")));
-      const hayFiltroDk = !!qDk || dkModo !== "todas";
+      const catParaGrid = catMerged.filter((d) => (!soloSinPrecio || d.tcgMarket == null) && (!qDk || normName(`${d.name} ${d.number}`).includes(qDk)) && (dkModo === "todas" || dkModo === "tengo" === (getEstadoDark(d) === "conseguida")) && (!dkSello || selloIds.has(d.cardId)));
+      const hayFiltroDk = !!qDk || dkModo !== "todas" || dkSello;
       const porSet = {};
       catParaGrid.forEach((d) => {
         const k = d.setId || d.setName || "Sin set";
@@ -8881,10 +8941,11 @@ ${item.link}`);
       const vmCol = variacionMensual(histColecciones, cat, mesDe(hoy));
       return /* @__PURE__ */ React.createElement(MarcoPoke, { scrollRef: mainRef }, renderZoom(), renderDarkPriceModal(), renderDetalleCarta(), renderRevisionModal(), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setAutocolCarpeta(null), style: { background: "transparent", border: "none", fontSize: 20, color: "#444", cursor: "pointer", padding: 0 } }, "\u2190"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 22, fontWeight: 700, color: "#fff" } }, esDark ? "\u26AB Dark Collection" : `${CARPETAS_ICONS[cat] || "\u{1F3A8}"} ${cat}`))), (total > 0 || catMerged.length > 0 || sinPrecioCount > 0 || serieCol.length > 0) && (() => {
         const hayOpciones = catMerged.length > 0 || sinPrecioCount > 0 || serieCol.length > 0;
-        return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "stretch", gap: 12, background: "#151515", borderRadius: 10, padding: "10px 14px", marginBottom: histColAbierto && serieCol.length > 0 ? 6 : 10 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, total > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#aac756" } }, conseguidas, "/", total), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: "#888" } }, Math.round(conseguidas / total * 100), "%")), /* @__PURE__ */ React.createElement("div", { style: { height: 3, background: "#1f1f1f", borderRadius: 99, overflow: "hidden", margin: "4px 0 6px" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", width: `${conseguidas / total * 100}%`, background: "#2e7d52", borderRadius: 99 } }))), valorTotal > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(valorConseguido), " ", /* @__PURE__ */ React.createElement("span", { style: { color: "#555", fontSize: 13 } }, "/ ", fmtUSD3(valorTotal))), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#aac756" } }, Math.round(valorConseguido / valorTotal * 100), "% del valor"))), hayOpciones && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { width: 1, background: "#222", flex: "none" } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6, alignContent: "center", justifyContent: "center" } }, catMerged.length > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: dkPanel || hayFiltroDk, onClick: () => setDkPanel((v) => !v), title: "buscar y filtrar" }, "\u{1F50E}"), catMerged.length > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { onClick: () => setHojaImprimir(true), title: "imprimir placeholders" }, "\u{1F5A8}\uFE0F"), sinPrecioCount > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: soloSinPrecio, onClick: () => setSoloSinPrecio((v) => !v), title: soloSinPrecio ? "mostrando solo sin precio" : "filtrar sin precio" }, soloSinPrecio ? "\u2715" : "\u{1F50D}", " ", sinPrecioCount), serieCol.length > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: histColAbierto, onClick: () => setHistColAbierto((v) => !v), title: "historial mensual" }, "\u{1F4C8}", vmCol && vmCol.pct != null && /* @__PURE__ */ React.createElement("span", { style: { color: colorDelta(vmCol.delta), fontWeight: 700 } }, " ", vmCol.delta > 0 ? "\u25B2" : vmCol.delta < 0 ? "\u25BC" : "\u25A0", Math.abs(vmCol.pct), "%")))));
+        return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "stretch", gap: 12, background: "#151515", borderRadius: 10, padding: "10px 14px", marginBottom: histColAbierto && serieCol.length > 0 ? 6 : 10 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, total > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#aac756" } }, conseguidas, "/", total), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: "#888" } }, Math.round(conseguidas / total * 100), "%")), /* @__PURE__ */ React.createElement("div", { style: { height: 3, background: "#1f1f1f", borderRadius: 99, overflow: "hidden", margin: "4px 0 6px" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", width: `${conseguidas / total * 100}%`, background: "#2e7d52", borderRadius: 99 } }))), valorTotal > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(valorConseguido), " ", /* @__PURE__ */ React.createElement("span", { style: { color: "#555", fontSize: 13 } }, "/ ", fmtUSD3(valorTotal))), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#aac756" } }, Math.round(valorConseguido / valorTotal * 100), "% del valor"))), hayOpciones && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { width: 1, background: "#222", flex: "none" } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6, alignContent: "center", justifyContent: "center" } }, selloIds.size > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: dkSello, onClick: () => setDkSello((v) => !v), title: "solo cartas con variante de sello (liga, prerelease, campeonato\u2026)" }, "\u{1F3C5} ", selloIds.size), catMerged.length > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: dkPanel || hayFiltroDk, onClick: () => setDkPanel((v) => !v), title: "buscar y filtrar" }, "\u{1F50E}"), catMerged.length > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { onClick: () => setHojaImprimir(true), title: "imprimir placeholders" }, "\u{1F5A8}\uFE0F"), sinPrecioCount > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: soloSinPrecio, onClick: () => setSoloSinPrecio((v) => !v), title: soloSinPrecio ? "mostrando solo sin precio" : "filtrar sin precio" }, soloSinPrecio ? "\u2715" : "\u{1F50D}", " ", sinPrecioCount), serieCol.length > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: histColAbierto, onClick: () => setHistColAbierto((v) => !v), title: "historial mensual" }, "\u{1F4C8}", vmCol && vmCol.pct != null && /* @__PURE__ */ React.createElement("span", { style: { color: colorDelta(vmCol.delta), fontWeight: 700 } }, " ", vmCol.delta > 0 ? "\u25B2" : vmCol.delta < 0 ? "\u25BC" : "\u25A0", Math.abs(vmCol.pct), "%")))));
       })(), dkPanel && /* @__PURE__ */ React.createElement("div", { "data-t": "dk-panel", style: { background: "#151515", borderRadius: 10, padding: "8px 12px", marginBottom: 10, display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ React.createElement("input", { value: dkTexto, onChange: (e) => setDkTexto(e.target.value), placeholder: "nombre o n\xFAmero", style: { width: "100%", background: "#111", border: "1px dashed #444", borderRadius: 8, padding: "7px 10px", fontSize: 14, color: "#fff", fontFamily: "'DM Sans',sans-serif", outline: "none", boxSizing: "border-box" } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, [["todas", "todas"], ["faltan", "me faltan"], ["tengo", "las tengo"]].map(([k, l]) => /* @__PURE__ */ React.createElement("button", { key: k, onClick: () => setDkModo(k), style: { flex: 1, fontFamily: "'DM Sans',sans-serif", fontSize: 11, padding: "5px 4px", borderRadius: 8, border: "1px dashed " + (dkModo === k ? "#fff" : "#444"), background: dkModo === k ? "#fff" : "transparent", color: dkModo === k ? "#111" : "#999", cursor: "pointer" } }, l))), hayFiltroDk && /* @__PURE__ */ React.createElement("button", { onClick: () => {
         setDkTexto("");
         setDkModo("todas");
+        setDkSello(false);
       }, style: { alignSelf: "flex-start", background: "transparent", border: "none", color: "#888", fontFamily: "'DM Sans',sans-serif", fontSize: 10, cursor: "pointer", padding: 0 } }, "\u2715 quitar filtros")), histColAbierto && serieCol.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { background: "#151515", borderRadius: 10, padding: "8px 14px", marginBottom: 10 } }, vmCol && /* @__PURE__ */ React.createElement(VariacionMes, { v: vmCol }), /* @__PURE__ */ React.createElement(HistorialMensual, { serie: serieCol })), hojaImprimir && /* @__PURE__ */ React.createElement("div", { onClick: () => setHojaImprimir(false), style: { position: "fixed", inset: 0, zIndex: 500, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" } }, /* @__PURE__ */ React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { position: "relative", width: "min(96vw,420px)", background: "#111", borderRadius: "16px 16px 0 0", padding: "18px 18px 28px", boxSizing: "border-box" } }, /* @__PURE__ */ React.createElement(BotonCerrar, { onClick: () => setHojaImprimir(false) }), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#fff" } }, "\u{1F5A8}\uFE0F imprimir placeholders"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#666", margin: "2px 0 12px" } }, "papel 19\xD725 \xB7 6 por hoja"), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -9190,8 +9251,19 @@ ${item.link}`);
   }
   var PokecriptoPage_default = PokecriptoPage;
 
+  // modules/pokecripto/lib/historial-colecciones-juegos.mjs
+  var claveHistorial = (juego) => `angst-${juego}-colecciones-historial-v1`;
+  function avancesDeJuego(cols, cartasDe, filas) {
+    const porColeccion = {};
+    for (const c of cols || []) {
+      const r = resumenFilas(cartasDe(c.id), (filas || []).filter((x) => x.carpeta === c.nombre));
+      porColeccion[c.nombre] = { total: r.total, conseguidas: r.conseguidas, valorTotal: r.valorTotal, valorConseguido: r.valorConseguido, conPrecio: r.total - r.sinPrecio };
+    }
+    return { ...porColeccion, [TOTAL_COLECCIONES]: sumarAvances(Object.values(porColeccion)) };
+  }
+
   // modules/pokecripto/PokecriptoJuego.jsx
-  var { useState: useState12, useEffect: useEffect10, useMemo: useMemo2 } = React;
+  var { useState: useState12, useEffect: useEffect10, useMemo: useMemo3 } = React;
   var f4 = { fontFamily: "'DM Sans',sans-serif" };
   var cv3 = { fontFamily: "'Caveat',cursive" };
   var hoyISO2 = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
@@ -9215,7 +9287,7 @@ ${item.link}`);
   };
   var aspectoDe = (datos) => ratioDe(datos && datos.tcg || "yugioh");
   function ImagenCarta({ datos, pid, alt, cons, grande, style }) {
-    const urls = useMemo2(() => {
+    const urls = useMemo3(() => {
       const l = grande ? [urlImagen(datos.imgTpl, pid, 400), urlImagenGrande(pid), urlImagen(datos.imgTpl, pid, 200)] : [urlImagen(datos.imgTpl, pid, 200), urlImagen(datos.imgTpl, pid, 400), urlImagenGrande(pid)];
       return l.filter((u, i2) => l.indexOf(u) === i2);
     }, [datos, pid, grande]);
@@ -9233,11 +9305,28 @@ ${item.link}`);
     const cons = ownSet.size > 0, nTengo = it.vs.filter((v) => ownSet.has(v.key)).length;
     const tam = TAMANOS.find((t) => t[0] === view), grande = view === "L" || view === "XL";
     const color2 = cons ? "#2e7d52" : "#e53935";
-    const abrir2 = () => abrirRef.current(it);
+    const pr = React.useRef({ t: null, fired: false });
+    const cancelar = () => clearTimeout(pr.current.t);
+    const empezar = () => {
+      pr.current.fired = false;
+      clearTimeout(pr.current.t);
+      pr.current.t = setTimeout(() => {
+        pr.current.fired = true;
+        abrirRef.current(it, true);
+      }, 380);
+    };
+    const press = { onTouchStart: empezar, onTouchEnd: cancelar, onTouchMove: cancelar, onMouseDown: empezar, onMouseUp: cancelar, onMouseLeave: cancelar };
+    const abrir2 = () => {
+      if (pr.current.fired) {
+        pr.current.fired = false;
+        return;
+      }
+      abrirRef.current(it);
+    };
     const multi = it.vs.length > 1;
-    if (view === "lista") return /* @__PURE__ */ React.createElement("div", { "data-t": "carta", onClick: abrir2, style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #1a1a1a", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("div", { style: { width: 40, flexShrink: 0, borderRadius: 4, overflow: "hidden" } }, /* @__PURE__ */ React.createElement(ImagenCarta, { datos, pid: it.rep.pid, alt: c.n, cons })), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 13, color: cons ? "#fff" : "#888", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: cons ? 600 : 400 } }, c.n), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#555", marginBottom: 2 } }, it.num ? `#${it.num}` : ""), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 3 } }, it.vs.slice(0, 6).map((v) => /* @__PURE__ */ React.createElement(Insignia, { key: v.key, v, tengo: ownSet.has(v.key), px: 8 })), it.vs.length > 6 && /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 8, color: "#666" } }, "+", it.vs.length - 6))), it.min != null && /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 14, fontWeight: 700, color: "#5c9cff", flexShrink: 0, textAlign: "right" } }, rangoTxt(it)), /* @__PURE__ */ React.createElement("div", { style: { width: 18, height: 18, borderRadius: "50%", border: `1.5px solid ${color2}`, background: cons ? color2 : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, cons && /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: 9, fontWeight: 700 } }, "\u2713")));
+    if (view === "lista") return /* @__PURE__ */ React.createElement("div", { "data-t": "carta", onClick: abrir2, ...press, style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #1a1a1a", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("div", { style: { width: 40, flexShrink: 0, borderRadius: 4, overflow: "hidden" } }, /* @__PURE__ */ React.createElement(ImagenCarta, { datos, pid: it.rep.pid, alt: c.n, cons })), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 13, color: cons ? "#fff" : "#888", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: cons ? 600 : 400 } }, c.n), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#555", marginBottom: 2 } }, it.num ? `#${it.num}` : ""), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 3 } }, it.vs.slice(0, 6).map((v) => /* @__PURE__ */ React.createElement(Insignia, { key: v.key, v, tengo: ownSet.has(v.key), px: 8 })), it.vs.length > 6 && /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 8, color: "#666" } }, "+", it.vs.length - 6))), it.min != null && /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 14, fontWeight: 700, color: "#5c9cff", flexShrink: 0, textAlign: "right" } }, rangoTxt(it)), /* @__PURE__ */ React.createElement("div", { style: { width: 18, height: 18, borderRadius: "50%", border: `1.5px solid ${color2}`, background: cons ? color2 : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, cons && /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: 9, fontWeight: 700 } }, "\u2713")));
     const chico = view === "S";
-    return /* @__PURE__ */ React.createElement("div", { "data-t": "carta", onClick: abrir2, style: { position: "relative", cursor: "pointer", borderRadius: chico ? 6 : 9, overflow: "hidden", border: `2px solid ${color2}`, boxShadow: `0 2px 8px ${cons ? "rgba(46,125,82,0.3)" : "rgba(229,57,53,0.3)"}`, background: "#111" } }, /* @__PURE__ */ React.createElement(ImagenCarta, { datos, pid: it.rep.pid, alt: c.n, cons, grande }), cons && /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", top: 3, right: 3, background: "#2e7d52", borderRadius: "50%", minWidth: chico ? 12 : 17, height: chico ? 12 : 17, padding: multi && !chico ? "0 4px" : 0, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: chico ? 7 : 9, fontWeight: 700 } }, multi && !chico ? `${nTengo}/${it.vs.length}` : "\u2713")), it.vs.some((v) => v.esSello) && /* @__PURE__ */ React.createElement("div", { title: "tiene variante de sello", style: { position: "absolute", top: 3, left: 3, fontSize: chico ? 9 : 12, lineHeight: 1 } }, "\u{1F3C5}"), /* @__PURE__ */ React.createElement("div", { style: { background: "rgba(0,0,0,0.78)", padding: chico ? "2px 3px" : "4px 5px" } }, grande && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: view === "XL" ? 13 : 11, color: "#eee", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", marginBottom: 2 } }, c.n), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 4, alignItems: "baseline" } }, /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: chico ? 8 : 9, color: "#aac756", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, it.num || "\xB7"), !chico && it.min != null && /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: grande ? 10 : 8, color: "#5c9cff", whiteSpace: "nowrap" } }, rangoTxt(it))), chico ? multi && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 7, color: "#888", textAlign: "center" } }, "+", it.vs.length) : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 2, marginTop: 3 } }, it.vs.slice(0, view === "M" ? 3 : 8).map((v) => /* @__PURE__ */ React.createElement(Insignia, { key: v.key, v, tengo: ownSet.has(v.key), px: grande ? 9 : 7 })), it.vs.length > (view === "M" ? 3 : 8) && /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 8, color: "#777" } }, "+", it.vs.length - (view === "M" ? 3 : 8)))));
+    return /* @__PURE__ */ React.createElement("div", { "data-t": "carta", onClick: abrir2, ...press, style: { position: "relative", cursor: "pointer", borderRadius: chico ? 6 : 9, overflow: "hidden", border: `2px solid ${color2}`, boxShadow: `0 2px 8px ${cons ? "rgba(46,125,82,0.3)" : "rgba(229,57,53,0.3)"}`, background: "#111" } }, /* @__PURE__ */ React.createElement(ImagenCarta, { datos, pid: it.rep.pid, alt: c.n, cons, grande }), cons && /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", top: 3, right: 3, background: "#2e7d52", borderRadius: "50%", minWidth: chico ? 12 : 17, height: chico ? 12 : 17, padding: multi && !chico ? "0 4px" : 0, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: chico ? 7 : 9, fontWeight: 700 } }, multi && !chico ? `${nTengo}/${it.vs.length}` : "\u2713")), it.vs.some((v) => v.esSello) && /* @__PURE__ */ React.createElement("div", { title: "tiene variante de sello", style: { position: "absolute", top: 3, left: 3, fontSize: chico ? 9 : 12, lineHeight: 1 } }, "\u{1F3C5}"), /* @__PURE__ */ React.createElement("div", { style: { background: "rgba(0,0,0,0.78)", padding: chico ? "2px 3px" : "4px 5px" } }, grande && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: view === "XL" ? 13 : 11, color: "#eee", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", marginBottom: 2 } }, c.n), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 4, alignItems: "baseline" } }, /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: chico ? 8 : 9, color: "#aac756", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, it.num || "\xB7"), !chico && it.min != null && /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: grande ? 10 : 8, color: "#5c9cff", whiteSpace: "nowrap" } }, rangoTxt(it))), chico ? multi && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 7, color: "#888", textAlign: "center" } }, "+", it.vs.length) : /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 2, marginTop: 3 } }, it.vs.slice(0, view === "M" ? 3 : 8).map((v) => /* @__PURE__ */ React.createElement(Insignia, { key: v.key, v, tengo: ownSet.has(v.key), px: grande ? 9 : 7 })), it.vs.length > (view === "M" ? 3 : 8) && /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 8, color: "#777" } }, "+", it.vs.length - (view === "M" ? 3 : 8)))));
   }
   var TarjetaMem = React.memo(TarjetaImpresion, (x, y) => x.it === y.it && x.view === y.view && x.datos === y.datos && x.own === y.own);
   function Detalle({ datos, col: col2, carta, tile, filasCarta, lista, onIr, onCerrar, onMarca, zoomInicial, onZoomEstado }) {
@@ -9313,8 +9402,8 @@ ${item.link}`);
     }, style: { width: "100%", background: "#aac756", border: "none", borderRadius: 10, padding: "11px", ...f4, fontSize: 13, fontWeight: 700, color: "#111", cursor: "pointer" } }, "guardar"))));
   }
   var sameFilas = (a, b) => a.datos === b.datos && a.col === b.col && a.filas === b.filas && a.juego === b.juego;
-  var VistaColeccion = React.memo(function VistaColeccion2({ juego, datos, col: col2, filas, saveInventario, onVolver }) {
-    const rank = useMemo2(() => rankSets(datos), [datos]);
+  var VistaColeccion = React.memo(function VistaColeccion2({ juego, datos, col: col2, filas, hist, saveInventario, onVolver }) {
+    const rank = useMemo3(() => rankSets(datos), [datos]);
     const [detalle, setDetalle] = useState12(null);
     const [zoomAbierto, setZoomAbierto] = useState12(false);
     const [view, setViewRaw] = useState12(() => leerTamano(juego));
@@ -9324,6 +9413,7 @@ ${item.link}`);
     };
     const [soloSinPrecio, setSoloSinPrecio] = useState12(false);
     const [panel, setPanel] = useState12(false);
+    const [histAbierto, setHistAbierto] = useState12(false);
     const [hojaImprimir, setHojaImprimir] = useState12(false);
     const [texto2, setTexto] = useState12("");
     const [modo, setModo] = useState12("todas");
@@ -9338,12 +9428,12 @@ ${item.link}`);
       if (cambios.length) encolarPokecriptoPending(cambios);
       saveInventario((prev) => aplicarMarca(prev || [], { juego, datos, col: c, k, vkey, parche, hoy: hoyISO2() }));
     };
-    const todas = useMemo2(() => cartasDeColeccion(datos, col2.id), [datos, col2.id]);
-    const filasCol = useMemo2(() => filas.filter((x) => x.carpeta === col2.nombre), [filas, col2.nombre]);
-    const marcas = useMemo2(() => marcasDeFilas(filas, juego, col2.nombre), [filas, juego, col2.nombre]);
-    const r = useMemo2(() => resumenFilas(todas, filasCol), [todas, filasCol]);
+    const todas = useMemo3(() => cartasDeColeccion(datos, col2.id), [datos, col2.id]);
+    const filasCol = useMemo3(() => filas.filter((x) => x.carpeta === col2.nombre), [filas, col2.nombre]);
+    const marcas = useMemo3(() => marcasDeFilas(filas, juego, col2.nombre), [filas, juego, col2.nombre]);
+    const r = useMemo3(() => resumenFilas(todas, filasCol), [todas, filasCol]);
     const nF = cuentaFiltros(filtros);
-    const propiasPorCarta = useMemo2(() => {
+    const propiasPorCarta = useMemo3(() => {
       const m = /* @__PURE__ */ new Map();
       for (const x of filasCol) {
         const a = m.get(x.cardId) || [];
@@ -9352,12 +9442,12 @@ ${item.link}`);
       }
       return m;
     }, [filasCol]);
-    const kVis = useMemo2(() => {
+    const kVis = useMemo3(() => {
       let vis = filtrarCartas(todas, marcas, { texto: texto2, modo, filtros }, datos.sets);
       if (soloSinPrecio) vis = vis.filter((c) => precioReferencia(c, null) == null);
       return new Set(vis.map((c) => c.k));
     }, [todas, marcas, texto2, modo, filtros, soloSinPrecio, datos]);
-    const { grupos, indice } = useMemo2(() => {
+    const { grupos, indice } = useMemo3(() => {
       const porSet = /* @__PURE__ */ new Map(), indice2 = /* @__PURE__ */ new Map();
       for (const c of todas) {
         const vistos = /* @__PURE__ */ new Set();
@@ -9413,7 +9503,8 @@ ${item.link}`);
       else n.add(idx);
       return n;
     });
-    abrirRef.current = (it) => {
+    abrirRef.current = (it, conZoom) => {
+      if (conZoom) setZoomAbierto(true);
       const g = gruposVis.find((x) => x.setIdx === it.setIdx);
       setDetalle({ k: it.c.k, setIdx: it.setIdx, num: it.num, lista: (g ? g.vis : []).map((i) => ({ k: i.c.k, setIdx: i.setIdx, num: i.num })) });
     };
@@ -9426,6 +9517,7 @@ ${item.link}`);
       const j = i + d;
       if (j >= 0 && j < detalle.lista.length) setDetalle({ ...detalle, ...detalle.lista[j] });
     };
+    const serieCol = serieColeccion(hist, col2.nombre), vmCol = variacionMensual(hist, col2.nombre, mesDe(hoyISO2()));
     const imprimir = (soloFaltan) => {
       const w = window.open("", "_blank");
       if (!w) {
@@ -9443,8 +9535,8 @@ ${item.link}`);
     };
     const nFaltan = grupos.reduce((n, g) => n + g.items.filter((it) => !ownDe(it)).length, 0), nTodas = grupos.reduce((n, g) => n + g.items.length, 0);
     const hayFiltros = nF > 0 || !!texto2 || modo !== "todas" || filtroSet !== "" || filtroVar !== "";
-    const nSellos = useMemo2(() => grupos.reduce((n, g) => n + g.items.filter((it) => it.vs.some((v) => v.esSello)).length, 0), [grupos]);
-    return /* @__PURE__ */ React.createElement(MarcoPoke, null, detCarta && detTile && /* @__PURE__ */ React.createElement(Detalle, { key: `${detalle.k}|${detalle.setIdx}|${detalle.num}`, datos, col: col2, carta: detCarta, tile: detTile, filasCarta: propiasPorCarta.get(detCarta.k) || [], lista: detalle.lista, onIr: irA, onCerrar: () => setDetalle(null), onMarca: (vkey, p) => marcar(col2, detCarta.k, vkey, p), zoomInicial: zoomAbierto, onZoomEstado: setZoomAbierto }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("button", { onClick: onVolver, style: { background: "transparent", border: "none", fontSize: 20, color: "#444", cursor: "pointer", padding: 0 } }, "\u2190"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 22, fontWeight: 700, color: "#fff" } }, col2.emoji, " ", col2.nombre))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "stretch", gap: 12, background: "#151515", borderRadius: 10, padding: "10px 14px", marginBottom: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { ...cv3, fontSize: 20, fontWeight: 700, color: "#aac756" } }, r.conseguidas, "/", r.total), /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 12, color: "#888" } }, r.pct, "%")), /* @__PURE__ */ React.createElement("div", { style: { height: 3, background: "#1f1f1f", borderRadius: 99, overflow: "hidden", margin: "4px 0 6px" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", width: `${r.total ? r.conseguidas / r.total * 100 : 0}%`, background: "#2e7d52", borderRadius: 99 } })), r.valorTotal > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { ...cv3, fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(r.valorConseguido), " ", /* @__PURE__ */ React.createElement("span", { style: { color: "#555", fontSize: 13 } }, "/ ", fmtUSD3(r.valorTotal))), /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 10, color: "#aac756" } }, Math.round(r.valorConseguido / r.valorTotal * 100), "% del valor"))), /* @__PURE__ */ React.createElement("div", { style: { width: 1, background: "#222", flex: "none" } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6, alignContent: "center", justifyContent: "center" } }, r.sinPrecio > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: soloSinPrecio, onClick: () => setSoloSinPrecio((v) => !v), title: soloSinPrecio ? "mostrando solo sin precio" : "filtrar sin precio" }, soloSinPrecio ? "\u2715" : "\u{1F50D}", " ", r.sinPrecio), nSellos > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: filtroVar === "sello", onClick: () => setFiltroVar((v) => v === "sello" ? "" : "sello"), title: "solo cartas con variante de sello (liga, prerelease, campeonato\u2026)" }, "\u{1F3C5} ", nSellos), /* @__PURE__ */ React.createElement(ChipHerramienta, { onClick: () => setHojaImprimir(true), title: "imprimir placeholders" }, "\u{1F5A8}\uFE0F"), /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: panel || hayFiltros, onClick: () => setPanel((v) => !v), title: "buscar, filtrar y elegir set" }, "\u{1F50E}", nF ? ` ${nF}` : ""))), hojaImprimir && /* @__PURE__ */ React.createElement("div", { onClick: () => setHojaImprimir(false), style: { position: "fixed", inset: 0, zIndex: 500, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" } }, /* @__PURE__ */ React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { position: "relative", width: "min(96vw,420px)", background: "#111", borderRadius: "16px 16px 0 0", padding: "18px 18px 28px", boxSizing: "border-box" } }, /* @__PURE__ */ React.createElement(BotonCerrar, { onClick: () => setHojaImprimir(false) }), /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 20, fontWeight: 700, color: "#fff" } }, "\u{1F5A8}\uFE0F imprimir placeholders"), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#666", margin: "2px 0 12px" } }, "papel 19\xD725 \xB7 6 por hoja"), /* @__PURE__ */ React.createElement("button", { "data-t": "imprimir-todas", onClick: () => {
+    const nSellos = useMemo3(() => grupos.reduce((n, g) => n + g.items.filter((it) => it.vs.some((v) => v.esSello)).length, 0), [grupos]);
+    return /* @__PURE__ */ React.createElement(MarcoPoke, null, detCarta && detTile && /* @__PURE__ */ React.createElement(Detalle, { key: `${detalle.k}|${detalle.setIdx}|${detalle.num}`, datos, col: col2, carta: detCarta, tile: detTile, filasCarta: propiasPorCarta.get(detCarta.k) || [], lista: detalle.lista, onIr: irA, onCerrar: () => setDetalle(null), onMarca: (vkey, p) => marcar(col2, detCarta.k, vkey, p), zoomInicial: zoomAbierto, onZoomEstado: setZoomAbierto }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("button", { onClick: onVolver, style: { background: "transparent", border: "none", fontSize: 20, color: "#444", cursor: "pointer", padding: 0 } }, "\u2190"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 22, fontWeight: 700, color: "#fff" } }, col2.emoji, " ", col2.nombre))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "stretch", gap: 12, background: "#151515", borderRadius: 10, padding: "10px 14px", marginBottom: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { ...cv3, fontSize: 20, fontWeight: 700, color: "#aac756" } }, r.conseguidas, "/", r.total), /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 12, color: "#888" } }, r.pct, "%")), /* @__PURE__ */ React.createElement("div", { style: { height: 3, background: "#1f1f1f", borderRadius: 99, overflow: "hidden", margin: "4px 0 6px" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", width: `${r.total ? r.conseguidas / r.total * 100 : 0}%`, background: "#2e7d52", borderRadius: 99 } })), r.valorTotal > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { ...cv3, fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(r.valorConseguido), " ", /* @__PURE__ */ React.createElement("span", { style: { color: "#555", fontSize: 13 } }, "/ ", fmtUSD3(r.valorTotal))), /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 10, color: "#aac756" } }, Math.round(r.valorConseguido / r.valorTotal * 100), "% del valor"))), /* @__PURE__ */ React.createElement("div", { style: { width: 1, background: "#222", flex: "none" } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6, alignContent: "center", justifyContent: "center" } }, r.sinPrecio > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: soloSinPrecio, onClick: () => setSoloSinPrecio((v) => !v), title: soloSinPrecio ? "mostrando solo sin precio" : "filtrar sin precio" }, soloSinPrecio ? "\u2715" : "\u{1F50D}", " ", r.sinPrecio), nSellos > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: filtroVar === "sello", onClick: () => setFiltroVar((v) => v === "sello" ? "" : "sello"), title: "solo cartas con variante de sello (liga, prerelease, campeonato\u2026)" }, "\u{1F3C5} ", nSellos), serieCol.length > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: histAbierto, onClick: () => setHistAbierto((v) => !v), title: "historial mensual" }, "\u{1F4C8}"), /* @__PURE__ */ React.createElement(ChipHerramienta, { onClick: () => setHojaImprimir(true), title: "imprimir placeholders" }, "\u{1F5A8}\uFE0F"), /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: panel || hayFiltros, onClick: () => setPanel((v) => !v), title: "buscar, filtrar y elegir set" }, "\u{1F50E}", nF ? ` ${nF}` : ""))), histAbierto && serieCol.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { background: "#151515", borderRadius: 10, padding: "8px 14px", marginBottom: 10 } }, vmCol && /* @__PURE__ */ React.createElement(VariacionMes, { v: vmCol }), /* @__PURE__ */ React.createElement(HistorialMensual, { serie: serieCol })), hojaImprimir && /* @__PURE__ */ React.createElement("div", { onClick: () => setHojaImprimir(false), style: { position: "fixed", inset: 0, zIndex: 500, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center" } }, /* @__PURE__ */ React.createElement("div", { onClick: (e) => e.stopPropagation(), style: { position: "relative", width: "min(96vw,420px)", background: "#111", borderRadius: "16px 16px 0 0", padding: "18px 18px 28px", boxSizing: "border-box" } }, /* @__PURE__ */ React.createElement(BotonCerrar, { onClick: () => setHojaImprimir(false) }), /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 20, fontWeight: 700, color: "#fff" } }, "\u{1F5A8}\uFE0F imprimir placeholders"), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#666", margin: "2px 0 12px" } }, "papel 19\xD725 \xB7 6 por hoja"), /* @__PURE__ */ React.createElement("button", { "data-t": "imprimir-todas", onClick: () => {
       setHojaImprimir(false);
       imprimir(false);
     }, style: { width: "100%", background: "transparent", border: "1px solid #333", borderRadius: 10, padding: 12, marginBottom: 8, ...f4, fontSize: 13, color: "#ddd", cursor: "pointer" } }, "todas las ", nTodas), nFaltan > 0 && /* @__PURE__ */ React.createElement("button", { "data-t": "imprimir-faltan", onClick: () => {
@@ -9471,7 +9563,35 @@ ${item.link}`);
     const [datos, setDatos] = useState12(null);
     const [error, setError] = useState12(null);
     const [vista, setVista] = useState12({ t: "menu" });
-    const filas = useMemo2(() => (inventario || []).filter((x) => juegoDe(x) === juego), [inventario, juego]);
+    const filas = useMemo3(() => (inventario || []).filter((x) => juegoDe(x) === juego), [inventario, juego]);
+    const leerHist = () => {
+      try {
+        const v = JSON.parse(localStorage.getItem(claveHistorial(juego)) || "[]");
+        return Array.isArray(v) ? v : [];
+      } catch (e) {
+        return [];
+      }
+    };
+    const [hist, setHist] = useState12(leerHist);
+    useEffect10(() => {
+      setHist(leerHist());
+      const releer = () => setHist(leerHist());
+      window.addEventListener("angst:restaurado", releer);
+      return () => window.removeEventListener("angst:restaurado", releer);
+    }, [juego]);
+    useEffect10(() => {
+      if (!datos) return;
+      const base = leerHist();
+      const next = registrarSnapshotMes(base, hoyISO2(), avancesDeJuego(datos.colecciones, (id) => cartasDeColeccion(datos, id), filas));
+      if (next !== base) {
+        try {
+          localStorage.setItem(claveHistorial(juego), JSON.stringify(next));
+          marcarEdicionLocal();
+        } catch (e) {
+        }
+        setHist(next);
+      }
+    }, [datos, filas]);
     useEffect10(() => {
       let vivo = true;
       setDatos(null);
@@ -9504,10 +9624,10 @@ ${item.link}`);
     }, [datos]);
     const cols = datos ? datos.colecciones : [];
     const col2 = vista.colId && datos ? cols.find((c) => c.id === vista.colId) : null;
-    const resumenes = useMemo2(() => datos ? cols.map((c) => ({ c, r: resumenFilas(cartasDeColeccion(datos, c.id), filas.filter((x) => x.carpeta === c.nombre)) })) : [], [datos, filas]);
+    const resumenes = useMemo3(() => datos ? cols.map((c) => ({ c, r: resumenFilas(cartasDeColeccion(datos, c.id), filas.filter((x) => x.carpeta === c.nombre)) })) : [], [datos, filas]);
     if (error) return /* @__PURE__ */ React.createElement(MarcoPoke, null, /* @__PURE__ */ React.createElement("div", { style: { ...f4, color: "#e57373", fontSize: 12 } }, "No pude cargar el cat\xE1logo de ", info.nombre, ": ", error));
     if (!datos) return /* @__PURE__ */ React.createElement(MarcoPoke, null, /* @__PURE__ */ React.createElement("div", { style: { ...f4, color: "#666", fontSize: 12 } }, "cargando cat\xE1logo de ", info.nombre, "\u2026"));
-    if (col2) return /* @__PURE__ */ React.createElement(VistaColeccion, { key: col2.id, juego, datos, col: col2, filas, saveInventario, onVolver: () => setVista({ t: "menu" }) });
+    if (col2) return /* @__PURE__ */ React.createElement(VistaColeccion, { key: col2.id, juego, datos, col: col2, filas, hist, saveInventario, onVolver: () => setVista({ t: "menu" }) });
     let total = 0, tengo = 0, vTot = 0, vCons = 0;
     for (const { r } of resumenes) {
       total += r.total;
@@ -9668,7 +9788,7 @@ ${item.link}`);
   }
 
   // modules/pokecripto/BuscarCatalogo.jsx
-  var { useState: useState14, useEffect: useEffect11, useMemo: useMemo3, useRef: useRef8 } = React;
+  var { useState: useState14, useEffect: useEffect11, useMemo: useMemo4, useRef: useRef8 } = React;
   var f6 = { fontFamily: "'DM Sans',sans-serif" };
   var cv5 = { fontFamily: "'Caveat',cursive" };
   var hoyISO4 = () => (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
@@ -9704,13 +9824,38 @@ ${item.link}`);
         vivo = false;
       };
     }, [juego]);
-    const resultados = useMemo3(() => {
+    const resultados = useMemo4(() => {
       const t = normNombre2(q);
       if (!idx || t.length < 2) return [];
       const out = [];
       for (let i = 0; i < idx.n.length && out.length < 40; i++) if (normados.current[i].includes(t)) out.push(idx.n[i]);
       return out;
     }, [idx, q]);
+    const [vistas, setVistas] = useState14({});
+    useEffect11(() => {
+      if (!idx || !resultados.length) return void 0;
+      let vivo = true;
+      const resumen3 = (c) => {
+        const ps = c.v.map(precioVersion).filter((p) => p != null), p0 = precioDeCarta2(c, null), v0 = p0 && p0.version || c.v[0];
+        return { img: v0 ? urlImagen(idx.imgTpl, v0[0], 200) : null, set: v0 ? idx.sets && idx.sets[v0[2]] || "" : "", num: v0 ? v0[3] || "" : "", min: ps.length ? Math.min(...ps) : null, max: ps.length ? Math.max(...ps) : null, n: c.v.length };
+      };
+      const t = setTimeout(async () => {
+        const top = resultados.slice(0, 12), letras = [...new Set(top.map((e) => e[2]))].slice(0, 4), nuevo = {};
+        for (const l of letras) {
+          const cartas = idx.completo ? (await fetchPoolLetra(juego, l) || {}).cartas || [] : idx.cartas;
+          for (const e of top) {
+            if (idx.completo && e[2] !== l) continue;
+            const c = cartas.find((x) => x.k === e[0]);
+            if (c && c.v && c.v.length) nuevo[e[0]] = resumen3(c);
+          }
+        }
+        if (vivo) setVistas((v) => ({ ...v, ...nuevo }));
+      }, 350);
+      return () => {
+        vivo = false;
+        clearTimeout(t);
+      };
+    }, [resultados]);
     const datosDe = (c) => ({ sets: idx.sets, setIds: idx.setIds, setFechas: idx.setFechas, imgTpl: idx.imgTpl, cartas: [c] });
     const [carta, setCarta] = useState14(null);
     async function elegir(e) {
@@ -9730,7 +9875,7 @@ ${item.link}`);
       setVkey(p ? claveVersion(p.version) : claveVersion(c.v[0]));
       setTengo(carpeta !== "Price Watch");
     }
-    const versiones = useMemo3(() => carta && idx ? carta.v.map((v) => ({ key: claveVersion(v), set: idx.sets && idx.sets[v[2]] || "", num: v[3] || "", market: precioVersion(v), d: describirVariante({ juego, sub: v[1], rareza: v[4], sufijo: v[8] || "", grupo: idx.sets && idx.sets[v[2]] || "" }) })).sort((a, b) => (b.market ?? -1) - (a.market ?? -1)) : [], [carta, idx, juego]);
+    const versiones = useMemo4(() => carta && idx ? carta.v.map((v) => ({ key: claveVersion(v), set: idx.sets && idx.sets[v[2]] || "", num: v[3] || "", market: precioVersion(v), d: describirVariante({ juego, sub: v[1], rareza: v[4], sufijo: v[8] || "", grupo: idx.sets && idx.sets[v[2]] || "" }) })).sort((a, b) => (b.market ?? -1) - (a.market ?? -1)) : [], [carta, idx, juego]);
     function agregar() {
       if (!carta || !vkey) return;
       const hoy = hoyISO4();
@@ -9761,7 +9906,7 @@ ${item.link}`);
         placeholder: "nombre de la carta\u2026",
         style: { width: "100%", boxSizing: "border-box", background: "#000", border: "1px solid #333", borderRadius: 10, padding: "10px 12px", color: "#fff", ...f6, fontSize: 14, marginBottom: 10 }
       }
-    ), q.trim().length >= 2 && !resultados.length && /* @__PURE__ */ React.createElement("div", { style: { ...f6, fontSize: 12, color: "#777" } }, "Sin resultados para \xAB", q, "\xBB."), !sel && resultados.map((e) => /* @__PURE__ */ React.createElement("div", { key: e[0], "data-t": "resultado", onClick: () => elegir(e), style: { padding: "9px 0", borderBottom: "1px solid #1a1a1a", cursor: "pointer", ...f6, fontSize: 13, color: "#eee" } }, e[1])), sel && !carta && /* @__PURE__ */ React.createElement("div", { style: { ...f6, color: "#666", fontSize: 12 } }, "cargando carta\u2026"), sel && carta && /* @__PURE__ */ React.createElement("div", { "data-t": "elegir", style: { background: "#111", borderRadius: 12, padding: 12 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, ...cv5, fontSize: 18, color: "#fff" } }, carta.n), /* @__PURE__ */ React.createElement(BotonCerrar, { onClick: () => {
+    ), q.trim().length >= 2 && !resultados.length && /* @__PURE__ */ React.createElement("div", { style: { ...f6, fontSize: 12, color: "#777" } }, "Sin resultados para \xAB", q, "\xBB."), !sel && resultados.map((e) => /* @__PURE__ */ React.createElement("div", { key: e[0], "data-t": "resultado", onClick: () => elegir(e), style: { display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: "1px solid #1a1a1a", cursor: "pointer", ...f6, fontSize: 13, color: "#eee" } }, vistas[e[0]] && vistas[e[0]].img && /* @__PURE__ */ React.createElement("img", { src: vistas[e[0]].img, alt: "", loading: "lazy", style: { width: 40, borderRadius: 4, flex: "none", aspectRatio: juego === "yugioh" ? "59/86" : "63/88", objectFit: "cover", background: "#111" } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, e[1]), vistas[e[0]] && /* @__PURE__ */ React.createElement("div", { style: { ...f6, fontSize: 10, color: "#777", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, vistas[e[0]].set, vistas[e[0]].num ? ` \xB7 ${vistas[e[0]].num}` : "", vistas[e[0]].n > 1 ? ` \xB7 ${vistas[e[0]].n} versiones` : "")), vistas[e[0]] && vistas[e[0]].min != null && /* @__PURE__ */ React.createElement("div", { style: { ...cv5, fontSize: 15, fontWeight: 700, color: "#5c9cff", flex: "none" } }, vistas[e[0]].max !== vistas[e[0]].min ? `${fmtUSD3(vistas[e[0]].min)} \u2013 ${fmtUSD3(vistas[e[0]].max)}` : fmtUSD3(vistas[e[0]].min)))), sel && !carta && /* @__PURE__ */ React.createElement("div", { style: { ...f6, color: "#666", fontSize: 12 } }, "cargando carta\u2026"), sel && carta && /* @__PURE__ */ React.createElement("div", { "data-t": "elegir", style: { background: "#111", borderRadius: 12, padding: 12 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, ...cv5, fontSize: 18, color: "#fff" } }, carta.n), /* @__PURE__ */ React.createElement(BotonCerrar, { onClick: () => {
       setSel(null);
       setCarta(null);
     } })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10, marginBottom: 6 } }, /* @__PURE__ */ React.createElement("img", { src: urlImagen(idx.imgTpl, (versiones.find((x) => x.key === vkey) ? carta.v.find((v) => claveVersion(v) === vkey) : carta.v[0])[0], 400), alt: "", referrerPolicy: "no-referrer", style: { width: 96, aspectRatio: juego === "yugioh" ? "59/86" : "63/88", objectFit: "cover", borderRadius: 5, background: "#111", flex: "none" } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement(EfectoCarta, { juego, carta }))), /* @__PURE__ */ React.createElement("div", { style: { ...f6, fontSize: 8, color: "rgba(255,255,255,0.35)", letterSpacing: 1, textTransform: "uppercase", margin: "8px 0 4px" } }, "versi\xF3n / variante \xB7 ", versiones.length), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 4, marginBottom: 10, maxHeight: 240, overflowY: "auto" } }, versiones.map((x) => /* @__PURE__ */ React.createElement("div", { key: x.key, "data-t": "version", onClick: () => setVkey(x.key), style: { display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 9, background: vkey === x.key ? "#1d2a3a" : "#151515", border: "1px solid " + (vkey === x.key ? "#5c9cff" : "#1f1f1f"), cursor: "pointer" } }, /* @__PURE__ */ React.createElement("span", { style: { ...f6, fontSize: 12, color: x.d.color, width: 16, textAlign: "center" } }, x.d.icono), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { ...f6, fontSize: 11, color: "#ddd", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, x.d.etiqueta), /* @__PURE__ */ React.createElement("div", { style: { ...f6, fontSize: 9, color: "#666", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, x.set, x.num ? ` \xB7 ${x.num}` : "")), /* @__PURE__ */ React.createElement("span", { style: { ...cv5, fontSize: 15, fontWeight: 700, color: x.market != null ? "#5c9cff" : "#555" } }, x.market != null ? fmtUSD3(x.market) : "\u2014")))), /* @__PURE__ */ React.createElement("div", { style: { ...f6, fontSize: 8, color: "rgba(255,255,255,0.35)", letterSpacing: 1, textTransform: "uppercase", marginBottom: 4 } }, "carpeta"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 } }, (carpetas || []).map((c) => chip5(carpeta === c, () => {
@@ -9771,7 +9916,7 @@ ${item.link}`);
   }
 
   // modules/pokecripto/PokecriptoRaiz.jsx
-  var { useState: useState15, useMemo: useMemo4, useEffect: useEffect12 } = React;
+  var { useState: useState15, useMemo: useMemo5, useEffect: useEffect12 } = React;
   var SEP = "::";
   var CARPETAS_OTROS = ["Para cambio", "Staples & Meta", "Price Watch"];
   var esDeJuego = (c, j) => j === "pokemon" ? !String(c).includes(SEP) : String(c).startsWith(j + SEP);
@@ -9786,8 +9931,8 @@ ${item.link}`);
     }, [props.irA]);
     const esPoke = juego === "pokemon";
     const todas = props.inventario || [];
-    const hayOtros = useMemo4(() => todas.some((f8) => juegoDe(f8) !== "pokemon"), [todas]);
-    const filas = useMemo4(() => esPoke && !hayOtros ? todas : todas.filter((f8) => juegoDe(f8) === juego), [todas, juego, esPoke, hayOtros]);
+    const hayOtros = useMemo5(() => todas.some((f8) => juegoDe(f8) !== "pokemon"), [todas]);
+    const filas = useMemo5(() => esPoke && !hayOtros ? todas : todas.filter((f8) => juegoDe(f8) === juego), [todas, juego, esPoke, hayOtros]);
     const save = (d) => props.saveInventario((prev) => {
       const full = Array.isArray(prev) ? prev : [];
       const resto = full.filter((f8) => juegoDe(f8) !== juego);
@@ -9796,7 +9941,7 @@ ${item.link}`);
       return esPoke ? [...next, ...resto] : [...resto, ...next];
     });
     const guardadas = props.carpetas || null;
-    const carpetas = useMemo4(() => {
+    const carpetas = useMemo5(() => {
       if (esPoke) return guardadas ? guardadas.filter((c) => esDeJuego(c, "pokemon")) : null;
       const propias = (guardadas || []).filter((c) => esDeJuego(c, juego)).map((c) => c.slice(juego.length + SEP.length));
       return propias.length ? propias : [...CARPETAS_OTROS];
@@ -11022,7 +11167,7 @@ ${item.link}`);
   var FadimanPage_default = FadimanPage;
 
   // modules/rutinas/RoutinesPage.jsx
-  var { useState: useState16, useEffect: useEffect13, useRef: useRef9, useMemo: useMemo5, useCallback: useCallback2 } = React;
+  var { useState: useState16, useEffect: useEffect13, useRef: useRef9, useMemo: useMemo6, useCallback: useCallback2 } = React;
   function fmtTimer(secs) {
     const m = Math.floor(secs / 60), s = secs % 60;
     return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
@@ -11370,7 +11515,7 @@ ${item.link}`);
   }
 
   // modules/nutria/NutriaPage.jsx
-  var { useState: useState17, useEffect: useEffect14, useRef: useRef10, useMemo: useMemo6, useCallback: useCallback3 } = React;
+  var { useState: useState17, useEffect: useEffect14, useRef: useRef10, useMemo: useMemo7, useCallback: useCallback3 } = React;
   function NutriaPage({ data, saveData, budgets, onSaveBudget }) {
     const now = /* @__PURE__ */ new Date();
     const [selEmp, setSelEmp] = useState17(data.emprendimientos[0] || "Nutria Papeler\xEDa");
@@ -12552,7 +12697,7 @@ ${item.link}`);
   var FeedPage_default = FeedPage;
 
   // modules/ejercicio/EjercicioPage.jsx
-  var { useState: useState19, useEffect: useEffect16, useRef: useRef12, useMemo: useMemo7, useCallback: useCallback4 } = React;
+  var { useState: useState19, useEffect: useEffect16, useRef: useRef12, useMemo: useMemo8, useCallback: useCallback4 } = React;
   var MUSCLE_GROUPS = [
     { k: "pecho", label: "Pecho", emoji: "\u{1F4AA}", side: "front" },
     { k: "espalda", label: "Espalda", emoji: "\u{1F517}", side: "back" },
@@ -12784,7 +12929,7 @@ ${item.link}`);
     }, style: { padding: "10px 22px", borderRadius: 20, border: "none", background: "#fff", color: "#111", fontFamily: "'DM Sans',sans-serif", fontSize: 13, fontWeight: 700, cursor: "pointer" } }, "saltar \u2192")));
   }
   function DescansoFeed({ secs, activo, onVolver, onTerminar }) {
-    const feed = useMemo7(() => /* @__PURE__ */ React.createElement(FeedPage_default, null), []);
+    const feed = useMemo8(() => /* @__PURE__ */ React.createElement(FeedPage_default, null), []);
     const listo = !activo;
     useEffect16(() => {
       if (!activo) {
@@ -13649,7 +13794,7 @@ ${item.link}`);
   }
 
   // modules/nutricion/IngestaRapida.jsx
-  var { useState: useState21, useMemo: useMemo8 } = React;
+  var { useState: useState21, useMemo: useMemo9 } = React;
   var F4 = "'DM Sans',sans-serif";
   var C = "'Caveat',cursive";
   var rotulo2 = { fontFamily: F4, fontSize: 10, color: "#aaa", letterSpacing: 2, textTransform: "uppercase", marginBottom: 8 };
@@ -13673,9 +13818,9 @@ ${item.link}`);
     const [est, setEst] = useState21(null);
     const [hechos, setHechos] = useState21([]);
     const comida = MEALS.find((m) => m.id === meal) || MEALS[0];
-    const todos = useMemo8(() => todosLosAlimentos(foodOverrides, customFoods), [foodOverrides, customFoods]);
-    const resultados = useMemo8(() => buscarAlimentos(query, foodOverrides, customFoods, 6), [query, foodOverrides, customFoods]);
-    const recientes = useMemo8(() => alimentosRecientes(nutriLog, foodOverrides, customFoods, 8), [nutriLog, foodOverrides, customFoods]);
+    const todos = useMemo9(() => todosLosAlimentos(foodOverrides, customFoods), [foodOverrides, customFoods]);
+    const resultados = useMemo9(() => buscarAlimentos(query, foodOverrides, customFoods, 6), [query, foodOverrides, customFoods]);
+    const recientes = useMemo9(() => alimentosRecientes(nutriLog, foodOverrides, customFoods, 8), [nutriLog, foodOverrides, customFoods]);
     const previa = ultimaComida(nutriLog, meal, dk);
     const baseDe = (e) => e.id ? todos.find((f8) => f8.id === e.id) : null;
     const fechaCorta8 = (k) => {
@@ -13879,7 +14024,7 @@ ${item.link}`);
   var IngestaRapida_default = IngestaRapida;
 
   // modules/nutricion/NutricionPage.jsx
-  var { useState: useState22, useEffect: useEffect18, useRef: useRef13, useMemo: useMemo9, useCallback: useCallback5 } = React;
+  var { useState: useState22, useEffect: useEffect18, useRef: useRef13, useMemo: useMemo10, useCallback: useCallback5 } = React;
   var META_KCAL = 2050;
   var META_PROT = 135;
   var MEAL_KCAL_FIJO = 600;
@@ -14778,7 +14923,7 @@ ${item.link}`);
   }
 
   // modules/presupuesto/GastoModal.jsx
-  var { useState: useState26, useMemo: useMemo10 } = React;
+  var { useState: useState26, useMemo: useMemo11 } = React;
   var F5 = "'DM Sans',sans-serif";
   var campo3 = { width: "100%", boxSizing: "border-box", border: "1px dashed #bbb", borderRadius: 6, padding: "10px 10px", fontSize: 15, fontFamily: F5, background: "#fff", outline: "none", color: "#111" };
   var rotulo3 = { fontFamily: F5, fontSize: 10, color: "#999", letterSpacing: 2, textTransform: "uppercase", margin: "12px 0 4px" };
@@ -14802,11 +14947,11 @@ ${item.link}`);
     const altoVisible2 = useAltoVisible();
     const periodo = periodoDeFecha(fecha2);
     const activo = !!inicioSobres(budgets);
-    const budget = useMemo10(() => resolverPeriodo(budgets, periodo), [budgets, periodo]);
+    const budget = useMemo11(() => resolverPeriodo(budgets, periodo), [budgets, periodo]);
     const grupos = [["propositos", "Fondos por prop\xF3sito", "\u{1F4E6}"], ["personales", "Fondos personales", "\u{1F464}"]];
     const [sec, rowId] = cartera ? cartera.split("|") : [null, null];
     const fila = sec ? (budget[sec] || []).find((r) => r.id === rowId) : null;
-    const bolsillos = useMemo10(() => {
+    const bolsillos = useMemo11(() => {
       if (!fila) return [];
       return bolsillosDe(sec, fila).map((b) => ({ ...b, est: estadoBolsillo(budgets, periodo, sec, fila.id, b.subId) })).filter((b) => !b.libre || !fila.subs || !fila.subs.length || b.asignado > 0 || b.est && b.est.saldo !== 0);
     }, [budgets, periodo, sec, fila]);
@@ -14814,9 +14959,9 @@ ${item.link}`);
     const montoNum = parseInt(String(monto).replace(/\D/g, "")) || 0;
     const saldo = elegido && elegido.est ? elegido.est.saldo : 0;
     const falta = elegido && montoNum > saldo ? montoNum - saldo : 0;
-    const destino = useMemo10(() => fila ? { sec, rowId: fila.id } : null, [sec, fila]);
-    const candidatos = useMemo10(() => falta > 0 && destino ? candidatosPrestamo(budgets, periodo, destino) : [], [budgets, periodo, destino, falta]);
-    const sugeridas = useMemo10(() => falta > 0 && destino ? sugerirFuentes(budgets, periodo, destino, falta) : { fuentes: [], cubierto: 0 }, [budgets, periodo, destino, falta]);
+    const destino = useMemo11(() => fila ? { sec, rowId: fila.id } : null, [sec, fila]);
+    const candidatos = useMemo11(() => falta > 0 && destino ? candidatosPrestamo(budgets, periodo, destino) : [], [budgets, periodo, destino, falta]);
+    const sugeridas = useMemo11(() => falta > 0 && destino ? sugerirFuentes(budgets, periodo, destino, falta) : { fuentes: [], cubierto: 0 }, [budgets, periodo, destino, falta]);
     const usadas = falta > 0 ? manual || sugeridas.fuentes : [];
     const cubierto = usadas.reduce((s, f8) => s + f8.monto, 0);
     const completo = falta > 0 && cubierto === falta;
@@ -14913,7 +15058,7 @@ ${item.link}`);
   }
 
   // modules/presupuesto/ArqueoModal.jsx
-  var { useState: useState27, useMemo: useMemo11 } = React;
+  var { useState: useState27, useMemo: useMemo12 } = React;
   var campo4 = { boxSizing: "border-box", border: "1px dashed #bbb", borderRadius: 6, padding: "8px 10px", fontSize: 15, fontFamily: FUENTE, background: "#fff", outline: "none", color: "#111", textAlign: "right", width: 130 };
   var rotulo4 = { fontFamily: FUENTE, fontSize: 9, color: "#aaa", letterSpacing: 2, textTransform: "uppercase" };
   var fechaCorta4 = (iso) => {
@@ -14929,7 +15074,7 @@ ${item.link}`);
   var colorDif = (d) => d === 0 ? "#070" : "#c60";
   var signo = (d) => (d > 0 ? "+" : d < 0 ? "\u2212" : "") + fmtCLP(Math.abs(d));
   function ArqueoModal({ budgets, periodo, onSaveBudget, onClose, tabInicial }) {
-    const filas = useMemo11(() => filasArqueo(budgets, periodo), [budgets, periodo]);
+    const filas = useMemo12(() => filasArqueo(budgets, periodo), [budgets, periodo]);
     const guardado = resolverPeriodo(budgets, periodo).arqueo;
     const [tab, setTab] = useState27(tabInicial || (guardado ? "rendicion" : "arqueo"));
     const [fecha2, setFecha] = useState27(guardado ? guardado.fecha : fechaISO(/* @__PURE__ */ new Date()));
@@ -14938,7 +15083,7 @@ ${item.link}`);
     const [error, setError] = useState27("");
     const [copiado, setCopiado] = useState27(false);
     const num4 = (v) => v === void 0 || v === "" ? null : parseInt(String(v).replace(/\D/g, "")) || 0;
-    const rend = useMemo11(() => rendicion(budgets, periodo), [budgets, periodo]);
+    const rend = useMemo12(() => rendicion(budgets, periodo), [budgets, periodo]);
     const completo = !!filas && filas.every((f8) => num4(conteos[f8.sec + "|" + f8.rowId]) !== null);
     const totEsperado = filas ? filas.reduce((s, f8) => s + f8.esperado, 0) : 0;
     const totContado = filas ? filas.reduce((s, f8) => s + (num4(conteos[f8.sec + "|" + f8.rowId]) || 0), 0) : 0;
@@ -15623,7 +15768,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   }
 
   // modules/presupuesto/BudgetPage.jsx
-  var { useState: useState32, useEffect: useEffect21, useRef: useRef15, useMemo: useMemo12, useCallback: useCallback6 } = React;
+  var { useState: useState32, useEffect: useEffect21, useRef: useRef15, useMemo: useMemo13, useCallback: useCallback6 } = React;
   var getBudgetForPeriod = resolverPeriodo;
   function PieChart({ data, total, annual }) {
     const CX2 = 100, CY2 = 100, R2 = 76;
@@ -15829,8 +15974,8 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     const carteras = [...budget.personales.map((r) => ({ sec: "personales", row: r })), ...budget.propositos.map((r) => ({ sec: "propositos", row: r }))];
     const idxVentana = ventana ? carteras.findIndex((c) => c.sec === ventana.sec && c.row.id === ventana.rowId) : -1;
     const abrirCartera = (sec, rowId) => setVentana({ sec, rowId });
-    const datos = useMemo12(() => datosRueda(budgets, monthKey), [budgets, monthKey]);
-    const nSinCat = useMemo12(() => gastosSinCategoria(budgets).length, [budgets]);
+    const datos = useMemo13(() => datosRueda(budgets, monthKey), [budgets, monthKey]);
+    const nSinCat = useMemo13(() => gastosSinCategoria(budgets).length, [budgets]);
     const irPeriodo = (d) => {
       const m = selMonth + d;
       setSelYear(selYear + Math.floor(m / 12));
@@ -15898,7 +16043,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   var BudgetPage_default = BudgetPage;
 
   // modules/presupuesto/CarritoModal.jsx
-  var { useMemo: useMemo13, useState: useState33 } = React;
+  var { useMemo: useMemo14, useState: useState33 } = React;
   var F9 = "'DM Sans',sans-serif";
   function etiquetaDia2(key, hoy) {
     if (key === hoy) return "Hoy";
@@ -15925,8 +16070,8 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   function CarritoModal({ dayData, hoy, budgets, api, onItem, onAdd, onDelete, onClose }) {
     const [dia, setDia] = useState33(hoy);
     const [verGastos, setVerGastos] = useState33(false);
-    const del = useMemo13(() => gastosDelDia(budgets, dia), [budgets, dia]);
-    const grupos = useMemo13(() => {
+    const del = useMemo14(() => gastosDelDia(budgets, dia), [budgets, dia]);
+    const grupos = useMemo14(() => {
       const dias2 = Object.keys(dayData || {}).sort().map((k) => ({ key: k, titulo: etiquetaDia2(k, hoy), vencido: k < hoy, items: (dayData[k] && dayData[k].compras || []).filter((i) => !i.done) })).filter((g) => g.items.length > 0);
       const comprados = (dayData && dayData[hoy] && dayData[hoy].compras || []).filter((i) => i.done);
       return comprados.length ? [...dias2, { key: hoy, titulo: "Comprado hoy \xB7 toca la casilla para deshacer", items: comprados }] : dias2;
@@ -15948,7 +16093,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   }
 
   // modules/pokecripto/AgregarCartaModal.jsx
-  var { useState: useState34, useMemo: useMemo14 } = React;
+  var { useState: useState34, useMemo: useMemo15 } = React;
   var F10 = "'DM Sans',sans-serif";
   var C5 = "'Caveat',cursive";
   var CONDICIONES3 = ["NM", "LP", "MP", "HP", "DMG"];
@@ -15960,7 +16105,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     const inv = inventario || [];
     const cache7 = priceCache || {};
     const hoy = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-    const cats = useMemo14(() => {
+    const cats = useMemo15(() => {
       const b = carpetas || [...CARPETAS_DEFAULT];
       return b.includes("Price Watch") ? b : [...b, "Price Watch"];
     }, [carpetas]);
@@ -18430,7 +18575,7 @@ Toco reintentar ahora.`);
   }
 
   // modules/panoramas/PanoramasPage.jsx
-  var { useState: useState42, useEffect: useEffect28, useMemo: useMemo15, useRef: useRef22 } = React;
+  var { useState: useState42, useEffect: useEffect28, useMemo: useMemo16, useRef: useRef22 } = React;
   var ACENTO2 = "#e0a030";
   var MESES4 = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   var DIAS3 = ["dom", "lun", "mar", "mi\xE9", "jue", "vie", "s\xE1b"];
@@ -18609,7 +18754,7 @@ ${url}`);
     useEffect28(() => {
       if (datos) sincronizarCon(datos.eventos, claveDe2(/* @__PURE__ */ new Date()));
     }, [datos]);
-    const vm = useMemo15(() => {
+    const vm = useMemo16(() => {
       if (!datos && !soloSel) return null;
       const delJson = datos ? datos.eventos.filter((e) => e.fin >= hoy) : [];
       const frescos = new Map(delJson.map((e) => [e.id, e]));
@@ -19803,7 +19948,7 @@ ${enlace2}` : texto2);
   }
 
   // modules/tcgcrypto/TcgCryptoPage.jsx
-  var { useState: useState44, useEffect: useEffect30, useRef: useRef24, useMemo: useMemo16 } = React;
+  var { useState: useState44, useEffect: useEffect30, useRef: useRef24, useMemo: useMemo17 } = React;
   var FUENTE4 = "'DM Sans',sans-serif";
   var CAVEAT2 = "'Caveat',cursive";
   var ROJO = "#e5383b";
@@ -19928,7 +20073,7 @@ ${enlace2}` : texto2);
       setNotas(marca && marca.nt || "");
     }, [c.k, colec]);
     const poner2 = (parche) => ponerMarca(tcg, colec, c.k, parche);
-    const rank = useMemo16(() => rankSets(datos), [datos]);
+    const rank = useMemo17(() => rankSets(datos), [datos]);
     const ordenadas = [...c.v].sort((a, b) => (rank[b[2]] ?? -1) - (rank[a[2]] ?? -1) || (precioVersion(b) ?? -1) - (precioVersion(a) ?? -1));
     const grupos = [];
     const idx = /* @__PURE__ */ new Map();
@@ -20006,7 +20151,7 @@ ${enlace2}` : texto2);
     const [zoom, setZoom] = useState44(null);
     const bodyRef = useRef24(null);
     const datos = datosPor[tcg] || null;
-    const rank = useMemo16(() => rankSets(datos), [datos]);
+    const rank = useMemo17(() => rankSets(datos), [datos]);
     async function cargar(id) {
       setError(null);
       try {
@@ -20304,7 +20449,7 @@ ${enlace2}` : texto2);
   var SemanaDashboard_default = SemanaDashboard;
 
   // core/App.jsx
-  var { useState: useState45, useEffect: useEffect31, useRef: useRef25, useMemo: useMemo17, useCallback: useCallback7 } = React;
+  var { useState: useState45, useEffect: useEffect31, useRef: useRef25, useMemo: useMemo18, useCallback: useCallback7 } = React;
   async function localGet(key) {
     const val = localStorage.getItem(key);
     if (val === null) return null;
@@ -20695,7 +20840,7 @@ ${enlace2}` : texto2);
     const [kidsHealth, setKidsHealth] = useState45(emptyKidsHealth);
     const kidsHealthRef = useRef25(null);
     if (kidsHealthRef.current === null) kidsHealthRef.current = emptyKidsHealth();
-    const calMarksView = useMemo17(() => effectiveMarks(calMarks, kidsHealth.events), [calMarks, kidsHealth]);
+    const calMarksView = useMemo18(() => effectiveMarks(calMarks, kidsHealth.events), [calMarks, kidsHealth]);
     const [pokeInventario, setPokeInventario] = useState45([]);
     const pokeInventarioRef = useRef25([]);
     const invEnIDBRef = useRef25(false);

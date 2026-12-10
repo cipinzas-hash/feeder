@@ -46,6 +46,26 @@ export default function BuscarCatalogo({ juego, filas, saveInventario, carpetas,
     for (let i = 0; i < idx.n.length && out.length < 40; i++) if (normados.current[i].includes(t)) out.push(idx.n[i]);
     return out;
   }, [idx, q]);
+  // Resultados con imagen, set, número y precio (como en Pokémon): el índice solo trae nombres, así que, cuando dejas de tipear, se bajan los
+  // archivos por letra de los primeros resultados (se guardan en memoria, los mismos que se usan al elegir la carta).
+  const [vistas, setVistas] = useState({});
+  useEffect(() => {
+    if (!idx || !resultados.length) return undefined;
+    let vivo = true;
+    const resumen = c => {
+      const ps = c.v.map(precioVersion).filter(p => p != null), p0 = precioDeCarta(c, null), v0 = (p0 && p0.version) || c.v[0];
+      return { img: v0 ? urlImagen(idx.imgTpl, v0[0], 200) : null, set: v0 ? (idx.sets && idx.sets[v0[2]]) || "" : "", num: v0 ? v0[3] || "" : "", min: ps.length ? Math.min(...ps) : null, max: ps.length ? Math.max(...ps) : null, n: c.v.length };
+    };
+    const t = setTimeout(async () => {
+      const top = resultados.slice(0, 12), letras = [...new Set(top.map(e => e[2]))].slice(0, 4), nuevo = {};
+      for (const l of letras) {
+        const cartas = idx.completo ? ((await fetchPoolLetra(juego, l)) || {}).cartas || [] : idx.cartas;
+        for (const e of top) { if (idx.completo && e[2] !== l) continue; const c = cartas.find(x => x.k === e[0]); if (c && c.v && c.v.length) nuevo[e[0]] = resumen(c); }
+      }
+      if (vivo) setVistas(v => ({ ...v, ...nuevo }));
+    }, 350);
+    return () => { vivo = false; clearTimeout(t); };
+  }, [resultados]);   // eslint-disable-line
   const datosDe = c => ({ sets: idx.sets, setIds: idx.setIds, setFechas: idx.setFechas, imgTpl: idx.imgTpl, cartas: [c] });
   const [carta, setCarta] = useState(null);
   async function elegir(e) {
@@ -86,7 +106,14 @@ export default function BuscarCatalogo({ juego, filas, saveInventario, carpetas,
           style={{ width: "100%", boxSizing: "border-box", background: "#000", border: "1px solid #333", borderRadius: 10, padding: "10px 12px", color: "#fff", ...f, fontSize: 14, marginBottom: 10 }} />
         {q.trim().length >= 2 && !resultados.length && <div style={{ ...f, fontSize: 12, color: "#777" }}>Sin resultados para «{q}».</div>}
         {!sel && resultados.map(e => (
-          <div key={e[0]} data-t="resultado" onClick={() => elegir(e)} style={{ padding: "9px 0", borderBottom: "1px solid #1a1a1a", cursor: "pointer", ...f, fontSize: 13, color: "#eee" }}>{e[1]}</div>))}
+          <div key={e[0]} data-t="resultado" onClick={() => elegir(e)} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: "1px solid #1a1a1a", cursor: "pointer", ...f, fontSize: 13, color: "#eee" }}>
+            {vistas[e[0]] && vistas[e[0]].img && <img src={vistas[e[0]].img} alt="" loading="lazy" style={{ width: 40, borderRadius: 4, flex: "none", aspectRatio: juego === "yugioh" ? "59/86" : "63/88", objectFit: "cover", background: "#111" }} />}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e[1]}</div>
+              {vistas[e[0]] && <div style={{ ...f, fontSize: 10, color: "#777", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{vistas[e[0]].set}{vistas[e[0]].num ? ` · ${vistas[e[0]].num}` : ""}{vistas[e[0]].n > 1 ? ` · ${vistas[e[0]].n} versiones` : ""}</div>}
+            </div>
+            {vistas[e[0]] && vistas[e[0]].min != null && <div style={{ ...cv, fontSize: 15, fontWeight: 700, color: "#5c9cff", flex: "none" }}>{vistas[e[0]].max !== vistas[e[0]].min ? `${fmtUSD(vistas[e[0]].min)} – ${fmtUSD(vistas[e[0]].max)}` : fmtUSD(vistas[e[0]].min)}</div>}
+          </div>))}
         {sel && !carta && <div style={{ ...f, color: "#666", fontSize: 12 }}>cargando carta…</div>}
         {sel && carta && (
           <div data-t="elegir" style={{ background: "#111", borderRadius: 12, padding: 12 }}>

@@ -29,7 +29,7 @@
     "test:tcgcrypto-pool": "node tests/tcgcrypto-pool.mjs",
     "test:tcgcrypto-historial-pool": "node tests/tcgcrypto-historial-pool.mjs",
     "test:pokecripto-variantes-grupos": "node tests/pokecripto-variantes-grupos.mjs",
-    "test:pokecripto-unificacion": "node tests/pokecripto-fechas-sets.mjs && node tests/pokecripto-variantes-franja.mjs && node tests/pokecripto-imprimir.mjs && node tests/pokecripto-alta-catalogo.mjs && node tests/pokecripto-efecto-meta.mjs"
+    "test:pokecripto-unificacion": "node tests/pokecripto-fechas-sets.mjs && node tests/pokecripto-variantes-franja.mjs && node tests/pokecripto-imprimir.mjs && node tests/pokecripto-alta-catalogo.mjs && node tests/pokecripto-efecto-meta.mjs && node tests/pokecripto-digimon-grupos.mjs && node tests/pokecripto-digimon-migracion.mjs && node tests/pokecripto-historial-colecciones-juegos.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.1"
