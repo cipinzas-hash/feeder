@@ -27,6 +27,7 @@ const SELLOS = [
   [/league|liga|gym challenge|challenge/, "liga", "Liga", "🏅"],
   [/pre-?release/, "prerelease", "Prerelease", "🎟️"],
   [/staff/, "staff", "Staff", "🛡️"],
+  [/pokeween|trick or trade/, "pokeween", "Pokéween", "🎃"],
   [/play! ?pokemon|play ?pokemon|tournament|torneo|participant|promo winner/, "torneo", "Torneo", "🎖️"],
   [/build ?(&|and) ?battle|battle academy|trainer toolkit|holiday|stamp|sello/, "evento", "Evento", "🎫"],
 ];

@@ -21,4 +21,9 @@ t("un acabado cualquiera de otro set (Reverse Holofoil con etiqueta rara) NO ent
 t("las variantes del propio set no cambian de etiqueta (sin fueraDeSet)", () => {
   assert.equal(describirVariante({ sub: "Reverse Holofoil" }).tipo, "acabado"); assert.equal(describirVariante({ sub: "Normal" }).tipo, "base");
 });
+t("Pokéween 2026 (Zubat, Golbat, Crobat) de «Miscellaneous» entra como sello", () => {
+  const o = { sufijo: "Pokeween 2026", grupo: "Miscellaneous Cards & Products" };
+  assert.equal(aceptaDeOtroGrupo(o), true);
+  const d = describirVariante({ ...o, fueraDeSet: true }); assert.equal(d.tipo, "sello"); assert.ok(d.etiqueta.startsWith("Pokéween"));
+});
 console.log(`${n} pruebas en verde`);
