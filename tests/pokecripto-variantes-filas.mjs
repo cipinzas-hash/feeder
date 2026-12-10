@@ -2,7 +2,7 @@
 // Correr: node tests/pokecripto-variantes-filas.mjs
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { nuevaConVariante, esFilaTcgcsv, gruposTcgcsv, actualizarPreciosPorGrupo, aplicarVariantePoke, hermanasDe, baseSinVariante, esFilaVariante, parcheVariante, precioDeResultados, actualizarPreciosPokeVariantes, gruposDeVariantes } from "../modules/pokecripto/lib/variantes-filas.mjs";
+import { nuevaConVariante, esFilaTcgcsv, gruposTcgcsv, actualizarPreciosPorGrupo, aplicarVariantePoke, filaDeVariante, accionCasilla, hermanasDe, baseSinVariante, esFilaVariante, parcheVariante, precioDeResultados, actualizarPreciosPokeVariantes, gruposDeVariantes } from "../modules/pokecripto/lib/variantes-filas.mjs";
 import { variantesDeShard } from "../modules/pokecripto/lib/variantes-pokemon.mjs";
 import { fusionarPending, colaSinPrecio } from "../modules/pokecripto/lib/review.mjs";
 import { filaTiene } from "../modules/pokecripto/lib/juegos.mjs";
@@ -117,4 +117,49 @@ t("agregar una carta eligiendo la versión: la fila nace con SU producto, precio
   assert.equal(nuevaConVariante(nueva, null, hoy), nueva);
   assert.ok(esFilaTcgcsv({ ...f, juego: undefined }) || f.tcgcsvGrupo);                           // el bot la repreciea desde su grupo
 });
+// ── Variantes del MISMO producto (10-dic-2026): Normal y Reverse suelen ser un solo `pid` con dos subtipos; antes sus ejemplares extra chocaban de id ──
+// Carta real: Risky Ruins (ME01 127): Normal y Reverse Holofoil = pid 654466 (más el Prize Pack Normal, otro pid)
+{
+  const gMe01 = indice.grupos.find(g => g.nombre === "ME01: Mega Evolution");
+  const shMe01 = gMe01 && JSON.parse(readFileSync(new URL(`${gMe01.id}.json`, dir), "utf-8"));
+  const vsRisky = shMe01 ? variantesDeShard(shMe01, indice, "127", "Risky Ruins") : [];
+  const normal = vsRisky.find(v => v.sub === "Normal" && !v.grupoSello), rev = vsRisky.find(v => v.sub === "Reverse Holofoil" && !v.grupoSello);
+  if (normal && rev && normal.pid === rev.pid) {
+    const marcar = (inv, v, respuesta = "asignar") => {
+      const fila = inv[0], hs = hermanasDe(inv, fila);
+      let acc = accionCasilla(hs, v.key); if (acc === "preguntar") acc = respuesta;
+      return aplicarVariantePoke(inv, { fila, v, accion: acc, hoy });
+    };
+    const ids = inv => new Set(inv.map(r => r.id)).size;
+    t("Normal + Reverse del mismo producto: las dos se pueden marcar (fila hunting), en cualquier orden, cada una con su fila e id", () => {
+      for (const orden of [[normal, rev], [rev, normal]]) {
+        let inv = [{ ...base(), cardId: "me1-127" }];
+        for (const v of orden) inv = marcar(inv, v);
+        assert.equal(inv.length, 2); assert.equal(ids(inv), 2);
+        const hs = hermanasDe(inv, inv[0]);
+        assert.ok(filaTiene(filaDeVariante(hs, normal.key)) && filaTiene(filaDeVariante(hs, rev.key)));
+      }
+    });
+    t("Normal + Reverse + otro acabado del mismo producto, y con 'otro ejemplar': ninguna fila comparte id ni cardId dentro de la carpeta", () => {
+      let inv = [{ ...base("en_mano"), cardId: "me1-127" }];            // ya la tengo sin variante: se responde «otro ejemplar» a las dos
+      inv = marcar(inv, normal, "agregar"); inv = marcar(inv, rev, "agregar");
+      assert.equal(inv.length, 3); assert.equal(ids(inv), 3); assert.equal(new Set(inv.map(r => r.cardId)).size, 3);
+      const holo = { ...rev, key: `${rev.pid}|Holofoil`, sub: "Holofoil" };
+      inv = marcar(inv, holo, "agregar"); assert.equal(inv.length, 4); assert.equal(ids(inv), 4);
+    });
+    t("quitar una variante quita SOLO esa fila (no arrastra a la otra del mismo producto)", () => {
+      let inv = [{ ...base("en_mano"), cardId: "me1-127" }];
+      inv = marcar(inv, normal, "agregar"); inv = marcar(inv, rev, "agregar");
+      const out = aplicarVariantePoke(inv, { fila: inv[0], v: normal, accion: "quitar", hoy });
+      assert.equal(out.length, 2); assert.ok(out.some(r => r.tcgcsvKey === rev.key)); assert.ok(!out.some(r => r.tcgcsvKey === normal.key));
+    });
+    t("inventarios ya guardados con el fallo (dos ejemplares con el MISMO id): marcar y quitar siguen actuando sobre la fila correcta", () => {
+      const a = { ...base("en_mano"), cardId: "me1-127" };
+      const dupA = { ...a, id: "v:me1-127:654466:MLP", cardId: "me1-127~654466", baseCardId: "me1-127", tcgcsvKey: normal.key, tcgcsvPid: normal.pid, tcgcsvSub: "Normal" };
+      const dupB = { ...dupA, tcgcsvKey: rev.key, tcgcsvSub: "Reverse Holofoil" };
+      const out = aplicarVariantePoke([a, dupA, dupB], { fila: a, v: normal, accion: "quitar", hoy });
+      assert.equal(out.length, 2); assert.ok(out.includes(dupB) && !out.includes(dupA));
+    });
+  } else console.log("· (Risky Ruins ME01 con Normal+Reverse del mismo producto no está en el catálogo: pruebas omitidas)");
+}
 console.log(`${n} pruebas en verde`);

@@ -5463,25 +5463,31 @@ ${linea}`, url: ev.url };
     const hs = hermanasDe(inv, fila);
     const existente = filaDeVariante(hs, v.key);
     const base = baseSinVariante(hs) || (fila.tcgcsvKey || fila.baseCardId ? null : fila);
-    const reemplazar = (id, nueva2) => inv.map((r) => r.id === id ? nueva2 : r);
+    const reemplazar = (viejo, nueva2) => inv.map((r) => r === viejo ? nueva2 : r);
     if (accion === "quitar") {
       if (!existente) return inv;
-      if (existente.baseCardId) return inv.filter((r) => r.id !== existente.id);
-      if (existente.variantePromovida) return reemplazar(existente.id, { ...sinVariante(existente), estado: "hunting", cantidad: 1, fechaCompra: null });
-      return reemplazar(existente.id, sinVariante(existente));
+      if (existente.baseCardId) return inv.filter((r) => r !== existente);
+      if (existente.variantePromovida) return reemplazar(existente, { ...sinVariante(existente), estado: "hunting", cantidad: 1, fechaCompra: null });
+      return reemplazar(existente, sinVariante(existente));
     }
     if (accion === "asignar") {
       if (existente || !base || !filaTiene(base)) return inv;
-      return reemplazar(base.id, conVariante(base, v, hoy));
+      return reemplazar(base, conVariante(base, v, hoy));
     }
-    if (existente) return filaTiene(existente) ? inv : reemplazar(existente.id, { ...existente, estado: "en_mano", fechaCompra: existente.fechaCompra || hoy });
-    if (base && !filaTiene(base)) return reemplazar(base.id, conVariante(base, v, hoy, { estado: "en_mano", cantidad: 1, fechaCompra: hoy, variantePromovida: true }));
+    if (existente) return filaTiene(existente) ? inv : reemplazar(existente, { ...existente, estado: "en_mano", fechaCompra: existente.fechaCompra || hoy });
+    if (base && !filaTiene(base)) return reemplazar(base, conVariante(base, v, hoy, { estado: "en_mano", cantidad: 1, fechaCompra: hoy, variantePromovida: true }));
     const raiz = cardIdRaiz(fila);
     const o = base || fila;
+    let nuevoId3 = `v:${raiz}:${v.pid}:${o.carpeta}`, nuevoCardId = `${raiz}~${v.pid}`;
+    if (inv.some((r) => r.id === nuevoId3) || hs.some((r) => r.cardId === nuevoCardId)) {
+      const suf = String(v.sub || "x").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "x";
+      nuevoId3 += `:${suf}`;
+      nuevoCardId += `-${suf}`;
+    }
     const nueva = {
       ...sinVariante(o),
-      id: `v:${raiz}:${v.pid}:${o.carpeta}`,
-      cardId: `${raiz}~${v.pid}`,
+      id: nuevoId3,
+      cardId: nuevoCardId,
       baseCardId: raiz,
       tcgId: void 0,
       tcgOverride: void 0,

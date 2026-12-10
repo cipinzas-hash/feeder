@@ -49,24 +49,33 @@ export function aplicarVariantePoke(inventario, { fila, v, accion, hoy }) {
   const hs = hermanasDe(inv, fila);
   const existente = filaDeVariante(hs, v.key);
   const base = baseSinVariante(hs) || (fila.tcgcsvKey || fila.baseCardId ? null : fila);
-  const reemplazar = (id, nueva) => inv.map(r => (r.id === id ? nueva : r));
+  // Se opera por IDENTIDAD de la fila, no por id: así una fila nunca arrastra a otra aunque dos tengan el mismo id (inventarios guardados con el fallo de abajo).
+  const reemplazar = (viejo, nueva) => inv.map(r => (r === viejo ? nueva : r));
   if (accion === "quitar") {
     if (!existente) return inv;
-    if (existente.baseCardId) return inv.filter(r => r.id !== existente.id);                       // ejemplar extra: se va
-    if (existente.variantePromovida) return reemplazar(existente.id, { ...sinVariante(existente), estado: "hunting", cantidad: 1, fechaCompra: null });
-    return reemplazar(existente.id, sinVariante(existente));                                       // la fila de siempre: solo pierde la variante
+    if (existente.baseCardId) return inv.filter(r => r !== existente);                       // ejemplar extra: se va
+    if (existente.variantePromovida) return reemplazar(existente, { ...sinVariante(existente), estado: "hunting", cantidad: 1, fechaCompra: null });
+    return reemplazar(existente, sinVariante(existente));                                       // la fila de siempre: solo pierde la variante
   }
   if (accion === "asignar") {
     if (existente || !base || !filaTiene(base)) return inv;
-    return reemplazar(base.id, conVariante(base, v, hoy));
+    return reemplazar(base, conVariante(base, v, hoy));
   }
   // agregar
-  if (existente) return filaTiene(existente) ? inv : reemplazar(existente.id, { ...existente, estado: "en_mano", fechaCompra: existente.fechaCompra || hoy });
-  if (base && !filaTiene(base)) return reemplazar(base.id, conVariante(base, v, hoy, { estado: "en_mano", cantidad: 1, fechaCompra: hoy, variantePromovida: true }));
+  if (existente) return filaTiene(existente) ? inv : reemplazar(existente, { ...existente, estado: "en_mano", fechaCompra: existente.fechaCompra || hoy });
+  if (base && !filaTiene(base)) return reemplazar(base, conVariante(base, v, hoy, { estado: "en_mano", cantidad: 1, fechaCompra: hoy, variantePromovida: true }));
   const raiz = cardIdRaiz(fila);
   const o = base || fila;
+  // Id y cardId del ejemplar extra: por producto (`pid`). Pero Normal, Reverse y Holo de UNA carta suelen ser el MISMO producto (mismo `pid`, distinto subtipo):
+  // si ya hay un ejemplar con ese id/cardId en la carpeta se agrega el subtipo, para que cada variante sea una fila distinta (antes chocaban y la segunda
+  // —p. ej. Reverse tras Normal— no se podía marcar sola ni quitar sin arrastrar a la otra). Los ejemplares ya guardados conservan su id.
+  let nuevoId = `v:${raiz}:${v.pid}:${o.carpeta}`, nuevoCardId = `${raiz}~${v.pid}`;
+  if (inv.some(r => r.id === nuevoId) || hs.some(r => r.cardId === nuevoCardId)) {
+    const suf = String(v.sub || "x").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "x";
+    nuevoId += `:${suf}`; nuevoCardId += `-${suf}`;
+  }
   const nueva = {
-    ...sinVariante(o), id: `v:${raiz}:${v.pid}:${o.carpeta}`, cardId: `${raiz}~${v.pid}`, baseCardId: raiz,
+    ...sinVariante(o), id: nuevoId, cardId: nuevoCardId, baseCardId: raiz,
     tcgId: undefined, tcgOverride: undefined, tcgIntento: undefined, histMes: undefined, precioObjetivo: undefined,
     priceHistory: [], tcgMarket: null, tcgLow: null, tcgHigh: null, tcgUpdated: null,
     costoUSD: 0, precioVentaUSD: 0, condicion: "NM", estado: "en_mano", cantidad: 1, notas: "", fechaCompra: hoy, fechaVenta: null, precioVendidoUSD: null,
