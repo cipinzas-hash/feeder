@@ -15,6 +15,8 @@ import { fileURLToPath } from "node:url";
 import { normNum, normName } from "../../pokecripto/lib/pricing.mjs";
 import { describirVariante, aceptaDeOtroGrupo } from "../../pokecripto/lib/variantes-comunes.mjs";
 
+import { firmaCarta, esExcluido } from "../../pokecripto/lib/reimpresiones.mjs";
+
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.join(AQUI, "..", "..", "..");
 const SALIDA = process.env.VARIANTES_OUT || path.join(RAIZ, "modules", "feed", "data", "pokemon-variantes");
@@ -60,7 +62,7 @@ const { fallos } = await enLote(grupos, async g => {
   const [prods, prs] = await Promise.all([getJson(`${TCGCSV}/${CAT}/${g.groupId}/products`), getJson(`${TCGCSV}/${CAT}/${g.groupId}/prices`)]);
   for (const p of prods.results || []) {
     const numero = ext(p, "Number"); if (!numero && !ext(p, "Rarity")) continue;     // sellado
-    productos.push({ pid: p.productId, nombre: p.name, base: normName(sinParentesis(p.name)), numero, num: normNum(numero), grupo: g.groupId, rareza: ext(p, "Rarity"), sufijo: parentesis(p.name) });
+    productos.push({ pid: p.productId, nombre: p.name, base: normName(sinParentesis(p.name)), numero, num: normNum(numero), grupo: g.groupId, rareza: ext(p, "Rarity"), sufijo: parentesis(p.name) || (/\[([^\]]*staff[^\]]*)\]/i.exec(p.name) || [])[1] || "", firma: firmaCarta(p.name, n => ext(p, n)) });
   }
   for (const r of prs.results || []) { if (!precios.has(r.productId)) precios.set(r.productId, []); precios.get(r.productId).push({ sub: r.subTypeName || "", market: precio(r), low: r.lowPrice ?? null, high: r.highPrice ?? null }); }
 });
@@ -75,6 +77,9 @@ for (const p of productos) {
   if (p.numero.includes("/")) { const k2 = `${p.base}|${numCrudo(p)}`; if (!porNombreNumero.has(k2)) porNombreNumero.set(k2, []); porNombreNumero.get(k2).push(p); }
 }
 
+const porFirma = new Map();
+for (const p of productos) if (p.firma && !esExcluido(nombreGrupo.get(p.grupo))) { if (!porFirma.has(p.firma)) porFirma.set(p.firma, []); porFirma.get(p.firma).push(p); }
+let reimpresiones = 0;
 const salida = new Map();               // grupo -> {clave: variantes[]}
 const unicas = new Map();               // grupo -> {clave: [pid, subtipo, rareza]} de las cartas con UNA sola variante
 const conteo = { cartas: 0, conVarias: 0, acabados: 0, patrones: 0, sellos: new Map() };
@@ -87,12 +92,18 @@ for (const [k1, hermanos] of porGrupoNumNombre) {
   // sellos de OTROS grupos con el mismo nombre y número con total
   if (numCrudo(base).includes("/")) {
     for (const s of porNombreNumero.get(`${base.base}|${numCrudo(base)}`) || []) {
-      if (s.grupo === base.grupo) continue;
+      if (s.grupo === base.grupo || esExcluido(nombreGrupo.get(s.grupo))) continue;
       // sellos, patrones (Cosmos Holo…) y productos sin etiqueta de otros grupos (Prize Pack Series, Deck Exclusives…): ver aceptaDeOtroGrupo
       if (!aceptaDeOtroGrupo({ sufijo: s.sufijo, grupo: nombreGrupo.get(s.grupo) })) continue;
       const d = describirVariante({ juego: "pokemon", sufijo: s.sufijo, grupo: nombreGrupo.get(s.grupo), fueraDeSet: true });
       lista.push(...variantesDe(s, s.grupo)); conteo.sellos.set(d.clave, (conteo.sellos.get(d.clave) || 0) + 1);
     }
+  }
+  // reimpresiones y promos con otro número, arte o set (9º campo = número de esa impresión)
+  const ya = new Set(lista.map(v => v[0]));
+  for (const r of porFirma.get(base.firma) || []) {
+    if (ya.has(r.pid)) continue;
+    lista.push(...variantesDe(r, r.grupo).map(v => [...v, r.numero || "s/n"])); reimpresiones++;
   }
   const conPrecio = lista.filter(v => v[3] != null || v[4] != null);
   if (new Set(lista.map(v => `${v[0]}|${v[1]}`)).size < 2 || conPrecio.length < 1) {
@@ -125,6 +136,7 @@ fs.writeFileSync(REPORTE, [
   `- Sets leídos: ${grupos.length} (${fallos} fallidos) · productos de carta: ${productos.length} · identidades set+número+nombre: ${conteo.cartas}`,
   `- Cartas con **2 o más variantes**: ${conteo.conVarias} (${Math.round(100 * conteo.conVarias / Math.max(1, conteo.cartas))} %) en ${indice.length} sets`,
   `- Variantes por tipo: acabados ${conteo.acabados} · patrones ${conteo.patrones} · sellos de otros grupos ${[...conteo.sellos.entries()].map(([k, v]) => `${k} (${v})`).join(" · ") || "—"}`,
+  `- Reimpresiones enlazadas: ${reimpresiones}`,
   `- Tamaño: ${(bytes / 1048576).toFixed(2)} MB en ${indice.length} archivos (uno por set, cargado solo al abrir una carta de ese set). Sets con más cartas con variantes: ${grandes}`,
   avisos.length ? `\n## Avisos\n${avisos.map(a => "- " + a).join("\n")}` : "",
 ].join("\n"));
