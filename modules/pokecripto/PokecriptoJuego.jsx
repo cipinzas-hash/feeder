@@ -16,7 +16,7 @@ import { marcarEdicionLocal } from "../shared/localedit.js";
 import EfectoCarta from "./EfectoCarta.jsx";
 import { FranjaVariantes, Insignia } from "./FranjaVariantes.jsx";
 import {
-  MarcoPoke, VariacionMes, HistorialMensual, PriceChartFill, fmtUSD, BarraSet, ChipHerramienta, fmtDateShort, computeHistMetrics, computeTimeframeDeltas, BotonCerrar,
+  MarcoPoke, VariacionMes, HistorialMensual, PriceChartFill, fmtUSD, BarraSet, ChipHerramienta, fmtDateShort, computeHistMetrics, RangosPrecio, BotonCerrar,
 } from "./PokecriptoPage.jsx";
 import { JUEGOS, juegoDe, idFila, filaTiene, marcasDeFilas, aplicarMarca, actualizarPreciosFilas, migrarCardIds, cartaDe, variantesDeImpresion, resumenFilas, pendientesDeCambio } from "./lib/juegos.mjs";
 import { encolarPokecriptoPending } from "./alta.js";
@@ -128,12 +128,10 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
   const mult = multiploSobreBase(v, tile.vs);
   const flecha = (d, t) => <button onClick={e => { e.stopPropagation(); onIr(d); }} title={d < 0 ? "anterior" : "siguiente"} style={{ flex: "none", width: 30, height: altFicha, background: "rgba(255,255,255,0.09)", border: "none", borderRadius: 12, color: "#fff", fontSize: 26, cursor: "pointer" }}>{t}</button>;
   const btnAcc = (bg, color, extra) => ({ flex: 1, minWidth: 0, background: bg, border: bg === "transparent" ? "1px dashed #444" : "none", borderRadius: 10, padding: "10px 6px", ...f, fontSize: 12, color: color || "#fff", cursor: "pointer", ...extra });
-  const deltas = hist.length >= 2 ? computeTimeframeDeltas(hist) : [];
   const celdas = hist.length >= 2 ? [
     { label: "ATH", txt: ath ? fmtUSD(parseFloat(ath)) : "—", color: ath ? "#4caf80" : "rgba(255,255,255,0.2)", sub: athDate ? fmtDateShort(athDate) : "" },
     { label: "ATL", txt: atl ? fmtUSD(parseFloat(atl)) : "—", color: atl ? "#e57373" : "rgba(255,255,255,0.2)", sub: atlDate ? fmtDateShort(atlDate) : "" },
     { label: `σ ${volLabel || ""}`, txt: vol ? `${vol}%` : "—", color: vol ? "#999" : "rgba(255,255,255,0.2)", sub: "" },
-    ...deltas.map(d => ({ label: `${d.days}D`, txt: d.pct == null ? "—" : `${d.pct >= 0 ? "+" : ""}${d.pct.toFixed(1)}%`, color: d.pct == null ? "rgba(255,255,255,0.2)" : d.pct >= 0 ? "#4caf80" : "#e57373", sub: "" })),
   ] : [];
   const abrirEditar = () => { setEd({ cu: fila ? fila.costoUSD || "" : "", q: fila ? fila.cantidad || 1 : 1, nt: fila ? fila.notas || "" : "" }); setEditar(true); };
   return (<>
@@ -169,7 +167,7 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
           </div>
           {datos.tcg && <EfectoCarta juego={datos.tcg} nombre={carta.n} />}
           <FranjaVariantes vs={tile.vs} selKey={selKey} onSel={x => setSelKey(x.key)} tiene={tiene} onToggle={x => onMarca(x.key, { c: tiene(x.key) ? 0 : 1 })} />
-          {celdas.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 6, flex: "none" }}>
+          {celdas.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6, flex: "none" }}>
             {celdas.map(c => (
               <div key={c.label} style={{ background: "#1a1a1a", borderRadius: 8, padding: "6px 8px", minWidth: 0 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: 4, ...lbl }}><span>{c.label}</span><span style={{ letterSpacing: 0 }}>{c.sub}</span></div>
@@ -180,10 +178,9 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
             <div style={{ flex: "1 1 150px", minHeight: 150, background: "#1a1a1a", borderRadius: 10, padding: "8px 12px", display: "flex", flexDirection: "column" }}>
               <div style={{ flex: "none", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
                 <div style={{ ...lbl, letterSpacing: 2 }}>historial · {v.corta} · {hist.length}</div>
-                <div style={{ display: "flex", gap: 4 }}>
-                  {["7d", "30d", "todo"].map(rg => <button key={rg} onClick={() => { setRango(rg); setSel(null); }} style={{ ...f, fontSize: 9, padding: "2px 7px", borderRadius: 8, border: "1px solid", cursor: "pointer", background: rango === rg ? "#fff" : "transparent", color: rango === rg ? "#111" : "#666", borderColor: rango === rg ? "#fff" : "#333" }}>{rg}</button>)}
-                </div>
+                
               </div>
+              <RangosPrecio history={hist} range={rango} onRange={r => { setRango(r); setSel(null); }} />
               <div style={{ flex: 1, minHeight: 0, position: "relative" }}>
                 <PriceChartFill history={hist} range={rango} onSelectPoint={p => setSel(sel && sel.date === p.date && sel.market === p.market ? null : p)} selectedPoint={sel} />
               </div>

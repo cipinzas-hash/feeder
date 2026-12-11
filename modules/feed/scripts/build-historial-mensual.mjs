@@ -45,7 +45,7 @@ async function getJson(url, intentos = 3) {
 const ext = (p, n) => { const e = (Array.isArray(p.extendedData) ? p.extendedData : []).find(x => String(x.name || x.displayName || "").toLowerCase() === n.toLowerCase()); return e && e.value != null ? String(e.value) : ""; };
 const sinParentesis = s => String(s || "").replace(/\s*\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
 const ordenSub = s => ({ normal: 0, holofoil: 1, "reverse holofoil": 2 }[String(s || "").toLowerCase()] ?? 9);
-const precio = r => (r.marketPrice ?? r.midPrice ?? null);
+const precio = r => (r.marketPrice ?? null);
 const mediana = v => { if (!v.length) return null; const s = [...v].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const r2 = n => (n == null ? null : Math.round(n * 100) / 100);
 

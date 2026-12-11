@@ -190,10 +190,22 @@ export function plegarMeses(fila, hoyISO, diasDiarios = 30) {
   return nuevo;
 }
 // priceHistory de la fila con los meses anteriores delante y las costuras marcadas. Si la fila no tiene histMes devuelve su priceHistory tal cual.
+// Descarta precios absurdos: más de 10× la mediana de sus vecinos (±3) y más de US$20 sobre ella. Una subida sostenida se conserva.
+export function sinAbsurdos(h) {
+  if (h.length < 3) return h;
+  const med = v => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  return h.flatMap((p, i) => {
+    const vec = [...h.slice(Math.max(0, i - 3), i), ...h.slice(i + 1, i + 4)].map(x => x.market).filter(x => x > 0);
+    if (!vec.length) return [p];
+    const ref = med(vec), malo = x => x > ref * 10 && x - ref > 20;
+    if (malo(p.market)) return [];
+    return [p.agg && malo(p.high) ? { ...p, high: p.market } : p];
+  });
+}
 export function historialConMensual(fila) {
   const h = (fila && Array.isArray(fila.priceHistory)) ? fila.priceHistory : [];
   const pre = expandirHistMes(fila && fila.histMes);
-  if (!pre.length) return h;
+  if (!pre.length) return sinAbsurdos(h);
   const primero = h.filter(x => x && x.date && x.market > 0).map(x => x.date).sort()[0] || "9999-12-31";
-  return marcarCortes([...pre.filter(x => x.date.slice(0, 7) < primero.slice(0, 7)), ...h]);
+  return marcarCortes(sinAbsurdos([...pre.filter(x => x.date.slice(0, 7) < primero.slice(0, 7)), ...h]));
 }

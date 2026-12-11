@@ -60,7 +60,7 @@ const leidosPorMes = new Map();
 function acumular(fecha, cat, grupo, results) {
   const mi = difMeses(primerPendiente, mesDe(fecha));
   for (const r of results || []) {
-    const mk = r.marketPrice ?? r.midPrice; if (mk == null || !(mk > 0)) continue;
+    const mk = r.marketPrice; if (mk == null || !(mk > 0)) continue;
     const k = `${cat}|${grupo}|${r.productId}|${r.subTypeName || ""}`;
     let a = stats.get(k); if (!a) { a = new Float64Array(NMESES * 4); for (let i = 0; i < NMESES; i++) { a[i * 4 + 2] = Infinity; a[i * 4 + 3] = -Infinity; } stats.set(k, a); }
     const o = mi * 4; a[o]++; a[o + 1] += mk; if (mk < a[o + 2]) a[o + 2] = mk; if (mk > a[o + 3]) a[o + 3] = mk; resumen.filas++;

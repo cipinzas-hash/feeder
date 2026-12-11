@@ -328,14 +328,12 @@ export function computeHistMetrics(history, range){
   if(!pts.length) return {ath:null,atl:null,athDate:null,atlDate:null,vol:null,volLabel:null,filtered:[]};
   const now = new Date(pts[pts.length-1].date+"T12:00:00");
   let filtered = pts;
-  if(range==="7d"){
-    const cut = new Date(now); cut.setDate(cut.getDate()-7);
-    filtered = pts.filter(p=>new Date(p.date+"T12:00:00")>=cut);
-  } else if(range==="30d"){
-    const cut = new Date(now); cut.setDate(cut.getDate()-30);
+  const dias = parseInt(range, 10);
+  if(dias){
+    const cut = new Date(now); cut.setDate(cut.getDate()-dias);
     filtered = pts.filter(p=>new Date(p.date+"T12:00:00")>=cut);
   }
-  if(!filtered.length) filtered = pts;
+  if(filtered.length<2) filtered = pts.slice(-2);
   // ATH/ATL sobre todo el historial
   let ath=pts[0].market, athDate=pts[0].date, atl=pts[0].market, atlDate=pts[0].date;
   pts.forEach(p=>{ if(p.market>ath){ath=p.market;athDate=p.date;} if(p.market<atl){atl=p.market;atlDate=p.date;} });
@@ -364,6 +362,38 @@ export function computeHistMetrics(history, range){
 // más cercano en cualquier dirección) -- "precio vigente hace N días", no
 // "el snapshot más próximo a esa fecha aunque sea posterior".
 const TIMEFRAME_WINDOWS = [7, 30, 90, 180, 360];
+
+// Máximo y mínimo del período elegido (en meses resumidos usa el máx/mín del mes).
+function extremos(pts){
+  const alto=p=>p.agg&&p.high>0?p.high:p.market, bajo=p=>p.agg&&p.low>0?p.low:p.market;
+  const mx=pts.reduce((a,p)=>alto(p)>alto(a)?p:a), mn=pts.reduce((a,p)=>bajo(p)<bajo(a)?p:a);
+  return {mx,mn,vMax:alto(mx),vMin:bajo(mn)};
+}
+// Selector de rango con la variación de cada uno, más máximo y mínimo de lo que se ve.
+export function RangosPrecio({history, range, onRange}){
+  const {filtered}=computeHistMetrics(history,range);
+  if(filtered.length<2) return null;
+  const deltas=computeTimeframeDeltas(history), {mx,mn,vMax,vMin}=extremos(filtered);
+  const ult=filtered[filtered.length-1].market;
+  const fecha=p=>p.agg?p.date.slice(0,7):fmtDateShort(p.date);
+  const f={fontFamily:"'DM Sans',sans-serif"};
+  const ops=[...deltas.map(d=>({k:`${d.days}d`,t:`${d.days}D`,pct:d.pct})),{k:"todo",t:"Todo",pct:null}];
+  return(<div style={{flex:"none",marginBottom:4}}>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:4}}>
+      {ops.map(o=>{const on=range===o.k;return(
+        <button key={o.k} onClick={()=>onRange(o.k)} style={{...f,fontSize:10,padding:"3px 0",borderRadius:8,cursor:"pointer",border:"1px solid "+(on?"#fff":"#333"),background:on?"#fff":"transparent",color:on?"#111":"#999"}}>
+          <div>{o.t}</div>
+          <div style={{fontSize:9,color:o.pct==null?"#666":o.pct>=0?"#4caf80":"#e57373"}}>{o.pct==null?"—":`${o.pct>=0?"+":""}${o.pct.toFixed(1)}%`}</div>
+        </button>);})}
+    </div>
+    <div style={{...f,fontSize:10,display:"flex",flexWrap:"wrap",gap:8,marginTop:5,color:"#888"}}>
+      <span style={{color:"#4caf80"}}>máx {fmtUSD(vMax)} · {fecha(mx)}</span>
+      <span style={{color:"#e57373"}}>mín {fmtUSD(vMin)} · {fecha(mn)}</span>
+      <span>hoy {((ult/vMax-1)*100).toFixed(0)}% del máx · +{((ult/vMin-1)*100).toFixed(0)}% del mín</span>
+      <span>datos desde {fecha(filtered[0])}</span>
+    </div>
+  </div>);
+}
 export function computeTimeframeDeltas(history){
   // Lote 1 (16-nov-2026): solo se compara dentro del tramo posterior al último corte (la costura entre dos fuentes no es un
   // movimiento del mercado) y, en cartas de mercado delgado (rango bajo-alto muy ancho), con la mediana móvil de 7 días.
@@ -491,6 +521,9 @@ function PriceChart({history, precioVenta, compact, range, onSelectPoint, select
       <path d={path} fill="none" stroke={color} strokeWidth={compact?1.5:2} strokeLinejoin="round" strokeLinecap="round"/>
       {delgado&&!compact&&<text x={padL+2} y={padT+7} fontSize="8" fontFamily="DM Sans,sans-serif" fill={dark?"#777":"#bbb"}>mediana 7 d · mercado delgado · toca un punto para ver el precio real</text>}
       {banda.length>1&&<text x={padL+2} y={padT+(delgado?16:7)} fontSize="8" fontFamily="DM Sans,sans-serif" fill={dark?"#777":"#bbb"}>línea = media del mes · banda = mínimo y máximo</text>}
+      {!compact&&(()=>{const e=extremos(filtered);return <g>
+        <circle cx={px(e.mx.date)} cy={py(e.vMax)} r="4" fill="#4caf80"/>
+        <circle cx={px(e.mn.date)} cy={py(e.vMin)} r="4" fill="#e57373"/></g>;})()}
       {/* Puntos */}
       {filtered.map((h,i)=>{
         const isSel=selectedPoint&&selectedPoint.date===h.date&&selectedPoint.market===h.market;
@@ -2076,10 +2109,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
               const deltas=computeTimeframeDeltas(hist);
               const celdas=[
                 ...metricas.map(m=>({label:m.label,txt:m.val?fmtUSD(parseFloat(m.val)):"—",color:m.val?m.color:"rgba(255,255,255,0.2)",sub:m.date?fmtDateShort(m.date):""})),
-                ...deltas.map(d=>({label:`${d.days}D`,txt:d.pct==null?"—":`${d.pct>=0?"+":""}${d.pct.toFixed(1)}%`,color:d.pct==null?"rgba(255,255,255,0.2)":d.pct>=0?"#4caf80":"#e57373",sub:""})),
-              ];
+                ];
               return(
-                <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:6,flex:"none"}}>
+                <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:6,flex:"none"}}>
                   {celdas.map(c=>(
                     <div key={c.label} style={{background:"#1a1a1a",borderRadius:8,padding:"6px 8px",minWidth:0}}>
                       <div style={{display:"flex",justifyContent:"space-between",gap:4,...lbl}}><span>{c.label}</span><span style={{letterSpacing:0}}>{c.sub}</span></div>
@@ -2094,15 +2126,10 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
               <div style={{flex:"1 1 150px",minHeight:150,background:"#1a1a1a",borderRadius:10,padding:"8px 12px",display:"flex",flexDirection:"column"}}>
                 <div style={{flex:"none",display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
                   <div style={{...lbl,letterSpacing:2}}>historial{conVar?` · ${vSelPoke.corta}`:""} · {hist.length}</div>
-                  <div style={{display:"flex",gap:4}}>
-                    {["7d","30d","todo"].map(rg=>(
-                      <button key={rg} onClick={()=>{setDarkDetailRange(rg);setSelectedPoint(null);}}
-                        style={{...f,fontSize:9,padding:"2px 7px",borderRadius:8,border:"1px solid",cursor:"pointer",
-                          background:darkDetailRange===rg?"#fff":"transparent",color:darkDetailRange===rg?"#111":"#666",borderColor:darkDetailRange===rg?"#fff":"#333"}}>{rg}</button>
-                    ))}
-                  </div>
+                  
                 </div>
-                <div style={{flex:1,minHeight:0,position:"relative"}}>
+                <RangosPrecio history={hist} range={darkDetailRange} onRange={r=>{setDarkDetailRange(r);setSelectedPoint(null);}}/>
+                  <div style={{flex:1,minHeight:0,position:"relative"}}>
                   <PriceChartFill history={hist} precioVenta={esCarpeta?detalle.precioVentaUSD:esWatch?objetivo:undefined} range={darkDetailRange}
                     onSelectPoint={p=>setSelectedPoint(selectedPoint?.date===p.date&&selectedPoint?.market===p.market?null:p)}
                     selectedPoint={selectedPoint}/>
