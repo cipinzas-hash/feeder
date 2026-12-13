@@ -115,6 +115,8 @@ export function describirVariante({ juego = "pokemon", sub = "", rareza = "", su
       if (txtSello && i >= 0) partes.splice(i, 1, txtSello); else if (!yaSello && !partes.some(p => p === nombreSello)) partes.unshift(nombreSello);
       if (ge && txtSello && !norm(txtSello).includes(norm(ge.largo)) && !/prize pack|pokeween/.test(norm(txtSello))) partes.push(ge.largo);
     }
+    // Halloween: «Trick or Trade BOOster Bundle 2024» → «Halloween 2024»
+    if (ge && ge.id === "pokeween" && yaSello && !txtSello) { const i = partes.findIndex(p => /trick or trade|halloween|pokeween/i.test(p)); if (i >= 0) partes[i] = "Halloween" + ((grupo.match(/\d{4}/) || [""])[0] ? " " + grupo.match(/\d{4}/)[0] : ""); }
     if (rareza) {
       const k = partes.findIndex(p => p === "Holo" || p === "Normal"); if (k >= 0) partes.splice(k, 1);
       partes.unshift(String(rareza).trim());

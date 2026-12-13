@@ -4991,6 +4991,10 @@ ${linea}`, url: ev.url };
         else if (!yaSello && !partes3.some((p) => p === nombreSello)) partes3.unshift(nombreSello);
         if (ge && txtSello && !norm2(txtSello).includes(norm2(ge.largo)) && !/prize pack|pokeween/.test(norm2(txtSello))) partes3.push(ge.largo);
       }
+      if (ge && ge.id === "pokeween" && yaSello && !txtSello) {
+        const i = partes3.findIndex((p) => /trick or trade|halloween|pokeween/i.test(p));
+        if (i >= 0) partes3[i] = "Halloween" + ((grupo.match(/\d{4}/) || [""])[0] ? " " + grupo.match(/\d{4}/)[0] : "");
+      }
       if (rareza) {
         const k = partes3.findIndex((p) => p === "Holo" || p === "Normal");
         if (k >= 0) partes3.splice(k, 1);
