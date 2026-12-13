@@ -335,8 +335,8 @@ export function computeHistMetrics(history, range){
   }
   if(filtered.length<2) filtered = pts.slice(-2);
   // ATH/ATL sobre todo el historial
-  let ath=pts[0].market, athDate=pts[0].date, atl=pts[0].market, atlDate=pts[0].date;
-  pts.forEach(p=>{ if(p.market>ath){ath=p.market;athDate=p.date;} if(p.market<atl){atl=p.market;atlDate=p.date;} });
+  const eh=extremos(pts);
+  const ath=eh.vMax, athDate=eh.mx.date, atl=eh.vMin, atlDate=eh.mn.date;
   // Volatilidad: desviación estándar de retornos diarios
   let vol=null, volLabel=null;
   if(pts.length>=3){
@@ -379,18 +379,16 @@ export function RangosPrecio({history, range, onRange}){
   const f={fontFamily:"'DM Sans',sans-serif"};
   const ops=[...deltas.map(d=>({k:`${d.days}d`,t:`${d.days}D`,pct:d.pct})),{k:"todo",t:"Todo",pct:null}];
   return(<div style={{flex:"none",marginBottom:4}}>
-    <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:4}}>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:3}}>
       {ops.map(o=>{const on=range===o.k;return(
-        <button key={o.k} onClick={()=>onRange(o.k)} style={{...f,fontSize:10,padding:"3px 0",borderRadius:8,cursor:"pointer",border:"1px solid "+(on?"#fff":"#333"),background:on?"#fff":"transparent",color:on?"#111":"#999"}}>
-          <div>{o.t}</div>
-          <div style={{fontSize:9,color:o.pct==null?"#666":o.pct>=0?"#4caf80":"#e57373"}}>{o.pct==null?"—":`${o.pct>=0?"+":""}${o.pct.toFixed(1)}%`}</div>
+        <button key={o.k} onClick={()=>onRange(o.k)} style={{...f,fontSize:10,padding:"4px 0",borderRadius:8,cursor:"pointer",border:"1px solid "+(on?"#fff":"#333"),background:on?"#fff":"transparent",color:on?"#111":"#999",whiteSpace:"nowrap"}}>
+          {o.t}{o.pct!=null&&<span style={{marginLeft:3,fontSize:9,color:on?(o.pct>=0?"#1b7a4a":"#b33"):(o.pct>=0?"#4caf80":"#e57373")}}>{o.pct>=0?"+":""}{o.pct.toFixed(0)}%</span>}
         </button>);})}
     </div>
-    <div style={{...f,fontSize:10,display:"flex",flexWrap:"wrap",gap:8,marginTop:5,color:"#888"}}>
+    <div style={{...f,fontSize:10,marginTop:4,color:"#888",display:"flex",justifyContent:"space-between",gap:6}}>
       <span style={{color:"#4caf80"}}>máx {fmtUSD(vMax)} · {fecha(mx)}</span>
       <span style={{color:"#e57373"}}>mín {fmtUSD(vMin)} · {fecha(mn)}</span>
-      <span>hoy {((ult/vMax-1)*100).toFixed(0)}% del máx · +{((ult/vMin-1)*100).toFixed(0)}% del mín</span>
-      <span>datos desde {fecha(filtered[0])}</span>
+      <span>hoy {((ult/vMax-1)*100).toFixed(0)}% / +{((ult/vMin-1)*100).toFixed(0)}%</span>
     </div>
   </div>);
 }
@@ -410,6 +408,7 @@ export function computeTimeframeDeltas(history){
     for(const p of pts){
       if(new Date(p.date+"T12:00:00")<=cutoff) ref = p; else break;
     }
+    if(!ref){ for(const p of (history||[])){ if(new Date(p.date+"T12:00:00")<=cutoff) ref = p; else break; } }
     if(!ref || ref.market<=0) return {days, pct:null};
     return {days, pct:(latest.market-ref.market)/ref.market*100};
   });

@@ -6928,17 +6928,8 @@ ${item.link}`);
       filtered = pts.filter((p) => /* @__PURE__ */ new Date(p.date + "T12:00:00") >= cut);
     }
     if (filtered.length < 2) filtered = pts.slice(-2);
-    let ath = pts[0].market, athDate = pts[0].date, atl = pts[0].market, atlDate = pts[0].date;
-    pts.forEach((p) => {
-      if (p.market > ath) {
-        ath = p.market;
-        athDate = p.date;
-      }
-      if (p.market < atl) {
-        atl = p.market;
-        atlDate = p.date;
-      }
-    });
+    const eh = extremos(pts);
+    const ath = eh.vMax, athDate = eh.mx.date, atl = eh.vMin, atlDate = eh.mn.date;
     let vol = null, volLabel = null;
     if (pts.length >= 3) {
       const returns = [];
@@ -6968,10 +6959,10 @@ ${item.link}`);
     const fecha2 = (p) => p.agg ? p.date.slice(0, 7) : fmtDateShort(p.date);
     const f8 = { fontFamily: "'DM Sans',sans-serif" };
     const ops = [...deltas.map((d) => ({ k: `${d.days}d`, t: `${d.days}D`, pct: d.pct })), { k: "todo", t: "Todo", pct: null }];
-    return /* @__PURE__ */ React.createElement("div", { style: { flex: "none", marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 4 } }, ops.map((o) => {
+    return /* @__PURE__ */ React.createElement("div", { style: { flex: "none", marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 3 } }, ops.map((o) => {
       const on = range === o.k;
-      return /* @__PURE__ */ React.createElement("button", { key: o.k, onClick: () => onRange(o.k), style: { ...f8, fontSize: 10, padding: "3px 0", borderRadius: 8, cursor: "pointer", border: "1px solid " + (on ? "#fff" : "#333"), background: on ? "#fff" : "transparent", color: on ? "#111" : "#999" } }, /* @__PURE__ */ React.createElement("div", null, o.t), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 9, color: o.pct == null ? "#666" : o.pct >= 0 ? "#4caf80" : "#e57373" } }, o.pct == null ? "\u2014" : `${o.pct >= 0 ? "+" : ""}${o.pct.toFixed(1)}%`));
-    })), /* @__PURE__ */ React.createElement("div", { style: { ...f8, fontSize: 10, display: "flex", flexWrap: "wrap", gap: 8, marginTop: 5, color: "#888" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#4caf80" } }, "m\xE1x ", fmtUSD3(vMax), " \xB7 ", fecha2(mx)), /* @__PURE__ */ React.createElement("span", { style: { color: "#e57373" } }, "m\xEDn ", fmtUSD3(vMin), " \xB7 ", fecha2(mn)), /* @__PURE__ */ React.createElement("span", null, "hoy ", ((ult / vMax - 1) * 100).toFixed(0), "% del m\xE1x \xB7 +", ((ult / vMin - 1) * 100).toFixed(0), "% del m\xEDn"), /* @__PURE__ */ React.createElement("span", null, "datos desde ", fecha2(filtered[0]))));
+      return /* @__PURE__ */ React.createElement("button", { key: o.k, onClick: () => onRange(o.k), style: { ...f8, fontSize: 10, padding: "4px 0", borderRadius: 8, cursor: "pointer", border: "1px solid " + (on ? "#fff" : "#333"), background: on ? "#fff" : "transparent", color: on ? "#111" : "#999", whiteSpace: "nowrap" } }, o.t, o.pct != null && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: 3, fontSize: 9, color: on ? o.pct >= 0 ? "#1b7a4a" : "#b33" : o.pct >= 0 ? "#4caf80" : "#e57373" } }, o.pct >= 0 ? "+" : "", o.pct.toFixed(0), "%"));
+    })), /* @__PURE__ */ React.createElement("div", { style: { ...f8, fontSize: 10, marginTop: 4, color: "#888", display: "flex", justifyContent: "space-between", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#4caf80" } }, "m\xE1x ", fmtUSD3(vMax), " \xB7 ", fecha2(mx)), /* @__PURE__ */ React.createElement("span", { style: { color: "#e57373" } }, "m\xEDn ", fmtUSD3(vMin), " \xB7 ", fecha2(mn)), /* @__PURE__ */ React.createElement("span", null, "hoy ", ((ult / vMax - 1) * 100).toFixed(0), "% / +", ((ult / vMin - 1) * 100).toFixed(0), "%")));
   }
   function computeTimeframeDeltas(history) {
     const todos = ultimoSegmento(esMercadoDelgado(history) ? serieSuave(history) : history || []);
@@ -6986,6 +6977,12 @@ ${item.link}`);
       for (const p of pts) {
         if (/* @__PURE__ */ new Date(p.date + "T12:00:00") <= cutoff) ref = p;
         else break;
+      }
+      if (!ref) {
+        for (const p of history || []) {
+          if (/* @__PURE__ */ new Date(p.date + "T12:00:00") <= cutoff) ref = p;
+          else break;
+        }
       }
       if (!ref || ref.market <= 0) return { days, pct: null };
       return { days, pct: (latest.market - ref.market) / ref.market * 100 };
