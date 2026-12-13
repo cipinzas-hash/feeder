@@ -1,7 +1,361 @@
 {
  "version": 1,
- "generatedAt": "2026-12-12T01:51:26.597Z",
+ "generatedAt": "2026-12-13T00:29:11.440Z",
  "readmes": {
+  "d-metroidret-mf": {
+   "v": 2,
+   "repo": "metroidret/mf",
+   "actualizado": "2026-12-07T22:05:47.321Z",
+   "recortado": false,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "Metroid Fusion Decomp"
+    ],
+    [
+     "p",
+     "This is a work in progress decompilation of Metroid Fusion."
+    ],
+    [
+     "p",
+     "3455/3607 functions decompiled (95.79%, 152 left)"
+    ],
+    [
+     "p",
+     "0x6c3869/0x6f9d24 bytes of data not in blobs (96.96%, 0x364bb left)"
+    ],
+    [
+     "p",
+     "Progress can be seen here: https://docs.google.com/spreadsheets/d/1HvJ-jynb-4P9tfEBVJmkQFpIg6mJRDRUBvDIBiLxQIo/"
+    ],
+    [
+     "p",
+     "This decomp is not shiftable, don't use it as a base to work on anything"
+    ],
+    [
+     "p",
+     "This repository can be used to build multiple ROMs. The ROMs are named like this: mf_{region}.gba (or mf_{region}_debug.gba)"
+    ],
+    [
+     "p",
+     "Region indicates which region the ROM targets:"
+    ],
+    [
+     "li",
+     "us: USA, North America sha1: ca33f4348c2c05dd330d37b97e2c5a69531dfe87"
+    ],
+    [
+     "li",
+     "eu: Europe (Not yet supported)"
+    ],
+    [
+     "li",
+     "jp: Japan (Not yet supported)"
+    ],
+    [
+     "li",
+     "cn: China (Not yet supported)"
+    ],
+    [
+     "li",
+     "eu_beta: Europe beta version (Not yet supported)"
+    ],
+    [
+     "p",
+     "Debug simply indicates whether the ROM contains the debug features, it is optional."
+    ],
+    [
+     "p",
+     "Debug is not supported yet"
+    ],
+    [
+     "p",
+     "The default built ROM is mf_us.gba"
+    ],
+    [
+     "p",
+     "Discords:"
+    ],
+    [
+     "li",
+     "https://discord.gg/2MGB9Xbr9y Metroidret"
+    ],
+    [
+     "li",
+     "https://discord.gg/WtekHKb MAGConst"
+    ],
+    [
+     "h",
+     "Dependencies"
+    ],
+    [
+     "li",
+     "agbcc"
+    ],
+    [
+     "li",
+     "binutils-arm-none-eabi"
+    ],
+    [
+     "li",
+     "A baserom for each ROM desired to be built (i.e.mf_us_baserom.gba if you wish to build mf_us.gba)."
+    ],
+    [
+     "li",
+     "python3"
+    ],
+    [
+     "li",
+     "g++"
+    ],
+    [
+     "h",
+     "Setup"
+    ],
+    [
+     "li",
+     "WINDOWS ONLY: Install and setup WSL"
+    ],
+    [
+     "li",
+     "Run sudo apt update just in case"
+    ],
+    [
+     "li",
+     "Install binutils-arm-none-eabi by running this command: sudo apt-get install binutils-arm-none-eabi"
+    ],
+    [
+     "li",
+     "Install git by running this command: sudo apt-get install git"
+    ],
+    [
+     "li",
+     "Install make by running this command: sudo apt-get install make"
+    ],
+    [
+     "li",
+     "Clone agbcc by running this command: git clone https://github.com/pret/agbcc"
+    ],
+    [
+     "li",
+     "Enter the agbcc folder (run cd agbcc) and build it (run ./build.sh)"
+    ],
+    [
+     "li",
+     "Add agbcc to your path (export PATH=\" :$PATH\", where is the full path to the agbcc directory)"
+    ],
+    [
+     "li",
+     "Either:"
+    ],
+    [
+     "li",
+     "Install agbcc into this project (by using its ./install.sh script, where is the path to the root of this repository), or"
+    ],
+    [
+     "li",
+     "Add agbcc to your path (export PATH=\" :$PATH\", where is the full path to the agbcc directory)"
+    ],
+    [
+     "h",
+     "Build"
+    ],
+    [
+     "li",
+     "Run make clean if necessary"
+    ],
+    [
+     "li",
+     "Use make clean DATA=1 to remove data as well"
+    ],
+    [
+     "li",
+     "Run the data extractor if necessary: python3 tools/extractor.py"
+    ],
+    [
+     "li",
+     "Use the -r flag to specify a region other than us (ex: -r jp)"
+    ],
+    [
+     "li",
+     "Use the -d flag to extract only debug data from the US beta ROM (required for building a ROM with debug features)"
+    ],
+    [
+     "li",
+     "Run make (using the -j option is recommended to speed up the process)"
+    ],
+    [
+     "li",
+     "To build another version of the ROM you can do either of the following:"
+    ],
+    [
+     "li",
+     "Specify it directly (ex: make us_debug for the US ROM with debug features)"
+    ],
+    [
+     "li",
+     "Specify the flags, REGION (takes the region name, defaults to us) and DEBUG (takes 0 or 1, defaults to 0)"
+    ],
+    [
+     "li",
+     "Optionally, you can combine the commands to make it easier: python3 tools/extractor.py && make -j"
+    ],
+    [
+     "h",
+     "Contributing"
+    ],
+    [
+     "p",
+     "See CONTRIBUTING.md"
+    ]
+   ]
+  },
+  "d-threetoucansinatrenchcoat-catherinefullbody": {
+   "v": 2,
+   "repo": "ThreeToucansInATrenchcoat/catherinefullbody",
+   "actualizado": "2026-12-08T20:48:35.019Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "Catherine: Full Body PC Port"
+    ],
+    [
+     "p",
+     "Based on the Switch version of the game, there was a shadps4 wrapper of this game available but that version is still locked to 30fps and is more of a no-frill type of recomp. I'm still going to thank and appreciate its existence though, because this was what got me interested in the game again."
+    ],
+    [
+     "h",
+     "Features"
+    ],
+    [
+     "li",
+     "Native Windows and Linux support."
+    ],
+    [
+     "li",
+     "60 FPS by default, with an optional 40 FPS cap and an uncapped option. Code patches and interpolation enable higher frame rates, You'd be surprised just how many things broke when you go over 30 fps, most have been fixed but there may be minor things left that still run at the wrong speed."
+    ],
+    [
+     "li",
+     "Full keyboard and mouse support."
+    ],
+    [
+     "li",
+     "Native 21:9 and 32:9 ultrawide support, with proportioned gameplay, HUD, menus, dialogue, tutorials and cutscenes. Rapunzel retains its centred cabinet layout."
+    ],
+    [
+     "li",
+     "Button prompts switch automatically between keyboard and mouse icons and the active controller’s icons."
+    ],
+    [
+     "li",
+     "Updated Menus, Xbox controllers and more now have updated tutorials."
+    ],
+    [
+     "li",
+     "Real game configuration options that are inside of the game like a real PC game. Includes things like MSAA anti-aliasing and FMV smoothing."
+    ],
+    [
+     "li",
+     "Separate Rebind-able keys for both Player 1 and Player 2."
+    ],
+    [
+     "li",
+     "Local co-op. Online play had to be removed. Babel Pair and Colosseum automatically use local co-op and stay greyed out until two distinct input devices are connected and assigned."
+    ],
+    [
+     "h",
+     "Screenshots"
+    ],
+    [
+     "p",
+     "Piano menu and gameplay captured at 3840×2160 with all the bells and whistles."
+    ],
+    [
+     "p",
+     "Configuration and bindings (4K)"
+    ],
+    [
+     "p",
+     "Eight puzzle stages and two confessional landings (4K)"
+    ],
+    [
+     "h",
+     "A Word on Encryption and Supported game versions"
+    ],
+    [
+     "p",
+     "Why are you not decrypting the files yourself you ask? Good question! Nintendo are pretty litigious about these kind of things, I don't want to give them any reason to take this project down. You can use an external tool to unpack your game files or use an emulator to copy the folder."
+    ],
+    [
+     "p",
+     "Example layout for the game:"
+    ],
+    [
+     "p",
+     "The Western 1.0.1 update is optional if you choose to use it you must extract it together with the base game. It is now optional with the Russian patch mod as well, only the base game is required."
+    ],
+    [
+     "p",
+     "Do NOT attempt to use the 1.01 update for the Japanese or Korean of the game, it is not compatible."
+    ],
+    [
+     "p",
+     "When you launch the game select ExtractedGame."
+    ],
+    [
+     "h",
+     "Installation"
+    ],
+    [
+     "li",
+     "Please refer to the supported game versions above, You must decrypt and extract the game files in advance."
+    ],
+    [
+     "li",
+     "Launch Catherine.exe on Windows or ./catherine from the extracted Linux release folder, then select the extracted folder."
+    ],
+    [
+     "li",
+     "Setup builds assets.pak, then generates the Vulkan shaders."
+    ],
+    [
+     "p",
+     "Linux setup also needs SPIRV-Tools and either KDialog or Zenity. See the Windows setup guide for more details."
+    ],
+    [
+     "h",
+     "Launcher integration"
+    ],
+    [
+     "p",
+     "Release packaging includes recomplauncher.json for Recomp Launcher and compatible Quiver Launcher versions. Recomp Launcher runs setup without a separate setup window. Quiver reads the same launch/settings profile; its catalog supplies the game/update selections and save-backup locations, and Catherine's own setup window handles the first launch."
+    ],
+    [
+     "h",
+     "Compile from source"
+    ],
+    [
+     "p",
+     "Clone the repository and run these commands from its folder. Game files are not needed to compile."
+    ],
+    [
+     "h",
+     "Linux"
+    ],
+    [
+     "p",
+     "Install Git, Python 3, Clang, LLD, .NET SDK 10.0.203 (the exact version pinned in global.json), pkg-config, make, xz, and development packages for Vulkan, SDL2, Cairo, and OpenSSL. The CI build uses Ubuntu 24.04."
+    ],
+    [
+     "p",
+     "Fetch the matching Vulkan headers, then build FFmpeg and the game from the repository root:"
+    ]
+   ]
+  },
   "d-adanft-tekkentagdecomp": {
    "v": 2,
    "repo": "adanft/TekkenTagDecomp",
@@ -243,6 +597,83 @@
     ]
    ]
   },
+  "d-reshaped-sonic-adventure": {
+   "v": 2,
+   "repo": "reshaped/sonic-adventure",
+   "actualizado": "2026-12-07T22:05:47.321Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "p",
+     "sonic-adventure"
+    ],
+    [
+     "p",
+     "Complete matching decompilation of Sonic Adventure with enhanced ports"
+    ],
+    [
+     "p",
+     "Explore the docs »"
+    ],
+    [
+     "p",
+     "100% Matching · Dreamcast 60 fps & 16:9"
+    ],
+    [
+     "p",
+     "The first complete matching decompilation of a retail Dreamcast game, including all of the Katana SDK code it links: Sonic Adventure, the original Japanese release, HDR-0001, version 1.007."
+    ],
+    [
+     "p",
+     "100% of the game's code builds from source, byte for byte."
+    ],
+    [
+     "p",
+     "*\\*SHC's assembly for 14 of the C sources matches once shckit patches it (Patched R10). Accounting explains the percentages.*"
+    ],
+    [
+     "p",
+     "Most of the remaining assembly is handwritten, not compiled from C. Compiler analysis and original symbol names provide evidence of handwritten origins for much of its instructions and data."
+    ],
+    [
+     "h",
+     "Build"
+    ],
+    [
+     "p",
+     "The matching build and PC game run on x86-64 Linux. The matching build is tested there with GNU make 4.3 and Python 3.8. macOS supports make dc, make dc-disc, make dc-check, make test, make lint and make format, tested on Apple silicon with macOS 26.6, GNU make 4.4.1 and Xcode's Python 3.9.6. The Dreamcast port reads disc data at offsets that the matching build records and checks on Linux (Stub and full builds)."
+    ],
+    [
+     "p",
+     "On macOS, install Xcode's command-line tools and GNU make. Apple's make is 3.81; Homebrew installs GNU make as gmake. Use gmake for the macOS goals listed above, from a native terminal rather than under Rosetta 2:"
+    ],
+    [
+     "p",
+     "The builds need a C compiler (cc by default, or set CC), sha256sum and cmp. The matching build also needs timeout; its first run downloads wibo and three releases of Hitachi's SHC. The Dreamcast port builds its GCC toolchain on first use and needs c++. Downloads need curl and tar, with gzip or xz where tar uses them. The first make lint or make format installs pinned clang-format and clang-tidy wheels into a Python venv, requiring curl, Python's ensurepip (python3-venv on Debian and Ubuntu) and pip 20.3 or later. The wheels support x86-64 Linux and macOS. Downloads are checked against…"
+    ],
+    [
+     "p",
+     "Bring your own disc: the Japanese release, HDR-0001, version 1.007. None of the disc's files are in this repository. Put 1ST_READ.BIN, LOADER.BIN and SONICADV/ in orig/, named as on the disc, or put the disc's .gdi and its tracks there. Then:"
+    ],
+    [
+     "p",
+     "make compiles every binary's code, reads the data its sources declare from your disc, and checks each binary it rebuilds against the original, PRS compression and all. They land under build/, at the disc's own paths. Before using 1ST_READ.BIN, LOADER.BIN or a file from SONICADV/ to rebuild a binary, make checks it against SHA256SUMS. This is a matching build, so an edit that changes a byte of output fails it."
+    ],
+    [
+     "p",
+     "make check doesn't need the disc. It compiles the sources it can check without the disc, using placeholders for imported data where needed, and checks each linked source against its recorded hash. It doesn't build a complete binary. Checks says what each goal shows, and make help lists them all."
+    ],
+    [
+     "p",
+     "make dc builds the sources with GCC 16.2 and links every image anew, under build/dc/ at the disc's paths. It needs the disc but doesn't need SHC or wibo. Its first run builds binutils and GCC from source (Toolchain). The build writes its logs to build/toolchain/ and removes them on success. make dc-disc needs the disc's .gdi and its tracks in orig/, not its files alone. The port's features describes what it adds."
+    ],
+    [
+     "p",
+     "make dc-check doesn't need the disc or SHC. It builds the port's disc-independent objects and writes build/dc/check.txt: hashes of those objects, libsh4zam.a, libdivide.a, the toolchain's libgcc.a and two compression results. Use the same commit, checkout path and SH_ELF setting when comparing the file across hosts (Checks). Its first run builds the toolchain and fetches SH4ZAM, as make dc does."
+    ]
+   ]
+  },
   "d-simon3sarkis-super-odyssey-pc-recomp": {
    "v": 2,
    "repo": "Simon3Sarkis/super-odyssey-pc-recomp",
@@ -328,151 +759,6 @@
     [
      "li",
      "A settings menu with a live picture: tabs along the top, every option saying what it does and what is recommended, and the game itself shown while you change graphics settings - made for controller, mouse and keyboard, in English, Korean and Brazilian Portuguese"
-    ]
-   ]
-  },
-  "d-threetoucansinatrenchcoat-catherinefullbody": {
-   "v": 2,
-   "repo": "ThreeToucansInATrenchcoat/catherinefullbody",
-   "actualizado": "2026-12-08T20:48:35.019Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Catherine: Full Body PC Port"
-    ],
-    [
-     "p",
-     "Based on the Switch version of the game, there was a shadps4 wrapper of this game available but that version is still locked to 30fps and is more of a no-frill type of recomp. I'm still going to thank and appreciate its existence though, because this was what got me interested in the game again."
-    ],
-    [
-     "h",
-     "Features"
-    ],
-    [
-     "li",
-     "Native Windows and Linux support."
-    ],
-    [
-     "li",
-     "60 FPS by default, with an optional 40 FPS cap and an uncapped option. Code patches and interpolation enable higher frame rates, You'd be surprised just how many things broke when you go over 30 fps, most have been fixed but there may be minor things left that still run at the wrong speed."
-    ],
-    [
-     "li",
-     "Full keyboard and mouse support."
-    ],
-    [
-     "li",
-     "Native 21:9 and 32:9 ultrawide support, with proportioned gameplay, HUD, menus, dialogue, tutorials and cutscenes. Rapunzel retains its centred cabinet layout."
-    ],
-    [
-     "li",
-     "Button prompts switch automatically between keyboard and mouse icons and the active controller’s icons."
-    ],
-    [
-     "li",
-     "Updated Menus, Xbox controllers and more now have updated tutorials."
-    ],
-    [
-     "li",
-     "Real game configuration options that are inside of the game like a real PC game. Includes things like MSAA anti-aliasing and FMV smoothing."
-    ],
-    [
-     "li",
-     "Separate Rebind-able keys for both Player 1 and Player 2."
-    ],
-    [
-     "li",
-     "Local co-op. Online play had to be removed. Babel Pair and Colosseum automatically use local co-op and stay greyed out until two distinct input devices are connected and assigned."
-    ],
-    [
-     "h",
-     "Screenshots"
-    ],
-    [
-     "p",
-     "Piano menu and gameplay captured at 3840×2160 with all the bells and whistles."
-    ],
-    [
-     "p",
-     "Configuration and bindings (4K)"
-    ],
-    [
-     "p",
-     "Eight puzzle stages and two confessional landings (4K)"
-    ],
-    [
-     "h",
-     "A Word on Encryption and Supported game versions"
-    ],
-    [
-     "p",
-     "Why are you not decrypting the files yourself you ask? Good question! Nintendo are pretty litigious about these kind of things, I don't want to give them any reason to take this project down. You can use an external tool to unpack your game files or use an emulator to copy the folder."
-    ],
-    [
-     "p",
-     "Example layout for the game:"
-    ],
-    [
-     "p",
-     "The Western 1.0.1 update is optional if you choose to use it you must extract it together with the base game. It is now optional with the Russian patch mod as well, only the base game is required."
-    ],
-    [
-     "p",
-     "Do NOT attempt to use the 1.01 update for the Japanese or Korean of the game, it is not compatible."
-    ],
-    [
-     "p",
-     "When you launch the game select ExtractedGame."
-    ],
-    [
-     "h",
-     "Installation"
-    ],
-    [
-     "li",
-     "Please refer to the supported game versions above, You must decrypt and extract the game files in advance."
-    ],
-    [
-     "li",
-     "Launch Catherine.exe on Windows or ./catherine from the extracted Linux release folder, then select the extracted folder."
-    ],
-    [
-     "li",
-     "Setup builds assets.pak, then generates the Vulkan shaders."
-    ],
-    [
-     "p",
-     "Linux setup also needs SPIRV-Tools and either KDialog or Zenity. See the Windows setup guide for more details."
-    ],
-    [
-     "h",
-     "Launcher integration"
-    ],
-    [
-     "p",
-     "Release packaging includes recomplauncher.json for Recomp Launcher and compatible Quiver Launcher versions. Recomp Launcher runs setup without a separate setup window. Quiver reads the same launch/settings profile; its catalog supplies the game/update selections and save-backup locations, and Catherine's own setup window handles the first launch."
-    ],
-    [
-     "h",
-     "Compile from source"
-    ],
-    [
-     "p",
-     "Clone the repository and run these commands from its folder. Game files are not needed to compile."
-    ],
-    [
-     "h",
-     "Linux"
-    ],
-    [
-     "p",
-     "Install Git, Python 3, Clang, LLD, .NET SDK 10.0.203 (the exact version pinned in global.json), pkg-config, make, xz, and development packages for Vulkan, SDL2, Cairo, and OpenSSL. The CI build uses Ubuntu 24.04."
-    ],
-    [
-     "p",
-     "Fetch the matching Vulkan headers, then build FFmpeg and the game from the repository root:"
     ]
    ]
   },
@@ -1099,215 +1385,6 @@
     [
      "li",
      "make -j8 PLATFORM=android ABI=arm64-v8a builds libmain.so in build/android-arm64-v8a/;"
-    ]
-   ]
-  },
-  "d-metroidret-mf": {
-   "v": 2,
-   "repo": "metroidret/mf",
-   "actualizado": "2026-12-07T22:05:47.321Z",
-   "recortado": false,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Metroid Fusion Decomp"
-    ],
-    [
-     "p",
-     "This is a work in progress decompilation of Metroid Fusion."
-    ],
-    [
-     "p",
-     "3455/3607 functions decompiled (95.79%, 152 left)"
-    ],
-    [
-     "p",
-     "0x6c3869/0x6f9d24 bytes of data not in blobs (96.96%, 0x364bb left)"
-    ],
-    [
-     "p",
-     "Progress can be seen here: https://docs.google.com/spreadsheets/d/1HvJ-jynb-4P9tfEBVJmkQFpIg6mJRDRUBvDIBiLxQIo/"
-    ],
-    [
-     "p",
-     "This decomp is not shiftable, don't use it as a base to work on anything"
-    ],
-    [
-     "p",
-     "This repository can be used to build multiple ROMs. The ROMs are named like this: mf_{region}.gba (or mf_{region}_debug.gba)"
-    ],
-    [
-     "p",
-     "Region indicates which region the ROM targets:"
-    ],
-    [
-     "li",
-     "us: USA, North America sha1: ca33f4348c2c05dd330d37b97e2c5a69531dfe87"
-    ],
-    [
-     "li",
-     "eu: Europe (Not yet supported)"
-    ],
-    [
-     "li",
-     "jp: Japan (Not yet supported)"
-    ],
-    [
-     "li",
-     "cn: China (Not yet supported)"
-    ],
-    [
-     "li",
-     "eu_beta: Europe beta version (Not yet supported)"
-    ],
-    [
-     "p",
-     "Debug simply indicates whether the ROM contains the debug features, it is optional."
-    ],
-    [
-     "p",
-     "Debug is not supported yet"
-    ],
-    [
-     "p",
-     "The default built ROM is mf_us.gba"
-    ],
-    [
-     "p",
-     "Discords:"
-    ],
-    [
-     "li",
-     "https://discord.gg/2MGB9Xbr9y Metroidret"
-    ],
-    [
-     "li",
-     "https://discord.gg/WtekHKb MAGConst"
-    ],
-    [
-     "h",
-     "Dependencies"
-    ],
-    [
-     "li",
-     "agbcc"
-    ],
-    [
-     "li",
-     "binutils-arm-none-eabi"
-    ],
-    [
-     "li",
-     "A baserom for each ROM desired to be built (i.e.mf_us_baserom.gba if you wish to build mf_us.gba)."
-    ],
-    [
-     "li",
-     "python3"
-    ],
-    [
-     "li",
-     "g++"
-    ],
-    [
-     "h",
-     "Setup"
-    ],
-    [
-     "li",
-     "WINDOWS ONLY: Install and setup WSL"
-    ],
-    [
-     "li",
-     "Run sudo apt update just in case"
-    ],
-    [
-     "li",
-     "Install binutils-arm-none-eabi by running this command: sudo apt-get install binutils-arm-none-eabi"
-    ],
-    [
-     "li",
-     "Install git by running this command: sudo apt-get install git"
-    ],
-    [
-     "li",
-     "Install make by running this command: sudo apt-get install make"
-    ],
-    [
-     "li",
-     "Clone agbcc by running this command: git clone https://github.com/pret/agbcc"
-    ],
-    [
-     "li",
-     "Enter the agbcc folder (run cd agbcc) and build it (run ./build.sh)"
-    ],
-    [
-     "li",
-     "Add agbcc to your path (export PATH=\" :$PATH\", where is the full path to the agbcc directory)"
-    ],
-    [
-     "li",
-     "Either:"
-    ],
-    [
-     "li",
-     "Install agbcc into this project (by using its ./install.sh script, where is the path to the root of this repository), or"
-    ],
-    [
-     "li",
-     "Add agbcc to your path (export PATH=\" :$PATH\", where is the full path to the agbcc directory)"
-    ],
-    [
-     "h",
-     "Build"
-    ],
-    [
-     "li",
-     "Run make clean if necessary"
-    ],
-    [
-     "li",
-     "Use make clean DATA=1 to remove data as well"
-    ],
-    [
-     "li",
-     "Run the data extractor if necessary: python3 tools/extractor.py"
-    ],
-    [
-     "li",
-     "Use the -r flag to specify a region other than us (ex: -r jp)"
-    ],
-    [
-     "li",
-     "Use the -d flag to extract only debug data from the US beta ROM (required for building a ROM with debug features)"
-    ],
-    [
-     "li",
-     "Run make (using the -j option is recommended to speed up the process)"
-    ],
-    [
-     "li",
-     "To build another version of the ROM you can do either of the following:"
-    ],
-    [
-     "li",
-     "Specify it directly (ex: make us_debug for the US ROM with debug features)"
-    ],
-    [
-     "li",
-     "Specify the flags, REGION (takes the region name, defaults to us) and DEBUG (takes 0 or 1, defaults to 0)"
-    ],
-    [
-     "li",
-     "Optionally, you can combine the commands to make it easier: python3 tools/extractor.py && make -j"
-    ],
-    [
-     "h",
-     "Contributing"
-    ],
-    [
-     "p",
-     "See CONTRIBUTING.md"
     ]
    ]
   },
@@ -2077,83 +2154,6 @@
     [
      "p",
      "Super Mario Land 2 DX artwork and presentation are by toruzz. The original DX readme is included with the engine's data resources. Nintendo owns the original game and artwork."
-    ]
-   ]
-  },
-  "d-reshaped-sonic-adventure": {
-   "v": 2,
-   "repo": "reshaped/sonic-adventure",
-   "actualizado": "2026-12-07T22:05:47.321Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "p",
-     "sonic-adventure"
-    ],
-    [
-     "p",
-     "Complete matching decompilation of Sonic Adventure with enhanced ports"
-    ],
-    [
-     "p",
-     "Explore the docs »"
-    ],
-    [
-     "p",
-     "100% Matching · Dreamcast 60 fps & 16:9"
-    ],
-    [
-     "p",
-     "The first complete matching decompilation of a retail Dreamcast game, including all of the Katana SDK code it links: Sonic Adventure, the original Japanese release, HDR-0001, version 1.007."
-    ],
-    [
-     "p",
-     "100% of the game's code builds from source, byte for byte."
-    ],
-    [
-     "p",
-     "*\\*SHC's assembly for 14 of the C sources matches once shckit patches it (Patched R10). Accounting explains the percentages.*"
-    ],
-    [
-     "p",
-     "Most of the remaining assembly is handwritten, not compiled from C. Compiler analysis and original symbol names provide evidence of handwritten origins for much of its instructions and data."
-    ],
-    [
-     "h",
-     "Build"
-    ],
-    [
-     "p",
-     "The matching build and PC game run on x86-64 Linux. The matching build is tested there with GNU make 4.3 and Python 3.8. macOS supports make dc, make dc-disc, make dc-check, make test, make lint and make format, tested on Apple silicon with macOS 26.6, GNU make 4.4.1 and Xcode's Python 3.9.6. The Dreamcast port reads disc data at offsets that the matching build records and checks on Linux (Stub and full builds)."
-    ],
-    [
-     "p",
-     "On macOS, install Xcode's command-line tools and GNU make. Apple's make is 3.81; Homebrew installs GNU make as gmake. Use gmake for the macOS goals listed above, from a native terminal rather than under Rosetta 2:"
-    ],
-    [
-     "p",
-     "The builds need a C compiler (cc by default, or set CC), sha256sum and cmp. The matching build also needs timeout; its first run downloads wibo and three releases of Hitachi's SHC. The Dreamcast port builds its GCC toolchain on first use and needs c++. Downloads need curl and tar, with gzip or xz where tar uses them. The first make lint or make format installs pinned clang-format and clang-tidy wheels into a Python venv, requiring curl, Python's ensurepip (python3-venv on Debian and Ubuntu) and pip 20.3 or later. The wheels support x86-64 Linux and macOS. Downloads are checked against…"
-    ],
-    [
-     "p",
-     "Bring your own disc: the Japanese release, HDR-0001, version 1.007. None of the disc's files are in this repository. Put 1ST_READ.BIN, LOADER.BIN and SONICADV/ in orig/, named as on the disc, or put the disc's .gdi and its tracks there. Then:"
-    ],
-    [
-     "p",
-     "make compiles every binary's code, reads the data its sources declare from your disc, and checks each binary it rebuilds against the original, PRS compression and all. They land under build/, at the disc's own paths. Before using 1ST_READ.BIN, LOADER.BIN or a file from SONICADV/ to rebuild a binary, make checks it against SHA256SUMS. This is a matching build, so an edit that changes a byte of output fails it."
-    ],
-    [
-     "p",
-     "make check doesn't need the disc. It compiles the sources it can check without the disc, using placeholders for imported data where needed, and checks each linked source against its recorded hash. It doesn't build a complete binary. Checks says what each goal shows, and make help lists them all."
-    ],
-    [
-     "p",
-     "make dc builds the sources with GCC 16.2 and links every image anew, under build/dc/ at the disc's paths. It needs the disc but doesn't need SHC or wibo. Its first run builds binutils and GCC from source (Toolchain). The build writes its logs to build/toolchain/ and removes them on success. make dc-disc needs the disc's .gdi and its tracks in orig/, not its files alone. The port's features describes what it adds."
-    ],
-    [
-     "p",
-     "make dc-check doesn't need the disc or SHC. It builds the port's disc-independent objects and writes build/dc/check.txt: hashes of those objects, libsh4zam.a, libdivide.a, the toolchain's libgcc.a and two compression results. Use the same commit, checkout path and SH_ELF setting when comparing the file across hosts (Checks). Its first run builds the toolchain and fetches SH4ZAM, as make dc does."
     ]
    ]
   },
@@ -5941,6 +5941,95 @@
     ]
    ]
   },
+  "d-adonis-singh-re4": {
+   "v": 2,
+   "repo": "adonis-singh/re4",
+   "actualizado": "2026-12-07T22:05:47.321Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "Resident Evil 4 (GameCube) decompilation"
+    ],
+    [
+     "p",
+     "This is a complete decompilation of the GameCube debug build of Resident Evil 4, G4BE08, the \"Nov 25 2004\" prototype on two discs. The debug build shipped with Bio4.sym symbol files that name every function, and that is what made a full decompilation possible."
+    ],
+    [
+     "p",
+     "Building the repository gives back the exact original files: main.dol and all 114 REL overlays, checked against config/G4BE08/build.sha1 on every build. The source is about 570,000 lines of C and C++ in src/ and 44,000 lines of headers in include/, with no assembly files."
+    ],
+    [
+     "p",
+     "The code is built with the compilers the original was built with:"
+    ],
+    [
+     "p",
+     "There are no game assets in this repository. To build it you need your own images of the debug discs. Disc 1 has main.dol and most of the RELs, disc 2 has the four RELs for the island stages."
+    ],
+    [
+     "h",
+     "Building"
+    ],
+    [
+     "p",
+     "You need Linux, Python 3 and ninja. The first configure run downloads decomp-toolkit, objdiff, wibo and the CodeWarrior compilers. The SN GCC is built once from SN's source:"
+    ],
+    [
+     "p",
+     "ninja finishes with a progress report that should say 100% matched and linked. To check the result, build/tools/dtk shasum -c config/G4BE08/build.sha1 should print one OK per file, 115 in all."
+    ],
+    [
+     "p",
+     "When working on one unit, python3 tools/bytecmp.py game/foo compares its object file with the original, and python3 tools/fdiff.py game/foo shows one function side by side."
+    ],
+    [
+     "h",
+     "What's where"
+    ],
+    [
+     "li",
+     "src/game/ is the game itself. src/em*/ are the enemies, src/wep*/ the weapons, src/pl*/ the player characters and src/st*/ the rooms, one REL per room. src/t_*/, src/Tools/ and src/tools/ are the in-game debug editors, src/Sscrn/ the menu screens and src/lib/ the SDK, CRI and runtime libraries."
+    ],
+    [
+     "li",
+     "include/ has the headers, including the reconstructed structs."
+    ],
+    [
+     "li",
+     "config/G4BE08/ has the unit lists, symbols, splits, linker scripts and per-REL data."
+    ],
+    [
+     "li",
+     "tools/ has the build scripts, the compare tools, the SN compiler build and the research kit. tools/motion_export.py exports the game's animations to glTF and BVH, see tools/motion/README.md."
+    ],
+    [
+     "li",
+     "docs/overview.md is a guide to how the engine fits together. docs/matching.md explains how the matching was done and docs/unit-notes.md has notes per unit. docs/research/ is the detailed log."
+    ],
+    [
+     "h",
+     "How close is the match"
+    ],
+    [
+     "p",
+     "Every unit compiles to the original bytes with the original compilers. In some places the compiler only picks the same registers or instruction order as the original if the code is written in a particular way, and no natural way of writing it was found. Those spots are marked with a // COMPILER-DIFF: comment, 526 of them at the moment. Most are a dead test, an empty asm(\"\") or a register T x asm(\"rN\") declaration. None of them puts an instruction into the output, and python3 tools/asmcheck.py --all checks that. docs/matching.md explains the reason behind each kind. Getting this number down is…"
+    ],
+    [
+     "p",
+     "Almost all the assembly left is code the original developers also wrote in assembly, because their compilers couldn't express it in C. That's the paired-single math and matrix routines, the GQR setup, an exception handler, the cache and SPR code in the CRI video decoder, and eight startup, debugger and decompression units that were assembly to begin with. In the game code asmcheck.py counts 231 instructions of it, with the eight assembly units counted separately. The exceptions are in the CRI libraries: one small block in dct_ac that works around a difference between our build of CodeWarrior…"
+    ],
+    [
+     "h",
+     "Names"
+    ],
+    [
+     "p",
+     "Function names are Capcom's own, from Bio4.sym. They are C++ mangled names, which is why the game code is C++ and the SDK, CRI and C library code is C. File names and the split into units come from the D:/Bio4/Prog/ .cpp paths the asserts left in the binaries."
+    ]
+   ]
+  },
   "d-snesrev-zelda3": {
    "v": 2,
    "repo": "snesrev/zelda3",
@@ -6031,95 +6120,6 @@
     [
      "p",
      "This project is licensed under the MIT license. See 'LICENSE.txt' for details."
-    ]
-   ]
-  },
-  "d-adonis-singh-re4": {
-   "v": 2,
-   "repo": "adonis-singh/re4",
-   "actualizado": "2026-12-07T22:05:47.321Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Resident Evil 4 (GameCube) decompilation"
-    ],
-    [
-     "p",
-     "This is a complete decompilation of the GameCube debug build of Resident Evil 4, G4BE08, the \"Nov 25 2004\" prototype on two discs. The debug build shipped with Bio4.sym symbol files that name every function, and that is what made a full decompilation possible."
-    ],
-    [
-     "p",
-     "Building the repository gives back the exact original files: main.dol and all 114 REL overlays, checked against config/G4BE08/build.sha1 on every build. The source is about 570,000 lines of C and C++ in src/ and 44,000 lines of headers in include/, with no assembly files."
-    ],
-    [
-     "p",
-     "The code is built with the compilers the original was built with:"
-    ],
-    [
-     "p",
-     "There are no game assets in this repository. To build it you need your own images of the debug discs. Disc 1 has main.dol and most of the RELs, disc 2 has the four RELs for the island stages."
-    ],
-    [
-     "h",
-     "Building"
-    ],
-    [
-     "p",
-     "You need Linux, Python 3 and ninja. The first configure run downloads decomp-toolkit, objdiff, wibo and the CodeWarrior compilers. The SN GCC is built once from SN's source:"
-    ],
-    [
-     "p",
-     "ninja finishes with a progress report that should say 100% matched and linked. To check the result, build/tools/dtk shasum -c config/G4BE08/build.sha1 should print one OK per file, 115 in all."
-    ],
-    [
-     "p",
-     "When working on one unit, python3 tools/bytecmp.py game/foo compares its object file with the original, and python3 tools/fdiff.py game/foo shows one function side by side."
-    ],
-    [
-     "h",
-     "What's where"
-    ],
-    [
-     "li",
-     "src/game/ is the game itself. src/em*/ are the enemies, src/wep*/ the weapons, src/pl*/ the player characters and src/st*/ the rooms, one REL per room. src/t_*/, src/Tools/ and src/tools/ are the in-game debug editors, src/Sscrn/ the menu screens and src/lib/ the SDK, CRI and runtime libraries."
-    ],
-    [
-     "li",
-     "include/ has the headers, including the reconstructed structs."
-    ],
-    [
-     "li",
-     "config/G4BE08/ has the unit lists, symbols, splits, linker scripts and per-REL data."
-    ],
-    [
-     "li",
-     "tools/ has the build scripts, the compare tools, the SN compiler build and the research kit. tools/motion_export.py exports the game's animations to glTF and BVH, see tools/motion/README.md."
-    ],
-    [
-     "li",
-     "docs/overview.md is a guide to how the engine fits together. docs/matching.md explains how the matching was done and docs/unit-notes.md has notes per unit. docs/research/ is the detailed log."
-    ],
-    [
-     "h",
-     "How close is the match"
-    ],
-    [
-     "p",
-     "Every unit compiles to the original bytes with the original compilers. In some places the compiler only picks the same registers or instruction order as the original if the code is written in a particular way, and no natural way of writing it was found. Those spots are marked with a // COMPILER-DIFF: comment, 526 of them at the moment. Most are a dead test, an empty asm(\"\") or a register T x asm(\"rN\") declaration. None of them puts an instruction into the output, and python3 tools/asmcheck.py --all checks that. docs/matching.md explains the reason behind each kind. Getting this number down is…"
-    ],
-    [
-     "p",
-     "Almost all the assembly left is code the original developers also wrote in assembly, because their compilers couldn't express it in C. That's the paired-single math and matrix routines, the GQR setup, an exception handler, the cache and SPR code in the CRI video decoder, and eight startup, debugger and decompression units that were assembly to begin with. In the game code asmcheck.py counts 231 instructions of it, with the eight assembly units counted separately. The exceptions are in the CRI libraries: one small block in dct_ac that works around a difference between our build of CodeWarrior…"
-    ],
-    [
-     "h",
-     "Names"
-    ],
-    [
-     "p",
-     "Function names are Capcom's own, from Bio4.sym. They are C++ mangled names, which is why the game code is C++ and the SDK, CRI and C library code is C. File names and the split into units come from the D:/Bio4/Prog/ .cpp paths the asserts left in the binaries."
     ]
    ]
   },
@@ -8427,6 +8427,384 @@
     ]
    ]
   },
+  "p-nautaro-dbz-bt4-tag-team-decomp": {
+   "v": 2,
+   "repo": "NauTaro/DBZ-BT4-Tag-Team-Decomp",
+   "actualizado": "2026-12-11T01:57:38.032Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "p",
+     "BT4decomp Budokai Tenkaichi 4 B14 Rev2. Native desktop runtime. Simultaneous team battles. Online Tag Team, tournaments, spectator rooms and proximity voice, built on Tenkaichi3Decomp. Join the official Discord community for matchmaking, project news and support."
+    ],
+    [
+     "p",
+     "Download · Install · Documentation · Report an issue"
+    ],
+    [
+     "p",
+     "BT4decomp adapts BT4 B14 Rev2 for Windows, Linux and Apple Silicon. It runs the game code natively rather than emulating a console. Installation requires your own compatible Spanish or English BT4 ISO; disc images and extracted game data are not distributed here."
+    ],
+    [
+     "p",
+     "Windows security review in progress. Users reported antivirus alerts for the R5 package. See the investigation and executable hashes."
+    ],
+    [
+     "h",
+     "Fight together"
+    ],
+    [
+     "p",
+     "Game menus support English and Spanish, with an optional Brazilian Portuguese pack. Setup supports English, Spanish and Brazilian Portuguese. F1 settings support English, Spanish and Brazilian Portuguese. F1 > Spectator offers free camera, fighter tracking and fight overview, with target, speed, zoom and reset controls. Keyboard and controller camera input replaces local fighter input while the camera is active; Start remains available. Panoramic mode expands menus and HUD across the viewport. Hiding the combat HUD also dismisses the Start pause menu; press Start to open it again."
+    ],
+    [
+     "h",
+     "Voice and presentation"
+    ],
+    [
+     "p",
+     "Proximity voice Talk across both teams, with volume adjusted by fighter distance. Choose microphone and output devices, voice activation, threshold and playback volume. Display controls Windows offers Vulkan, native Direct3D 11, Direct3D 12 and OpenGL. Adjust render scale, aspect ratio, effects and motion presentation independently of combat simulation. Custom content Add compatible stages with matching PNG previews, or install custom music. See the stage guide and music guide ."
+    ],
+    [
+     "h",
+     "Script mods"
+    ],
+    [
+     "p",
+     "F1 > Mods manages the included Modern HUD, Modern Camera, Modern Look and Skill List scripts. Mods start disabled. Each player can choose their own presentation settings; existing scripts and settings are preserved by automatic updates. F1 > Controls selects one target control method: L3, the right stick or the D-pad. F1 > Spectator can keep the normal camera during special attacks. See the Lua mod guide. F1 > Tech offers optional mechanics adjustments for offline duels; online matches, Tag Team and replays retain their original rules."
+    ],
+    [
+     "h",
+     "Installation"
+    ],
+    [
+     "li",
+     "Download your platform's ZIP from the latest published release and extract it completely."
+    ],
+    [
+     "li",
+     "Run BT4decomp-setup.exe on Windows, or ./BT4decomp-setup on Linux and macOS."
+    ],
+    [
+     "li",
+     "Select the setup language, game language and your compatible BT4 B14 Rev2 ISO."
+    ],
+    [
+     "li",
+     "Start BT4decomp.exe on Windows, or ./BT4decomp on Linux and macOS. Language installation and setup preview"
+    ],
+    [
+     "p",
+     "A single-language installation opens directly in that language. Selecting both languages downloads the alternate package from this repository and enables language selection at startup. Public language and HD texture packages download without GitHub sign-in."
+    ],
+    [
+     "p",
+     "For Linux permissions, macOS download handling and source builds, see native platform setup. Intel Macs and Linux ARM are not targets of these packages."
+    ],
+    [
+     "h",
+     "Automatic updates"
+    ],
+    [
+     "p",
+     "Open F1 > Updates > Check for updates to look for a new version. The game also checks this repository automatically for the latest signed package for its platform. It verifies the archive SHA-256 and Ed25519 signature, then asks for a game restart to apply the update at the offline main menu. Saves, settings, installed game data and custom content remain outside the replacement list. Updating does not restart an active battle or online session."
+    ],
+    [
+     "p",
+     "Installations that predate the signed updater need one initial package installation. Subsequent published signed updates can install through the launcher."
+    ]
+   ]
+  },
+  "p-nblood-nblood": {
+   "v": 2,
+   "repo": "NBlood/NBlood",
+   "actualizado": "2026-12-13T00:29:11.440Z",
+   "recortado": false,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "NBlood / Rednukem / PCExhumed"
+    ],
+    [
+     "p",
+     "Reverse-engineered ports of Build games using EDuke32 engine technology and development principles"
+    ],
+    [
+     "h",
+     "NBlood"
+    ],
+    [
+     "p",
+     "Blood port based on EDuke32."
+    ],
+    [
+     "h",
+     "Installing"
+    ],
+    [
+     "p",
+     "If you have a digital copy of Blood installed, such as from Steam or GOG, no installation is necessary! Otherwise:"
+    ],
+    [
+     "li",
+     "Extract NBlood to a new directory"
+    ],
+    [
+     "li",
+     "Copy the following files from Blood 1.21 to NBlood folder:"
+    ],
+    [
+     "li",
+     "BLOOD.INI"
+    ],
+    [
+     "li",
+     "BLOOD.RFF"
+    ],
+    [
+     "li",
+     "BLOOD000.DEM, ..., BLOOD003.DEM (optional)"
+    ],
+    [
+     "li",
+     "CP01.MAP, ..., CP09.MAP (optional, Cryptic Passage)"
+    ],
+    [
+     "li",
+     "CPART07.AR_ (optional, Cryptic Passage)"
+    ],
+    [
+     "li",
+     "CPART15.AR_ (optional, Cryptic Passage)"
+    ],
+    [
+     "li",
+     "CPBB01.MAP, ..., CPBB04.MAP (optional, Cryptic Passage)"
+    ],
+    [
+     "li",
+     "CPSL.MAP (optional, Cryptic Passage)"
+    ],
+    [
+     "li",
+     "CRYPTIC.INI (optional, Cryptic Passage)"
+    ],
+    [
+     "li",
+     "CRYPTIC.SMK (optional, Cryptic Passage)"
+    ],
+    [
+     "li",
+     "CRYPTIC.WAV (optional, Cryptic Passage)"
+    ],
+    [
+     "li",
+     "GUI.RFF"
+    ],
+    [
+     "li",
+     "SOUNDS.RFF"
+    ],
+    [
+     "li",
+     "SURFACE.DAT"
+    ],
+    [
+     "li",
+     "TILES000.ART, ..., TILES017.ART"
+    ],
+    [
+     "li",
+     "VOXEL.DAT"
+    ],
+    [
+     "li",
+     "Optionally, if you want to use CD audio tracks instead of MIDI, provide FLAC/OGG recordings in following format: bloodXX.flac/ogg, where XX is track number. Make sure to enable Redbook audio option in sound menu."
+    ],
+    [
+     "li",
+     "Optionally, if you want cutscenes and you have the original CD, copy the movie folder into NBlood's folder (the folder itself too). If you have the GOG version of the game, do the following:"
+    ],
+    [
+     "li",
+     "make a copy of game.ins (or game.inst) named game.cue"
+    ],
+    [
+     "li",
+     "mount the .cue as a virtual CD (for example with WinCDEmu)"
+    ],
+    [
+     "li",
+     "copy the movie folder from the mounted CD into NBlood's folder"
+    ],
+    [
+     "li",
+     "Launch NBlood (on Linux, to play Cryptic Passage, launch with the -ini CRYPTIC.INI parameter)"
+    ],
+    [
+     "h",
+     "Notes"
+    ],
+    [
+     "p",
+     "NBlood now uses nblood_cvars.cfg instead of settings.cfg. Please rename your settings.cfg if you need to retain settings from a previous version."
+    ],
+    [
+     "h",
+     "PCExhumed"
+    ],
+    [
+     "p",
+     "A port of the PC version of Exhumed based on EDuke32."
+    ],
+    [
+     "h",
+     "Installing"
+    ],
+    [
+     "p",
+     "If you have a digital copy of PowerSlave (DOS Classic Edition) installed, such as from Steam or GOG, no installation is necessary! Otherwise:"
+    ],
+    [
+     "li",
+     "Extract PCExhumed to a new directory."
+    ],
+    [
+     "li",
+     "Copy the following files from the PC retail version of Exhumed or Powerslave (Exhumed preferred), or the Powerslave demo available at http://www.jonof.id.au/build.games/ps. Beta, pre-release or other demo versions not supported."
+    ],
+    [
+     "li",
+     "STUFF.DAT"
+    ],
+    [
+     "li",
+     "DEMO.VCR"
+    ],
+    [
+     "li",
+     "BOOK.MOV"
+    ],
+    [
+     "li",
+     "Recommended (but optional) - Add the games CD audio tracks as OGG files in the format exhumedXX.ogg or trackXX.ogg (where XX is the track number) to the same folder as pcexhumed.exe. The game includes tracks 02 to 19. These will provide the game with its music soundtrack and add storyline narration by the King Ramses NPC."
+    ],
+    [
+     "li",
+     "Launch PCExhumed."
+    ],
+    [
+     "h",
+     "Notes"
+    ],
+    [
+     "p",
+     "Demo playback is not yet working."
+    ],
+    [
+     "h",
+     "Adjusting settings"
+    ],
+    [
+     "p",
+     "We are currently working on fancy new menus for the game. In the meantime, you can edit the settings.cfg file in the game directory that's created on first run."
+    ],
+    [
+     "p",
+     "To invert the mouse, add the line 'in_mouseflip 0' to settings.cfg. To change the FOV, add a new line to settings.cfg, e.g. 'fov \"120\"' where 120 is the desired FOV value between 60 and 140."
+    ],
+    [
+     "h",
+     "Rednukem"
+    ],
+    [
+     "p",
+     "A port of several BUILD Engine games derived from the Duke Nukem 3D codebase, based on EDuke32."
+    ],
+    [
+     "h",
+     "Supported games"
+    ],
+    [
+     "li",
+     "Duke Nukem 3D: Atomic Edition"
+    ],
+    [
+     "li",
+     "Redneck Rampage"
+    ],
+    [
+     "li",
+     "Redneck Rampage: Rides Again"
+    ],
+    [
+     "li",
+     "Duke Nukem 64"
+    ],
+    [
+     "li",
+     "NAM/NAPALM"
+    ],
+    [
+     "li",
+     "World War II GI"
+    ],
+    [
+     "h",
+     "Installing"
+    ],
+    [
+     "li",
+     "Extract Rednukem to a new directory."
+    ],
+    [
+     "li",
+     "Copy game data files:"
+    ],
+    [
+     "li",
+     "Duke Nukem 3D: DUKE3D.GRP, DUKE.RTS"
+    ],
+    [
+     "li",
+     "Redneck Rampage: REDNECK.GRP, REDNECK.RTS, optionally CD audio tracks as OGG file in the format trackXX.ogg (where XX is the track number)"
+    ],
+    [
+     "li",
+     "Duke Nukem 64: Duke 64 cartridge ROM dump, optionally MIDI tracks extracted from DUKE3D.GRP"
+    ],
+    [
+     "li",
+     "NAM: NAM.GRP, NAM.RTS, CON files"
+    ],
+    [
+     "li",
+     "World War II GI: WW2GI.GRP, WW2GI.RTS, CON files"
+    ],
+    [
+     "li",
+     "Launch Rednukem"
+    ],
+    [
+     "h",
+     "Building from source"
+    ],
+    [
+     "p",
+     "See: https://wiki.eduke32.com/wiki/Main_Page"
+    ],
+    [
+     "h",
+     "Acknowledgments"
+    ],
+    [
+     "p",
+     "See AUTHORS.md"
+    ]
+   ]
+  },
   "p-hero88go-melee-unlocked": {
    "v": 2,
    "repo": "Hero88go/melee-unlocked",
@@ -8537,6 +8915,131 @@
     [
      "li",
      "Replay Viewer: pause, the progress bar, fast forward, jumps between tips and Take over a player"
+    ]
+   ]
+  },
+  "p-batinium-gta-sa-ps2-recompiled": {
+   "v": 2,
+   "repo": "batinium/gta-sa-ps2-recompiled",
+   "actualizado": "2026-12-13T00:29:11.440Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "p",
+     "GTA San Andreas PS2 Recompiled"
+    ],
+    [
+     "p",
+     "Watch the release video and devlog"
+    ],
+    [
+     "p",
+     "Bring your own disc. You need an image of GTA San Andreas for the PS2, USA, version 1.03 (SLUS_209.46). This project ships no disc image, no game code and no game assets, and does not help you get them."
+    ],
+    [
+     "h",
+     "What is this?"
+    ],
+    [
+     "p",
+     "The PlayStation 2 version of San Andreas, turned into a native program. It is not an emulator: a tool on your computer translates the game's code into C++ and compiles it for your machine. That makes room for things the console never had."
+    ],
+    [
+     "p",
+     "It is an early version. Expect bugs and keep copies of your saves."
+    ],
+    [
+     "h",
+     "What it adds"
+    ],
+    [
+     "li",
+     "Mouse and keyboard with direct mouse look and free aim, also from vehicles. Gamepads can be remapped, phones get touch controls (Controls)."
+    ],
+    [
+     "li",
+     "A better picture: widescreen up to 32:9, more than 30 fps, higher resolution and longer draw distance."
+    ],
+    [
+     "li",
+     "Upscaling and frame generation: MetalFX (Mac, iOS), DLSS (Windows with an RTX card, after the optional Get DLSS files step in the launcher and a build), LSFG for Android (needs your own copy of Lossless Scaling), NVIDIA Reflex on RTX cards. What works depends on your GPU (Upscaling)."
+    ],
+    [
+     "li",
+     "Two player mayhem couch co-op with a second controller, you can configure the controls in (F2) settings. Works on Android phones too (tried with an Xbox and a Switch Pro controller): connect both, press a button on each and start from a red two-player marker or Start co-op now in the menu (Two players)."
+    ],
+    [
+     "li",
+     "One menu (F5): settings, mods, and a trainer with spawners, teleports, weather and cheats (Trainer)."
+    ],
+    [
+     "li",
+     "Your PS2 saves: import memory card images, .psu and .max files, folders or zips, export one save or the whole card, and export them again (Saves)."
+    ],
+    [
+     "h",
+     "Get playing"
+    ],
+    [
+     "li",
+     "Get this folder: git clone, or Code > Download ZIP and unpack it (on Windows to a short path such as C:\\sa)."
+    ],
+    [
+     "li",
+     "Start the launcher:"
+    ],
+    [
+     "li",
+     "Follow the setup steps (Folder, Disc, Build tools, Game): pick where the game goes and your disc image, build, then press Play."
+    ],
+    [
+     "p",
+     "The first build takes a while and needs an internet connection. The launcher offers to install what is missing. macOS may block Start setup.command from a downloaded ZIP: allow it under System Settings > Privacy & Security. Windows may show a SmartScreen warning for start-windows.bat: More info > Run anyway. More detail: Getting started. Phones and tablets: Android and iPhone / iPad. Releases do not contain shipped binaries such as exe or dmg, you need to build them yourselves. Apk is included for convenience but it can be built by using the launcher too."
+    ],
+    [
+     "h",
+     "What to expect"
+    ],
+    [
+     "li",
+     "Only the USA 1.03 disc works."
+    ],
+    [
+     "li",
+     "Missions and long sessions have had light testing through playing random missions. Crashes are possible."
+    ],
+    [
+     "li",
+     "The picture differs a little from the console in places (colour, some lights, rain). I tried to stick as much as possible. Report any difference."
+    ],
+    [
+     "li",
+     "Frame generation costs a lot of GPU time. Phones and tablets can switch it off by themselves."
+    ],
+    [
+     "li",
+     "On phones, speed depends strongly on the chip and driver."
+    ],
+    [
+     "li",
+     "Busy places such as downtown can run below 60 fps, also on a fast PC."
+    ],
+    [
+     "h",
+     "Mods"
+    ],
+    [
+     "p",
+     "Organised like Mod Loader. One folder per mod, original file names, priorities and profiles, and your game files are never overwritten. If a mod is packed for Mod Loader and only changes game files (cars, weapons, skins, sounds, animations, maps), it usually works as it is."
+    ],
+    [
+     "p",
+     "Drop a .zip, .7z, .rar or folder on the game window, or put it in the mods folder through the launcher (recommended), then switch mods on and off in the Mod Manager. It also shows when two mods want the same file. On a computer, .rar and .7z need an unpacking tool installed (7-Zip or unar)."
+    ],
+    [
+     "li",
+     "Phones and tablets: use .zip mods. A .rar or .7z often cannot be unpacked there; repack it on a computer."
     ]
    ]
   },
@@ -8661,6 +9164,372 @@
     [
      "li",
      "The port's own screens in these languages are machine-made translations: corrections are welcome."
+    ]
+   ]
+  },
+  "p-koenhendriks-ssx3-recomp": {
+   "v": 2,
+   "repo": "koenhendriks/SSX3-recomp",
+   "actualizado": "2026-12-12T01:51:26.597Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "ssx3-recomp"
+    ],
+    [
+     "p",
+     "Static recompilation of SSX 3 (original Xbox, PAL; NTSC-U from source, see docs/PORTS.md) into a native program for Windows, Linux and macOS, built with xboxrecomp. The game's own code runs as native code, and the Xbox GPU is emulated on Vulkan. It plays at 60 FPS, at your monitor's resolution, in true widescreen (16:9, 21:9 or 32:9), with HD textures, anti-aliasing and a longer view."
+    ],
+    [
+     "p",
+     "Snow Jam at 5120x1440 (32:9): the game's camera is widened, so nothing is stretched, and the HUD sits at the screen edges."
+    ],
+    [
+     "p",
+     "No game data or game code is in this repository. You need your own rip of the disc (default.xbe + data/); everything derived from it is regenerated by the scripts below."
+    ],
+    [
+     "h",
+     "Quick start (Windows)"
+    ],
+    [
+     "li",
+     "Download SSX3-recomp.zip from the latest release and unzip it anywhere."
+    ],
+    [
+     "li",
+     "Run launcher.exe, press Browse and pick the folder with your default.xbe and data\\ (SSX 3, PAL). The launcher checks it."
+    ],
+    [
+     "li",
+     "Pick your settings and press Play."
+    ],
+    [
+     "p",
+     "The launcher. Settings are kept in launcher.ini; with \"Check for updates\" on it tells you when a newer release is out."
+    ],
+    [
+     "h",
+     "What works"
+    ],
+    [
+     "li",
+     "The whole game. Boot, menus, every Race and Freestyle event on all three peaks, Conquer the Mountain (free-roam, lodges, transport), and 2-player split-screen with two controllers."
+    ],
+    [
+     "li",
+     "Saving and loading to a hard-disk save in game\\UDATA."
+    ],
+    [
+     "li",
+     "60 FPS. The game's vertex programs and pixel combiners run on the GPU. A 2-hour automated soak test passed with no crash, and 48 of 48 parallel boots reached a race."
+    ],
+    [
+     "li",
+     "Accurate visuals, checked frame by frame against the xemu emulator: lighting, colours, snow spray, board trails and the display gamma ramp."
+    ],
+    [
+     "li",
+     "Audio through the emulated Xbox sound chip, in stereo or 5.1, plus rumble on an XInput controller."
+    ],
+    [
+     "li",
+     "Keyboard and controller, fully remappable: in the launcher's Controls window any key and any controller button, trigger or stick direction can drive any Xbox control (saved as keys.ini)."
+    ],
+    [
+     "h",
+     "Features"
+    ],
+    [
+     "p",
+     "Also in the launcher: 5.1 surround (the game mixes front, centre and rear speakers), motion blur (camera and speed streaks, riders kept sharp), a modern race camera (smoother follow, wider view with speed, landing shake), a CRT TV shader, an FPS counter, fast boot (the title and hard-disk check waits run 4x faster) and skipping the intro movies."
+    ],
+    [
+     "p",
+     "When something looks wrong. Every session writes a readable log (settings, menus, events with results and frame rate, saves, warnings, how it ended). Press F12 (or click both thumbsticks) the moment you see a problem: the log gets a marked line with the game's state and a screenshot is saved next to it. F4 / F5 / F6 switch HD textures, draw distance and rider shadows while playing, to see which one a glitch comes from. F8 lets player 1 ride a course on autopilot (with F7, the game's boost cheat, a race takes about 2½ minutes), to check whole courses without playing them. Details under Play…"
+    ],
+    [
+     "p",
+     "Other things in the repository:"
+    ],
+    [
+     "li",
+     "Native Windows build. No WSL is needed: setup.ps1, regen.ps1 and build.bat, verified from a fresh clone."
+    ],
+    [
+     "li",
+     "Linux on x86-64. Device registers are trapped and decoded on x86-64 as well as arm64, and the launcher has an SDL2 version."
+    ],
+    [
+     "li",
+     "Test tooling."
+    ],
+    [
+     "li",
+     "The game can drive its own menus (RECOMP_AUTONAV), getting from boot to a race in about 15 s."
+    ],
+    [
+     "li",
+     "Every scripted run gets its own save (with everything unlocked) and its own emulated hard disk."
+    ],
+    [
+     "li",
+     "xemu as a reference. tools\\xemu.ps1 and the xemu agent skill boot xemu with the ISO, press buttons, capture frames, restore snapshots (character select, race start, ...) in a second and read the game's frame counter."
+    ],
+    [
+     "h",
+     "Play"
+    ]
+   ]
+  },
+  "p-opengp-dev-opengp": {
+   "v": 2,
+   "repo": "OpenGP-dev/OpenGP",
+   "actualizado": "2026-12-12T01:51:26.597Z",
+   "recortado": false,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "OpenGP"
+    ],
+    [
+     "p",
+     "OpenGP is a native PC port of Mario Kart Arcade GP and Mario Kart Arcade GP 2, for Windows, Linux and macOS."
+    ],
+    [
+     "p",
+     "It runs the arcade games as a normal PC program, with higher resolutions, widescreen and remappable controls. It works with keyboards, gamepads and wheels."
+    ],
+    [
+     "h",
+     "Playing"
+    ],
+    [
+     "p",
+     "You need your own disc image of each game. OpenGP doesn't include any game files."
+    ],
+    [
+     "li",
+     "Download OpenGP from RecompLauncher or from the releases."
+    ],
+    [
+     "li",
+     "Open the launcher and add your disc images."
+    ],
+    [
+     "li",
+     "OpenGP builds the games on your PC. Then hit play."
+    ],
+    [
+     "p",
+     "RecompLauncher can install, update and start GP 2. GP 1 is played from OpenGP's own launcher, in the same folder."
+    ],
+    [
+     "p",
+     "More help: docs/playing.md and docs/game-files.md."
+    ],
+    [
+     "h",
+     "Made with AI"
+    ],
+    [
+     "p",
+     "OpenGP is developed with AI. Most of the code is written by Claude through Claude Code, and those commits end with a Co-Authored-By: Claude line. Everything is tested on Windows, Linux and macOS on every push."
+    ],
+    [
+     "p",
+     "TLDR, i check through most commits before committing. i use Claude to commit. so some human commits made by me are also co-authored by Claude."
+    ],
+    [
+     "h",
+     "For developers"
+    ],
+    [
+     "p",
+     "OpenGP is a static recompilation, like Zelda64Recomp and UnleashedRecomp: the game's code is turned into C++ and built into a native program."
+    ],
+    [
+     "li",
+     "docs/building.md: how to build it"
+    ],
+    [
+     "li",
+     "docs/architecture.md: how it works"
+    ],
+    [
+     "li",
+     "docs/triforce.md: notes on the arcade hardware"
+    ],
+    [
+     "li",
+     "CONTRIBUTING.md: how to help"
+    ],
+    [
+     "h",
+     "Legal"
+    ],
+    [
+     "p",
+     "This repository contains no game code, data or assets, and none may ever be added. That includes the recompiler's output, because it is made from the game."
+    ],
+    [
+     "p",
+     "Mario Kart and Mario Card are trademarks of Nintendo and Namco; Pac-Man and Tamagotchi are trademarks of Bandai Namco; other names belong to their owners. This project is not affiliated with or endorsed by Nintendo, Bandai Namco or Sega."
+    ],
+    [
+     "p",
+     "OpenGP is Copyright (C) 2026 the OpenGP contributors and is licensed under the GPL-3.0-or-later (see LICENSE). Parts of it are ported from the Dolphin emulator (GPL-2.0-or-later) and are marked as such in the source. Third-party code keeps its own licence: see THIRD-PARTY-NOTICES.md."
+    ],
+    [
+     "h",
+     "Thanks"
+    ],
+    [
+     "li",
+     "Dolphin: the reference for the GameCube and Triforce hardware."
+    ],
+    [
+     "li",
+     "mkgp2-decomp and mkgp2-patch by naari3: names and notes for the games' code."
+    ],
+    [
+     "li",
+     "Skip-checks patch by coremaven: where GP 2's hardware checks are."
+    ],
+    [
+     "li",
+     "decomp-toolkit: GameCube binary analysis."
+    ],
+    [
+     "li",
+     "N64Recomp / Zelda64Recomp and XenonRecomp / UnleashedRecomp: the overall design."
+    ]
+   ]
+  },
+  "p-teclilla18-sonic-riders-recomp": {
+   "v": 2,
+   "repo": "teclilla18/sonic-riders-recomp",
+   "actualizado": "2026-12-12T01:51:26.597Z",
+   "recortado": true,
+   "estado": {
+    "titulo": "Status",
+    "texto": "What v1.0 means, what each bar still needs, and performance per platform"
+   },
+   "bloques": [
+    [
+     "p",
+     "NEW HUMAN MADE LOGO :D"
+    ],
+    [
+     "p",
+     "💬 Join the public Race Room chat Looking for someone to race? Say hello, choose Looking for a race , and meet in an open room in-game. Download v0.14.1 · Shadow the Hedgehog Everything works online now: Sonic's Shoes, Shadow's new Shoes and Super Shadow race online and offline. Plus a rebuilt menu and your own music in every stage."
+    ],
+    [
+     "p",
+     "Sonic Riders, running natively. No emulator. Race with up to three friends on Windows, Linux / Steam Deck, Android, Switch and Switch 2 (experimental)."
+    ],
+    [
+     "p",
+     "On Windows PC, Nintendo Switch, Android, Linux / Steam Deck, iPhone / iPad, and Switch 2 via homebrew (experimental alpha)."
+    ],
+    [
+     "p",
+     "🌐 Play online · 💬 Public Race Room chat · 🎮 Play on Switch 2 (Alpha) · ⬇️ Download v0.14.1 · 📖 Install guides"
+    ],
+    [
+     "p",
+     "Riders Rebuilt website · Discord server · Facebook"
+    ],
+    [
+     "h",
+     "Online crossplay"
+    ],
+    [
+     "li",
+     "Quick race matches you with other players. To pick a lobby yourself, select Join under Open rooms."
+    ],
+    [
+     "li",
+     "Playing with friends? Choose Private room and send them the room code. Everyone should use v0.14.1, each on their own device."
+    ],
+    [
+     "li",
+     "Two to four players can race together. Everyone gets a full-screen view and votes for the track. Eight-player rooms are a longer-term goal."
+    ],
+    [
+     "li",
+     "Switch 2 online is experimental. Start its separate Online app from the Homebrew Menu. Switch 2 guide"
+    ],
+    [
+     "p",
+     "Racing with a friend waiting to join? They can request an open seat. After the race, the host can use Online → Return to lobby together to reopen the same room. Use Room chat to talk to the players already inside. Double-tap Back on PC or Minus on Switch to open Game Chat."
+    ],
+    [
+     "p",
+     "Join the public Race Room chat · How to play online · Release notes"
+    ],
+    [
+     "h",
+     "Riders Rebuilt: break the limits"
+    ],
+    [
+     "p",
+     "Riders Rebuilt is our own take on the game's racing, built in and on by default. Same tracks, characters and gear; the limits are what change. Turn it off any time in Settings > Gameplay > Riders Rebuilt for the original rules."
+    ],
+    [
+     "p",
+     "LEVEL UP!! to Lv. 5, then 298 km/h with 402 rings. All shots: a real race on PC, 21:9"
+    ],
+    [
+     "p",
+     "How Lv. 4 and Lv. 5 work, with charts"
+    ],
+    [
+     "p",
+     "Collect 140 rings for Lv. 4 and 200 for Lv. 5. Balanced Super Sonic reaches Lv. 4 at 120 and Lv. 5 at 180. The optional Limit Break preset uses 200 and 300. Each level-up triggers the game's sparkle, sound and air refill, and the HUD shows \"Lv. 4\" or \"Lv. 5\" in the game's own digits. Each gear keeps its own Lv. 1-3 stats and builds on its Lv. 3 numbers. Sonic's Blue Star goes from 180 / 250 km/h (top speed / boost) at Lv. 3 to 200 / 275 at Lv. 4 and 215 / 300 at Lv. 5."
+    ],
+    [
+     "p",
+     "Next up: extra character slots for mod characters, custom music (#17) and a right-stick camera. Share your ideas."
+    ],
+    [
+     "h",
+     "Get it"
+    ],
+    [
+     "p",
+     "First time on a console? Follow a picture booklet: small steps, real installer pictures, a checkpoint on every page. Updating? Stable versions update with one press of UPDATE NOW in the app (the Switch 2 alpha updates by hand)."
+    ],
+    [
+     "p",
+     "Easy-read guides for every platform: first install · updating · HD texture packs, every device, with pictures."
+    ],
+    [
+     "p",
+     "In short: extract the zip, double-click Install Sonic Riders, pick your disc image, and wait 10-30 minutes the first time. You need your own Sonic Riders (USA) disc image (GXEE8P, a full .iso or Dolphin's .rvz) and a Windows 10/11 PC (Linux builds on the Linux machine, iPhone / iPad on a Mac). This project contains no game files. All requirements"
+    ],
+    [
+     "h",
+     "Playing"
+    ],
+    [
+     "p",
+     "Android: touch controls (top-left button = settings menu) or any controller. Up to 4 players on Switch and PC, 2 on one phone in local multiplayer. Full controls, settings and multiplayer"
+    ],
+    [
+     "p",
+     "HD texture packs (every device)"
+    ],
+    [
+     "p",
+     "Step by step with pictures for PC, Switch, Switch 2, Android, iPhone and Linux: docs/TEXTURE-PACKS.md."
+    ],
+    [
+     "p",
+     "Texture packs made for Dolphin work as they are: .png or .dds, in a .zip, .7z or .rar, or already unpacked. Download the pack yourself (we don't host packs), then:"
     ]
    ]
   },
@@ -9603,283 +10472,6 @@
     ]
    ]
   },
-  "p-teclilla18-sonic-riders-recomp": {
-   "v": 2,
-   "repo": "teclilla18/sonic-riders-recomp",
-   "actualizado": "2026-12-12T01:51:26.597Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Status",
-    "texto": "What v1.0 means, what each bar still needs, and performance per platform"
-   },
-   "bloques": [
-    [
-     "p",
-     "NEW HUMAN MADE LOGO :D"
-    ],
-    [
-     "p",
-     "💬 Join the public Race Room chat Looking for someone to race? Say hello, choose Looking for a race , and meet in an open room in-game. Download v0.14.1 · Shadow the Hedgehog Everything works online now: Sonic's Shoes, Shadow's new Shoes and Super Shadow race online and offline. Plus a rebuilt menu and your own music in every stage."
-    ],
-    [
-     "p",
-     "Sonic Riders, running natively. No emulator. Race with up to three friends on Windows, Linux / Steam Deck, Android, Switch and Switch 2 (experimental)."
-    ],
-    [
-     "p",
-     "On Windows PC, Nintendo Switch, Android, Linux / Steam Deck, iPhone / iPad, and Switch 2 via homebrew (experimental alpha)."
-    ],
-    [
-     "p",
-     "🌐 Play online · 💬 Public Race Room chat · 🎮 Play on Switch 2 (Alpha) · ⬇️ Download v0.14.1 · 📖 Install guides"
-    ],
-    [
-     "p",
-     "Riders Rebuilt website · Discord server · Facebook"
-    ],
-    [
-     "h",
-     "Online crossplay"
-    ],
-    [
-     "li",
-     "Quick race matches you with other players. To pick a lobby yourself, select Join under Open rooms."
-    ],
-    [
-     "li",
-     "Playing with friends? Choose Private room and send them the room code. Everyone should use v0.14.1, each on their own device."
-    ],
-    [
-     "li",
-     "Two to four players can race together. Everyone gets a full-screen view and votes for the track. Eight-player rooms are a longer-term goal."
-    ],
-    [
-     "li",
-     "Switch 2 online is experimental. Start its separate Online app from the Homebrew Menu. Switch 2 guide"
-    ],
-    [
-     "p",
-     "Racing with a friend waiting to join? They can request an open seat. After the race, the host can use Online → Return to lobby together to reopen the same room. Use Room chat to talk to the players already inside. Double-tap Back on PC or Minus on Switch to open Game Chat."
-    ],
-    [
-     "p",
-     "Join the public Race Room chat · How to play online · Release notes"
-    ],
-    [
-     "h",
-     "Riders Rebuilt: break the limits"
-    ],
-    [
-     "p",
-     "Riders Rebuilt is our own take on the game's racing, built in and on by default. Same tracks, characters and gear; the limits are what change. Turn it off any time in Settings > Gameplay > Riders Rebuilt for the original rules."
-    ],
-    [
-     "p",
-     "LEVEL UP!! to Lv. 5, then 298 km/h with 402 rings. All shots: a real race on PC, 21:9"
-    ],
-    [
-     "p",
-     "How Lv. 4 and Lv. 5 work, with charts"
-    ],
-    [
-     "p",
-     "Collect 140 rings for Lv. 4 and 200 for Lv. 5. Balanced Super Sonic reaches Lv. 4 at 120 and Lv. 5 at 180. The optional Limit Break preset uses 200 and 300. Each level-up triggers the game's sparkle, sound and air refill, and the HUD shows \"Lv. 4\" or \"Lv. 5\" in the game's own digits. Each gear keeps its own Lv. 1-3 stats and builds on its Lv. 3 numbers. Sonic's Blue Star goes from 180 / 250 km/h (top speed / boost) at Lv. 3 to 200 / 275 at Lv. 4 and 215 / 300 at Lv. 5."
-    ],
-    [
-     "p",
-     "Next up: extra character slots for mod characters, custom music (#17) and a right-stick camera. Share your ideas."
-    ],
-    [
-     "h",
-     "Get it"
-    ],
-    [
-     "p",
-     "First time on a console? Follow a picture booklet: small steps, real installer pictures, a checkpoint on every page. Updating? Stable versions update with one press of UPDATE NOW in the app (the Switch 2 alpha updates by hand)."
-    ],
-    [
-     "p",
-     "Easy-read guides for every platform: first install · updating · HD texture packs, every device, with pictures."
-    ],
-    [
-     "p",
-     "In short: extract the zip, double-click Install Sonic Riders, pick your disc image, and wait 10-30 minutes the first time. You need your own Sonic Riders (USA) disc image (GXEE8P, a full .iso or Dolphin's .rvz) and a Windows 10/11 PC (Linux builds on the Linux machine, iPhone / iPad on a Mac). This project contains no game files. All requirements"
-    ],
-    [
-     "h",
-     "Playing"
-    ],
-    [
-     "p",
-     "Android: touch controls (top-left button = settings menu) or any controller. Up to 4 players on Switch and PC, 2 on one phone in local multiplayer. Full controls, settings and multiplayer"
-    ],
-    [
-     "p",
-     "HD texture packs (every device)"
-    ],
-    [
-     "p",
-     "Step by step with pictures for PC, Switch, Switch 2, Android, iPhone and Linux: docs/TEXTURE-PACKS.md."
-    ],
-    [
-     "p",
-     "Texture packs made for Dolphin work as they are: .png or .dds, in a .zip, .7z or .rar, or already unpacked. Download the pack yourself (we don't host packs), then:"
-    ]
-   ]
-  },
-  "p-wootbeer-snprecomp": {
-   "v": 2,
-   "repo": "wootbeer/snprecomp",
-   "actualizado": "2026-12-07T22:05:47.321Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Sin and Punishment (2000 N64) Recompiled and Port"
-    ],
-    [
-     "p",
-     "You will need the game file from a licensed copy in order to play it."
-    ],
-    [
-     "p",
-     "A native PC and Android port of Sin and Punishment (Tsumi to Batsu: Hoshi no Keishousha), made by statically recompiling the N64 game with N64Recomp and running it on N64ModernRuntime with RT64 for rendering."
-    ],
-    [
-     "p",
-     "Unofficial, and not affiliated with the rights holders. No game data is included. You need your own dump of the game to build or play this."
-    ],
-    [
-     "h",
-     "Features"
-    ],
-    [
-     "li",
-     "Runs natively on Windows and Android. Linux and Steam Deck builds are untested."
-    ],
-    [
-     "li",
-     "Widescreen, with the HUD at the screen edges and the reticle reaching the full width (experimental)."
-    ],
-    [
-     "li",
-     "High resolutions and framerates above 30 fps (experimental)."
-    ],
-    [
-     "li",
-     "Mouse aim, Absolute (the reticle follows the pointer) or Relative."
-    ],
-    [
-     "li",
-     "Analog Aim for smoother aiming with a stick."
-    ],
-    [
-     "li",
-     "Smooth Aiming: the reticle moves at your display's framerate."
-    ],
-    [
-     "li",
-     "Twin-stick controller layout by default, fully remappable, and keyboard."
-    ],
-    [
-     "li",
-     "Plays the Japanese ROM or an English translation of it."
-    ],
-    [
-     "li",
-     "Texture packs: RT64 packs and Rice packs made for emulators."
-    ],
-    [
-     "li",
-     "CRT, Scanlines and LCD screen filters, and bloom."
-    ],
-    [
-     "li",
-     "Sharp texture filtering for the game and the HUD, each on its own."
-    ],
-    [
-     "li",
-     "Separate Music and Sound Effects volume."
-    ],
-    [
-     "li",
-     "Unlocks and cheats in the settings, no codes needed."
-    ],
-    [
-     "li",
-     "Add to Steam from the launcher, with artwork."
-    ],
-    [
-     "li",
-     "Android: plays with a controller or a handheld's own controls, and touch controls (experimental): touch to aim and shoot, and on-screen buttons."
-    ],
-    [
-     "h",
-     "Game Files"
-    ],
-    [
-     "p",
-     "You need your own data file: the Japanese release, or an English translation patched onto it. Known good:"
-    ],
-    [
-     "p",
-     "Other dumps work too: .z64, .n64 and .v64, and other translation patches as long as they only change text and graphics."
-    ],
-    [
-     "p",
-     "The Spanish translation changes the game's code, so it doesn't run, but its Spanish voices can be used: on the Sound tab, press Load Spanish ROM, choose the Spanish dub (the Japanese ROM patched with SAPESP.10.DOBLADO.xdelta) and turn on Spanish Voices. The text stays the loaded ROM's."
-    ],
-    [
-     "p",
-     "Start the game, pick Load ROM and select your file. It only has to be done once. You can keep one Japanese and one English ROM, each with its own saves, and pick either one with Start Game. Change ROM swaps one out."
-    ],
-    [
-     "p",
-     "Settings, saves and mods are kept in the game's own folder (it's portable): a new install puts a portable.txt there on first start. Delete it to keep them in your user folder instead (%LOCALAPPDATA%\\snprecomp on Windows, ~/.config/snprecomp on Linux). An install from before 0.2.12 that already uses the user folder keeps using it; add a portable.txt to switch."
-    ],
-    [
-     "h",
-     "Download"
-    ],
-    [
-     "p",
-     "Get the latest build from the Releases page."
-    ],
-    [
-     "li",
-     "Windows: unzip it anywhere and run SnPRecompiled.exe."
-    ],
-    [
-     "li",
-     "Linux / Steam Deck (untested): extract the .tar.gz and run SnPRecompiled.sh."
-    ],
-    [
-     "li",
-     "Android: install SnPRecompiled- -android.apk (allow installs from your browser or file manager when asked). Needs Android 9 or newer, a 64-bit ARM device and Vulkan with descriptor indexing: older Mali GPUs, like the Mali-G52, lack it and show a black screen. On first start, Load ROM opens the system file picker; the ROM is copied into the app, so it's needed only once."
-    ],
-    [
-     "p",
-     "On Steam Deck, in Desktop Mode, use Add to Steam on the launcher (or \"Add a Non-Steam Game\" in Steam), then play it from Gaming Mode."
-    ],
-    [
-     "h",
-     "Command line"
-    ],
-    [
-     "p",
-     "For example, as Steam launch options: --game en --fullscreen --set graphics.rr_option=display --set second_player=game. Values can be written as the menu shows them (--set second_player=\"Game's 2-Player Mode\"). On Windows, run it from a command prompt to see --list-settings and --help."
-    ],
-    [
-     "h",
-     "Controls"
-    ],
-    [
-     "p",
-     "F1 or Esc opens the settings. Change the controls on the Controls tab."
-    ]
-   ]
-  },
   "p-mikesemicolond-roguesquadron64recomp": {
    "v": 2,
    "repo": "MikeSemicolonD/RogueSquadron64Recomp",
@@ -10033,6 +10625,159 @@
     [
      "li",
      "Steam, using the steam-relay mod (Desktop ONLY): with Steam running, HOST GAME lists your game on Steam, and JOIN GAME shows the open games to pick from (locked ones ask for their password). Steam sees the game as Spacewar (app id 480)."
+    ]
+   ]
+  },
+  "p-wootbeer-snprecomp": {
+   "v": 2,
+   "repo": "wootbeer/snprecomp",
+   "actualizado": "2026-12-07T22:05:47.321Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "Sin and Punishment (2000 N64) Recompiled and Port"
+    ],
+    [
+     "p",
+     "You will need the game file from a licensed copy in order to play it."
+    ],
+    [
+     "p",
+     "A native PC and Android port of Sin and Punishment (Tsumi to Batsu: Hoshi no Keishousha), made by statically recompiling the N64 game with N64Recomp and running it on N64ModernRuntime with RT64 for rendering."
+    ],
+    [
+     "p",
+     "Unofficial, and not affiliated with the rights holders. No game data is included. You need your own dump of the game to build or play this."
+    ],
+    [
+     "h",
+     "Features"
+    ],
+    [
+     "li",
+     "Runs natively on Windows and Android. Linux and Steam Deck builds are untested."
+    ],
+    [
+     "li",
+     "Widescreen, with the HUD at the screen edges and the reticle reaching the full width (experimental)."
+    ],
+    [
+     "li",
+     "High resolutions and framerates above 30 fps (experimental)."
+    ],
+    [
+     "li",
+     "Mouse aim, Absolute (the reticle follows the pointer) or Relative."
+    ],
+    [
+     "li",
+     "Analog Aim for smoother aiming with a stick."
+    ],
+    [
+     "li",
+     "Smooth Aiming: the reticle moves at your display's framerate."
+    ],
+    [
+     "li",
+     "Twin-stick controller layout by default, fully remappable, and keyboard."
+    ],
+    [
+     "li",
+     "Plays the Japanese ROM or an English translation of it."
+    ],
+    [
+     "li",
+     "Texture packs: RT64 packs and Rice packs made for emulators."
+    ],
+    [
+     "li",
+     "CRT, Scanlines and LCD screen filters, and bloom."
+    ],
+    [
+     "li",
+     "Sharp texture filtering for the game and the HUD, each on its own."
+    ],
+    [
+     "li",
+     "Separate Music and Sound Effects volume."
+    ],
+    [
+     "li",
+     "Unlocks and cheats in the settings, no codes needed."
+    ],
+    [
+     "li",
+     "Add to Steam from the launcher, with artwork."
+    ],
+    [
+     "li",
+     "Android: plays with a controller or a handheld's own controls, and touch controls (experimental): touch to aim and shoot, and on-screen buttons."
+    ],
+    [
+     "h",
+     "Game Files"
+    ],
+    [
+     "p",
+     "You need your own data file: the Japanese release, or an English translation patched onto it. Known good:"
+    ],
+    [
+     "p",
+     "Other dumps work too: .z64, .n64 and .v64, and other translation patches as long as they only change text and graphics."
+    ],
+    [
+     "p",
+     "The Spanish translation changes the game's code, so it doesn't run, but its Spanish voices can be used: on the Sound tab, press Load Spanish ROM, choose the Spanish dub (the Japanese ROM patched with SAPESP.10.DOBLADO.xdelta) and turn on Spanish Voices. The text stays the loaded ROM's."
+    ],
+    [
+     "p",
+     "Start the game, pick Load ROM and select your file. It only has to be done once. You can keep one Japanese and one English ROM, each with its own saves, and pick either one with Start Game. Change ROM swaps one out."
+    ],
+    [
+     "p",
+     "Settings, saves and mods are kept in the game's own folder (it's portable): a new install puts a portable.txt there on first start. Delete it to keep them in your user folder instead (%LOCALAPPDATA%\\snprecomp on Windows, ~/.config/snprecomp on Linux). An install from before 0.2.12 that already uses the user folder keeps using it; add a portable.txt to switch."
+    ],
+    [
+     "h",
+     "Download"
+    ],
+    [
+     "p",
+     "Get the latest build from the Releases page."
+    ],
+    [
+     "li",
+     "Windows: unzip it anywhere and run SnPRecompiled.exe."
+    ],
+    [
+     "li",
+     "Linux / Steam Deck (untested): extract the .tar.gz and run SnPRecompiled.sh."
+    ],
+    [
+     "li",
+     "Android: install SnPRecompiled- -android.apk (allow installs from your browser or file manager when asked). Needs Android 9 or newer, a 64-bit ARM device and Vulkan with descriptor indexing: older Mali GPUs, like the Mali-G52, lack it and show a black screen. On first start, Load ROM opens the system file picker; the ROM is copied into the app, so it's needed only once."
+    ],
+    [
+     "p",
+     "On Steam Deck, in Desktop Mode, use Add to Steam on the launcher (or \"Add a Non-Steam Game\" in Steam), then play it from Gaming Mode."
+    ],
+    [
+     "h",
+     "Command line"
+    ],
+    [
+     "p",
+     "For example, as Steam launch options: --game en --fullscreen --set graphics.rr_option=display --set second_player=game. Values can be written as the menu shows them (--set second_player=\"Game's 2-Player Mode\"). On Windows, run it from a command prompt to see --list-settings and --help."
+    ],
+    [
+     "h",
+     "Controls"
+    ],
+    [
+     "p",
+     "F1 or Esc opens the settings. Change the controls on the Controls tab."
     ]
    ]
   },
@@ -10691,95 +11436,6 @@
     [
      "li",
      "HDR. With the display in HDR mode, DISPLAY > HDR lets lights and glows go above the picture's white: on Windows (Use HDR in Windows' display settings), the Steam Deck (an OLED Deck or an HDR TV, with HDR on in Steam's display settings) and Linux desktops that offer HDR to games. Highlights and paper white are set in nits (the defaults come from the display, with a reset button); the menus, the title and the codec stay at paper white. macOS stays SDR for now."
-    ]
-   ]
-  },
-  "p-nautaro-dbz-bt4-tag-team-decomp": {
-   "v": 2,
-   "repo": "NauTaro/DBZ-BT4-Tag-Team-Decomp",
-   "actualizado": "2026-12-11T01:57:38.032Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "p",
-     "BT4decomp Budokai Tenkaichi 4 B14 Rev2. Native desktop runtime. Simultaneous team battles. Online Tag Team, tournaments, spectator rooms and proximity voice, built on Tenkaichi3Decomp. Join the official Discord community for matchmaking, project news and support."
-    ],
-    [
-     "p",
-     "Download · Install · Documentation · Report an issue"
-    ],
-    [
-     "p",
-     "BT4decomp adapts BT4 B14 Rev2 for Windows, Linux and Apple Silicon. It runs the game code natively rather than emulating a console. Installation requires your own compatible Spanish or English BT4 ISO; disc images and extracted game data are not distributed here."
-    ],
-    [
-     "p",
-     "Windows security review in progress. Users reported antivirus alerts for the R5 package. See the investigation and executable hashes."
-    ],
-    [
-     "h",
-     "Fight together"
-    ],
-    [
-     "p",
-     "Game menus support English and Spanish, with an optional Brazilian Portuguese pack. Setup supports English, Spanish and Brazilian Portuguese. F1 settings support English, Spanish and Brazilian Portuguese. F1 > Spectator offers free camera, fighter tracking and fight overview, with target, speed, zoom and reset controls. Keyboard and controller camera input replaces local fighter input while the camera is active; Start remains available. Panoramic mode expands menus and HUD across the viewport. Hiding the combat HUD also dismisses the Start pause menu; press Start to open it again."
-    ],
-    [
-     "h",
-     "Voice and presentation"
-    ],
-    [
-     "p",
-     "Proximity voice Talk across both teams, with volume adjusted by fighter distance. Choose microphone and output devices, voice activation, threshold and playback volume. Display controls Windows offers Vulkan, native Direct3D 11, Direct3D 12 and OpenGL. Adjust render scale, aspect ratio, effects and motion presentation independently of combat simulation. Custom content Add compatible stages with matching PNG previews, or install custom music. See the stage guide and music guide ."
-    ],
-    [
-     "h",
-     "Script mods"
-    ],
-    [
-     "p",
-     "F1 > Mods manages the included Modern HUD, Modern Camera, Modern Look and Skill List scripts. Mods start disabled. Each player can choose their own presentation settings; existing scripts and settings are preserved by automatic updates. F1 > Controls selects one target control method: L3, the right stick or the D-pad. F1 > Spectator can keep the normal camera during special attacks. See the Lua mod guide. F1 > Tech offers optional mechanics adjustments for offline duels; online matches, Tag Team and replays retain their original rules."
-    ],
-    [
-     "h",
-     "Installation"
-    ],
-    [
-     "li",
-     "Download your platform's ZIP from the latest published release and extract it completely."
-    ],
-    [
-     "li",
-     "Run BT4decomp-setup.exe on Windows, or ./BT4decomp-setup on Linux and macOS."
-    ],
-    [
-     "li",
-     "Select the setup language, game language and your compatible BT4 B14 Rev2 ISO."
-    ],
-    [
-     "li",
-     "Start BT4decomp.exe on Windows, or ./BT4decomp on Linux and macOS. Language installation and setup preview"
-    ],
-    [
-     "p",
-     "A single-language installation opens directly in that language. Selecting both languages downloads the alternate package from this repository and enables language selection at startup. Public language and HD texture packages download without GitHub sign-in."
-    ],
-    [
-     "p",
-     "For Linux permissions, macOS download handling and source builds, see native platform setup. Intel Macs and Linux ARM are not targets of these packages."
-    ],
-    [
-     "h",
-     "Automatic updates"
-    ],
-    [
-     "p",
-     "Open F1 > Updates > Check for updates to look for a new version. The game also checks this repository automatically for the latest signed package for its platform. It verifies the archive SHA-256 and Ed25519 signature, then asks for a game restart to apply the update at the offline main menu. Saves, settings, installed game data and custom content remain outside the replacement list. Updating does not restart an active battle or online session."
-    ],
-    [
-     "p",
-     "Installations that predate the signed updater need one initial package installation. Subsequent published signed updates can install through the launcher."
     ]
    ]
   },
@@ -11855,245 +12511,79 @@
     ]
    ]
   },
-  "p-koenhendriks-ssx3-recomp": {
+  "p-snaity-core-pe2-pc-port": {
    "v": 2,
-   "repo": "koenhendriks/SSX3-recomp",
-   "actualizado": "2026-12-12T01:51:26.597Z",
+   "repo": "Snaity-CORE/pe2-pc-port",
+   "actualizado": "2026-12-08T20:48:35.019Z",
    "recortado": true,
-   "estado": null,
+   "estado": {
+    "titulo": "Status",
+    "texto": "Playable on Windows: both discs, movies, music and sound, saves, controllers. It plays as the console does and adds what a PC can, all optional:"
+   },
    "bloques": [
     [
      "h",
-     "ssx3-recomp"
+     "PE2PC: Parasite Eve II, native on PC"
     ],
     [
      "p",
-     "Static recompilation of SSX 3 (original Xbox, PAL; NTSC-U from source, see docs/PORTS.md) into a native program for Windows, Linux and macOS, built with xboxrecomp. The game's own code runs as native code, and the Xbox GPU is emulated on Vulkan. It plays at 60 FPS, at your monitor's resolution, in true widescreen (16:9, 21:9 or 32:9), with HD textures, anti-aliasing and a longer view."
+     "A native PC port of Parasite Eve II (PlayStation, USA release) built on the decompilation by GabeRealB. The game's own code, decompiled to C, is compiled for the PC and runs natively; a small runtime written for this project stands in for the console (graphics, sound, CD, controllers, memory cards). No emulator and no code from Sony."
     ],
     [
      "p",
-     "Snow Jam at 5120x1440 (32:9): the game's camera is widened, so nothing is stretched, and the HUD sits at the screen edges."
+     "This repository contains no game data. To play, you need dumps of your own discs (SLUS-01042 and SLUS-01055, as .chd or .cue images). The port reads the game's data from them at run time."
     ],
     [
      "p",
-     "No game data or game code is in this repository. You need your own rip of the disc (default.xbe + data/); everything derived from it is regenerated by the scripts below."
+     "[!IMPORTANT] Dumps of the original USA release work, and the Brazilian Portuguese fan translation's discs. The port is built from the decompilation of that exact release, so it expects its code byte for byte. The Brazilian Portuguese translation keeps that code and changes only texts and pictures, so its discs play as they are, with the high-definition text too. Other regions (European, Japanese), other fan translations, and patched, hacked or otherwise modified images are not supported and will not run correctly. Translations and other changes go in as mods instead (see docs/MODDING.md)."
     ],
     [
      "h",
-     "Quick start (Windows)"
-    ],
-    [
-     "li",
-     "Download SSX3-recomp.zip from the latest release and unzip it anywhere."
-    ],
-    [
-     "li",
-     "Run launcher.exe, press Browse and pick the folder with your default.xbe and data\\ (SSX 3, PAL). The launcher checks it."
-    ],
-    [
-     "li",
-     "Pick your settings and press Play."
+     "Status"
     ],
     [
      "p",
-     "The launcher. Settings are kept in launcher.ini; with \"Check for updates\" on it tells you when a newer release is out."
-    ],
-    [
-     "h",
-     "What works"
+     "Playable on Windows: both discs, movies, music and sound, saves, controllers. It plays as the console does and adds what a PC can, all optional:"
     ],
     [
      "li",
-     "The whole game. Boot, menus, every Race and Freestyle event on all three peaks, Conquer the Mountain (free-roam, lodges, transport), and 2-player split-screen with two controllers."
+     "Higher resolution, up to 8x the console's 320x240, rendered on the graphics card, with exact (sub-pixel) vertex positions so models neither wobble nor crack, and perspective-correct textures."
     ],
     [
      "li",
-     "Saving and loading to a hard-disk save in game\\UDATA."
+     "Smooth motion at 60 fps: the game still runs at its 30, and frames in between are drawn with the 3D models halfway, with no added delay."
     ],
     [
      "li",
-     "60 FPS. The game's vertex programs and pixel combiners run on the GPU. A 2-hour automated soak test passed with no crash, and 48 of 48 parallel boots reached a race."
+     "Filtering: smoothed 3D textures (bilinear) and smoothly enlarged pre-rendered backgrounds (bicubic)."
     ],
     [
      "li",
-     "Accurate visuals, checked frame by frame against the xemu emulator: lighting, colours, snow spray, board trails and the display gamma ramp."
+     "Presentation: a CRT look (scanlines and aperture grille) and integer scaling."
     ],
     [
      "li",
-     "Audio through the emulated Xbox sound chip, in stereo or 5.1, plus rumble on an XInput controller."
+     "Modern movement: the stick points where to go, relative to the camera, in exploration and in battle; or the original tank controls with a quick turn (back + run)."
     ],
     [
      "li",
-     "Keyboard and controller, fully remappable: in the launcher's Controls window any key and any controller button, trigger or stick direction can drive any Xbox control (saved as keys.ini)."
-    ],
-    [
-     "h",
-     "Features"
-    ],
-    [
-     "p",
-     "Also in the launcher: 5.1 surround (the game mixes front, centre and rear speakers), motion blur (camera and speed streaks, riders kept sharp), a modern race camera (smoother follow, wider view with speed, landing shake), a CRT TV shader, an FPS counter, fast boot (the title and hard-disk check waits run 4x faster) and skipping the intro movies."
-    ],
-    [
-     "p",
-     "When something looks wrong. Every session writes a readable log (settings, menus, events with results and frame rate, saves, warnings, how it ended). Press F12 (or click both thumbsticks) the moment you see a problem: the log gets a marked line with the game's state and a screenshot is saved next to it. F4 / F5 / F6 switch HD textures, draw distance and rider shadows while playing, to see which one a glitch comes from. F8 lets player 1 ride a course on autopilot (with F7, the game's boost cheat, a race takes about 2½ minutes), to check whole courses without playing them. Details under Play…"
-    ],
-    [
-     "p",
-     "Other things in the repository:"
+     "Sharp text: the dialogue, the menus, the loading captions and the disc change's lines drawn from high-definition fonts (the built-in DejaVu Sans Bold, Hind Bold and Courier Prime) instead of the game's small pictures of text, at internal resolutions above the console's; the speakers' names over the dialogue too, in any language a translation gives them."
     ],
     [
      "li",
-     "Native Windows build. No WSL is needed: setup.ps1, regen.ps1 and build.bat, verified from a fresh clone."
+     "Quality of life, each optional and off by default (the launcher's QoL tab, or the pause menu's Options > Gameplay): faster camera changes and doors, skipping the intro, dialogue shown whole at once, item boxes that share their contents, 30 inventory spaces, a full inventory's pickups and battle winnings sent to the box, identical medicines stacked, and saving from the pause menu wherever the game lets you move freely. Item boxes also sort their contents."
     ],
     [
      "li",
-     "Linux on x86-64. Device registers are trapped and decoded on x86-64 as well as arm64, and the launcher has an SDL2 version."
+     "Mods (experimental, turned on in Settings): replace the pre-rendered backgrounds and full-screen pictures and the textures with your own at any resolution, the music with recordings, the movies with video files, any of the game's files, and its texts with translations (the dialogue, the menus, the items' details); cheats and memory patches; the game's pictures, textures, music, movies, files and texts extracted from your discs with pe2 --extract, filed in folders by what they are, to make them; translations imported from translated discs, their translated pictures and loading captions…"
     ],
     [
      "li",
-     "Test tooling."
+     "Cheats (in pe2.toml, [cheats]): infinite HP or MP, one-hit kills, every hit critical, and EXP and BP multipliers."
     ],
     [
      "li",
-     "The game can drive its own menus (RECOMP_AUTONAV), getting from boot to a race in about 15 s."
-    ],
-    [
-     "li",
-     "Every scripted run gets its own save (with everything unlocked) and its own emulated hard disk."
-    ],
-    [
-     "li",
-     "xemu as a reference. tools\\xemu.ps1 and the xemu agent skill boot xemu with the ISO, press buttons, capture frames, restore snapshots (character select, race start, ...) in a second and read the game's frame counter."
-    ],
-    [
-     "h",
-     "Play"
-    ]
-   ]
-  },
-  "p-opengp-dev-opengp": {
-   "v": 2,
-   "repo": "OpenGP-dev/OpenGP",
-   "actualizado": "2026-12-12T01:51:26.597Z",
-   "recortado": false,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "OpenGP"
-    ],
-    [
-     "p",
-     "OpenGP is a native PC port of Mario Kart Arcade GP and Mario Kart Arcade GP 2, for Windows, Linux and macOS."
-    ],
-    [
-     "p",
-     "It runs the arcade games as a normal PC program, with higher resolutions, widescreen and remappable controls. It works with keyboards, gamepads and wheels."
-    ],
-    [
-     "h",
-     "Playing"
-    ],
-    [
-     "p",
-     "You need your own disc image of each game. OpenGP doesn't include any game files."
-    ],
-    [
-     "li",
-     "Download OpenGP from RecompLauncher or from the releases."
-    ],
-    [
-     "li",
-     "Open the launcher and add your disc images."
-    ],
-    [
-     "li",
-     "OpenGP builds the games on your PC. Then hit play."
-    ],
-    [
-     "p",
-     "RecompLauncher can install, update and start GP 2. GP 1 is played from OpenGP's own launcher, in the same folder."
-    ],
-    [
-     "p",
-     "More help: docs/playing.md and docs/game-files.md."
-    ],
-    [
-     "h",
-     "Made with AI"
-    ],
-    [
-     "p",
-     "OpenGP is developed with AI. Most of the code is written by Claude through Claude Code, and those commits end with a Co-Authored-By: Claude line. Everything is tested on Windows, Linux and macOS on every push."
-    ],
-    [
-     "p",
-     "TLDR, i check through most commits before committing. i use Claude to commit. so some human commits made by me are also co-authored by Claude."
-    ],
-    [
-     "h",
-     "For developers"
-    ],
-    [
-     "p",
-     "OpenGP is a static recompilation, like Zelda64Recomp and UnleashedRecomp: the game's code is turned into C++ and built into a native program."
-    ],
-    [
-     "li",
-     "docs/building.md: how to build it"
-    ],
-    [
-     "li",
-     "docs/architecture.md: how it works"
-    ],
-    [
-     "li",
-     "docs/triforce.md: notes on the arcade hardware"
-    ],
-    [
-     "li",
-     "CONTRIBUTING.md: how to help"
-    ],
-    [
-     "h",
-     "Legal"
-    ],
-    [
-     "p",
-     "This repository contains no game code, data or assets, and none may ever be added. That includes the recompiler's output, because it is made from the game."
-    ],
-    [
-     "p",
-     "Mario Kart and Mario Card are trademarks of Nintendo and Namco; Pac-Man and Tamagotchi are trademarks of Bandai Namco; other names belong to their owners. This project is not affiliated with or endorsed by Nintendo, Bandai Namco or Sega."
-    ],
-    [
-     "p",
-     "OpenGP is Copyright (C) 2026 the OpenGP contributors and is licensed under the GPL-3.0-or-later (see LICENSE). Parts of it are ported from the Dolphin emulator (GPL-2.0-or-later) and are marked as such in the source. Third-party code keeps its own licence: see THIRD-PARTY-NOTICES.md."
-    ],
-    [
-     "h",
-     "Thanks"
-    ],
-    [
-     "li",
-     "Dolphin: the reference for the GameCube and Triforce hardware."
-    ],
-    [
-     "li",
-     "mkgp2-decomp and mkgp2-patch by naari3: names and notes for the games' code."
-    ],
-    [
-     "li",
-     "Skip-checks patch by coremaven: where GP 2's hardware checks are."
-    ],
-    [
-     "li",
-     "decomp-toolkit: GameCube binary analysis."
-    ],
-    [
-     "li",
-     "N64Recomp / Zelda64Recomp and XenonRecomp / UnleashedRecomp: the overall design."
+     "Comfort: a launcher worked by mouse, keyboard or controller (English, Portuguese, French, Spanish, German or Italian), remappable keys and controller buttons, pause, screenshots, borderless full screen, and Discord showing where you are in the game, with your EXP and BP."
     ]
    ]
   },
@@ -12288,82 +12778,6 @@
     [
      "h",
      "Controls"
-    ]
-   ]
-  },
-  "p-snaity-core-pe2-pc-port": {
-   "v": 2,
-   "repo": "Snaity-CORE/pe2-pc-port",
-   "actualizado": "2026-12-08T20:48:35.019Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Status",
-    "texto": "Playable on Windows: both discs, movies, music and sound, saves, controllers. It plays as the console does and adds what a PC can, all optional:"
-   },
-   "bloques": [
-    [
-     "h",
-     "PE2PC: Parasite Eve II, native on PC"
-    ],
-    [
-     "p",
-     "A native PC port of Parasite Eve II (PlayStation, USA release) built on the decompilation by GabeRealB. The game's own code, decompiled to C, is compiled for the PC and runs natively; a small runtime written for this project stands in for the console (graphics, sound, CD, controllers, memory cards). No emulator and no code from Sony."
-    ],
-    [
-     "p",
-     "This repository contains no game data. To play, you need dumps of your own discs (SLUS-01042 and SLUS-01055, as .chd or .cue images). The port reads the game's data from them at run time."
-    ],
-    [
-     "p",
-     "[!IMPORTANT] Dumps of the original USA release work, and the Brazilian Portuguese fan translation's discs. The port is built from the decompilation of that exact release, so it expects its code byte for byte. The Brazilian Portuguese translation keeps that code and changes only texts and pictures, so its discs play as they are, with the high-definition text too. Other regions (European, Japanese), other fan translations, and patched, hacked or otherwise modified images are not supported and will not run correctly. Translations and other changes go in as mods instead (see docs/MODDING.md)."
-    ],
-    [
-     "h",
-     "Status"
-    ],
-    [
-     "p",
-     "Playable on Windows: both discs, movies, music and sound, saves, controllers. It plays as the console does and adds what a PC can, all optional:"
-    ],
-    [
-     "li",
-     "Higher resolution, up to 8x the console's 320x240, rendered on the graphics card, with exact (sub-pixel) vertex positions so models neither wobble nor crack, and perspective-correct textures."
-    ],
-    [
-     "li",
-     "Smooth motion at 60 fps: the game still runs at its 30, and frames in between are drawn with the 3D models halfway, with no added delay."
-    ],
-    [
-     "li",
-     "Filtering: smoothed 3D textures (bilinear) and smoothly enlarged pre-rendered backgrounds (bicubic)."
-    ],
-    [
-     "li",
-     "Presentation: a CRT look (scanlines and aperture grille) and integer scaling."
-    ],
-    [
-     "li",
-     "Modern movement: the stick points where to go, relative to the camera, in exploration and in battle; or the original tank controls with a quick turn (back + run)."
-    ],
-    [
-     "li",
-     "Sharp text: the dialogue, the menus, the loading captions and the disc change's lines drawn from high-definition fonts (the built-in DejaVu Sans Bold, Hind Bold and Courier Prime) instead of the game's small pictures of text, at internal resolutions above the console's; the speakers' names over the dialogue too, in any language a translation gives them."
-    ],
-    [
-     "li",
-     "Quality of life, each optional and off by default (the launcher's QoL tab, or the pause menu's Options > Gameplay): faster camera changes and doors, skipping the intro, dialogue shown whole at once, item boxes that share their contents, 30 inventory spaces, a full inventory's pickups and battle winnings sent to the box, identical medicines stacked, and saving from the pause menu wherever the game lets you move freely. Item boxes also sort their contents."
-    ],
-    [
-     "li",
-     "Mods (experimental, turned on in Settings): replace the pre-rendered backgrounds and full-screen pictures and the textures with your own at any resolution, the music with recordings, the movies with video files, any of the game's files, and its texts with translations (the dialogue, the menus, the items' details); cheats and memory patches; the game's pictures, textures, music, movies, files and texts extracted from your discs with pe2 --extract, filed in folders by what they are, to make them; translations imported from translated discs, their translated pictures and loading captions…"
-    ],
-    [
-     "li",
-     "Cheats (in pe2.toml, [cheats]): infinite HP or MP, one-hit kills, every hit critical, and EXP and BP multipliers."
-    ],
-    [
-     "li",
-     "Comfort: a launcher worked by mouse, keyboard or controller (English, Portuguese, French, Spanish, German or Italian), remappable keys and controller buttons, pause, screenshots, borderless full screen, and Discord showing where you are in the game, with your EXP and BP."
     ]
    ]
   },
@@ -13937,7 +14351,7 @@
   "p-mr-finster-vf1-recomp": {
    "v": 2,
    "repo": "mr-finster/vf1-recomp",
-   "actualizado": "2026-12-06T17:26:29.634Z",
+   "actualizado": "2026-12-13T00:29:11.440Z",
    "recortado": true,
    "estado": {
     "titulo": "Status",
@@ -14449,6 +14863,130 @@
     [
      "h",
      "Steady 60 FPS"
+    ]
+   ]
+  },
+  "p-voicedrew11-verdite2": {
+   "v": 2,
+   "repo": "Voicedrew11/verdite2",
+   "actualizado": "2026-12-13T00:29:11.440Z",
+   "recortado": false,
+   "estado": {
+    "titulo": "Status",
+    "texto": "Game is playable from start to finish."
+   },
+   "bloques": [
+    [
+     "p",
+     "Verdite2 is a PC port of King's Field (US) built atop of the RecompOne project."
+    ],
+    [
+     "h",
+     "Features"
+    ],
+    [
+     "li",
+     "Widescreen support (16:9, 16:10, 21:9), with changed culling behavior"
+    ],
+    [
+     "li",
+     "Perspective-correct textures and corrected vertex wobbling"
+    ],
+    [
+     "li",
+     "Anisotropic filtering"
+    ],
+    [
+     "li",
+     "Ambient occlusion"
+    ],
+    [
+     "li",
+     "Z-buffer"
+    ],
+    [
+     "li",
+     "24-bit colour"
+    ],
+    [
+     "li",
+     "60+ fps"
+    ],
+    [
+     "li",
+     "Consistent game speed"
+    ],
+    [
+     "li",
+     "Per-pixel lighting"
+    ],
+    [
+     "li",
+     "Fancy water"
+    ],
+    [
+     "li",
+     "Reflections"
+    ],
+    [
+     "li",
+     "Smooth fog"
+    ],
+    [
+     "li",
+     "Enhanced audio quality"
+    ],
+    [
+     "li",
+     "Automatic save reload after death"
+    ],
+    [
+     "li",
+     "Keyboard and mouse support"
+    ],
+    [
+     "li",
+     "Modern Twin-stick FPS controls"
+    ],
+    [
+     "li",
+     "Mod support"
+    ],
+    [
+     "h",
+     "Status"
+    ],
+    [
+     "p",
+     "Game is playable from start to finish."
+    ],
+    [
+     "h",
+     "Requirements"
+    ],
+    [
+     "p",
+     "A dump of the North American PlayStation release (SLUS-00158) in .cue / .bin, or .chd format."
+    ],
+    [
+     "h",
+     "Mods"
+    ],
+    [
+     "p",
+     "A collection of mods by @Acranon can be found in Acranon/verdite2-mods."
+    ],
+    [
+     "h",
+     "Credits"
+    ],
+    [
+     "p",
+     "Built on RecompOne (MIT). King's Field is the property of FromSoftware; this project ships no game data."
+    ],
+    [
+     "p",
+     "The gear comparison on the equip and buy prompts began as @Acranon's Gear Compare mod."
     ]
    ]
   },
@@ -15341,6 +15879,54 @@
     ]
    ]
   },
+  "p-rac-native-rac1-native-game": {
+   "v": 2,
+   "repo": "RAC-Native/rac1-native-game",
+   "actualizado": "2026-12-13T00:29:11.440Z",
+   "recortado": true,
+   "estado": {
+    "titulo": "Status",
+    "texto": "Every planet of the game is ported (0.3.0), and almost all of its code (0.4.0). Every level's code is ported and proved against the original code, and the whole game has been played through to the end on 0.4.0, from Veldin to the final fight with Drek, the credits and the end menu, with the start of a New Game+…"
+   },
+   "bloques": [
+    [
+     "h",
+     "rac1-native"
+    ],
+    [
+     "p",
+     "Current state (0.8.3): every planet of the game is ported, from Veldin to the final fight with Drek, the credits and the end menu, and of the game's code the game runs, one function is left to port. The whole game has been played through to the end on 0.4.0. 0.8.0 brings mods (a mods/ folder with texture and sound swaps, new levels, and a native plugin SDK, with Daino's Arena as the complete example), Vulkan as the default renderer, Anya-Thoughtmane's lighting batch 4, a shorter frame at the default 4:3 and in widescreen, Quick Select Rings, movie subtitles, a Bug Fixes page, a high precision…"
+    ],
+    [
+     "p",
+     "A native PC port of Ratchet & Clank (PlayStation 2, 2002), for Linux and Windows, and macOS on Apple Silicon."
+    ],
+    [
+     "p",
+     "The game's own code is ported to C++, function by function, from the original North American release (SCUS-97199), and each port is proved against the original code. The European PAL release (SCES-50916) is supported too, both its first version and the Platinum re-release (version 2.00): each goes through a table of where its build put the same code (see Setup). The Japanese release (SCPS-15037) can be given as a data disc beside the game's disc, for the Japanese voices (see Setup); as the game's disc it is not supported yet (#64). It is not an emulator: all of the game's code, the PS2's…"
+    ],
+    [
+     "p",
+     "Mods. The port supports mods: texture and sound swaps, new levels, and native plugins with their own code through the mod SDK. Daino's Arena is a complete example: an arena in a lava lake with challenge waves, grind rails and trips into other planets' worlds; its Blender scripts, its plugin and its README show how a mod is made. It comes with the game: the setup installs it, and you turn it on in Options > Mods. Heads-up: version 1.0 will make the game fully native (#145) and the SDK will change with it: mods made before 1.0 will very likely break and need updating. See Mods."
+    ],
+    [
+     "h",
+     "How it works"
+    ],
+    [
+     "li",
+     "Setup, from your disc. ./setup.sh (setup.cmd on Windows) reads your own ISO. It extracts the assets (levels, textures, models, sounds) and, with the generators in tools/codegen/, translates much of the game's MIPS and vector-unit (VU) code into C++, instruction by instruction: about 2,150 of the 4,000 ported functions, most of the levels' own object code (the mobys' updates), skinning, culling and the VU microprograms among them. Nothing from the disc is in this repository; the generated code stays in assets/generated/."
+    ],
+    [
+     "li",
+     "The rest is ported by hand. About 1,600 functions, among them the engine's systems, the hero, the cameras, the menus and the code around the generated parts, are C++ written in this repository, function by function; some 250 more pair a generated body with hand-written code. Each function carries the address of the original it replaces (// orig: 0x...). The hand-written headers declare the generated functions too, so both halves call each other directly."
+    ],
+    [
+     "li",
+     "Built together, run natively. CMake compiles the hand-written and the generated code into one program. While you play nothing is emulated or interpreted: the disc's files, which the setup extracts from your image, are only read for data (a level, streamed music and voices), and the PS2's hardware (DMA, GS, sound processor, memory card, pads) is replaced by host code in runtime/."
+    ]
+   ]
+  },
   "p-chrissotraidis-goldenpad": {
    "v": 2,
    "repo": "chrissotraidis/goldenpad",
@@ -15438,6 +16024,95 @@
     [
      "h",
      "Current status"
+    ]
+   ]
+  },
+  "p-gothamor-gta-vcs-recomp": {
+   "v": 2,
+   "repo": "gothamor/gta-vcs-recomp",
+   "actualizado": "2026-12-08T20:48:35.019Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "GTA: Vice City Stories — Native PC port (PS2 static recompilation)"
+    ],
+    [
+     "p",
+     "A native Windows and Linux port of Grand Theft Auto: Vice City Stories (PS2, USA, SLUS-21590), made by recompiling the game's PS2 executable into C++. Both are built from the same source and run natively: Direct3D 11 on Windows, Vulkan on Linux."
+    ],
+    [
+     "p",
+     "This repository contains no game code or game data. You need your own copy of the game as an .iso. The build reads the executable from your disc, and the finished game reads everything else from it while it runs."
+    ],
+    [
+     "p",
+     "Status: in development. See docs/PROGRESS.md for what works, and docs/LINUX.md for the Linux build in detail."
+    ],
+    [
+     "h",
+     "Install on Windows: the launcher (easiest)"
+    ],
+    [
+     "li",
+     "Download the newest VCS-Recomp- -windows.zip from the Releases page and extract it somewhere short and local, like C:\\Games\\VCS (not Program Files, not a OneDrive-synced folder such as Desktop or Documents: the build writes thousands of files)."
+    ],
+    [
+     "li",
+     "Start VCSLauncher.exe in that folder. It walks you through four steps, one at a time, then shows a big Play button:"
+    ],
+    [
+     "li",
+     "Folder: the game is built in build\\ next to the launcher, or in a folder you choose (another drive with more room, say): Choose another folder on this step."
+    ],
+    [
+     "li",
+     "Disc: it looks for your .iso in Downloads, Desktop, Documents and its own folder; otherwise choose it (or drag it onto the window, or copy your disc from a DVD drive). It checks that it is the USA release."
+    ],
+    [
+     "li",
+     "Build tools: the game is compiled on your PC with Microsoft's free C++ tools. If they are missing, Install build tools runs Microsoft's installer with the right options (about 6 GB; Windows asks for permission)."
+    ],
+    [
+     "li",
+     "Build: recompiles the game from your disc and compiles it, with a progress bar - 20 to 60 minutes the first time, a few minutes after an update. Nothing is downloaded during the build: the release brings Python and the libraries."
+    ],
+    [
+     "li",
+     "Play."
+    ],
+    [
+     "p",
+     "The launcher also backs up and restores your saves, makes a desktop shortcut, checks for a new release (only when you ask, or at start if you turn that on in *Settings*), and zips the logs into a report for bug reports. Windows may warn that the launcher is from an unknown publisher (it isn't signed): More info > Run anyway. How it works: docs/LAUNCHER.md. Everything it does is a script in tools/ you can also run yourself (below). If the Pricedown font (GTA's lettering, free for personal desktop use from Typodermic) is installed on your PC, the launcher uses it for its title and Play button…"
+    ],
+    [
+     "h",
+     "Install on Linux: the launcher (easiest)"
+    ],
+    [
+     "li",
+     "Download the newest VCS-Recomp- -x86_64.AppImage from the Releases page. It runs on any 64-bit desktop with glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Linux Mint 21, Fedora, Arch and later, on X11 or Wayland. It needs a Vulkan driver (Mesa or NVIDIA's) and python3, which every desktop has."
+    ],
+    [
+     "li",
+     "Make it executable and start it: in the file manager, Properties > Permissions > Allow executing as a program, or chmod +x VCS-Recomp-*.AppImage && ./VCS-Recomp-*.AppImage. The first start puts the game's files (the source, the scripts, the libraries) in ~/.local/share/VCSRecomp/install, where the game is built, then walks you through the same steps as on Windows:"
+    ],
+    [
+     "li",
+     "Folder: where the game is built (another drive with more room: *Choose another folder*)."
+    ],
+    [
+     "li",
+     "Disc: your .iso from Downloads, Desktop or Documents, chosen, or dropped onto the window."
+    ],
+    [
+     "li",
+     "Build tools: the compiler (clang 19 or newer) and the libraries the build needs, from your distribution. Install packages asks for your password and installs them; Install in a terminal shows the command instead. On Ubuntu 22.04 and Debian 12, whose clang is older, it adds LLVM's own repository (apt.llvm.org) first."
+    ],
+    [
+     "li",
+     "Build, then Play."
     ]
    ]
   },
@@ -15587,95 +16262,6 @@
     [
      "li",
      "The rest of the README.MD ... eventually."
-    ]
-   ]
-  },
-  "p-gothamor-gta-vcs-recomp": {
-   "v": 2,
-   "repo": "gothamor/gta-vcs-recomp",
-   "actualizado": "2026-12-08T20:48:35.019Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "GTA: Vice City Stories — Native PC port (PS2 static recompilation)"
-    ],
-    [
-     "p",
-     "A native Windows and Linux port of Grand Theft Auto: Vice City Stories (PS2, USA, SLUS-21590), made by recompiling the game's PS2 executable into C++. Both are built from the same source and run natively: Direct3D 11 on Windows, Vulkan on Linux."
-    ],
-    [
-     "p",
-     "This repository contains no game code or game data. You need your own copy of the game as an .iso. The build reads the executable from your disc, and the finished game reads everything else from it while it runs."
-    ],
-    [
-     "p",
-     "Status: in development. See docs/PROGRESS.md for what works, and docs/LINUX.md for the Linux build in detail."
-    ],
-    [
-     "h",
-     "Install on Windows: the launcher (easiest)"
-    ],
-    [
-     "li",
-     "Download the newest VCS-Recomp- -windows.zip from the Releases page and extract it somewhere short and local, like C:\\Games\\VCS (not Program Files, not a OneDrive-synced folder such as Desktop or Documents: the build writes thousands of files)."
-    ],
-    [
-     "li",
-     "Start VCSLauncher.exe in that folder. It walks you through four steps, one at a time, then shows a big Play button:"
-    ],
-    [
-     "li",
-     "Folder: the game is built in build\\ next to the launcher, or in a folder you choose (another drive with more room, say): Choose another folder on this step."
-    ],
-    [
-     "li",
-     "Disc: it looks for your .iso in Downloads, Desktop, Documents and its own folder; otherwise choose it (or drag it onto the window, or copy your disc from a DVD drive). It checks that it is the USA release."
-    ],
-    [
-     "li",
-     "Build tools: the game is compiled on your PC with Microsoft's free C++ tools. If they are missing, Install build tools runs Microsoft's installer with the right options (about 6 GB; Windows asks for permission)."
-    ],
-    [
-     "li",
-     "Build: recompiles the game from your disc and compiles it, with a progress bar - 20 to 60 minutes the first time, a few minutes after an update. Nothing is downloaded during the build: the release brings Python and the libraries."
-    ],
-    [
-     "li",
-     "Play."
-    ],
-    [
-     "p",
-     "The launcher also backs up and restores your saves, makes a desktop shortcut, checks for a new release (only when you ask, or at start if you turn that on in *Settings*), and zips the logs into a report for bug reports. Windows may warn that the launcher is from an unknown publisher (it isn't signed): More info > Run anyway. How it works: docs/LAUNCHER.md. Everything it does is a script in tools/ you can also run yourself (below). If the Pricedown font (GTA's lettering, free for personal desktop use from Typodermic) is installed on your PC, the launcher uses it for its title and Play button…"
-    ],
-    [
-     "h",
-     "Install on Linux: the launcher (easiest)"
-    ],
-    [
-     "li",
-     "Download the newest VCS-Recomp- -x86_64.AppImage from the Releases page. It runs on any 64-bit desktop with glibc 2.35 or newer: Ubuntu 22.04, Debian 12, Linux Mint 21, Fedora, Arch and later, on X11 or Wayland. It needs a Vulkan driver (Mesa or NVIDIA's) and python3, which every desktop has."
-    ],
-    [
-     "li",
-     "Make it executable and start it: in the file manager, Properties > Permissions > Allow executing as a program, or chmod +x VCS-Recomp-*.AppImage && ./VCS-Recomp-*.AppImage. The first start puts the game's files (the source, the scripts, the libraries) in ~/.local/share/VCSRecomp/install, where the game is built, then walks you through the same steps as on Windows:"
-    ],
-    [
-     "li",
-     "Folder: where the game is built (another drive with more room: *Choose another folder*)."
-    ],
-    [
-     "li",
-     "Disc: your .iso from Downloads, Desktop or Documents, chosen, or dropped onto the window."
-    ],
-    [
-     "li",
-     "Build tools: the compiler (clang 19 or newer) and the libraries the build needs, from your distribution. Install packages asks for your password and installs them; Install in a terminal shows the command instead. On Ubuntu 22.04 and Debian 12, whose clang is older, it adds LLVM's own repository (apt.llvm.org) first."
-    ],
-    [
-     "li",
-     "Build, then Play."
     ]
    ]
   },
@@ -16328,150 +16914,6 @@
     [
      "h",
      "What is Takedawn?"
-    ]
-   ]
-  },
-  "p-ninjacornix-reo": {
-   "v": 2,
-   "repo": "Ninjacornix/reo",
-   "actualizado": "2026-12-08T20:48:35.019Z",
-   "recortado": false,
-   "estado": {
-    "titulo": "Status",
-    "texto": "File #1 and File #2 are both supported on Windows. Some rooms are CPU-heavy, and performance there depends on your processor. A macOS build exists in the source tree (notes) but there is no Mac download yet. Linux support is in progress."
-   },
-   "bloques": [
-    [
-     "h",
-     "RE: Outbreak"
-    ],
-    [
-     "p",
-     "A native Windows port of Resident Evil Outbreak (PS2). The game code is statically recompiled from your own disc and runs on a PS2 compatibility runtime, so there is no emulator involved. Both Outbreak File #1 and File #2 are supported, including online co-op."
-    ],
-    [
-     "p",
-     "Download the latest release · Requirements · Report a problem"
-    ],
-    [
-     "p",
-     "This is an unofficial fan project. You need your own copy of the game; no game files or game code are included in the download."
-    ],
-    [
-     "h",
-     "What you get"
-    ],
-    [
-     "li",
-     "File #1, playable start to finish: menus, scenarios, cutscenes, movies, audio and saves."
-    ],
-    [
-     "li",
-     "File #2, with its own import, build and saves."
-    ],
-    [
-     "li",
-     "Online co-op for up to four players. One player hosts from the launcher and the others join by address or on the local network. No accounts or registration."
-    ],
-    [
-     "li",
-     "Graphics options: up to 4× internal resolution, 16:9, 21:9 and 32:9 display modes, FXAA/SMAA, texture filtering, brightness and gamma."
-    ],
-    [
-     "li",
-     "Audio: separate master, music, effects, voice and interface volume, plus optional spoken subtitles."
-    ],
-    [
-     "li",
-     "Controllers: DualSense, DualShock 4, Xbox controllers and keyboard, all remappable."
-    ],
-    [
-     "li",
-     "Mods and cheats: a seeded Randomizer for both games, asset replacement packs and built-in cheats. See making mods."
-    ],
-    [
-     "h",
-     "Getting started"
-    ],
-    [
-     "li",
-     "Download RE-Outbreak- -Windows-x64.zip from the latest release, extract it to a new folder and run Outbreak.Launcher.exe. Nothing else needs to be installed."
-    ],
-    [
-     "li",
-     "Click Choose ISO and pick your disc image. Supported discs:"
-    ],
-    [
-     "li",
-     "File #1: NTSC-U v2.00 (SLUS-20765)"
-    ],
-    [
-     "li",
-     "File #2: NTSC-U v1.05 (SLUS-20984)"
-    ],
-    [
-     "li",
-     "Click Build game. The launcher imports the disc, downloads a compiler and builds the game on your PC. This happens once, needs an internet connection and about 10 GB of free space, and can take an hour or more."
-    ],
-    [
-     "li",
-     "Click Play."
-    ],
-    [
-     "p",
-     "Later launches start straight away. Keep the ISO where it is, since the game reads from it. Your graphics driver needs OpenGL 3.3; Vulkan is used for GPU rendering when available. PAL and Japanese discs are not supported."
-    ],
-    [
-     "h",
-     "Co-op"
-    ],
-    [
-     "p",
-     "Open Co-op and choose Host a game or Join a game. The host shares an address with friends, who either paste it in or pick the game from the local network list. The first time you host, the launcher sets up a small server (it downloads Python if needed); after that it starts immediately."
-    ],
-    [
-     "p",
-     "Over the internet the host has to be reachable. A VPN like Tailscale or ZeroTier is the easiest option. Otherwise forward these ports to the host; the launcher can try to do this for you with UPnP."
-    ],
-    [
-     "p",
-     "Players who join can see the host's IP address. Connections behind carrier-grade NAT usually need a VPN. More detail is in the server setup and networking notes."
-    ],
-    [
-     "h",
-     "Where your data lives"
-    ],
-    [
-     "p",
-     "Settings, imported discs, builds, memory cards, mods and logs are kept in a data folder next to the launcher, so the whole thing can be moved or backed up as one folder. To keep them somewhere else, use Game files → Storage → Change folder. Updates keep your data."
-    ],
-    [
-     "h",
-     "Status"
-    ],
-    [
-     "p",
-     "File #1 and File #2 are both supported on Windows. Some rooms are CPU-heavy, and performance there depends on your processor. A macOS build exists in the source tree (notes) but there is no Mac download yet. Linux support is in progress."
-    ],
-    [
-     "h",
-     "Building from source"
-    ],
-    [
-     "p",
-     "See building on Windows, developer tools and contributing. The repository is laid out as follows:"
-    ],
-    [
-     "h",
-     "License"
-    ],
-    [
-     "p",
-     "This fork's own code is GPL-3.0-only. Upstream and third-party components keep their licenses; see LICENSE and NOTICE.md."
-    ],
-    [
-     "p",
-     "Resident Evil and Outbreak are trademarks of their respective owners. This project is not affiliated with or endorsed by Capcom or Sony."
     ]
    ]
   },
@@ -20641,6 +21083,111 @@
     ]
    ]
   },
+  "p-skynettx-raptor": {
+   "v": 2,
+   "repo": "skynettx/raptor",
+   "actualizado": "2026-12-13T00:29:11.440Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "Raptor"
+    ],
+    [
+     "p",
+     "Based on the reverse-engineered codebase from Raptor Call Of The Shadows by nukeykt"
+    ],
+    [
+     "h",
+     "Media"
+    ],
+    [
+     "p",
+     "Click on the thumbnail to watch some videos showing the project in action"
+    ],
+    [
+     "h",
+     "Information"
+    ],
+    [
+     "p",
+     "Original Raptor Call Of The Shadows author Scott Host is working on a new modernized version of the classic called Raptor Remixed. If you are a Raptor fan it would be cool if you would support the project on Kickstarter. For more information visit www.mking.com"
+    ],
+    [
+     "h",
+     "Quick start"
+    ],
+    [
+     "p",
+     "Release builds are available for Windows, macOS and Android. To download the latest release build for your platform, click Download. Then install the downloaded release build on your system by following the instructions of the installer. You then need to obtain the assets (GLB files) of the shareware or full version 1.2 or higher yourself and copy them into the installation directory or the external system specific directory. That's it now Raptor is ready to play. For those who want to build themselves or who want more configuration information, continue below otherwise you're done here."
+    ],
+    [
+     "h",
+     "Installing"
+    ],
+    [
+     "p",
+     "You need the original assets (GLB files) from Raptor Call Of The Shadows shareware or full version 1.2 or higher. Important: No older versions before 1.2 are compatible! You have to take care of these files yourself. The assets can be loaded from the current working directory (Raptor directory) or from the external system specific directory. Please note that the release build version 0.8.0 does not support the external system specific directory and manages all assets, config and save files in the current working directory. The external system specific directories are the following:"
+    ],
+    [
+     "p",
+     "The config file SETUP.INI and the save files are also loaded and saved in these folders. On other systems that are not officially supported, the Raptor directory is used for loading and saving the config file and the save files. Copy the raptor.exe (Windows) or raptor (Linux or macOS) from build directory to Raptor directory. Under Windows copy the file SDL.dll from include\\SDL2-devel-2.28.2-VC\\SDL2-2.28.2\\lib\\x86\\ for 32 bit installation or for 64 bit installation from include\\SDL2-devel-2.28.2-VC\\SDL2-2.28.2\\lib\\x64\\ to Raptor directory. Under Linux install lib-sdl2 from the packagemanager…"
+    ],
+    [
+     "h",
+     "Shareware"
+    ],
+    [
+     "p",
+     "Copy the following files to Raptor or external system specific directory:"
+    ],
+    [
+     "h",
+     "Full version"
+    ],
+    [
+     "p",
+     "Copy the following files to Raptor or external system specific directory:"
+    ],
+    [
+     "h",
+     "Configuration"
+    ],
+    [
+     "p",
+     "Raptor has a built-in setup that can be used for configuration at startup. If you do not run the setup on the first start, a default configuration under Windows, Linux, macOS and Android is applied. Alternatively, SETUP.INI can also be edited manually as follows. Copy the SETUP(ADLIB).INI or the SETUP(MIDI).INI (MIDI is currently not supported on Android) file from build directory to external system specific directory (Windows, Linux, macOS and Android) or Raptor directory (only systems that are not officially supported) and rename it to SETUP.INI. For MIDI support via TinySoundFont…"
+    ],
+    [
+     "h",
+     "Build"
+    ],
+    [
+     "p",
+     "The project supports the compilers msvc, gcc and clang. When you have installed git on your system you can clone the repository by type in git clone https://github.com/skynettx/raptor.git. The following steps apply to Windows, Linux, and macOS. For Android, please continue reading in the Android section. CMake is required to generate project files or makefiles. In the root of the repository type:"
+    ],
+    [
+     "p",
+     "Subsequently, a project file of your choice or a makefile can be generated using CMake. -DCMAKE_BUILD_TYPE=Release can be replaced with -DCMAKE_BUILD_TYPE=Debug for Debug or Release configuration."
+    ],
+    [
+     "h",
+     "Windows"
+    ],
+    [
+     "p",
+     "A project file for Visual Studio 2022 is created as follows:"
+    ],
+    [
+     "p",
+     "A project file for CodeBlocks:"
+    ],
+    [
+     "p",
+     "Or a makefile:"
+    ]
+   ]
+  },
   "p-endprodukt-cannonball-dx": {
    "v": 2,
    "repo": "Endprodukt/cannonball-dx",
@@ -21614,74 +22161,6 @@
     [
      "p",
      "The project's own code is MIT (LICENSE). A built executable links N64ModernRuntime, which is GPL-3.0, so the executable is a GPL-3.0 combined work whose source is this repository at the release's tag. See THIRD_PARTY_NOTICES.md for every component."
-    ]
-   ]
-  },
-  "p-elliotttate-dkc3recomp": {
-   "v": 2,
-   "repo": "elliotttate/DKC3Recomp",
-   "actualizado": "2026-12-08T20:48:35.019Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Status",
-    "texto": "Bring-up. See docs/BRINGUP.md for the dated record of what runs and what has been verified, and docs/WIDESCREEN_GUIDE.md for how the widened presentation works and how its defects are diagnosed and fixed. Levels present wide at 16:10, 16:9, and the selectable 21:9 ultrawide mode with DKC2Recomp's terrain…"
-   },
-   "bloques": [
-    [
-     "h",
-     "DKC3Recomp"
-    ],
-    [
-     "p",
-     "A native recompilation of Donkey Kong Country 3: Dixie Kong's Double Trouble! (SNES, USA, En/Fr) built the way DKC2Recomp was built: the game's code is statically recompiled to C by snesrecomp from a bank configuration derived from a public disassembly, the shared snesrecomp runtime executes anything the analysis cannot prove through its 65816 interpreter, and project-owned hosts present the game natively on macOS and Windows."
-    ],
-    [
-     "p",
-     "You must supply your own DKC3 ROM. The supported image is the headerless North American (En,Fr) release, 4 MiB, SHA-256 2277a2d8dddb01fe5cb0ae9a0fa225d42b3a11adccaeafa18e3c339b3794a32b. No ROM data, generated code, or extracted assets are stored in this repository."
-    ],
-    [
-     "h",
-     "Status"
-    ],
-    [
-     "p",
-     "Bring-up. See docs/BRINGUP.md for the dated record of what runs and what has been verified, and docs/WIDESCREEN_GUIDE.md for how the widened presentation works and how its defects are diagnosed and fixed. Levels present wide at 16:10, 16:9, and the selectable 21:9 ultrawide mode with DKC2Recomp's terrain reconstruction driven by DKC3's own level map, verified on Lakeside Limbo. The 21:9 option uses the nearest symmetric width that preserves the shared runtime's safe sprite coordinate range: 446x224, or approximately 20.91:9. Screens the map does not cover center the native frame between black…"
-    ],
-    [
-     "p",
-     "A second layer that streams a strip of the level map, Riverside Race's reflection under the water line, is served in the margins from the terrain store at the row offset its rows prove every frame, while its static underwater backdrop wraps as a plane judged by row-level write tracking; and the first visible row of the margins now decodes like the rest instead of being blanked on tile boundaries. See docs/BRINGUP.md for the evidence."
-    ],
-    [
-     "h",
-     "Native macOS release"
-    ],
-    [
-     "p",
-     "The v0.0.6 release fixes the Windows menu bar staying on screen in fullscreen, restores the requested window size under the menu bar, keeps the game DPI-aware when the launcher is skipped, and makes the Windows CMake configure work again; it carries the unchanged v0.0.4 Mac archive below. The Mac source, menus, and display-link pacing are retained; the Mac binary has not been rebuilt for these Windows-focused releases."
-    ],
-    [
-     "p",
-     "Download DKC3Recomp-v0.0.4-macOS-arm64.zip from Releases, extract it, and open DKC3Recomp.app. Select your own legally obtained North American (En,Fr) ROM in the launcher; the ROM stays at its original path and is never copied into the application bundle."
-    ],
-    [
-     "p",
-     "The published v0.0.4 bundle includes the Floodlit Fish tint fix, the river's second-layer reflection and backdrop in the margins, and the fix for the strip that flashed at the top of the margins; v0.0.3 carried 21:9 and the adjacent-cell placement activation fix."
-    ],
-    [
-     "p",
-     "This release is for Apple silicon running macOS 26 or newer. The app is ad-hoc signed rather than notarized, so if Gatekeeper blocks the first launch, Control-click the app in Finder, choose Open, and confirm once. The project is still in bring-up: the tested boot, launcher, save-state, and Lakeside Limbo paths work, but full-game compatibility is not yet claimed."
-    ],
-    [
-     "h",
-     "Building on Windows"
-    ],
-    [
-     "p",
-     "The Windows x64 SDL build has passed all 23 project tests, a 4,801-frame headless run, and a packaged launcher/visible-game smoke check. Full-game completion and hardware/controller coverage are not claimed."
-    ],
-    [
-     "p",
-     "Requirements: Visual Studio 2022 with Desktop development with C++, CMake, and Python 3. Initialize the Git submodules before building. In PowerShell:"
     ]
    ]
   }
