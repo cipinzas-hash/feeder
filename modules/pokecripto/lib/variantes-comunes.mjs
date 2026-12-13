@@ -53,6 +53,14 @@ const EDICIONES = [
   [/unlimited/, "unl", "Unlimited", "Unl"],
   [/limited/, "ltd", "Limited", "Ltd"],
 ];
+// Grupos (sets) especiales: sus cartas, hasta las comunes, son otra variante aunque se llamen igual (Halloween, Prize Pack, McDonald's…).
+const GRUPOS_ESPECIALES = [
+  [/trick or trade|halloween|pokeween/, "pokeween", "Halloween", "🎃"],
+  [/prize pack/, "prizepack", "Prize Pack", "🏆"],
+  [/battle academy/, "academy", "Battle Academy", "🎫"],
+  [/mcdonald|burger king/, "regalo", "Promo de comida rápida", "🍟"],
+  [/deck exclusives|blister exclusives|southeast asia exclusives/, "exclusiva", "Exclusiva", "🎁"],
+];
 const RAREZAS = {
   "common": "C", "uncommon": "U", "rare": "R", "super rare": "SR", "ultra rare": "UR", "secret rare": "ScR", "ultimate rare": "UtR", "ghost rare": "GR",
   "starlight rare": "StR", "quarter century secret rare": "QCScR", "platinum secret rare": "PScR", "prismatic secret rare": "PrScR", "gold rare": "GldR",
@@ -94,12 +102,30 @@ export function describirVariante({ juego = "pokemon", sub = "", rareza = "", su
   // Digimon: el arte alternativo de una impresión (lib/digimon-grupos.mjs) llega como `sufijo` («Alternative Art», «Parallel»…): se muestra como patrón
   if (juego === "digimon" && sufijo && tipo === "base" && !partes.length) { tipo = "patron"; clave = "arte-" + norm(sufijo).replace(/\s+/g, "-").slice(0, 24); icono = "◈"; partes.push(sufijo); }
   if (acabado && !(acabado.id === "normal" && partes.length)) { if (tipo === "base") { tipo = acabado.id === "normal" ? "base" : "acabado"; clave = acabado.id; icono = acabado.ico; } partes.push(acabado.largo); }
+  // Pokémon (13-dic-2026): la rareza real encabeza la etiqueta (antes todo decía «Holo»); el acabado simple sobra cuando ya hay rareza.
+  // Sellos de evento: se muestra el nombre real del sello («Prismatic Evolutions Stamp», «Prize Pack Series 6», «Pokeween 2026»).
+  if (juego === "pokemon") {
+    const ge = busca(GRUPOS_ESPECIALES, norm(grupo));
+    const txtSello = sufijo && /stamp|prize pack|pokeween|trick or trade|halloween|stamped/.test(norm(sufijo)) ? String(sufijo).trim().replace(/pokeween/i, "Pokéween") : "";
+    const yaSello = tipo === "sello";
+    if ((ge && !yaSello) || txtSello) {
+      const nombreSello = txtSello || (ge ? ge.largo : "");
+      if (tipo === "base" || tipo === "acabado") { tipo = "sello"; clave = ge ? ge.id : (sello ? sello.id : "evento"); icono = ge ? ge.ico : (sello ? sello.ico : "🎫"); }
+      const i = partes.findIndex(p => p === "Evento" || p === "Pokéween");
+      if (txtSello && i >= 0) partes.splice(i, 1, txtSello); else if (!yaSello && !partes.some(p => p === nombreSello)) partes.unshift(nombreSello);
+      if (ge && txtSello && !norm(txtSello).includes(norm(ge.largo)) && !/prize pack|pokeween/.test(norm(txtSello))) partes.push(ge.largo);
+    }
+    if (rareza) {
+      const k = partes.findIndex(p => p === "Holo" || p === "Normal"); if (k >= 0) partes.splice(k, 1);
+      partes.unshift(String(rareza).trim());
+    }
+  }
   const ab = abreviarRareza(rareza);
   if (juego === "yugioh" && ab) { if (tipo === "base") { tipo = "rareza"; clave = "r-" + ab; icono = "◆"; } partes.unshift(ab); }
   if (edicion) { if (tipo === "base") { tipo = "edicion"; clave = edicion.id; icono = edicion.ico; } partes.push(edicion.largo); }
   if (!partes.length) partes.push(sufijo || sub || "Normal");
   const etiqueta = [...new Set(partes)].join(" · ");
-  const corta = [...new Set(partes.map(p => (p === "1ª Edición" ? "1ª" : p === "Reverse Holo" ? "Rev" : p === "Master Ball" ? "Master" : p === "Poké Ball" ? "Ball" : p === "Logo de tipo" ? "Tipo" : p === "Unlimited" ? "Unl" : p === "Limited" ? "Ltd" : p)))].slice(0, 2).join(" ");
+  const corta = [...new Set(partes.map(p => (juego === "pokemon" && rareza && p === String(rareza).trim() ? abreviarRareza(rareza) : p === "1ª Edición" ? "1ª" : p === "Reverse Holo" ? "Rev" : p === "Master Ball" ? "Master" : p === "Poké Ball" ? "Ball" : p === "Logo de tipo" ? "Tipo" : p === "Unlimited" ? "Unl" : p === "Limited" ? "Ltd" : /^prize pack series (\d+)$/i.test(p) ? "PP" + p.match(/(\d+)$/)[1] : p)))].slice(0, 2).join(" ");
   return { tipo, clave, icono, etiqueta, corta, color: TIPOS[tipo].color, orden: TIPOS[tipo].orden, sub, rareza, sufijo, pid, market, low, high, esSello: tipo === "sello" };
 }
 

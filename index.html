@@ -4882,6 +4882,13 @@ ${linea}`, url: ev.url };
     [/unlimited/, "unl", "Unlimited", "Unl"],
     [/limited/, "ltd", "Limited", "Ltd"]
   ];
+  var GRUPOS_ESPECIALES = [
+    [/trick or trade|halloween|pokeween/, "pokeween", "Halloween", "\u{1F383}"],
+    [/prize pack/, "prizepack", "Prize Pack", "\u{1F3C6}"],
+    [/battle academy/, "academy", "Battle Academy", "\u{1F3AB}"],
+    [/mcdonald|burger king/, "regalo", "Promo de comida r\xE1pida", "\u{1F35F}"],
+    [/deck exclusives|blister exclusives|southeast asia exclusives/, "exclusiva", "Exclusiva", "\u{1F381}"]
+  ];
   var RAREZAS = {
     "common": "C",
     "uncommon": "U",
@@ -4968,6 +4975,28 @@ ${linea}`, url: ev.url };
       }
       partes3.push(acabado.largo);
     }
+    if (juego === "pokemon") {
+      const ge = busca(GRUPOS_ESPECIALES, norm2(grupo));
+      const txtSello = sufijo && /stamp|prize pack|pokeween|trick or trade|halloween|stamped/.test(norm2(sufijo)) ? String(sufijo).trim().replace(/pokeween/i, "Pok\xE9ween") : "";
+      const yaSello = tipo === "sello";
+      if (ge && !yaSello || txtSello) {
+        const nombreSello = txtSello || (ge ? ge.largo : "");
+        if (tipo === "base" || tipo === "acabado") {
+          tipo = "sello";
+          clave = ge ? ge.id : sello3 ? sello3.id : "evento";
+          icono = ge ? ge.ico : sello3 ? sello3.ico : "\u{1F3AB}";
+        }
+        const i = partes3.findIndex((p) => p === "Evento" || p === "Pok\xE9ween");
+        if (txtSello && i >= 0) partes3.splice(i, 1, txtSello);
+        else if (!yaSello && !partes3.some((p) => p === nombreSello)) partes3.unshift(nombreSello);
+        if (ge && txtSello && !norm2(txtSello).includes(norm2(ge.largo)) && !/prize pack|pokeween/.test(norm2(txtSello))) partes3.push(ge.largo);
+      }
+      if (rareza) {
+        const k = partes3.findIndex((p) => p === "Holo" || p === "Normal");
+        if (k >= 0) partes3.splice(k, 1);
+        partes3.unshift(String(rareza).trim());
+      }
+    }
     const ab = abreviarRareza(rareza);
     if (juego === "yugioh" && ab) {
       if (tipo === "base") {
@@ -4987,7 +5016,7 @@ ${linea}`, url: ev.url };
     }
     if (!partes3.length) partes3.push(sufijo || sub2 || "Normal");
     const etiqueta = [...new Set(partes3)].join(" \xB7 ");
-    const corta2 = [...new Set(partes3.map((p) => p === "1\xAA Edici\xF3n" ? "1\xAA" : p === "Reverse Holo" ? "Rev" : p === "Master Ball" ? "Master" : p === "Pok\xE9 Ball" ? "Ball" : p === "Logo de tipo" ? "Tipo" : p === "Unlimited" ? "Unl" : p === "Limited" ? "Ltd" : p))].slice(0, 2).join(" ");
+    const corta2 = [...new Set(partes3.map((p) => juego === "pokemon" && rareza && p === String(rareza).trim() ? abreviarRareza(rareza) : p === "1\xAA Edici\xF3n" ? "1\xAA" : p === "Reverse Holo" ? "Rev" : p === "Master Ball" ? "Master" : p === "Pok\xE9 Ball" ? "Ball" : p === "Logo de tipo" ? "Tipo" : p === "Unlimited" ? "Unl" : p === "Limited" ? "Ltd" : /^prize pack series (\d+)$/i.test(p) ? "PP" + p.match(/(\d+)$/)[1] : p))].slice(0, 2).join(" ");
     return { tipo, clave, icono, etiqueta, corta: corta2, color: TIPOS[tipo].color, orden: TIPOS[tipo].orden, sub: sub2, rareza, sufijo, pid, market, low, high, esSello: tipo === "sello" };
   }
   function ordenarVariantes(vs) {
