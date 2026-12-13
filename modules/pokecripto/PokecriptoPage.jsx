@@ -13,6 +13,7 @@ import { fechaSetISO, fmtFechaSet, compararSetsPorFecha } from "./lib/fechas-set
 import { htmlPlaceholders } from "./lib/imprimir.mjs";
 import { adjuntarHistorial } from "./historialAlAgregar.js";
 import { pendientesDeCambio, filaTiene } from "./lib/juegos.mjs";
+import { urlsFotoProducto, comparteFoto, urlsMiniDeFila, fotoHdDeFila } from "./lib/imagen-variante.mjs";
 import { mergePreciosBot, colaSinPrecio, planBusquedas, rankCandidatos, mezclarCandidatos, matchAutomatico, mergeOverrides, claveCandidato, urlsFoto, mismoSet } from "./lib/review.mjs";
 import { marcarEdicionLocal } from "../shared/localedit.js";
 import { esDoubleRare, esAceSpec, carpetaDeCat, carpetaDeInv, invEnCarpeta, invDeCarta, rarezaConocida, sobraPorRareza, entradasFaltantes,
@@ -65,11 +66,11 @@ function PokeLoader({ active }) {
 // rompería el alineado del recorte.
 // Foto que prueba una lista de URLs en orden: si una falla (onError) pasa a la siguiente; si
 // ninguna carga muestra `vacio`. key={urls.join("|")} en el uso reinicia el intento al cambiar de carta.
-function FotoFB({urls,style,vacio}){
+function FotoFB({urls,style,vacio,alt,...resto}){
   const [i,setI]=React.useState(0);
   const lista=urls||[];
   if(i>=lista.length) return vacio||null;
-  return <img src={lista[i]} alt="" referrerPolicy="no-referrer" onError={()=>setI(k=>k+1)} style={style}/>;
+  return <img src={lista[i]} alt={alt||""} referrerPolicy="no-referrer" onError={()=>setI(k=>k+1)} style={style} {...resto}/>;
 }
 const ART_CLIP = "inset(9% 6% 41% 6%)";
 function DarkArt({src,alt,cons,wrapStyle,imgFit}){
@@ -1474,7 +1475,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   // irAZoomDirecto, antes estaba duplicado inline.
   function imagenDeCard(ref){
     const r=resolverDetalle(ref);
-    return r?.detalle.imageHd||r?.detalle.image||null;
+    return r?fotoHdDeFila(r.detalle):null;
   }
   // Abre el detalle unificado de una fila de inventario (carpeta / Price Watch / historial); `ids` son los .id de sus hermanas.
   function abrirDetalleInv(id,ids){ setDarkDetailId("inv:"+id); setDarkDetailList((ids&&ids.length?ids:[id]).map(i=>"inv:"+i)); }
@@ -2141,10 +2142,22 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             <div style={{display:"flex",gap:8,alignItems:"stretch"}}>
               <div style={{display:"flex",gap:4,flex:"none"}}>
                 {nav&&flechaLado(-1,"‹")}
-                {detalle.image&&<img src={detalle.imageHd||detalle.image} alt={detalle.name}
-                  style={{width:126,height:alturaFicha(juego),objectFit:"contain",borderRadius:8,cursor:"pointer",filter:cons?"none":"grayscale(1) brightness(0.65)",background:"#000",display:"block"}}
-                  {...bindLongPress(detalle.imageHd||detalle.image)}
-                  onClick={()=>{setZoomImage(detalle.imageHd||detalle.image);setZoomExtra(null);}}/>}
+                {(()=>{
+                  // Pokémon: la ilustración es la foto del PRODUCTO de la variante elegida (cae a la de set+número si falla); si no hay variante, la de siempre
+                  const pidSel=esPoke&&vSelPoke&&vSelPoke.pid?vSelPoke.pid:null;
+                  const resp=[detalle.imageHd,detalle.image].filter(Boolean);
+                  if(!pidSel&&!resp.length) return null;
+                  const urlsF=urlsFotoProducto(pidSel,{orden:"ficha",respaldo:resp});
+                  const zoomF=pidSel?urlsFotoProducto(pidSel,{orden:"hd",respaldo:resp})[0]:resp[0];
+                  const etq=pidSel&&comparteFoto(vsPoke,vSelPoke)?(vSelPoke.etiqueta||vSelPoke.sub||""):"";   // Normal y Reverse: mismo producto, misma foto
+                  return(<div style={{position:"relative",flex:"none"}}>
+                    <FotoFB key={urlsF.join("|")} urls={urlsF} alt={detalle.name}
+                      style={{width:126,height:alturaFicha(juego),objectFit:"contain",borderRadius:8,cursor:"pointer",filter:cons?"none":"grayscale(1) brightness(0.65)",background:"#000",display:"block"}}
+                      {...bindLongPress(zoomF)}
+                      onClick={()=>{setZoomImage(zoomF);setZoomExtra(null);}}/>
+                    {etq&&<div title="TCGplayer usa la misma foto para estas variantes" style={{position:"absolute",left:4,right:4,bottom:6,textAlign:"center",pointerEvents:"none",...f,fontSize:9,fontWeight:700,color:"#fff",background:"rgba(0,0,0,0.72)",borderRadius:99,padding:"2px 6px",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>✨ {etq}</div>}
+                  </div>);
+                })()}
                 {nav&&flechaLado(1,"›")}
               </div>
               <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:3}}>
@@ -2561,7 +2574,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             return(
               <div key={c.id} onClick={guardLongPressClick(()=>{abrirDetalleInv(c.id,fichaListCarpeta);})}
                 style={{display:"flex",gap:10,padding:"10px 0",borderBottom:"1px solid rgba(255,255,255,0.07)",cursor:"pointer",alignItems:"center"}}>
-                {c.image&&<img src={c.image} style={{width:40,borderRadius:5,flexShrink:0}} {...bindLongPress(c.imageHd||c.image,"inv:"+c.id,fichaListCarpeta.map(i=>"inv:"+i))}/>}
+                {(c.image||c.tcgcsvPid)&&<FotoFB key={c.id+"|"+(c.tcgcsvPid||"")} urls={urlsMiniDeFila(c)} style={{width:40,borderRadius:5,flexShrink:0}} {...bindLongPress(fotoHdDeFila(c),"inv:"+c.id,fichaListCarpeta.map(i=>"inv:"+i))}/>}
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:13,color:"#fff",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.name}</div>
                   <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"rgba(255,255,255,0.35)"}}>{c.condicion}{(c.cantidad||1)>1?` · ×${c.cantidad}`:""}</div>
@@ -2590,9 +2603,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
               return(
                 <div key={c.id} onClick={guardLongPressClick(()=>{abrirDetalleInv(c.id,fichaListCarpeta);})}
                   style={{cursor:"pointer",borderRadius:isSmall?6:8,overflow:"hidden",border:"2px solid transparent",position:"relative"}}
-                  {...bindLongPress(c.imageHd||c.image,"inv:"+c.id,fichaListCarpeta.map(i=>"inv:"+i))}>
-                  {c.image
-                    ?<img src={c.image} alt={c.name} style={{width:"100%",display:"block"}}/>
+                  {...bindLongPress(fotoHdDeFila(c),"inv:"+c.id,fichaListCarpeta.map(i=>"inv:"+i))}>
+                  {(c.image||c.tcgcsvPid)
+                    ?<FotoFB key={c.id+"|"+(c.tcgcsvPid||"")} urls={urlsMiniDeFila(c)} alt={c.name} style={{width:"100%",display:"block"}}/>
                     :<div style={{aspectRatio:String(ratioDe(juego)),background:"#1a1a1a",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>🃏</div>
                   }
                   {(c.cantidad||1)>1&&<div style={{position:"absolute",top:2,left:2,background:"rgba(0,0,0,0.75)",borderRadius:4,padding:"1px 5px",fontFamily:"'DM Sans',sans-serif",fontSize:9,color:"#fff"}}>×{c.cantidad}</div>}
