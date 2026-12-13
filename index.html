@@ -6947,22 +6947,101 @@ ${item.link}`);
   }
   var TIMEFRAME_WINDOWS = [7, 30, 90, 180, 360];
   function extremos(pts) {
-    const alto = (p) => p.agg && p.high > 0 ? p.high : p.market, bajo = (p) => p.agg && p.low > 0 ? p.low : p.market;
+    const alto = (p) => p.market, bajo = (p) => p.market;
     const mx = pts.reduce((a, p) => alto(p) > alto(a) ? p : a), mn = pts.reduce((a, p) => bajo(p) < bajo(a) ? p : a);
     return { mx, mn, vMax: alto(mx), vMin: bajo(mn) };
   }
-  function RangosPrecio({ history, range, onRange }) {
-    const { filtered } = computeHistMetrics(history, range);
-    if (filtered.length < 2) return null;
-    const deltas = computeTimeframeDeltas(history), { mx, mn, vMax, vMin } = extremos(filtered);
-    const ult = filtered[filtered.length - 1].market;
-    const fecha2 = (p) => p.agg ? p.date.slice(0, 7) : fmtDateShort(p.date);
+  var _gid = 0;
+  function GraficoPrecio({ history, range, onRange, onSelectPoint, precioVenta }) {
+    const gid = React.useRef(null);
+    if (gid.current == null) gid.current = "gp" + ++_gid;
+    const [hov, setHov] = React.useState(null);
+    const { filtered } = computeHistMetrics(history, range || "todo");
+    if (!filtered || filtered.length < 2) return null;
+    const W = 320, H2 = 240, padL = 8, padR = 46, padT = 26, padB = 22, iw = W - padL - padR, ih = H2 - padT - padB;
     const f8 = { fontFamily: "'DM Sans',sans-serif" };
-    const ops = [...deltas.map((d) => ({ k: `${d.days}d`, t: `${d.days}D`, pct: d.pct })), { k: "todo", t: "Todo", pct: null }];
-    return /* @__PURE__ */ React.createElement("div", { style: { flex: "none", marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 3 } }, ops.map((o) => {
-      const on = range === o.k;
-      return /* @__PURE__ */ React.createElement("button", { key: o.k, onClick: () => onRange(o.k), style: { ...f8, fontSize: 10, padding: "4px 0", borderRadius: 8, cursor: "pointer", border: "1px solid " + (on ? "#fff" : "#333"), background: on ? "#fff" : "transparent", color: on ? "#111" : "#999", whiteSpace: "nowrap" } }, o.t, o.pct != null && /* @__PURE__ */ React.createElement("span", { style: { marginLeft: 3, fontSize: 9, color: on ? o.pct >= 0 ? "#1b7a4a" : "#b33" : o.pct >= 0 ? "#4caf80" : "#e57373" } }, o.pct >= 0 ? "+" : "", o.pct.toFixed(0), "%"));
-    })), /* @__PURE__ */ React.createElement("div", { style: { ...f8, fontSize: 10, marginTop: 4, color: "#888", display: "flex", justifyContent: "space-between", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#4caf80" } }, "m\xE1x ", fmtUSD3(vMax), " \xB7 ", fecha2(mx)), /* @__PURE__ */ React.createElement("span", { style: { color: "#e57373" } }, "m\xEDn ", fmtUSD3(vMin), " \xB7 ", fecha2(mn)), /* @__PURE__ */ React.createElement("span", null, "hoy ", ((ult / vMax - 1) * 100).toFixed(0), "% / +", ((ult / vMin - 1) * 100).toFixed(0), "%")));
+    const first = filtered[0], last = filtered[filtered.length - 1];
+    const up = last.market >= first.market, col2 = up ? "#2ebd85" : "#f6465d";
+    const { mx, mn, vMax, vMin } = extremos(filtered);
+    const delgado = esMercadoDelgado(history);
+    const fechasF = new Set(filtered.map((h) => h.date));
+    const linea = delgado ? serieSuave(history).filter((h) => fechasF.has(h.date)) : filtered;
+    const vv = [...linea.map((h) => h.market), vMax, vMin];
+    if (precioVenta > 0 && precioVenta >= Math.min(...vv) * 0.7 && precioVenta <= Math.max(...vv) * 1.3) vv.push(precioVenta);
+    let lo = Math.min(...vv), hi = Math.max(...vv);
+    const pad5 = (hi - lo || hi * 0.1 || 1) * 0.1;
+    lo = Math.max(0, lo - pad5);
+    hi = hi + pad5;
+    const t0 = (/* @__PURE__ */ new Date(first.date + "T12:00:00")).getTime(), t1 = (/* @__PURE__ */ new Date(last.date + "T12:00:00")).getTime(), tR = t1 - t0 || 1;
+    const px = (d) => padL + ((/* @__PURE__ */ new Date(d + "T12:00:00")).getTime() - t0) / tR * iw;
+    const py = (v) => padT + ih - (v - lo) / (hi - lo) * ih;
+    const paso0 = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(paso0 || 1))), r = paso0 / mag, paso = (r <= 1 ? 1 : r <= 2 ? 2 : r <= 5 ? 5 : 10) * mag;
+    const ticks = [];
+    for (let v = Math.ceil(lo / paso) * paso; v <= hi; v += paso) ticks.push(v);
+    const dec = paso < 1 ? 2 : paso < 10 ? 1 : 0, fmt2 = (v) => "$" + v.toFixed(paso < 1 ? 2 : dec);
+    const path = linea.map((h, i) => `${i === 0 || h.corte ? "M" : "L"}${px(h.date).toFixed(1)},${py(h.market).toFixed(1)}`).join(" ");
+    const area = `${path} L${px(linea[linea.length - 1].date).toFixed(1)},${padT + ih} L${px(linea[0].date).toFixed(1)},${padT + ih} Z`;
+    const MES2 = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    const larga = tR > 70 * 864e5;
+    const etq = (t) => {
+      const d = new Date(t);
+      return larga ? `${MES2[d.getMonth()]} '${String(d.getFullYear()).slice(2)}` : `${d.getDate()} ${MES2[d.getMonth()]}`;
+    };
+    const xs = [0, 1, 2, 3].map((k) => ({ x: padL + iw * k / 3, t: t0 + tR * k / 3 }));
+    const sobre = new Map(linea.map((h) => [h.date, h.market]));
+    const yDe = (h) => py(delgado && sobre.has(h.date) ? sobre.get(h.date) : h.market);
+    const cerca = (e) => {
+      const rc = e.currentTarget.getBoundingClientRect();
+      const mxp = (e.clientX - rc.left) * (W / rc.width);
+      let b = null, bd = 1e9;
+      filtered.forEach((h) => {
+        const d = Math.abs(px(h.date) - mxp);
+        if (d < bd) {
+          bd = d;
+          b = h;
+        }
+      });
+      return b;
+    };
+    const act = hov || last, pct2 = (act.market - first.market) / first.market * 100;
+    const cab = hov ? hov.agg ? `${MES2[+hov.date.slice(5, 7) - 1]} ${hov.date.slice(0, 4)} \xB7 media del mes` : fmtDateShort(hov.date) : `${fmtDateShort(first.date)} \u2192 ${fmtDateShort(last.date)}`;
+    const ops = [["7d", "7D"], ["30d", "30D"], ["90d", "90D"], ["180d", "180D"], ["360d", "360D"], ["todo", "Todo"]];
+    const etqMM = (p, v, alto) => {
+      const x = px(p.date), y = py(v), ta = x < padL + 40 ? "start" : x > W - padR - 40 ? "end" : "middle";
+      return /* @__PURE__ */ React.createElement("g", null, /* @__PURE__ */ React.createElement("circle", { cx: x, cy: y, r: "3.5", fill: alto ? "#2ebd85" : "#f6465d", stroke: "#1a1a1a", strokeWidth: "1.5" }), /* @__PURE__ */ React.createElement("text", { x, y: alto ? y - 8 : y + 15, textAnchor: ta, fontSize: "10", fontWeight: "700", fill: alto ? "#2ebd85" : "#f6465d", style: f8 }, fmtUSD3(v)));
+    };
+    return /* @__PURE__ */ React.createElement("div", { style: { flex: "none" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { ...f8, fontSize: 26, fontWeight: 700, color: "#fff", lineHeight: 1.1 } }, fmtUSD3(act.market)), /* @__PURE__ */ React.createElement("span", { style: { ...f8, fontSize: 13, fontWeight: 700, color: pct2 >= 0 ? "#2ebd85" : "#f6465d" } }, pct2 >= 0 ? "+" : "", pct2.toFixed(1), "%")), /* @__PURE__ */ React.createElement("div", { style: { ...f8, fontSize: 10, color: "#777", marginBottom: 6 } }, cab, delgado && !hov ? " \xB7 mercado delgado (mediana 7 d)" : ""), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", marginBottom: 4 } }, ops.map(([k, t]) => {
+      const on = range === k;
+      return /* @__PURE__ */ React.createElement("button", { key: k, onClick: () => onRange(k), style: { ...f8, flex: 1, background: "none", border: "none", borderBottom: "2px solid " + (on ? "#fff" : "transparent"), color: on ? "#fff" : "#777", fontSize: 12, fontWeight: on ? 700 : 400, padding: "5px 0", cursor: "pointer" } }, t);
+    })), /* @__PURE__ */ React.createElement(
+      "svg",
+      {
+        viewBox: `0 0 ${W} ${H2}`,
+        style: { width: "100%", height: "auto", aspectRatio: "4 / 3", display: "block", touchAction: "pan-y", userSelect: "none" },
+        onPointerDown: (e) => setHov(cerca(e)),
+        onPointerMove: (e) => {
+          if (e.buttons || e.pointerType === "touch") setHov(cerca(e));
+        },
+        onPointerUp: () => {
+          if (hov && onSelectPoint) onSelectPoint(hov);
+          setHov(null);
+        },
+        onPointerLeave: () => setHov(null),
+        onPointerCancel: () => setHov(null)
+      },
+      /* @__PURE__ */ React.createElement("defs", null, /* @__PURE__ */ React.createElement("linearGradient", { id: gid.current, x1: "0", y1: "0", x2: "0", y2: "1" }, /* @__PURE__ */ React.createElement("stop", { offset: "0%", stopColor: col2, stopOpacity: "0.35" }), /* @__PURE__ */ React.createElement("stop", { offset: "100%", stopColor: col2, stopOpacity: "0" }))),
+      ticks.map((v) => /* @__PURE__ */ React.createElement("g", { key: v }, /* @__PURE__ */ React.createElement("line", { x1: padL, y1: py(v), x2: W - padR, y2: py(v), stroke: "#262626", strokeWidth: "1" }), /* @__PURE__ */ React.createElement("text", { x: W - padR + 4, y: py(v) + 3, fontSize: "9", fill: "#777", style: f8 }, fmt2(v)))),
+      precioVenta > 0 && py(precioVenta) >= padT && py(precioVenta) <= padT + ih && /* @__PURE__ */ React.createElement("g", null, /* @__PURE__ */ React.createElement("line", { x1: padL, y1: py(precioVenta), x2: W - padR, y2: py(precioVenta), stroke: "#e0b341", strokeWidth: "1", strokeDasharray: "2,3", opacity: "0.8" }), /* @__PURE__ */ React.createElement("text", { x: padL + 2, y: py(precioVenta) - 3, fontSize: "9", fill: "#e0b341", style: f8 }, "meta ", fmtUSD3(precioVenta))),
+      /* @__PURE__ */ React.createElement("path", { d: area, fill: `url(#${gid.current})` }),
+      /* @__PURE__ */ React.createElement("path", { d: path, fill: "none", stroke: col2, strokeWidth: "2", strokeLinejoin: "round", strokeLinecap: "round" }),
+      /* @__PURE__ */ React.createElement("line", { x1: padL, y1: py(last.market), x2: W - padR, y2: py(last.market), stroke: col2, strokeWidth: "1", strokeDasharray: "3,3", opacity: "0.7" }),
+      /* @__PURE__ */ React.createElement("rect", { x: W - padR + 1, y: py(last.market) - 8, width: padR - 2, height: "16", rx: "3", fill: col2 }),
+      /* @__PURE__ */ React.createElement("text", { x: W - padR + padR / 2, y: py(last.market) + 3.5, textAnchor: "middle", fontSize: "9", fontWeight: "700", fill: "#111", style: f8 }, fmtUSD3(last.market)),
+      mx !== mn && etqMM(mx, vMax, true),
+      mx !== mn && etqMM(mn, vMin, false),
+      xs.map((m, i) => /* @__PURE__ */ React.createElement("text", { key: i, x: m.x, y: H2 - 6, textAnchor: i === 0 ? "start" : i === 3 ? "end" : "middle", fontSize: "9", fill: "#777", style: f8 }, etq(m.t))),
+      hov && /* @__PURE__ */ React.createElement("g", null, /* @__PURE__ */ React.createElement("line", { x1: px(hov.date), y1: padT, x2: px(hov.date), y2: padT + ih, stroke: "#aaa", strokeWidth: "1", strokeDasharray: "3,3" }), /* @__PURE__ */ React.createElement("line", { x1: padL, y1: yDe(hov), x2: W - padR, y2: yDe(hov), stroke: "#aaa", strokeWidth: "1", strokeDasharray: "3,3" }), /* @__PURE__ */ React.createElement("circle", { cx: px(hov.date), cy: yDe(hov), r: "4.5", fill: "#fff", stroke: col2, strokeWidth: "2" }))
+    ));
   }
   function computeTimeframeDeltas(history) {
     const todos = ultimoSegmento(esMercadoDelgado(history) ? serieSuave(history) : history || []);
@@ -6987,180 +7066,6 @@ ${item.link}`);
       if (!ref || ref.market <= 0) return { days, pct: null };
       return { days, pct: (latest.market - ref.market) / ref.market * 100 };
     });
-  }
-  function PriceChart({ history, precioVenta, compact, range, onSelectPoint, selectedPoint, size, dark }) {
-    const pts = (history || []).filter((h) => h.market);
-    if (pts.length < 2) return null;
-    const metrics = computeHistMetrics(history, range || "todo");
-    const filtered = metrics.filtered;
-    if (filtered.length < 2) return null;
-    const padB = compact ? 8 : 22, padL = compact ? 8 : 36, padR = 8, padT = 8;
-    const W = size ? size.w : compact ? 180 : 290, H2 = size ? Math.max(60, size.h - padB) : compact ? 44 : 90;
-    const banda = !compact ? filtered.filter((h) => h.agg && h.low > 0 && h.high > 0) : [];
-    const vals = [...filtered.map((h) => h.market), ...banda.flatMap((h) => [h.low, h.high]), precioVenta].filter(Boolean);
-    const minV = Math.min(...vals) * 0.93, maxV = Math.max(...vals) * 1.07, rng = maxV - minV || 1;
-    const t0 = (/* @__PURE__ */ new Date(filtered[0].date + "T12:00:00")).getTime();
-    const t1 = (/* @__PURE__ */ new Date(filtered[filtered.length - 1].date + "T12:00:00")).getTime();
-    const tRng = t1 - t0 || 1;
-    const px = (d) => padL + ((/* @__PURE__ */ new Date(d + "T12:00:00")).getTime() - t0) / tRng * (W - padL - padR);
-    const py = (v) => padT + H2 - padB - (v - minV) / rng * (H2 - padT - padB);
-    const delgado = esMercadoDelgado(history);
-    const fechasF = new Set(filtered.map((h) => h.date));
-    const lineaPts = delgado ? serieSuave(history).filter((h) => fechasF.has(h.date)) : filtered;
-    const path = lineaPts.map((h, i) => `${i === 0 || h.corte ? "M" : "L"}${px(h.date).toFixed(1)},${py(h.market).toFixed(1)}`).join(" ");
-    const cortes = filtered.filter((h, i) => i > 0 && h.corte);
-    const sobreLinea = new Map(lineaPts.map((h) => [h.date, h.market]));
-    const yDe = (h) => py(delgado && sobreLinea.has(h.date) ? sobreLinea.get(h.date) : h.market);
-    const MES2 = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-    const marcasX = (() => {
-      if (compact) return [];
-      const out = [];
-      const d0 = new Date(t0), d1 = new Date(t1);
-      if (tRng > 70 * 864e5) {
-        const meses = [];
-        for (let y = d0.getFullYear(), m = d0.getMonth() + 1; ; m++) {
-          if (m > 11) {
-            m = 0;
-            y++;
-          }
-          const t = new Date(y, m, 1, 12).getTime();
-          if (t > t1) break;
-          meses.push([y, m]);
-        }
-        const paso = Math.max(1, Math.ceil(meses.length / 7));
-        meses.forEach(([y, m], i) => {
-          if (i % paso === 0) out.push({ d: `${y}-${String(m + 1).padStart(2, "0")}-01`, t: m === 0 || i === 0 ? `${MES2[m]} '${String(y).slice(2)}` : MES2[m] });
-        });
-      } else {
-        for (let k = 0; k <= 4; k++) {
-          const t = new Date(t0 + tRng * k / 4);
-          const d = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
-          out.push({ d, t: fmtDateShort(d) });
-        }
-      }
-      return out.filter((m) => px(m.d) >= padL - 1 && px(m.d) <= W - padR + 1);
-    })();
-    const last = filtered[filtered.length - 1];
-    const first = filtered[0];
-    const up = last.market >= first.market;
-    const color2 = precioVenta ? last.market < precioVenta ? "#2e7d52" : "#e53935" : up ? "#2e7d52" : "#e53935";
-    return /* @__PURE__ */ React.createElement(
-      "svg",
-      {
-        width: size ? W : "100%",
-        height: H2 + padB,
-        viewBox: `0 0 ${W} ${H2 + padB}`,
-        preserveAspectRatio: "xMidYMid meet",
-        style: { display: "block", maxWidth: size ? "none" : W, overflow: "visible", cursor: compact ? "default" : "crosshair" },
-        onClick: compact ? null : (e) => {
-          if (!onSelectPoint) return;
-          const rect2 = e.currentTarget.getBoundingClientRect();
-          const mx = (e.clientX - rect2.left) * (W / rect2.width);
-          let closest = null, minDist = 999;
-          filtered.forEach((h) => {
-            const d = Math.abs(px(h.date) - mx);
-            if (d < minDist) {
-              minDist = d;
-              closest = h;
-            }
-          });
-          if (closest && minDist < 20) onSelectPoint(closest);
-        }
-      },
-      !compact && [0.05, 0.25, 0.5, 0.75, 0.95].map((f8) => {
-        const v = minV + f8 * rng;
-        return /* @__PURE__ */ React.createElement("g", { key: f8 }, f8 > 0.1 && f8 < 0.9 && /* @__PURE__ */ React.createElement("line", { x1: padL, y1: py(v), x2: W - padR, y2: py(v), stroke: dark ? "#262626" : "#f0f0f0", strokeWidth: "1" }), /* @__PURE__ */ React.createElement("text", { x: padL - 4, y: py(v) + 3, textAnchor: "end", fontSize: "8", fontFamily: "DM Sans,sans-serif", fill: dark ? "#777" : "#aaa" }, fmtUSD3(v)));
-      }),
-      !compact && marcasX.map((m, i) => /* @__PURE__ */ React.createElement("line", { key: "g" + i, x1: px(m.d), y1: padT, x2: px(m.d), y2: H2 - padB, stroke: dark ? "#1f1f1f" : "#f5f5f5", strokeWidth: "1" })),
-      precioVenta && !compact && /* @__PURE__ */ React.createElement(
-        "line",
-        {
-          x1: padL,
-          y1: py(precioVenta),
-          x2: W - padR,
-          y2: py(precioVenta),
-          stroke: color2,
-          strokeWidth: "1",
-          strokeDasharray: "3,3",
-          opacity: "0.5"
-        }
-      ),
-      !compact && cortes.map((h, i) => /* @__PURE__ */ React.createElement("line", { key: "c" + i, x1: px(h.date), y1: padT, x2: px(h.date), y2: H2 - padB, stroke: dark ? "#555" : "#ccc", strokeWidth: "1", strokeDasharray: "2,3" }, /* @__PURE__ */ React.createElement("title", null, "Cambio de fuente: la l\xEDnea no se une a lo anterior"))),
-      banda.length > 1 && (() => {
-        const grupos = [];
-        let g = [];
-        filtered.forEach((h) => {
-          if (h.agg && h.low > 0 && h.high > 0) g.push(h);
-          else {
-            if (g.length > 1) grupos.push(g);
-            g = [];
-          }
-        });
-        if (g.length > 1) grupos.push(g);
-        return grupos.map((gr, i) => {
-          const arriba = gr.map((h) => `${px(h.date).toFixed(1)},${py(h.high).toFixed(1)}`), abajo = [...gr].reverse().map((h) => `${px(h.date).toFixed(1)},${py(h.low).toFixed(1)}`);
-          const linea = (k) => gr.map((h, j) => `${j ? "L" : "M"}${px(h.date).toFixed(1)},${py(h[k]).toFixed(1)}`).join(" ");
-          return /* @__PURE__ */ React.createElement("g", { key: "b" + i }, /* @__PURE__ */ React.createElement("polygon", { points: [...arriba, ...abajo].join(" "), fill: color2, opacity: "0.12" }), /* @__PURE__ */ React.createElement("path", { d: linea("high"), fill: "none", stroke: color2, strokeWidth: "0.8", strokeDasharray: "2,2", opacity: "0.5" }), /* @__PURE__ */ React.createElement("path", { d: linea("low"), fill: "none", stroke: color2, strokeWidth: "0.8", strokeDasharray: "2,2", opacity: "0.5" }));
-        });
-      })(),
-      /* @__PURE__ */ React.createElement("path", { d: path, fill: "none", stroke: color2, strokeWidth: compact ? 1.5 : 2, strokeLinejoin: "round", strokeLinecap: "round" }),
-      delgado && !compact && /* @__PURE__ */ React.createElement("text", { x: padL + 2, y: padT + 7, fontSize: "8", fontFamily: "DM Sans,sans-serif", fill: dark ? "#777" : "#bbb" }, "mediana 7 d \xB7 mercado delgado \xB7 toca un punto para ver el precio real"),
-      banda.length > 1 && /* @__PURE__ */ React.createElement("text", { x: padL + 2, y: padT + (delgado ? 16 : 7), fontSize: "8", fontFamily: "DM Sans,sans-serif", fill: dark ? "#777" : "#bbb" }, "l\xEDnea = media del mes \xB7 banda = m\xEDnimo y m\xE1ximo"),
-      !compact && (() => {
-        const e = extremos(filtered);
-        return /* @__PURE__ */ React.createElement("g", null, /* @__PURE__ */ React.createElement("circle", { cx: px(e.mx.date), cy: py(e.vMax), r: "4", fill: "#4caf80" }), /* @__PURE__ */ React.createElement("circle", { cx: px(e.mn.date), cy: py(e.vMin), r: "4", fill: "#e57373" }));
-      })(),
-      filtered.map((h, i) => {
-        const isSel = selectedPoint && selectedPoint.date === h.date && selectedPoint.market === h.market;
-        return /* @__PURE__ */ React.createElement(
-          "circle",
-          {
-            key: i,
-            cx: px(h.date),
-            cy: yDe(h),
-            r: isSel ? 5 : compact ? 1.5 : 2.5,
-            fill: isSel ? "#fff" : color2,
-            stroke: isSel ? color2 : "none",
-            strokeWidth: isSel ? 2 : 0,
-            opacity: 1
-          },
-          /* @__PURE__ */ React.createElement("title", null, h.agg && h.low > 0 && h.high > 0 ? `${h.date.slice(0, 7)} \xB7 media ${fmtUSD3(h.market)} \xB7 m\xEDn ${fmtUSD3(h.low)} \xB7 m\xE1x ${fmtUSD3(h.high)}` : `${h.date} \xB7 ${fmtUSD3(h.market)}`)
-        );
-      }),
-      !compact && marcasX.map((m, i) => /* @__PURE__ */ React.createElement("text", { key: "x" + i, x: px(m.d), y: H2 + padB - 2, textAnchor: "middle", fontSize: "8", fontFamily: "DM Sans,sans-serif", fill: dark ? "#777" : "#bbb" }, m.t)),
-      /* @__PURE__ */ React.createElement(
-        "text",
-        {
-          x: px(last.date),
-          y: yDe(last) - 5,
-          textAnchor: "end",
-          fontSize: compact ? 8 : 9,
-          fontFamily: "DM Sans,sans-serif",
-          fill: color2,
-          fontWeight: "700"
-        },
-        fmtUSD3(last.market)
-      )
-    );
-  }
-  function PriceChartFill(props) {
-    const ref = React.useRef(null);
-    const [size, setSize] = React.useState(null);
-    React.useLayoutEffect(() => {
-      const el = ref.current;
-      if (!el) return void 0;
-      const medir = () => {
-        const w = Math.floor(el.clientWidth), h = Math.floor(el.clientHeight);
-        if (w > 40 && h > 40) setSize((prev) => prev && prev.w === w && prev.h === h ? prev : { w, h });
-      };
-      medir();
-      const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(medir) : null;
-      if (ro) ro.observe(el);
-      return () => {
-        if (ro) ro.disconnect();
-      };
-    }, []);
-    return /* @__PURE__ */ React.createElement("div", { ref, style: { position: "absolute", inset: 0 } }, size && /* @__PURE__ */ React.createElement(PriceChart, { ...props, size, dark: true }));
   }
   function PokecriptoPage({ inventario, saveInventario, carpetas, saveCarpetas, darkCatalogo, saveDarkCatalogo, priceCache, savePriceCache, apiKey, saveApiKey, juego = "pokemon", explorador = null, buscador = null, abrirBuscar = null, onBuscarAbierto = null }) {
     const esPoke = juego === "pokemon";
@@ -8524,19 +8429,19 @@ ${item.link}`);
           ...metricas.map((m) => ({ label: m.label, txt: m.val ? fmtUSD3(parseFloat(m.val)) : "\u2014", color: m.val ? m.color : "rgba(255,255,255,0.2)", sub: m.date ? fmtDateShort(m.date) : "" }))
         ];
         return /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6, flex: "none" } }, celdas.map((c) => /* @__PURE__ */ React.createElement("div", { key: c.label, style: { background: "#1a1a1a", borderRadius: 8, padding: "6px 8px", minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 4, ...lbl4 } }, /* @__PURE__ */ React.createElement("span", null, c.label), /* @__PURE__ */ React.createElement("span", { style: { letterSpacing: 0 } }, c.sub)), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 16, fontWeight: 700, color: c.color, lineHeight: 1.15, whiteSpace: "nowrap" } }, c.txt))));
-      })(), hist.length >= 2 ? /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 150px", minHeight: 150, background: "#1a1a1a", borderRadius: 10, padding: "8px 12px", display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { ...lbl4, letterSpacing: 2 } }, "historial", conVar ? ` \xB7 ${vSelPoke.corta}` : "", " \xB7 ", hist.length)), /* @__PURE__ */ React.createElement(RangosPrecio, { history: hist, range: darkDetailRange, onRange: (r3) => {
-        setDarkDetailRange(r3);
-        setSelectedPoint(null);
-      } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minHeight: 0, position: "relative" } }, /* @__PURE__ */ React.createElement(
-        PriceChartFill,
+      })(), hist.length >= 2 ? /* @__PURE__ */ React.createElement("div", { style: { flex: "none", background: "#1a1a1a", borderRadius: 10, padding: "10px 12px", display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { ...lbl4, letterSpacing: 2 } }, "historial", conVar ? ` \xB7 ${vSelPoke.corta}` : "", " \xB7 ", hist.length)), /* @__PURE__ */ React.createElement(
+        GraficoPrecio,
         {
           history: hist,
-          precioVenta: esCarpeta ? detalle.precioVentaUSD : esWatch ? objetivo : void 0,
           range: darkDetailRange,
-          onSelectPoint: (p) => setSelectedPoint(selectedPoint?.date === p.date && selectedPoint?.market === p.market ? null : p),
-          selectedPoint
+          onRange: (r3) => {
+            setDarkDetailRange(r3);
+            setSelectedPoint(null);
+          },
+          precioVenta: esCarpeta ? detalle.precioVentaUSD : esWatch ? objetivo : void 0,
+          onSelectPoint: (p) => setSelectedPoint(selectedPoint?.date === p.date && selectedPoint?.market === p.market ? null : p)
         }
-      )), selectedPoint && /* @__PURE__ */ React.createElement("div", { style: { flex: "none", marginTop: 6, display: "flex", alignItems: "center", gap: 8, borderTop: "1px dashed #2a2a2a", paddingTop: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(selectedPoint.market)), /* @__PURE__ */ React.createElement("span", { style: { ...f8, fontSize: 10, color: "rgba(255,255,255,0.4)", flex: 1 } }, selectedPoint.agg ? `${selectedPoint.date.slice(0, 7)} \xB7 media${selectedPoint.low > 0 && selectedPoint.high > 0 ? ` \xB7 m\xEDn ${fmtUSD3(selectedPoint.low)} \xB7 m\xE1x ${fmtUSD3(selectedPoint.high)}` : ""}` : selectedPoint.date), selectedPoint.agg ? null : confirmDelSnap?.date === selectedPoint.date && confirmDelSnap?.market === selectedPoint.market ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { style: { ...f8, fontSize: 11, color: "#ff8080" } }, "\xBFborrar?"), /* @__PURE__ */ React.createElement("button", { onClick: () => deleteSnapshot(filaGraf, selectedPoint), style: { background: "#e53935", border: "none", borderRadius: 6, padding: "3px 10px", cursor: "pointer", ...f8, fontSize: 11, color: "#fff" } }, "s\xED"), /* @__PURE__ */ React.createElement("button", { onClick: () => setConfirmDelSnap(null), style: { background: "transparent", border: "1px dashed #444", borderRadius: 6, padding: "3px 10px", cursor: "pointer", ...f8, fontSize: 11, color: "#999" } }, "no")) : /* @__PURE__ */ React.createElement(
+      ), selectedPoint && /* @__PURE__ */ React.createElement("div", { style: { flex: "none", marginTop: 6, display: "flex", alignItems: "center", gap: 8, borderTop: "1px dashed #2a2a2a", paddingTop: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(selectedPoint.market)), /* @__PURE__ */ React.createElement("span", { style: { ...f8, fontSize: 10, color: "rgba(255,255,255,0.4)", flex: 1 } }, selectedPoint.agg ? `${selectedPoint.date.slice(0, 7)} \xB7 media${selectedPoint.low > 0 && selectedPoint.high > 0 ? ` \xB7 m\xEDn ${fmtUSD3(selectedPoint.low)} \xB7 m\xE1x ${fmtUSD3(selectedPoint.high)}` : ""}` : selectedPoint.date), selectedPoint.agg ? null : confirmDelSnap?.date === selectedPoint.date && confirmDelSnap?.market === selectedPoint.market ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { style: { ...f8, fontSize: 11, color: "#ff8080" } }, "\xBFborrar?"), /* @__PURE__ */ React.createElement("button", { onClick: () => deleteSnapshot(filaGraf, selectedPoint), style: { background: "#e53935", border: "none", borderRadius: 6, padding: "3px 10px", cursor: "pointer", ...f8, fontSize: 11, color: "#fff" } }, "s\xED"), /* @__PURE__ */ React.createElement("button", { onClick: () => setConfirmDelSnap(null), style: { background: "transparent", border: "1px dashed #444", borderRadius: 6, padding: "3px 10px", cursor: "pointer", ...f8, fontSize: 11, color: "#999" } }, "no")) : /* @__PURE__ */ React.createElement(
         "button",
         {
           onClick: () => setConfirmDelSnap(selectedPoint),
@@ -9427,10 +9332,10 @@ ${item.link}`);
       setEd({ cu: fila ? fila.costoUSD || "" : "", q: fila ? fila.cantidad || 1 : 1, nt: fila ? fila.notas || "" : "" });
       setEditar(true);
     };
-    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", inset: 0, zIndex: 650, background: "#111", display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { width: "100%", maxWidth: 480, margin: "0 auto", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", padding: "10px 16px", borderBottom: "1px solid #1f1f1f" } }, /* @__PURE__ */ React.createElement("button", { onClick: onCerrar, style: { justifySelf: "start", background: "transparent", border: "none", color: "#888", ...f4, fontSize: 12, cursor: "pointer", padding: 0 } }, "\u2190 volver"), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "rgba(255,255,255,0.35)" } }, nav && idx >= 0 ? `${idx + 1} / ${lista.length}` : ""), /* @__PURE__ */ React.createElement("button", { onClick: onCerrar, title: "cerrar", style: { justifySelf: "end", background: "transparent", border: "none", color: "#999", fontSize: 24, cursor: "pointer", padding: 0, lineHeight: 1 } }, "\xD7")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 16px 12px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "stretch" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4, flex: "none" } }, nav && flecha3(-1, "\u2039"), /* @__PURE__ */ React.createElement("div", { onClick: () => setZoom(v.pid), style: { width: 126, height: altFicha, borderRadius: 8, overflow: "hidden", cursor: "pointer", background: "#000", flex: "none" } }, /* @__PURE__ */ React.createElement(ImagenCarta, { datos, pid: v.pid, alt: carta.n, cons, grande: true, style: { width: "100%", height: "100%", aspectRatio: "auto", objectFit: "contain" } })), nav && flecha3(1, "\u203A")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 } }, /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } }, carta.n), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#777", lineHeight: 1.3 } }, tile.num ? `#${tile.num} \xB7 ` : "", datos.sets[tile.setIdx] || "", " \xB7 ", col2.nombre), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 9, background: nTengo ? "rgba(76,175,128,0.16)" : "#222", color: nTengo ? "#4caf80" : "#888", borderRadius: 20, padding: "2px 9px", fontWeight: 600 } }, nTengo ? `conseguida \xB7 ${nTengo}/${tile.vs.length} variante${tile.vs.length > 1 ? "s" : ""}` : "falta")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 2 } }, /* @__PURE__ */ React.createElement("div", { style: lbl2 }, "mercado \xB7 ", v.etiqueta), v.market != null ? /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 28, fontWeight: 700, color: "#5c9cff", lineHeight: 1 } }, fmtUSD3(v.market)) : /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 12, color: "rgba(255,255,255,0.3)" } }, "sin precio a\xFAn"), (v.low != null || v.high != null) && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 1 } }, "rango ", v.low != null ? fmtUSD3(v.low) : "\u2014", " \u2013 ", v.high != null ? fmtUSD3(v.high) : "\u2014"), mult != null && v.esSello && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#e6c229", marginTop: 2 } }, "\u{1F3C5} \xD7", mult, " el precio de la base")), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 11, color: "#aaa" } }, cons && fila.costoUSD > 0 ? `pagu\xE9 ${fmtUSD3(fila.costoUSD)}` : "", cons && fila.cantidad > 1 ? ` \xB7 \xD7${fila.cantidad}` : ""), cons && fila.notas && /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 13, color: "rgba(255,255,255,0.5)", fontStyle: "italic", display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical", overflow: "hidden" } }, fila.notas))), datos.tcg && /* @__PURE__ */ React.createElement(EfectoCarta, { juego: datos.tcg, nombre: carta.n }), /* @__PURE__ */ React.createElement(FranjaVariantes, { vs: tile.vs, selKey, onSel: (x) => setSelKey(x.key), tiene, onToggle: (x) => onMarca(x.key, { c: tiene(x.key) ? 0 : 1 }) }), celdas.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6, flex: "none" } }, celdas.map((c) => /* @__PURE__ */ React.createElement("div", { key: c.label, style: { background: "#1a1a1a", borderRadius: 8, padding: "6px 8px", minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 4, ...lbl2 } }, /* @__PURE__ */ React.createElement("span", null, c.label), /* @__PURE__ */ React.createElement("span", { style: { letterSpacing: 0 } }, c.sub)), /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 16, fontWeight: 700, color: c.color, lineHeight: 1.15, whiteSpace: "nowrap" } }, c.txt)))), hist.length >= 2 ? /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 150px", minHeight: 150, background: "#1a1a1a", borderRadius: 10, padding: "8px 12px", display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { ...lbl2, letterSpacing: 2 } }, "historial \xB7 ", v.corta, " \xB7 ", hist.length)), /* @__PURE__ */ React.createElement(RangosPrecio, { history: hist, range: rango, onRange: (r) => {
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", inset: 0, zIndex: 650, background: "#111", display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { width: "100%", maxWidth: 480, margin: "0 auto", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", padding: "10px 16px", borderBottom: "1px solid #1f1f1f" } }, /* @__PURE__ */ React.createElement("button", { onClick: onCerrar, style: { justifySelf: "start", background: "transparent", border: "none", color: "#888", ...f4, fontSize: 12, cursor: "pointer", padding: 0 } }, "\u2190 volver"), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "rgba(255,255,255,0.35)" } }, nav && idx >= 0 ? `${idx + 1} / ${lista.length}` : ""), /* @__PURE__ */ React.createElement("button", { onClick: onCerrar, title: "cerrar", style: { justifySelf: "end", background: "transparent", border: "none", color: "#999", fontSize: 24, cursor: "pointer", padding: 0, lineHeight: 1 } }, "\xD7")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 16px 12px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "stretch" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4, flex: "none" } }, nav && flecha3(-1, "\u2039"), /* @__PURE__ */ React.createElement("div", { onClick: () => setZoom(v.pid), style: { width: 126, height: altFicha, borderRadius: 8, overflow: "hidden", cursor: "pointer", background: "#000", flex: "none" } }, /* @__PURE__ */ React.createElement(ImagenCarta, { datos, pid: v.pid, alt: carta.n, cons, grande: true, style: { width: "100%", height: "100%", aspectRatio: "auto", objectFit: "contain" } })), nav && flecha3(1, "\u203A")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 } }, /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } }, carta.n), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#777", lineHeight: 1.3 } }, tile.num ? `#${tile.num} \xB7 ` : "", datos.sets[tile.setIdx] || "", " \xB7 ", col2.nombre), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 9, background: nTengo ? "rgba(76,175,128,0.16)" : "#222", color: nTengo ? "#4caf80" : "#888", borderRadius: 20, padding: "2px 9px", fontWeight: 600 } }, nTengo ? `conseguida \xB7 ${nTengo}/${tile.vs.length} variante${tile.vs.length > 1 ? "s" : ""}` : "falta")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 2 } }, /* @__PURE__ */ React.createElement("div", { style: lbl2 }, "mercado \xB7 ", v.etiqueta), v.market != null ? /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 28, fontWeight: 700, color: "#5c9cff", lineHeight: 1 } }, fmtUSD3(v.market)) : /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 12, color: "rgba(255,255,255,0.3)" } }, "sin precio a\xFAn"), (v.low != null || v.high != null) && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 1 } }, "rango ", v.low != null ? fmtUSD3(v.low) : "\u2014", " \u2013 ", v.high != null ? fmtUSD3(v.high) : "\u2014"), mult != null && v.esSello && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#e6c229", marginTop: 2 } }, "\u{1F3C5} \xD7", mult, " el precio de la base")), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 11, color: "#aaa" } }, cons && fila.costoUSD > 0 ? `pagu\xE9 ${fmtUSD3(fila.costoUSD)}` : "", cons && fila.cantidad > 1 ? ` \xB7 \xD7${fila.cantidad}` : ""), cons && fila.notas && /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 13, color: "rgba(255,255,255,0.5)", fontStyle: "italic", display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical", overflow: "hidden" } }, fila.notas))), datos.tcg && /* @__PURE__ */ React.createElement(EfectoCarta, { juego: datos.tcg, nombre: carta.n }), /* @__PURE__ */ React.createElement(FranjaVariantes, { vs: tile.vs, selKey, onSel: (x) => setSelKey(x.key), tiene, onToggle: (x) => onMarca(x.key, { c: tiene(x.key) ? 0 : 1 }) }), celdas.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6, flex: "none" } }, celdas.map((c) => /* @__PURE__ */ React.createElement("div", { key: c.label, style: { background: "#1a1a1a", borderRadius: 8, padding: "6px 8px", minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 4, ...lbl2 } }, /* @__PURE__ */ React.createElement("span", null, c.label), /* @__PURE__ */ React.createElement("span", { style: { letterSpacing: 0 } }, c.sub)), /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 16, fontWeight: 700, color: c.color, lineHeight: 1.15, whiteSpace: "nowrap" } }, c.txt)))), hist.length >= 2 ? /* @__PURE__ */ React.createElement("div", { style: { flex: "none", background: "#1a1a1a", borderRadius: 10, padding: "10px 12px", display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { ...lbl2, letterSpacing: 2 } }, "historial \xB7 ", v.corta, " \xB7 ", hist.length)), /* @__PURE__ */ React.createElement(GraficoPrecio, { history: hist, range: rango, onRange: (r) => {
       setRango(r);
       setSel(null);
-    } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minHeight: 0, position: "relative" } }, /* @__PURE__ */ React.createElement(PriceChartFill, { history: hist, range: rango, onSelectPoint: (p) => setSel(sel && sel.date === p.date && sel.market === p.market ? null : p), selectedPoint: sel })), sel && /* @__PURE__ */ React.createElement("div", { style: { flex: "none", marginTop: 6, display: "flex", alignItems: "center", gap: 8, borderTop: "1px dashed #2a2a2a", paddingTop: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { ...cv3, fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(sel.market)), /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 10, color: "rgba(255,255,255,0.4)", flex: 1 } }, sel.agg ? `${sel.date.slice(0, 7)} \xB7 media${sel.low > 0 && sel.high > 0 ? ` \xB7 m\xEDn ${fmtUSD3(sel.low)} \xB7 m\xE1x ${fmtUSD3(sel.high)}` : ""}` : sel.date))) : /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 120px", minHeight: 80, background: "#1a1a1a", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", ...f4, fontSize: 11, color: "rgba(255,255,255,0.3)", textAlign: "center", padding: 12 } }, fila ? "el historial de esta variante aparece cuando haya al menos dos snapshots de precio" : "esta variante a\xFAn no tiene historial en el pool; empieza a registrarse cuando la marques"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flex: "none" } }, /* @__PURE__ */ React.createElement("button", { "data-t": "tengo", onClick: () => onMarca(v.key, { c: cons ? 0 : 1 }), style: btnAcc(cons ? "transparent" : "#2e7d52", cons ? "#999" : "#fff") }, cons ? "\u21BA volver a hunting" : "\u2713 marcar conseguida"), cons && /* @__PURE__ */ React.createElement("button", { "data-t": "editar", onClick: abrirEditar, style: btnAcc("transparent", "#999") }, "\u270E editar"), fila && /* @__PURE__ */ React.createElement("button", { "data-t": "quitar", onClick: () => {
+    }, onSelectPoint: (p) => setSel(sel && sel.date === p.date && sel.market === p.market ? null : p) }), sel && /* @__PURE__ */ React.createElement("div", { style: { flex: "none", marginTop: 6, display: "flex", alignItems: "center", gap: 8, borderTop: "1px dashed #2a2a2a", paddingTop: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { ...cv3, fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(sel.market)), /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 10, color: "rgba(255,255,255,0.4)", flex: 1 } }, sel.agg ? `${sel.date.slice(0, 7)} \xB7 media${sel.low > 0 && sel.high > 0 ? ` \xB7 m\xEDn ${fmtUSD3(sel.low)} \xB7 m\xE1x ${fmtUSD3(sel.high)}` : ""}` : sel.date))) : /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 120px", minHeight: 80, background: "#1a1a1a", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", ...f4, fontSize: 11, color: "rgba(255,255,255,0.3)", textAlign: "center", padding: 12 } }, fila ? "el historial de esta variante aparece cuando haya al menos dos snapshots de precio" : "esta variante a\xFAn no tiene historial en el pool; empieza a registrarse cuando la marques"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flex: "none" } }, /* @__PURE__ */ React.createElement("button", { "data-t": "tengo", onClick: () => onMarca(v.key, { c: cons ? 0 : 1 }), style: btnAcc(cons ? "transparent" : "#2e7d52", cons ? "#999" : "#fff") }, cons ? "\u21BA volver a hunting" : "\u2713 marcar conseguida"), cons && /* @__PURE__ */ React.createElement("button", { "data-t": "editar", onClick: abrirEditar, style: btnAcc("transparent", "#999") }, "\u270E editar"), fila && /* @__PURE__ */ React.createElement("button", { "data-t": "quitar", onClick: () => {
       if (window.confirm(`\xBFQuitar ${v.etiqueta} de ${carta.n} de tu inventario?`)) onMarca(v.key, { c: 0, q: 0, cu: 0, nt: "" });
     }, title: "quitar del inventario", style: btnAcc("transparent", "#777", { flex: "none", padding: "10px 12px" }) }, "\u{1F5D1}"))))), zoom != null && /* @__PURE__ */ React.createElement("div", { onClick: () => setZoom(null), style: { position: "fixed", inset: 0, zIndex: 800, background: "rgba(0,0,0,0.92)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "12px 0", boxSizing: "border-box" } }, /* @__PURE__ */ React.createElement("button", { onClick: (e) => {
       e.stopPropagation();

@@ -16,7 +16,7 @@ import { marcarEdicionLocal } from "../shared/localedit.js";
 import EfectoCarta from "./EfectoCarta.jsx";
 import { FranjaVariantes, Insignia } from "./FranjaVariantes.jsx";
 import {
-  MarcoPoke, VariacionMes, HistorialMensual, PriceChartFill, fmtUSD, BarraSet, ChipHerramienta, fmtDateShort, computeHistMetrics, RangosPrecio, BotonCerrar,
+  MarcoPoke, VariacionMes, HistorialMensual, GraficoPrecio, fmtUSD, BarraSet, ChipHerramienta, fmtDateShort, computeHistMetrics, BotonCerrar,
 } from "./PokecriptoPage.jsx";
 import { JUEGOS, juegoDe, idFila, filaTiene, marcasDeFilas, aplicarMarca, actualizarPreciosFilas, migrarCardIds, cartaDe, variantesDeImpresion, resumenFilas, pendientesDeCambio } from "./lib/juegos.mjs";
 import { encolarPokecriptoPending } from "./alta.js";
@@ -175,15 +175,12 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
               </div>))}
           </div>}
           {hist.length >= 2 ? (
-            <div style={{ flex: "1 1 150px", minHeight: 150, background: "#1a1a1a", borderRadius: 10, padding: "8px 12px", display: "flex", flexDirection: "column" }}>
+            <div style={{ flex: "none", background: "#1a1a1a", borderRadius: 10, padding: "10px 12px", display: "flex", flexDirection: "column" }}>
               <div style={{ flex: "none", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
                 <div style={{ ...lbl, letterSpacing: 2 }}>historial · {v.corta} · {hist.length}</div>
                 
               </div>
-              <RangosPrecio history={hist} range={rango} onRange={r => { setRango(r); setSel(null); }} />
-              <div style={{ flex: 1, minHeight: 0, position: "relative" }}>
-                <PriceChartFill history={hist} range={rango} onSelectPoint={p => setSel(sel && sel.date === p.date && sel.market === p.market ? null : p)} selectedPoint={sel} />
-              </div>
+              <GraficoPrecio history={hist} range={rango} onRange={r => { setRango(r); setSel(null); }} onSelectPoint={p => setSel(sel && sel.date === p.date && sel.market === p.market ? null : p)} />
               {sel && <div style={{ flex: "none", marginTop: 6, display: "flex", alignItems: "center", gap: 8, borderTop: "1px dashed #2a2a2a", paddingTop: 6 }}>
                 <span style={{ ...cv, fontSize: 15, fontWeight: 700, color: "#fff" }}>{fmtUSD(sel.market)}</span>
                 <span style={{ ...f, fontSize: 10, color: "rgba(255,255,255,0.4)", flex: 1 }}>{sel.agg ? `${sel.date.slice(0, 7)} · media${sel.low > 0 && sel.high > 0 ? ` · mín ${fmtUSD(sel.low)} · máx ${fmtUSD(sel.high)}` : ""}` : sel.date}</span>

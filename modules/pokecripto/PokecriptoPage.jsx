@@ -365,11 +365,82 @@ const TIMEFRAME_WINDOWS = [7, 30, 90, 180, 360];
 
 // Máximo y mínimo del período elegido (en meses resumidos usa el máx/mín del mes).
 function extremos(pts){
-  const alto=p=>p.agg&&p.high>0?p.high:p.market, bajo=p=>p.agg&&p.low>0?p.low:p.market;
+  const alto=p=>p.market, bajo=p=>p.market;
   const mx=pts.reduce((a,p)=>alto(p)>alto(a)?p:a), mn=pts.reduce((a,p)=>bajo(p)<bajo(a)?p:a);
   return {mx,mn,vMax:alto(mx),vMin:bajo(mn)};
 }
-// Selector de rango con la variación de cada uno, más máximo y mínimo de lo que se ve.
+
+// ─── Gráfico de precio (13-dic-2026): proporción fija 4:3, línea + área, escala del rango elegido, mira al arrastrar ───
+let _gid=0;
+export function GraficoPrecio({history, range, onRange, onSelectPoint, precioVenta}){
+  const gid=React.useRef(null); if(gid.current==null) gid.current="gp"+(++_gid);
+  const [hov,setHov]=React.useState(null);
+  const {filtered}=computeHistMetrics(history,range||"todo");
+  if(!filtered||filtered.length<2) return null;
+  const W=320,H=240,padL=8,padR=46,padT=26,padB=22,iw=W-padL-padR,ih=H-padT-padB;
+  const f={fontFamily:"'DM Sans',sans-serif"};
+  const first=filtered[0], last=filtered[filtered.length-1];
+  const up=last.market>=first.market, col=up?"#2ebd85":"#f6465d";
+  const {mx,mn,vMax,vMin}=extremos(filtered);
+  const delgado=esMercadoDelgado(history);
+  const fechasF=new Set(filtered.map(h=>h.date));
+  const linea=delgado?serieSuave(history).filter(h=>fechasF.has(h.date)):filtered;
+  const vv=[...linea.map(h=>h.market),vMax,vMin]; if(precioVenta>0&&precioVenta>=Math.min(...vv)*0.7&&precioVenta<=Math.max(...vv)*1.3) vv.push(precioVenta);
+  let lo=Math.min(...vv), hi=Math.max(...vv); const pad=(hi-lo||hi*0.1||1)*0.1; lo=Math.max(0,lo-pad); hi=hi+pad;
+  const t0=new Date(first.date+"T12:00:00").getTime(), t1=new Date(last.date+"T12:00:00").getTime(), tR=t1-t0||1;
+  const px=d=>padL+((new Date(d+"T12:00:00").getTime()-t0)/tR)*iw;
+  const py=v=>padT+ih-((v-lo)/(hi-lo))*ih;
+  // 4 valores redondos para el eje derecho
+  const paso0=(hi-lo)/4, mag=Math.pow(10,Math.floor(Math.log10(paso0||1))), r=paso0/mag, paso=(r<=1?1:r<=2?2:r<=5?5:10)*mag;
+  const ticks=[]; for(let v=Math.ceil(lo/paso)*paso; v<=hi; v+=paso) ticks.push(v);
+  const dec=paso<1?2:paso<10?1:0, fmt=v=>"$"+v.toFixed(paso<1?2:dec);
+  const path=linea.map((h,i)=>`${(i===0||h.corte)?"M":"L"}${px(h.date).toFixed(1)},${py(h.market).toFixed(1)}`).join(" ");
+  const area=`${path} L${px(linea[linea.length-1].date).toFixed(1)},${padT+ih} L${px(linea[0].date).toFixed(1)},${padT+ih} Z`;
+  const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const larga=tR>70*864e5;
+  const etq=t=>{const d=new Date(t); return larga?`${MES[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`:`${d.getDate()} ${MES[d.getMonth()]}`;};
+  const xs=[0,1,2,3].map(k=>({x:padL+iw*k/3,t:t0+tR*k/3}));
+  const sobre=new Map(linea.map(h=>[h.date,h.market]));
+  const yDe=h=>py(delgado&&sobre.has(h.date)?sobre.get(h.date):h.market);
+  const cerca=e=>{const rc=e.currentTarget.getBoundingClientRect(); const mxp=(e.clientX-rc.left)*(W/rc.width); let b=null,bd=1e9; filtered.forEach(h=>{const d=Math.abs(px(h.date)-mxp); if(d<bd){bd=d;b=h;}}); return b;};
+  const act=hov||last, pct=(act.market-first.market)/first.market*100;
+  const cab=hov?(hov.agg?`${MES[+hov.date.slice(5,7)-1]} ${hov.date.slice(0,4)} · media del mes`:fmtDateShort(hov.date)):`${fmtDateShort(first.date)} → ${fmtDateShort(last.date)}`;
+  const ops=[["7d","7D"],["30d","30D"],["90d","90D"],["180d","180D"],["360d","360D"],["todo","Todo"]];
+  const etqMM=(p,v,alto)=>{const x=px(p.date), y=py(v), ta=x<padL+40?"start":x>W-padR-40?"end":"middle"; return <g>
+    <circle cx={x} cy={y} r="3.5" fill={alto?"#2ebd85":"#f6465d"} stroke="#1a1a1a" strokeWidth="1.5"/>
+    <text x={x} y={alto?y-8:y+15} textAnchor={ta} fontSize="10" fontWeight="700" fill={alto?"#2ebd85":"#f6465d"} style={f}>{fmtUSD(v)}</text></g>;};
+  return(<div style={{flex:"none"}}>
+    <div style={{display:"flex",alignItems:"baseline",gap:8,flexWrap:"wrap"}}>
+      <span style={{...f,fontSize:26,fontWeight:700,color:"#fff",lineHeight:1.1}}>{fmtUSD(act.market)}</span>
+      <span style={{...f,fontSize:13,fontWeight:700,color:pct>=0?"#2ebd85":"#f6465d"}}>{pct>=0?"+":""}{pct.toFixed(1)}%</span>
+    </div>
+    <div style={{...f,fontSize:10,color:"#777",marginBottom:6}}>{cab}{delgado&&!hov?" · mercado delgado (mediana 7 d)":""}</div>
+    <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+      {ops.map(([k,t])=>{const on=range===k;return <button key={k} onClick={()=>onRange(k)} style={{...f,flex:1,background:"none",border:"none",borderBottom:"2px solid "+(on?"#fff":"transparent"),color:on?"#fff":"#777",fontSize:12,fontWeight:on?700:400,padding:"5px 0",cursor:"pointer"}}>{t}</button>;})}
+    </div>
+    <svg viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:"auto",aspectRatio:"4 / 3",display:"block",touchAction:"pan-y",userSelect:"none"}}
+      onPointerDown={e=>setHov(cerca(e))} onPointerMove={e=>{ if(e.buttons||e.pointerType==="touch") setHov(cerca(e)); }}
+      onPointerUp={()=>{ if(hov&&onSelectPoint) onSelectPoint(hov); setHov(null); }} onPointerLeave={()=>setHov(null)} onPointerCancel={()=>setHov(null)}>
+      <defs><linearGradient id={gid.current} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={col} stopOpacity="0.35"/><stop offset="100%" stopColor={col} stopOpacity="0"/></linearGradient></defs>
+      {ticks.map(v=><g key={v}><line x1={padL} y1={py(v)} x2={W-padR} y2={py(v)} stroke="#262626" strokeWidth="1"/>
+        <text x={W-padR+4} y={py(v)+3} fontSize="9" fill="#777" style={f}>{fmt(v)}</text></g>)}
+      {precioVenta>0&&py(precioVenta)>=padT&&py(precioVenta)<=padT+ih&&<g><line x1={padL} y1={py(precioVenta)} x2={W-padR} y2={py(precioVenta)} stroke="#e0b341" strokeWidth="1" strokeDasharray="2,3" opacity="0.8"/>
+        <text x={padL+2} y={py(precioVenta)-3} fontSize="9" fill="#e0b341" style={f}>meta {fmtUSD(precioVenta)}</text></g>}
+      <path d={area} fill={`url(#${gid.current})`}/>
+      <path d={path} fill="none" stroke={col} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"/>
+      <line x1={padL} y1={py(last.market)} x2={W-padR} y2={py(last.market)} stroke={col} strokeWidth="1" strokeDasharray="3,3" opacity="0.7"/>
+      <rect x={W-padR+1} y={py(last.market)-8} width={padR-2} height="16" rx="3" fill={col}/>
+      <text x={W-padR+padR/2} y={py(last.market)+3.5} textAnchor="middle" fontSize="9" fontWeight="700" fill="#111" style={f}>{fmtUSD(last.market)}</text>
+      {mx!==mn&&etqMM(mx,vMax,true)}{mx!==mn&&etqMM(mn,vMin,false)}
+      {xs.map((m,i)=><text key={i} x={m.x} y={H-6} textAnchor={i===0?"start":i===3?"end":"middle"} fontSize="9" fill="#777" style={f}>{etq(m.t)}</text>)}
+      {hov&&<g><line x1={px(hov.date)} y1={padT} x2={px(hov.date)} y2={padT+ih} stroke="#aaa" strokeWidth="1" strokeDasharray="3,3"/>
+        <line x1={padL} y1={yDe(hov)} x2={W-padR} y2={yDe(hov)} stroke="#aaa" strokeWidth="1" strokeDasharray="3,3"/>
+        <circle cx={px(hov.date)} cy={yDe(hov)} r="4.5" fill="#fff" stroke={col} strokeWidth="2"/></g>}
+    </svg>
+  </div>);
+}
+
+// (anterior) Selector de rango con la variación de cada uno, más máximo y mínimo de lo que se ve.
 export function RangosPrecio({history, range, onRange}){
   const {filtered}=computeHistMetrics(history,range);
   if(filtered.length<2) return null;
@@ -2122,17 +2193,13 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             })()}
             {/* gráfico: la tarjeta absorbe todo el alto libre y el gráfico la llena de lado a lado */}
             {hist.length>=2?(
-              <div style={{flex:"1 1 150px",minHeight:150,background:"#1a1a1a",borderRadius:10,padding:"8px 12px",display:"flex",flexDirection:"column"}}>
+              <div style={{flex:"none",background:"#1a1a1a",borderRadius:10,padding:"10px 12px",display:"flex",flexDirection:"column"}}>
                 <div style={{flex:"none",display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
                   <div style={{...lbl,letterSpacing:2}}>historial{conVar?` · ${vSelPoke.corta}`:""} · {hist.length}</div>
                   
                 </div>
-                <RangosPrecio history={hist} range={darkDetailRange} onRange={r=>{setDarkDetailRange(r);setSelectedPoint(null);}}/>
-                  <div style={{flex:1,minHeight:0,position:"relative"}}>
-                  <PriceChartFill history={hist} precioVenta={esCarpeta?detalle.precioVentaUSD:esWatch?objetivo:undefined} range={darkDetailRange}
-                    onSelectPoint={p=>setSelectedPoint(selectedPoint?.date===p.date&&selectedPoint?.market===p.market?null:p)}
-                    selectedPoint={selectedPoint}/>
-                </div>
+                <GraficoPrecio history={hist} range={darkDetailRange} onRange={r=>{setDarkDetailRange(r);setSelectedPoint(null);}} precioVenta={esCarpeta?detalle.precioVentaUSD:esWatch?objetivo:undefined}
+                  onSelectPoint={p=>setSelectedPoint(selectedPoint?.date===p.date&&selectedPoint?.market===p.market?null:p)}/>
                 {selectedPoint&&(
                   <div style={{flex:"none",marginTop:6,display:"flex",alignItems:"center",gap:8,borderTop:"1px dashed #2a2a2a",paddingTop:6}}>
                     <span style={{fontFamily:"'Caveat',cursive",fontSize:15,fontWeight:700,color:"#fff"}}>{fmtUSD(selectedPoint.market)}</span>
