@@ -48,7 +48,6 @@ jobs:
         continue-on-error: true
         working-directory: feeder/modules/feed/scripts
         env:
-          TCG_API_KEY: ${{ secrets.TCG_API_KEY }}
           POKECRIPTO_INVENTARIO_PATH: ${{ github.workspace }}/angst-data/pokecripto-inventario.json
           POKECRIPTO_PENDING_PATH: ${{ github.workspace }}/angst-data/pokecripto-pending.json
           POKECRIPTO_OVERRIDES_PATH: ${{ github.workspace }}/angst-data/pokecripto-overrides.json

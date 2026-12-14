@@ -56,10 +56,10 @@ t("varias variantes: cada una su fila; hermanasDe las reúne desde cualquiera de
   assert.equal(inv.length, 3); assert.equal(hermanasDe(inv, inv[1]).length, 3); assert.equal(hermanasDe(inv, inv[2]).length, 3);
   assert.equal(baseSinVariante(hermanasDe(inv, b)), b);
 });
-t("asignar: la fila que ya tengo ES esa variante (no crea filas; corte de historial por cambio de producto)", () => {
+t("asignar: la fila que ya tengo ES esa variante (no crea filas; el historial de otro producto no se conserva)", () => {
   const b = base("en_mano"); const inv = aplicarVariantePoke([b], { fila: b, v: v1, accion: "asignar", hoy });
   assert.equal(inv.length, 1); assert.equal(inv[0].tcgcsvKey, v1.key); assert.equal(inv[0].variantePromovida, undefined); assert.equal(inv[0].estado, "en_mano");
-  assert.equal(inv[0].priceHistory.length, 2);
+  assert.equal(inv[0].priceHistory.length, 1);
   // sobre una fila que no tengo no hace nada
   const h = base("hunting"); assert.equal(aplicarVariantePoke([h], { fila: h, v: v1, accion: "asignar", hoy })[0], h);
 });

@@ -1,6 +1,6 @@
 // Alta de cartas, compartida por PokecriptoPage (vista "agregar carta") y AgregarCartaModal (➕ Registrar).
 // Un solo lugar para: búsqueda en pokemontcg.io, armado de la carta del inventario y encolado para el bot de precios.
-import { POKE_BASE, fetchPoke, getPrimaryPrice } from "./lib/pricing.mjs";
+import { POKE_BASE, fetchPoke } from "./lib/pricing.mjs";
 
 export const POKECRIPTO_WORKER_URL = "https://angst-sync.angst-66394c52.workers.dev";
 // Mismo AUTH_SECRET que Simkl/podcasts -- un solo secret de Worker compartido, no uno por feature.
@@ -72,7 +72,6 @@ export async function buscarCartas(q){
 
 // Carta nueva del inventario a partir de una carta de la API y el formulario de alta.
 export function armarCartaNueva(card, form, cats, hoy){
-  const p=getPrimaryPrice(card);
   const esWatch=form.destino==="watch"; // Price Watch = solo sigo su precio (con objetivo); hunting = la busco para completar una colección
   const esHunting=form.destino==="hunting"||esWatch;
   const nueva={
@@ -80,11 +79,11 @@ export function armarCartaNueva(card, form, cats, hoy){
     set:card.set?.name||"",setCode:card.set?.ptcgoCode||card.set?.id||"",
     number:card.number||"",rarity:card.rarity||"",
     image:card.images?.small||"",imageHd:card.images?.large||"",
-    tcgMarket:p?.market||null,tcgLow:p?.low||null,tcgHigh:p?.high||null,
-    tcgUpdated:hoy,
-    priceHistory:p?.market?[{date:hoy,market:p.market,low:p.low||null,high:p.high||null,src:"ptcg"}]:[],
+    tcgMarket:null,tcgLow:null,tcgHigh:null,   // issue #48: el primer precio lo pone el bot (TCGplayer)
+    tcgUpdated:null,
+    priceHistory:[],
     costoUSD:esHunting?0:(parseFloat(form.costoUSD)||0),
-    precioVentaUSD:parseFloat(form.precioVentaUSD)||(p?.market||0),
+    precioVentaUSD:parseFloat(form.precioVentaUSD)||0,
     condicion:form.condicion||"NM",estado:esHunting?"hunting":"sin_publicar",
     carpeta:esWatch?"Price Watch":(form.carpeta&&form.carpeta!=="Price Watch"?form.carpeta:(cats.find(c=>c!=="Price Watch")||cats[0])),
     fechaCompra:esHunting?null:(form.fechaCompra||hoy),

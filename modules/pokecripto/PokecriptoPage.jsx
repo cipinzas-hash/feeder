@@ -236,8 +236,8 @@ export function HistorialMensual({serie}){
 // Precio sin actualizar (15-oct-2026): el bot solo usa tcgpricelookup; las cartas que esa fuente no tiene conservan el
 // precio de cuando se agregaron. Pasados 7 días sin actualizarse se marcan con ⏳ y los días que lleva ese precio.
 function diasDesde(f){ if(!f) return null; const d=Math.round((Date.now()-new Date(String(f).slice(0,10)+"T12:00:00Z"))/86400000); return Number.isFinite(d)?Math.max(0,d):null; }
-function precioViejo(c){ if(!c||c.tcgMarket==null||c.estado==="vendida") return false; const d=diasDesde(c.tcgUpdated); return d==null||d>7; }
-function marcaViejo(c,fs){ return precioViejo(c)?<div title="Precio sin actualizar: la fuente del bot no tiene esta carta" style={{fontFamily:"'DM Sans',sans-serif",fontSize:fs||9,color:"#d9a441"}}>⏳ {diasDesde(c.tcgUpdated)==null?"sin fecha":diasDesde(c.tcgUpdated)+"d"}</div>:null; }
+function precioViejo(c){ if(!c||c.tcgMarket==null||c.estado==="vendida") return false; const d=diasDesde(c.tcgUpdated); return d==null||d>3; }
+function marcaViejo(c,fs){ return precioViejo(c)?<div title="Precio sin actualizar hace días" style={{fontFamily:"'DM Sans',sans-serif",fontSize:fs||9,color:"#d9a441"}}>⏳ {diasDesde(c.tcgUpdated)==null?"sin fecha":diasDesde(c.tcgUpdated)+"d"}</div>:null; }
 function fmtPokeCLP(n){ return "$"+Math.round((n||0)*USD_CLP).toLocaleString("es-CL"); }
 export function fmtDateShort(dk){ if(!dk) return ""; const [,m,d]=dk.split("-"); return `${d}/${m}`; }
 
@@ -396,7 +396,8 @@ export function GraficoPrecio({history, range, onRange, onSelectPoint, precioVen
   const ticks=[]; for(let v=Math.ceil(lo/paso)*paso; v<=hi; v+=paso) ticks.push(v);
   const dec=paso<1?2:paso<10?1:0, fmt=v=>"$"+v.toFixed(paso<1?2:dec);
   const path=linea.map((h,i)=>`${(i===0||h.corte)?"M":"L"}${px(h.date).toFixed(1)},${py(h.market).toFixed(1)}`).join(" ");
-  const area=`${path} L${px(linea[linea.length-1].date).toFixed(1)},${padT+ih} L${px(linea[0].date).toFixed(1)},${padT+ih} Z`;
+  const tramos=linea.reduce((t,h)=>{ if(!t.length||h.corte) t.push([]); t[t.length-1].push(h); return t; },[]);
+  const area=tramos.map(t=>t.map((h,i)=>`${i?"L":"M"}${px(h.date).toFixed(1)},${py(h.market).toFixed(1)}`).join(" ")+` L${px(t[t.length-1].date).toFixed(1)},${padT+ih} L${px(t[0].date).toFixed(1)},${padT+ih} Z`).join(" ");
   const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
   const larga=tR>70*864e5;
   const etq=t=>{const d=new Date(t); return larga?`${MES[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`:`${d.getDate()} ${MES[d.getMonth()]}`;};
@@ -415,7 +416,7 @@ export function GraficoPrecio({history, range, onRange, onSelectPoint, precioVen
       <span style={{...f,fontSize:26,fontWeight:700,color:"#fff",lineHeight:1.1}}>{fmtUSD(act.market)}</span>
       <span style={{...f,fontSize:13,fontWeight:700,color:pct>=0?"#2ebd85":"#f6465d"}}>{pct>=0?"+":""}{pct.toFixed(1)}%</span>
     </div>
-    <div style={{...f,fontSize:10,color:"#777",marginBottom:6}}>{cab}{delgado&&!hov?" · mercado delgado (mediana 7 d)":""}</div>
+    <div style={{...f,fontSize:10,color:"#777",marginBottom:6}}>{cab}{delgado&&!hov?" · mercado delgado (línea: mediana 7 d)":""}</div>
     <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
       {ops.map(([k,t])=>{const on=range===k;return <button key={k} onClick={()=>onRange(k)} style={{...f,flex:1,background:"none",border:"none",borderBottom:"2px solid "+(on?"#fff":"transparent"),color:on?"#fff":"#777",fontSize:12,fontWeight:on?700:400,padding:"5px 0",cursor:"pointer"}}>{t}</button>;})}
     </div>
@@ -1304,16 +1305,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   // Refresh de UNA carta con el mismo código que usa el bot (lib/pricing.mjs): respeta la designación manual
   // (tcgOverride), pide por tcgId si la carta ya lo tiene y marca la fuente del snapshot. Antes tenía su propia copia
   // que ignoraba overrides y tcgId, y podía dar un precio distinto al del bot para la misma carta.
-  async function refreshPrecioSilent(carta){
-    // pokemontcg.io solo para la PRIMERA vez (carta recién agregada); si ya tiene precios de tcgpricelookup se refresca solo ahí
-    const soloTcg=!!carta.tcgId||(carta.priceHistory||[]).some(h=>h.src==="tpl");
-    const r=await refreshPrecioCompartido(carta,apiKey,true,{usarTcgId:true,soloTcg});
-    if(!r.market) return null;
-    const newHist=marcarCortes(addSnapshot(carta.priceHistory,r.market,r.low,r.high,hoy,r.src,extrasSnapshot({tid:r.tcgId||carta.tcgId,variant:r.variant,base:r.base})));
-    saveInventario(prev=>(Array.isArray(prev)?prev:[]).map(c=>c.id===carta.id
-      ?{...c,tcgMarket:r.market,tcgLow:r.low,tcgHigh:r.high,tcgUpdated:hoy,priceHistory:newHist,...(r.tcgId&&r.tcgId!==c.tcgId?{tcgId:r.tcgId}:{})}:c));
-    return r;
-  }
+  // Issue #48: fuente única. La app no cotiza Pokémon; los precios llegan del bot (TCGplayer).
+  async function refreshPrecioSilent(){ return null; }
   // Siempre devuelve {market,low,high}: snapshotInicial lo desestructura. Antes no devolvía nada, el destructuring
   // fallaba con TypeError y el catch vacío lo escondía: ninguna carta nueva recibía su primer snapshot.
   async function refreshPrecio(carta){ const r=await refreshPrecioSilent(carta); return r||{market:null,low:null,high:null}; }
@@ -1417,6 +1410,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
       image:invMatch.image||catalogEntry.image,
       imageHd:invMatch.imageHd||catalogEntry.image,
       tcgMarket:invMatch.tcgMarket??null,
+      codigo:invMatch.codigo||"",precioSinRef:!!invMatch.precioSinRef,
       tcgLow:invMatch.tcgLow??null,
       tcgHigh:invMatch.tcgHigh??null,
       priceHistory:invMatch.priceHistory||[],
@@ -1467,7 +1461,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
       ||String(a.number||"").localeCompare(String(b.number||""),undefined,{numeric:true}));
     // plantilla única de los tres juegos (lib/imprimir.mjs)
     const html=htmlPlaceholders({titulo:cat,tipo:tipo||"placeholders",ancho:63,alto:88,
-      cartas:ordenadas.map(d=>({image:d.imageHd||d.image,col:d.carpeta||"Dark Collection",set:d.setName||d.setId||"",num:numFmt(d)}))});
+      cartas:ordenadas.map(d=>({image:d.imageHd||d.image,col:d.carpeta||"Dark Collection",set:d.setName||d.setId||"",num:d.codigo?`${numFmt(d)} · ${d.codigo}`:numFmt(d)}))});
     w.document.open(); w.document.write(html); w.document.close();
   }
   // Imagen de una carta por cardId, sea de Dark/ilustrador (vía catálogo) o
@@ -1785,7 +1779,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   function revAplicar(cartaId,c,conOverride){
     const ov={name:c.name,number:c.number,setId:c.setId||null,setCode:c.setCode||null,tcgId:c.tcgId||null};
     // saveInventario con función: siempre sobre el inventario más reciente (no el de este render)
-    saveInventario(prev=>(prev||[]).map(x=>x.id===cartaId?{...x,tcgMarket:c.market,tcgLow:c.low,tcgHigh:c.high,tcgUpdated:hoy,priceHistory:marcarCortes(addSnapshot(x.priceHistory,c.market,c.low,c.high,hoy,"tpl",extrasSnapshot({tid:c.tcgId,variant:c.variant,base:c.base}))),...(c.tcgId?{tcgId:c.tcgId}:{}),...(conOverride?{tcgOverride:ov}:{})}:x));
+    saveInventario(prev=>(prev||[]).map(x=>x.id===cartaId?{...x,...(c.tcgId?{tcgId:c.tcgId}:{}),...(conOverride?{tcgOverride:ov}:{})}:x));
     return ov;
   }
   function guardarOverrideRemoto(cartaId,ov){
@@ -2168,7 +2162,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                   <div style={lbl}>mercado{conVar?` · ${vSelPoke.etiqueta}`:""}</div>
                   {mkt
                     ?<div style={{fontFamily:"'Caveat',cursive",fontSize:28,fontWeight:700,color:"#5c9cff",lineHeight:1}}>{fmtUSD(mkt)}</div>
-                    :<div style={{...f,fontSize:12,color:"rgba(255,255,255,0.3)"}}>sin precio aún</div>}
+                    :<div style={{...f,fontSize:12,color:dd.precioSinRef?"#d9a441":"rgba(255,255,255,0.3)"}}>{dd.precioSinRef?"sin precio confiable":"sin precio aún"}</div>}
+                  {carta&&marcaViejo(carta,10)}
+                  {dd.codigo&&<div data-t="codigo" style={{...f,fontSize:10,fontWeight:700,letterSpacing:1,color:"#aaa"}}>{dd.codigo}</div>}
                   {(lowV||highV)&&<div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:1}}>rango {lowV?fmtUSD(lowV):"—"} – {highV?fmtUSD(highV):"—"}</div>}
                 </div>
                 <div style={{...f,fontSize:11,color:"#aaa",display:"flex",gap:8,flexWrap:"wrap"}}>
@@ -2180,7 +2176,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                 {avisoH&&<div data-t="aviso-historial" style={{...f,fontSize:10,color:"#c9a227"}}>{avisoH}</div>}
                 {dd.notas&&<div style={{fontFamily:"'Caveat',cursive",fontSize:13,color:"rgba(255,255,255,0.5)",fontStyle:"italic",display:"-webkit-box",WebkitLineClamp:1,WebkitBoxOrient:"vertical",overflow:"hidden"}}>"{dd.notas}"</div>}
                 <div style={{marginTop:"auto"}}>
-                  {detalle.id&&esPoke&&!detalle.tcgcsvKey&&<button onClick={()=>abrirRevisionCarta(detalle.id)} style={{...f,fontSize:9,fontWeight:700,border:"1px solid rgba(255,255,255,0.2)",background:"transparent",color:"rgba(255,255,255,0.6)",borderRadius:99,padding:"2px 8px",cursor:"pointer"}}>🔍 revisar precio</button>}
+                  {false&&<button onClick={()=>abrirRevisionCarta(detalle.id)} style={{...f,fontSize:9,fontWeight:700,border:"1px solid rgba(255,255,255,0.2)",background:"transparent",color:"rgba(255,255,255,0.6)",borderRadius:99,padding:"2px 8px",cursor:"pointer"}}>🔍 revisar precio</button>}
                 </div>
               </div>
             </div>
@@ -2415,7 +2411,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         {results.map(card=>{
           const p=getPrimaryPrice(card);
           const cacheEntry=cache[card.id];
-          const tcgPrice=cacheEntry?.lastMarket||p?.market||null;
+          const tcgPrice=null;   // issue #48: sin precios de otra fuente
           const yaInv=inv.some(c=>c.cardId===card.id&&c.carpeta!=="Price Watch");   // ya la tengo / está en mi pool
           const yaWatch=inv.some(c=>c.cardId===card.id&&c.carpeta==="Price Watch"); // ya la estoy siguiendo
           const dark=isDarkCard(card);
@@ -2979,7 +2975,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
           </div>
         </div>
       )}
-      {esPoke&&colaSinPrecio(inv).length>0&&(
+      {false&&(
         <button onClick={abrirRevisionCola}
           style={{width:"100%",background:"#111",border:"1px solid #aac756",borderRadius:12,padding:"12px 14px",marginBottom:12,fontFamily:"'DM Sans',sans-serif",fontSize:13,fontWeight:700,color:"#aac756",cursor:"pointer",textAlign:"left"}}>
           🧭 revisar cartas sin precio ({colaSinPrecio(inv).length})

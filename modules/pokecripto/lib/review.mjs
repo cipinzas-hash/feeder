@@ -24,10 +24,23 @@ export function unirHistorial(local, remoto) {
   for (const h of Array.isArray(remoto) ? remoto : []) if (h && h.date) porFecha.set(h.date, h);
   return [...porFecha.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
+// Issue #48: una fila cotizada por la fuente única REEMPLAZA precio e historial (unir resucitaría precios de otro producto).
+// Si la variante local no es la que cotizó el bot (recién cambiada, aún sin correr), la fila local no se toca.
+function tomarDelBot(c, r) {
+  const reparada = !!r.varianteReparada && !c.varianteReparada;
+  if (!reparada && (c.tcgcsvKey || null) !== (r.tcgcsvKey || null)) return c;
+  const o = { ...c, tcgMarket: r.tcgMarket ?? null, tcgLow: r.tcgLow ?? null, tcgHigh: r.tcgHigh ?? null, tcgUpdated: r.tcgUpdated ?? null,
+    priceHistory: Array.isArray(r.priceHistory) ? r.priceHistory : [] };
+  for (const k of ["histMes", "histHasta", "precioProd", "precioSinRef", "codigo"]) { if (r[k] != null) o[k] = r[k]; else delete o[k]; }
+  if (reparada) for (const k of ["tcgcsvKey", "tcgcsvGrupo", "tcgcsvPid", "tcgcsvSub", "varianteEtiqueta", "varianteReparada"]) o[k] = r[k];
+  return o;
+}
 export function mergePreciosBot(local, remote) {
   const porId = new Map();
   for (const c of (Array.isArray(remote) ? remote : [])) {
-    if (!c || c.id == null || c.tcgMarket == null) continue;
+    if (!c || c.id == null) continue;
+    if (c.precioProd || c.precioSinRef) { porId.set(c.id, { _fuente: c }); continue; }
+    if (c.tcgMarket == null) continue;
     porId.set(c.id, {
       tcgMarket: c.tcgMarket,
       tcgLow: c.tcgLow ?? null,
@@ -41,6 +54,7 @@ export function mergePreciosBot(local, remote) {
   return (Array.isArray(local) ? local : []).map(c => {
     const r = porId.get(c.id);
     if (!r) return c;
+    if (r._fuente) return tomarDelBot(c, r._fuente);
     const historial = unirHistorial(c.priceHistory, r.priceHistory);
     const localMasNuevo = c.tcgMarket != null && c.tcgUpdated && String(c.tcgUpdated).slice(0, 10) > String(r.tcgUpdated || "").slice(0, 10);
     const precio = localMasNuevo
@@ -56,7 +70,7 @@ export function mergePreciosBot(local, remote) {
 // y el bot aplica solo estos campos a la carta que ya existe.
 // Variante (unificación 22-nov-2026): marcar qué variante es un ejemplar existente de Pokémon también se parchea, para que el
 // bot lo repreciee desde tcgcsv (tcgcsvKey = "pid|subtipo") en vez de con la API de la carta base.
-export const CAMPOS_PARCHEABLES = ["carpeta", "precioObjetivo", "tcgcsvKey", "tcgcsvGrupo", "tcgcsvPid", "tcgcsvSub", "varianteEtiqueta"];
+export const CAMPOS_PARCHEABLES = ["carpeta", "precioObjetivo", "tcgcsvKey", "tcgcsvGrupo", "tcgcsvPid", "tcgcsvSub", "varianteEtiqueta", "varianteReparada"];
 export function fusionarPending(inventario, pending) {
   const inv = Array.isArray(inventario) ? [...inventario] : [];
   const porId = new Map(inv.map((c, i) => [c.id, i]));

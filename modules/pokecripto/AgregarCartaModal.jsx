@@ -1,7 +1,6 @@
 // Alta rápida de cartas desde ➕ Registrar: buscar → elegir → destino/carpeta → guardar, sin salir del módulo actual.
 // La lógica (búsqueda, armado de la carta, cola para el bot de precios) es la misma de PokecriptoPage: vive en alta.js.
 import { CARPETAS_DEFAULT } from "./PokecriptoPage.jsx";
-import { getPrimaryPrice } from "./lib/pricing.mjs";
 import VentanaArriba, { Hechos } from "../../core/VentanaArriba.jsx";
 import { isDarkCard, buscarCartas, armarCartaNueva, encolarPokecriptoPending } from "./alta.js";
 import { SelectorVariantePoke } from "./VariantesPokemon.jsx";
@@ -47,7 +46,7 @@ function AgregarCartaModal({ inventario, carpetas, priceCache, saveInventario, p
     } catch (e) { setError("Error de conexión: no se pudo buscar la carta"); }
     setCargando(false);
   }
-  const precioDe = (c) => (cache[c.id] && cache[c.id].lastMarket) || (getPrimaryPrice(c) || {}).market || null;
+  const precioDe = () => null;   // issue #48: el precio lo pone el bot (TCGplayer); acá no se muestran precios de otra fuente
 
   function elegir(c) {
     setCarta(c); setVariante(null);

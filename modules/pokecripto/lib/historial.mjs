@@ -27,7 +27,8 @@ export function esCostura(a, b) {
   if (!ma || !mb || ma <= 0) return false;
   const r = mb / ma;
   if (!((r >= UMBRAL_CORTE.ratio || r <= 1 / UMBRAL_CORTE.ratio) && Math.abs(mb - ma) >= UMBRAL_CORTE.abs)) return false;
-  const fuente = (a.src || "") !== (b.src || "");
+  const tc = x => (x === "csv-mes" ? "csv" : x || "");   // el mensual y el diario de tcgcsv son la misma fuente
+  const fuente = tc(a.src) !== tc(b.src);
   const base = !!a.base && !!b.base && a.base !== b.base;
   const tid = !!a.tid && !!b.tid && a.tid !== b.tid;
   return fuente || base || tid;
@@ -66,7 +67,8 @@ export function hayCorteEntre(history, prev, cur) {
 export function esMercadoDelgado(history) {
   const pts = (Array.isArray(history) ? history : []).filter(conPrecio).sort(porFecha);
   for (let i = pts.length - 1; i >= 0; i--) {
-    const { low, high, market } = pts[i];
+    const { low, high, market, src } = pts[i];
+    if (src === "csv") return false;   // en tcgcsv «alto» es la publicación más cara (a veces US$999), no dispersión de ventas
     if (num(low) != null && num(high) != null && low > 0 && high >= low) return (high - low) / market >= UMBRAL_DELGADO;
   }
   return false;

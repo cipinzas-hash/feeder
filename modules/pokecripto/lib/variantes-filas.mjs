@@ -33,10 +33,15 @@ function conVariante(fila, v, hoy, extra = {}) {
   const p = precioDe(v);
   return {
     ...fila, ...datosVariante(v), ...extra,
-    ...(p ? { tcgMarket: p.market, tcgLow: p.low, tcgHigh: p.high, tcgUpdated: hoy, priceHistory: conSnapshot(fila.priceHistory, p, hoy) } : {}),
+    ...(p ? { tcgMarket: p.market, tcgLow: p.low, tcgHigh: p.high, tcgUpdated: hoy, priceHistory: conSnapshot((fila.priceHistory || []).filter(h => String(h.tid) === p.tid && (!h.var || h.var === p.variant)), p, hoy) } : { tcgMarket: null, tcgLow: null, tcgHigh: null, priceHistory: [] }),
   };
 }
-const sinVariante = fila => { const o = { ...fila }; for (const c of CAMPOS_VARIANTE) delete o[c]; return o; };
+// Quitar la variante cambia de producto: su precio e historial salen con ella (el bot pone los de la carta base).
+const sinVariante = fila => {
+  const o = { ...fila, tcgMarket: null, tcgLow: null, tcgHigh: null, tcgUpdated: null, priceHistory: [] };
+  for (const c of [...CAMPOS_VARIANTE, "histMes", "histHasta", "precioProd", "codigo", "precioSinRef"]) delete o[c];
+  return o;
+};
 
 // Aplica una acción sobre la variante `v` ({key,pid,sub,etiqueta,tipo,market,low,high,grupoId}) de la carta de `fila` y devuelve el
 // inventario nuevo (el MISMO arreglo si no hay nada que hacer).
