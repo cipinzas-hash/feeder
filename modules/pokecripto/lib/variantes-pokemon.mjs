@@ -6,11 +6,18 @@ import { describirVariante, ordenarVariantes } from "./variantes-comunes.mjs";
 
 export const claveCarta = (numero, nombre) => `${normNum(numero)}|${normName(nombre)}`;
 
-// Grupo del catálogo que corresponde al nombre de set de la app (exacto primero, luego compatible)
+// Sets cuyo nombre en la app (pokemontcg.io) no se parece al de TCGplayer: id de grupo explícito (issue #48)
+const ALIAS = {
+  "Scarlet & Violet": 22873, "151": 23237, "Scarlet & Violet Black Star Promos": 22872, "Sword & Shield": 2585, "Sun & Moon": 1863, "XY": 1387,
+  "XY Black Star Promos": 1451, "SM Black Star Promos": 1861, "McDonald's Collection 2015": 1694, "McDonald's Collection 2016": 3087,
+  "McDonald's Collection 2019": 2555, "McDonald's Collection 2022": 3150, "Wizards Black Star Promos": 1418, "BW Black Star Promos": 1407,
+};
+
+// Grupo del catálogo que corresponde al nombre de set de la app (alias, exacto, luego compatible)
 export function grupoDeSet(indice, nombreSet) {
   const gs = (indice && indice.grupos) || [];
   const plano = s => String(nombreSet || "").toLowerCase();
-  return gs.find(g => g.nombre === nombreSet) || gs.find(g => g.nombre.toLowerCase() === plano()) || gs.find(g => nombreSetCompatible(nombreSet, g.nombre)) || null;
+  return gs.find(g => g.id === ALIAS[nombreSet]) || gs.find(g => g.nombre === nombreSet) || gs.find(g => g.nombre.toLowerCase() === plano()) || gs.find(g => nombreSetCompatible(nombreSet, g.nombre)) || null;
 }
 
 // Reimpresión: la etiqueta dice de qué set y número es

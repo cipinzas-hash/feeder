@@ -6,9 +6,12 @@ import { histMesDeShard, rutaHist } from "./historial-pool.mjs";
 import { precioDeResultados } from "./variantes-filas.mjs";
 import { conSnapshot } from "./juegos.mjs";
 
-const ORDEN = { normal: 0, holofoil: 1, "reverse holofoil": 2 };
-const orden = s => ORDEN[String(s || "").toLowerCase()] ?? 9;
-const SUF = { normal: "N", holofoil: "H", "reverse holofoil": "RH" };
+// Acabado por omisión de una fila sin variante: nunca 1st Edition si existe Unlimited.
+const ORDEN = { normal: 0, holofoil: 1, unlimited: 2, "unlimited holofoil": 3, "reverse holofoil": 4, "1st edition": 10, "1st edition holofoil": 11 };
+const orden = s => ORDEN[String(s || "").toLowerCase()] ?? 8;
+const SUF = { normal: "N", holofoil: "H", "reverse holofoil": "RH", unlimited: "U", "unlimited holofoil": "UH", "1st edition": "1E", "1st edition holofoil": "1EH" };
+// «Delta Species» es parte de la carta (δ), no una versión aparte
+const esPropia = (v, nombre) => !v[6] && (!v[2] || (/δ/.test(nombre) && v[2] === "Delta Species"));
 
 function listaDe(shard, fila) {
   const probar = [[fila.number, fila.name]];
@@ -28,9 +31,9 @@ export function codigoVersion(abrev, fila, lista, pid, sub, nombreGrupo) {
   const base = `${abrev || fila.setCode || "?"}-${/^\d+$/.test(n) ? n.padStart(3, "0") : n}`;
   const v = (lista || []).find(x => x[0] === pid && x[1] === sub);
   if (!v) return base;
-  const corto = SUF[String(sub).toLowerCase()] || "";
-  const propias = lista.filter(x => !x[6] && !x[2]);
-  if (!v[6] && !v[2]) return propias.length > 1 ? `${base}-${corto}` : base;
+  const corto = SUF[String(sub).toLowerCase()] || String(sub).replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase();
+  const propias = lista.filter(x => esPropia(x, fila.name));
+  if (esPropia(v, fila.name)) return propias.length > 1 ? `${base}-${corto}` : base;
   const g = v[6] ? String(nombreGrupo(v[6]) || "") : "";
   const texto = /prize pack/i.test(g) && !v[2] ? "Prize Pack" : (v[2] || g);
   const sigla = texto.split(/[^A-Za-z0-9]+/).filter(Boolean).map(w => (/^\d+$/.test(w) ? w : w[0])).join("").toUpperCase() || "V";
@@ -51,7 +54,7 @@ export async function resolverProducto(fila, cargar) {
   if (m) return fila.tcgcsvGrupo ? salida(Number(m[1]), m[2], fila.tcgcsvGrupo) : null;
   if (!hallado) return null;
   if (hallado.unica) return salida(hallado.unica[0], hallado.unica[1], shard.g);
-  const propias = hallado.lista.filter(v => !v[6] && !v[2]);
+  const propias = hallado.lista.filter(v => esPropia(v, fila.name));
   if (new Set(propias.map(v => v[0])).size !== 1) return null;   // ninguno o varios productos: no se adivina
   const v = [...propias].sort((a, b) => orden(a[1]) - orden(b[1]))[0];
   return salida(v[0], v[1], shard.g);

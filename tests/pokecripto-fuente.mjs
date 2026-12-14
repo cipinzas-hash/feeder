@@ -40,4 +40,10 @@ assert.equal(rep.tcgcsvKey, "648637|Holofoil"); assert.equal(rep.tcgMarket, 18);
 // poner variante no conserva precios de la anterior
 const inv = aplicarVariantePoke([flareon], { fila: flareon, accion: "asignar", hoy, v: { key: "648637|Holofoil", pid: 648637, sub: "Holofoil", grupoId: 22880, market: 18 } });
 assert.deepEqual(inv[0].priceHistory.map(h => h.market), [18]);
+// ediciones antiguas: Unlimited antes que 1st Edition; código sin guion colgando
+const az = await resolverProducto({ name: "Light Azumarill", set: "Neo Destiny", number: "13" }, cargar);
+assert.ok(!/1st/.test(az.sub), az.sub); assert.ok(!az.codigo.endsWith("-"), az.codigo);
+const d = await resolverProducto({ name: "Croconaw δ", set: "EX Dragon Frontiers", number: "27" }, cargar) || await resolverProducto({ name: "Croconaw δ", set: "Dragon Frontiers", number: "27" }, cargar);
+assert.equal(d.sub, "Normal");
+assert.ok(await resolverProducto({ name: "Gastly", set: "151", number: "92" }, cargar));
 console.log("✓ fuente única de precios");

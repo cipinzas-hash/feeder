@@ -4848,10 +4848,26 @@ ${linea}`, url: ev.url };
 
   // modules/pokecripto/lib/variantes-pokemon.mjs
   var claveCarta = (numero, nombre) => `${normNum(numero)}|${normName(nombre)}`;
+  var ALIAS = {
+    "Scarlet & Violet": 22873,
+    "151": 23237,
+    "Scarlet & Violet Black Star Promos": 22872,
+    "Sword & Shield": 2585,
+    "Sun & Moon": 1863,
+    "XY": 1387,
+    "XY Black Star Promos": 1451,
+    "SM Black Star Promos": 1861,
+    "McDonald's Collection 2015": 1694,
+    "McDonald's Collection 2016": 3087,
+    "McDonald's Collection 2019": 2555,
+    "McDonald's Collection 2022": 3150,
+    "Wizards Black Star Promos": 1418,
+    "BW Black Star Promos": 1407
+  };
   function grupoDeSet(indice, nombreSet) {
     const gs = indice && indice.grupos || [];
     const plano2 = (s) => String(nombreSet || "").toLowerCase();
-    return gs.find((g) => g.nombre === nombreSet) || gs.find((g) => g.nombre.toLowerCase() === plano2()) || gs.find((g) => nombreSetCompatible(nombreSet, g.nombre)) || null;
+    return gs.find((g) => g.id === ALIAS[nombreSet]) || gs.find((g) => g.nombre === nombreSet) || gs.find((g) => g.nombre.toLowerCase() === plano2()) || gs.find((g) => nombreSetCompatible(nombreSet, g.nombre)) || null;
   }
   function conRef(ref, grupo, d) {
     if (!ref) return d;
