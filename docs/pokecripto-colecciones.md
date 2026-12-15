@@ -33,4 +33,7 @@ Prime Catcher en dos) se muestran como UNA entrada, sin importar el set ni el il
 - Las filas de inventario no cambian: cada impresión conserva su fila, costo, historial y estado. Entre colecciones se mantienen filas distintas.
 - Las colecciones de ilustrador y Pikachu 30 no se agrupan; en las de ilustrador solo cuentan como variantes las del mismo arte (cambio de colección o brillo),
   que ya viven en la franja de variantes de cada carta.
+- **Dark: cada variante cuenta (15-dic-2026).** La entrada solo se pone verde cuando tienes TODAS las variantes (holo, reverse, sellos…) de TODAS sus
+  impresiones. Una carta conseguida sin variante asignada ("no se sabe cuál copia") no completa: la insignia muestra `n/N ?` y el borde sigue rojo hasta que
+  la asignes en la ficha (`avanceVariantes`, lib/colecciones.mjs). Mega, Tera y ACE SPEC siguen contando por impresión.
 

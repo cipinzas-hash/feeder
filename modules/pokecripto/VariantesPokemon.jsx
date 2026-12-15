@@ -67,13 +67,13 @@ export function useSellosPokemon(cartas, activo) {
     return () => { cache.subs.delete(fn); };
   }, [activo, claveSets]);   // eslint-disable-line
   return useMemo(() => {
-    const ids = new Set(); let pendientes = 0;
-    if (!activo) return { ids, pendientes };
+    const ids = new Set(), mapa = new Map(); let pendientes = 0;   // mapa: cardId → variantes (solo las ya cargadas)
+    if (!activo) return { ids, pendientes, mapa };
     for (const c of cartas || []) {
       const vs = leer(c.setName || c.set, c.number, c.name);
-      if (vs === undefined) pendientes++; else if (vs.some(v => v.esSello)) ids.add(c.cardId);
+      if (vs === undefined) pendientes++; else { mapa.set(c.cardId, vs); if (vs.some(v => v.esSello)) ids.add(c.cardId); }
     }
-    return { ids, pendientes };
+    return { ids, pendientes, mapa };
   }, [activo, claveSets, version]);   // eslint-disable-line
 }
 

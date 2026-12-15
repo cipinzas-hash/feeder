@@ -5547,15 +5547,18 @@ ${linea}`, url: ev.url };
       };
     }, [activo, claveSets]);
     return useMemo2(() => {
-      const ids = /* @__PURE__ */ new Set();
+      const ids = /* @__PURE__ */ new Set(), mapa3 = /* @__PURE__ */ new Map();
       let pendientes2 = 0;
-      if (!activo) return { ids, pendientes: pendientes2 };
+      if (!activo) return { ids, pendientes: pendientes2, mapa: mapa3 };
       for (const c of cartas || []) {
         const vs = leer6(c.setName || c.set, c.number, c.name);
         if (vs === void 0) pendientes2++;
-        else if (vs.some((v) => v.esSello)) ids.add(c.cardId);
+        else {
+          mapa3.set(c.cardId, vs);
+          if (vs.some((v) => v.esSello)) ids.add(c.cardId);
+        }
       }
-      return { ids, pendientes: pendientes2 };
+      return { ids, pendientes: pendientes2, mapa: mapa3 };
     }, [activo, claveSets, version2]);
   }
   function InsigniasPokemon({ set, number, name, view = "M", tengo }) {
@@ -6239,7 +6242,15 @@ ${linea}`, url: ev.url };
   var COLECCIONES_POR_NOMBRE = [DARK, "Mega", "Tera", "ACE SPEC"];
   var agrupaPorNombre = (carpeta) => COLECCIONES_POR_NOMBRE.includes(carpeta);
   var claveNombre2 = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  function agruparImpresiones(items, esConseguida) {
+  function avanceVariantes(vs, filas, tiene) {
+    const propias = (filas || []).filter(tiene);
+    if (!vs || vs.length < 2) return { total: 1, tengo: propias.length ? 1 : 0, sinAsignar: 0, completa: propias.length > 0 };
+    const claves = new Set(propias.map((f8) => f8.tcgcsvKey).filter(Boolean));
+    const sinAsignar = propias.filter((f8) => !f8.tcgcsvKey).length;
+    const tengo = vs.filter((v) => claves.has(v.key)).length;
+    return { total: vs.length, tengo, sinAsignar, completa: tengo === vs.length && sinAsignar === 0 };
+  }
+  function agruparImpresiones(items, esConseguida, avance) {
     const orden = [], mapa3 = /* @__PURE__ */ new Map();
     for (const d of items || []) {
       if (!d) continue;
@@ -6252,9 +6263,21 @@ ${linea}`, url: ev.url };
     }
     return orden.map((k) => {
       const impresiones = mapa3.get(k);
-      const faltan = impresiones.filter((d) => !esConseguida(d));
-      const mostrada = faltan[0] || impresiones[impresiones.length - 1];
-      return { ...mostrada, impresiones, nImpresiones: impresiones.length, nTengo: impresiones.length - faltan.length, completa: faltan.length === 0 };
+      const info = impresiones.map((d) => avance ? avance(d) : { total: 1, tengo: esConseguida(d) ? 1 : 0, sinAsignar: 0, completa: esConseguida(d) });
+      const falta = info.findIndex((i) => !i.completa);
+      const completa = falta < 0;
+      const mostrada = impresiones[completa ? impresiones.length - 1 : falta];
+      const suma = (c) => info.reduce((n, i) => n + i[c], 0);
+      return {
+        ...mostrada,
+        impresiones,
+        nImpresiones: impresiones.length,
+        nTengo: suma("tengo"),
+        nTotal: suma("total"),
+        sinAsignar: suma("sinAsignar"),
+        completa,
+        estado: completa ? esConseguida(mostrada) ? mostrada.estado : "en_mano" : "hunting"
+      };
     });
   }
   function resumenAvance(items, esConseguida) {
@@ -7849,7 +7872,7 @@ ${item.link}`);
         setDarkDetailList(list || []);
       });
       const press = bindLongPress(d.imageHd || d.image, d.cardId, list);
-      if (normVista(darkView) === "lista") return /* @__PURE__ */ React.createElement("div", { onClick: abrir2, ...press, style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #1f1f1f", cursor: "pointer" } }, d.image && /* @__PURE__ */ React.createElement(DarkArt, { src: d.image, alt: d.name, cons, wrapStyle: { width: 36, borderRadius: 4, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: cons ? "#fff" : "#888", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: cons ? 600 : 400 } }, d.name), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#666", marginBottom: 2 } }, "#", d.number, d.nImpresiones > 1 ? ` \xB7 ${d.nTengo}/${d.nImpresiones} impresiones` : ""), /* @__PURE__ */ React.createElement(InsigniasPokemon, { set: d.setName || d.set, number: d.number, name: d.name, view: "lista", tengo: poseidasPoke.get(d.cardId) })), d.tcgMarket && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 14, fontWeight: 700, color: "#5c9cff", flexShrink: 0 } }, fmtUSD3(d.tcgMarket)), /* @__PURE__ */ React.createElement("div", { style: { width: 18, height: 18, borderRadius: "50%", border: `1.5px solid ${cons ? "#2e7d52" : "#e53935"}`, background: cons ? "#2e7d52" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, cons && /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: 9, fontWeight: 700 } }, "\u2713")));
+      if (normVista(darkView) === "lista") return /* @__PURE__ */ React.createElement("div", { onClick: abrir2, ...press, style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #1f1f1f", cursor: "pointer" } }, d.image && /* @__PURE__ */ React.createElement(DarkArt, { src: d.image, alt: d.name, cons, wrapStyle: { width: 36, borderRadius: 4, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: cons ? "#fff" : "#888", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: cons ? 600 : 400 } }, d.name), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#666", marginBottom: 2 } }, "#", d.number, d.nTotal > 1 ? ` \xB7 ${d.nTengo}/${d.nTotal}${d.sinAsignar > 0 ? " ? sin asignar" : ""}` : ""), /* @__PURE__ */ React.createElement(InsigniasPokemon, { set: d.setName || d.set, number: d.number, name: d.name, view: "lista", tengo: poseidasPoke.get(d.cardId) })), d.tcgMarket && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 14, fontWeight: 700, color: "#5c9cff", flexShrink: 0 } }, fmtUSD3(d.tcgMarket)), /* @__PURE__ */ React.createElement("div", { style: { width: 18, height: 18, borderRadius: "50%", border: `1.5px solid ${cons ? "#2e7d52" : "#e53935"}`, background: cons ? "#2e7d52" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, cons && /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: 9, fontWeight: 700 } }, "\u2713")));
       const isSmall = normVista(darkView) === "S";
       return /* @__PURE__ */ React.createElement(
         "div",
@@ -7867,7 +7890,7 @@ ${item.link}`);
         },
         d.image ? /* @__PURE__ */ React.createElement(DarkArt, { src: d.image, alt: d.name, cons, wrapStyle: { width: "100%" } }) : /* @__PURE__ */ React.createElement("div", { style: { aspectRatio: String(ratioDe(juego)), background: "#1a1a1a", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 } }, "\u26AB"),
         cons && /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", top: 2, right: 2, background: "#2e7d52", borderRadius: "50%", width: isSmall ? 12 : 16, height: isSmall ? 12 : 16, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: isSmall ? 7 : 9, fontWeight: 700 } }, "\u2713")),
-        d.nImpresiones > 1 && /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", top: 2, left: 2, background: "rgba(0,0,0,0.75)", borderRadius: 8, padding: isSmall ? "0 3px" : "1px 5px", fontFamily: "'DM Sans',sans-serif", fontSize: isSmall ? 7 : 9, fontWeight: 700, color: cons ? "#2e9d62" : "#e53935" } }, d.nTengo, "/", d.nImpresiones),
+        d.nTotal > 1 && /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", top: 2, left: 2, background: "rgba(0,0,0,0.75)", borderRadius: 8, padding: isSmall ? "0 3px" : "1px 5px", fontFamily: "'DM Sans',sans-serif", fontSize: isSmall ? 7 : 9, fontWeight: 700, color: cons ? "#2e9d62" : "#e53935" } }, d.nTengo, "/", d.nTotal, d.sinAsignar > 0 ? " ?" : ""),
         /* @__PURE__ */ React.createElement("div", { style: { background: "rgba(0,0,0,0.7)", padding: isSmall ? "2px 3px" : "3px 4px", textAlign: "center" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: isSmall ? 8 : 9, color: "#aac756" } }, d.number), (normVista(darkView) === "L" || normVista(darkView) === "XL") && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: normVista(darkView) === "XL" ? 13 : 11, color: "#eee", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", marginBottom: 2 } }, d.name), !isSmall && d.tcgMarket && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 8, color: "#5c9cff" } }, fmtUSD3(d.tcgMarket)), /* @__PURE__ */ React.createElement(InsigniasPokemon, { set: d.setName || d.set, number: d.number, name: d.name, view: normVista(darkView), tengo: poseidasPoke.get(d.cardId) }))
       );
     }
@@ -8198,7 +8221,7 @@ ${item.link}`);
       };
     }, [vSelPoke ? vSelPoke.key : null, vSelPoke ? vSelPoke.grupoId : null]);
     const cartasAutocol = React.useMemo(() => esPoke && autocolCarpeta ? darkCat.filter((d) => carpetaDeCat(d) === autocolCarpeta) : [], [darkCat, autocolCarpeta, esPoke]);
-    const { ids: selloIds } = useSellosPokemon(cartasAutocol, esPoke && !!autocolCarpeta);
+    const { ids: selloIds, mapa: variantesMapa } = useSellosPokemon(cartasAutocol, esPoke && !!autocolCarpeta);
     const poseidasPoke = React.useMemo(() => {
       const m = /* @__PURE__ */ new Map();
       for (const x of inv) {
@@ -8786,7 +8809,18 @@ ${item.link}`);
       const cat = autocolCarpeta;
       const esDark = cat === "Dark Collection";
       const catMerged = darkCat.filter((d) => (d.carpeta || "Dark Collection") === cat).map(mergeDarkWithInv);
-      const catEntradas = agrupaPorNombre(cat) ? agruparImpresiones(catMerged, (d) => getEstadoDark(d) === "conseguida") : catMerged;
+      let avanceDe2 = null;
+      if (esDark) {
+        const filasPorRaiz = /* @__PURE__ */ new Map();
+        (inv || []).forEach((r) => {
+          if (!r || r.estado === "vendida" || (r.juego || "pokemon") !== "pokemon" || carpetaDeInv(r) !== cat) return;
+          const k = r.baseCardId || r.cardId;
+          if (!filasPorRaiz.has(k)) filasPorRaiz.set(k, []);
+          filasPorRaiz.get(k).push(r);
+        });
+        avanceDe2 = (d) => avanceVariantes(variantesMapa.get(d.cardId), filasPorRaiz.get(d.cardId), filaTiene);
+      }
+      const catEntradas = agrupaPorNombre(cat) ? agruparImpresiones(catMerged, (d) => getEstadoDark(d) === "conseguida", avanceDe2) : catMerged;
       const entradasPorSet = {};
       catEntradas.forEach((d) => {
         const k = d.setId || d.setName || "Sin set";

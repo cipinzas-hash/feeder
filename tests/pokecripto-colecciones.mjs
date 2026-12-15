@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { esDoubleRare, esAceSpec, carpetaDeInv, carpetaDeCat, invEnCarpeta, invDeCarta, rarezaConocida, sobraPorRareza, entradasFaltantes,
   resumenAvance, sumarAvances, registrarSnapshotMes, serieColeccion, variacionMensual, mesDe, TOTAL_COLECCIONES,
-  NOMBRES_COLECCIONES, avancesDeInventario, agrupaPorNombre, agruparImpresiones, COLECCIONES_POR_NOMBRE } from "../modules/pokecripto/lib/colecciones.mjs";
+  NOMBRES_COLECCIONES, avancesDeInventario, agrupaPorNombre, agruparImpresiones, avanceVariantes, COLECCIONES_POR_NOMBRE } from "../modules/pokecripto/lib/colecciones.mjs";
 
 // rareza: solo "Double Rare" es normal; ACE SPEC por rareza o por subtipo (desde que existen)
 assert.equal(esDoubleRare({ rarity: "Double Rare" }), true);
@@ -146,6 +146,16 @@ const todas = agruparImpresiones([imp("me5-48", "Mega Darkrai ex", "en_mano"), i
 assert.deepEqual([todas.cardId, todas.nTengo, todas.completa, tengo(todas)], ["me5-101", 2, true, true], "completa: muestra la última y cuenta como conseguida");
 assert.equal(agruparImpresiones([imp("a-1", "Prime Catcher", "hunting"), imp("b-2", "Prime  catcher", "hunting")], tengo).length, 1, "ignora mayúsculas y espacios");
 assert.deepEqual(agruparImpresiones(null, tengo), []);
+// Dark: cada variante cuenta; una carta tuya sin variante asignada no completa
+const v3 = [{ key: "1|Normal" }, { key: "1|Holofoil" }, { key: "1|Reverse Holofoil" }], tn = f => f.estado !== "hunting";
+assert.deepEqual(avanceVariantes(v3, [{ estado: "en_mano", tcgcsvKey: "1|Normal" }, { estado: "sin_publicar", tcgcsvKey: "1|Holofoil" }], tn), { total: 3, tengo: 2, sinAsignar: 0, completa: false }, "Chi-Yu: falta una variante → no es verde");
+assert.equal(avanceVariantes(v3, [{ estado: "en_mano", tcgcsvKey: "1|Normal" }, { estado: "en_mano", tcgcsvKey: "1|Holofoil" }, { estado: "en_mano", tcgcsvKey: "1|Reverse Holofoil" }], tn).completa, true);
+assert.deepEqual(avanceVariantes(v3, [{ estado: "en_mano" }], tn), { total: 3, tengo: 0, sinAsignar: 1, completa: false }, "conseguida sin variante: no se sabe cuál copia → no es verde");
+assert.equal(avanceVariantes(v3, [{ estado: "en_mano", tcgcsvKey: "1|Normal" }, { estado: "en_mano", tcgcsvKey: "1|Holofoil" }, { estado: "en_mano" }], tn).completa, false, "con una sin asignar tampoco completa");
+assert.equal(avanceVariantes([], [{ estado: "en_mano" }], tn).completa, true, "sin variantes conocidas cuenta como antes");
+assert.equal(avanceVariantes(undefined, [{ estado: "hunting" }], tn).completa, false);
+const gv = agruparImpresiones([imp("me5-59", "Chi-Yu", "en_mano")], tengo, () => ({ total: 3, tengo: 2, sinAsignar: 0, completa: false }))[0];
+assert.deepEqual([gv.nTengo, gv.nTotal, gv.completa, gv.estado], [2, 3, false, "hunting"], "la entrada no hereda el estado verde de la fila base");
 // el menú de la app y el bot comparten la misma lista de colecciones
 import { readFileSync } from "node:fs";
 const pagina = readFileSync(new URL("../modules/pokecripto/PokecriptoPage.jsx", import.meta.url), "utf8");

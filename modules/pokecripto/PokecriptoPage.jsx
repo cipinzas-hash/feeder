@@ -17,7 +17,7 @@ import { urlsFotoProducto, comparteFoto, urlsMiniDeFila, fotoHdDeFila } from "./
 import { mergePreciosBot, colaSinPrecio, planBusquedas, rankCandidatos, mezclarCandidatos, matchAutomatico, mergeOverrides, claveCandidato, urlsFoto, mismoSet } from "./lib/review.mjs";
 import { marcarEdicionLocal } from "../shared/localedit.js";
 import { esDoubleRare, esAceSpec, carpetaDeCat, carpetaDeInv, invEnCarpeta, invDeCarta, rarezaConocida, sobraPorRareza, entradasFaltantes,
-  resumenAvance, agrupaPorNombre, agruparImpresiones, sumarAvances, serieColeccion, variacionMensual, mesDe, TOTAL_COLECCIONES, NOMBRES_COLECCIONES } from "./lib/colecciones.mjs";
+  resumenAvance, agrupaPorNombre, agruparImpresiones, avanceVariantes, sumarAvances, serieColeccion, variacionMensual, mesDe, TOTAL_COLECCIONES, NOMBRES_COLECCIONES } from "./lib/colecciones.mjs";
 import { useDesborde } from "../shared/ui.jsx";
 import { isDarkCard, POKECRIPTO_WORKER_URL, POKECRIPTO_AUTH_KEY, getPokecriptoAuth, encolarPokecriptoPending, buscarCartas, armarCartaNueva } from "./alta.js";
 
@@ -1611,7 +1611,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         {d.image&&<DarkArt src={d.image} alt={d.name} cons={cons} wrapStyle={{width:36,borderRadius:4,flexShrink:0}}/>}
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:13,color:cons?"#fff":"#888",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontWeight:cons?600:400}}>{d.name}</div>
-          <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#666",marginBottom:2}}>#{d.number}{d.nImpresiones>1?` · ${d.nTengo}/${d.nImpresiones} impresiones`:""}</div>
+          <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#666",marginBottom:2}}>#{d.number}{d.nTotal>1?` · ${d.nTengo}/${d.nTotal}${d.sinAsignar>0?" ? sin asignar":""}`:""}</div>
           <InsigniasPokemon set={d.setName||d.set} number={d.number} name={d.name} view="lista" tengo={poseidasPoke.get(d.cardId)}/>
         </div>
         {d.tcgMarket&&<div style={{fontFamily:"'Caveat',cursive",fontSize:14,fontWeight:700,color:"#5c9cff",flexShrink:0}}>{fmtUSD(d.tcgMarket)}</div>}
@@ -1633,7 +1633,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         {cons&&<div style={{position:"absolute",top:2,right:2,background:"#2e7d52",borderRadius:"50%",width:isSmall?12:16,height:isSmall?12:16,display:"flex",alignItems:"center",justifyContent:"center"}}>
           <span style={{color:"#fff",fontSize:isSmall?7:9,fontWeight:700}}>✓</span>
         </div>}
-        {d.nImpresiones>1&&<div style={{position:"absolute",top:2,left:2,background:"rgba(0,0,0,0.75)",borderRadius:8,padding:isSmall?"0 3px":"1px 5px",fontFamily:"'DM Sans',sans-serif",fontSize:isSmall?7:9,fontWeight:700,color:cons?"#2e9d62":"#e53935"}}>{d.nTengo}/{d.nImpresiones}</div>}
+        {d.nTotal>1&&<div style={{position:"absolute",top:2,left:2,background:"rgba(0,0,0,0.75)",borderRadius:8,padding:isSmall?"0 3px":"1px 5px",fontFamily:"'DM Sans',sans-serif",fontSize:isSmall?7:9,fontWeight:700,color:cons?"#2e9d62":"#e53935"}}>{d.nTengo}/{d.nTotal}{d.sinAsignar>0?" ?":""}</div>}
         <div style={{background:"rgba(0,0,0,0.7)",padding:isSmall?"2px 3px":"3px 4px",textAlign:"center"}}>
           <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:isSmall?8:9,color:"#aac756"}}>{d.number}</div>
           {(normVista(darkView)==="L"||normVista(darkView)==="XL")&&<div style={{fontFamily:"'DM Sans',sans-serif",fontSize:normVista(darkView)==="XL"?13:11,color:"#eee",lineHeight:1.2,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",marginBottom:2}}>{d.name}</div>}
@@ -2001,7 +2001,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   },[vSelPoke?vSelPoke.key:null,vSelPoke?vSelPoke.grupoId:null]);   // eslint-disable-line
   // 🏅 cartas de la colección abierta que tienen alguna variante de sello (liga, prerelease, campeonato…)
   const cartasAutocol=React.useMemo(()=>esPoke&&autocolCarpeta?darkCat.filter(d=>carpetaDeCat(d)===autocolCarpeta):[],[darkCat,autocolCarpeta,esPoke]);
-  const {ids:selloIds}=useSellosPokemon(cartasAutocol,esPoke&&!!autocolCarpeta);
+  const {ids:selloIds,mapa:variantesMapa}=useSellosPokemon(cartasAutocol,esPoke&&!!autocolCarpeta);
   // variantes que tengo por carta (para rellenar las insignias de las tarjetas)
   const poseidasPoke=React.useMemo(()=>{
     const m=new Map();
@@ -2769,7 +2769,14 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     const catMerged=darkCat.filter(d=>(d.carpeta||"Dark Collection")===cat).map(mergeDarkWithInv);
     // Una sola entrada por carta en Dark, Mega, Tera y ACE SPEC (15-dic-2026): las impresiones de una misma carta se agrupan; el borde sigue rojo
     // hasta conseguir la última y la entrada muestra una impresión que aún no tienes. Valor, impresión y navegación siguen contando cada impresión.
-    const catEntradas=agrupaPorNombre(cat)?agruparImpresiones(catMerged,d=>getEstadoDark(d)==="conseguida"):catMerged;
+    // En Dark cada variante cuenta: la entrada solo se pone verde con todas las variantes de todas sus impresiones, y una carta tuya sin variante asignada no la completa.
+    let avanceDe=null;
+    if(esDark){
+      const filasPorRaiz=new Map();
+      (inv||[]).forEach(r=>{ if(!r||r.estado==="vendida"||(r.juego||"pokemon")!=="pokemon"||carpetaDeInv(r)!==cat) return; const k=r.baseCardId||r.cardId; if(!filasPorRaiz.has(k)) filasPorRaiz.set(k,[]); filasPorRaiz.get(k).push(r); });
+      avanceDe=d=>avanceVariantes(variantesMapa.get(d.cardId),filasPorRaiz.get(d.cardId),filaTiene);
+    }
+    const catEntradas=agrupaPorNombre(cat)?agruparImpresiones(catMerged,d=>getEstadoDark(d)==="conseguida",avanceDe):catMerged;
     const entradasPorSet={};
     catEntradas.forEach(d=>{const k=d.setId||d.setName||"Sin set"; (entradasPorSet[k]=entradasPorSet[k]||[]).push(d);});
     const conseguidas=catEntradas.filter(d=>getEstadoDark(d)==="conseguida").length;

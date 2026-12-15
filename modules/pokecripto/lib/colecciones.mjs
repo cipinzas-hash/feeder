@@ -70,9 +70,22 @@ export function entradasFaltantes(catalogo, inv, nuevoId) {
 export const COLECCIONES_POR_NOMBRE = [DARK, "Mega", "Tera", "ACE SPEC"];
 export const agrupaPorNombre = carpeta => COLECCIONES_POR_NOMBRE.includes(carpeta);
 const claveNombre = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
-// `items`: entradas del catálogo ya unidas con su carta de inventario; `esConseguida(d)` dice si la tienes.
-// Devuelve una entrada por carta: la impresión que se muestra + { impresiones, nImpresiones, nTengo, completa }.
-export function agruparImpresiones(items, esConseguida) {
+// En Dark (15-dic-2026) cada VARIANTE cuenta: una impresión está completa solo si tienes todas sus variantes (holo, reverse, sellos…) y ninguna de las
+// que tienes quedó sin asignar (una fila conseguida sin variante: no se sabe cuál copia es). `vs` = variantes de la impresión ([{key}], de tcgcsv);
+// `filas` = sus filas de inventario (la base y los ejemplares extra); `tiene(fila)` = ¿la tengo?. Sin variantes conocidas (carga pendiente o carta de una
+// sola variante) cuenta como antes: la tienes o no.
+export function avanceVariantes(vs, filas, tiene) {
+  const propias = (filas || []).filter(tiene);
+  if (!vs || vs.length < 2) return { total: 1, tengo: propias.length ? 1 : 0, sinAsignar: 0, completa: propias.length > 0 };
+  const claves = new Set(propias.map(f => f.tcgcsvKey).filter(Boolean));
+  const sinAsignar = propias.filter(f => !f.tcgcsvKey).length;
+  const tengo = vs.filter(v => claves.has(v.key)).length;
+  return { total: vs.length, tengo, sinAsignar, completa: tengo === vs.length && sinAsignar === 0 };
+}
+// `items`: entradas del catálogo ya unidas con su carta de inventario; `esConseguida(d)` dice si la tienes. `avance(d)` (opcional, ver
+// avanceVariantes) decide por variantes. Devuelve una entrada por carta: la impresión que se muestra + { impresiones, nImpresiones, nTengo, nTotal,
+// sinAsignar, completa, estado } (`estado` es el de la ENTRADA: solo cuenta como conseguida cuando está completa).
+export function agruparImpresiones(items, esConseguida, avance) {
   const orden = [], mapa = new Map();
   for (const d of items || []) {
     if (!d) continue;
@@ -82,9 +95,13 @@ export function agruparImpresiones(items, esConseguida) {
   }
   return orden.map(k => {
     const impresiones = mapa.get(k);
-    const faltan = impresiones.filter(d => !esConseguida(d));
-    const mostrada = faltan[0] || impresiones[impresiones.length - 1];
-    return { ...mostrada, impresiones, nImpresiones: impresiones.length, nTengo: impresiones.length - faltan.length, completa: faltan.length === 0 };
+    const info = impresiones.map(d => (avance ? avance(d) : { total: 1, tengo: esConseguida(d) ? 1 : 0, sinAsignar: 0, completa: esConseguida(d) }));
+    const falta = info.findIndex(i => !i.completa);
+    const completa = falta < 0;
+    const mostrada = impresiones[completa ? impresiones.length - 1 : falta];
+    const suma = c => info.reduce((n, i) => n + i[c], 0);
+    return { ...mostrada, impresiones, nImpresiones: impresiones.length, nTengo: suma("tengo"), nTotal: suma("total"), sinAsignar: suma("sinAsignar"), completa,
+      estado: completa ? (esConseguida(mostrada) ? mostrada.estado : "en_mano") : "hunting" };
   });
 }
 
