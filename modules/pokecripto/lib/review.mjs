@@ -1,3 +1,4 @@
+import { desempaquetar } from "./diario.mjs";
 // modules/pokecripto/lib/review.mjs
 // Lógica pura (sin React ni red) del flujo "revisión de cartas sin precio"
 // (3-oct-2026, a pedido de Cristopher: recorrer los candidatos de a uno,
@@ -37,7 +38,7 @@ function tomarDelBot(c, r) {
 }
 export function mergePreciosBot(local, remote) {
   const porId = new Map();
-  for (const c of (Array.isArray(remote) ? remote : [])) {
+  for (const c of (Array.isArray(remote) ? remote : []).map(desempaquetar)) {
     if (!c || c.id == null) continue;
     if (c.precioProd || c.precioSinRef) { porId.set(c.id, { _fuente: c }); continue; }
     if (c.tcgMarket == null) continue;

@@ -46,4 +46,14 @@ assert.ok(!/1st/.test(az.sub), az.sub); assert.ok(!az.codigo.endsWith("-"), az.c
 const d = await resolverProducto({ name: "Croconaw δ", set: "EX Dragon Frontiers", number: "27" }, cargar) || await resolverProducto({ name: "Croconaw δ", set: "Dragon Frontiers", number: "27" }, cargar);
 assert.equal(d.sub, "Normal");
 assert.ok(await resolverProducto({ name: "Gastly", set: "151", number: "92" }, cargar));
+const { empaquetar, desempaquetar, rellenarDias } = await import("../modules/pokecripto/lib/diario.mjs");
+const lleno = rellenarDias(r, { "2026-11-01": 20, "2026-11-03": 21, [hoy]: 999 });
+const c = empaquetar(lleno);
+assert.deepEqual(c.priceHistory, []); assert.equal(c.dh.d, "2026-11-01"); assert.equal(c.dh.p[1], null); assert.equal(c.dh.p.at(-1), 18);
+assert.deepEqual(desempaquetar(c).priceHistory.map(h => [h.date, h.market]), [["2026-11-01", 20], ["2026-11-03", 21], [hoy, 18]]);
+assert.equal(mergePreciosBot([filaPP], [c])[0].priceHistory.length, 3, "el teléfono expande el diario compacto");
 console.log("✓ fuente única de precios");
+const { compactarHistorial } = await import("../modules/pokecripto/lib/pricing.mjs");
+const h45 = Array.from({ length: 44 }, (_, i) => ({ date: new Date(Date.parse("2026-11-01T12:00:00Z") + i * 864e5).toISOString().slice(0, 10), market: 20, src: "csv" }));
+assert.equal(compactarHistorial(h45, hoy).length, 44, "noviembre completo sigue diario");
+console.log("✓ diario desde el 1 de noviembre");

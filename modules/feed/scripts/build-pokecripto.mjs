@@ -8,6 +8,8 @@ import { juegoDe, OTROS_JUEGOS, actualizarPreciosFilas } from "../../pokecripto/
 import { esFilaTcgcsv, claveGrupoTcgcsv, actualizarPreciosPorGrupo } from "../../pokecripto/lib/variantes-filas.mjs";
 import { completarHistorial } from "../../pokecripto/lib/historial-pool.mjs";
 import { resolverProducto, aplicarFuente } from "../../pokecripto/lib/fuente.mjs";
+import { desempaquetar, empaquetar, rellenarDias } from "../../pokecripto/lib/diario.mjs";
+import { diasDelArchivo } from "./pokecripto-relleno.mjs";
 import { aplicarOverrides, normalizarOverridesRemotos, fusionarPending } from "../../pokecripto/lib/review.mjs";
 
 const INVENTARIO_PATH = process.env.POKECRIPTO_INVENTARIO_PATH;
@@ -46,7 +48,7 @@ async function main() {
   if (!fus.inventario.length) throw new Error("inventario vacío o ilegible: no se escribe nada");
   if (MERGED_PATH) writeFileSync(MERGED_PATH, JSON.stringify(fus.fusionados));
   const overrides = OVERRIDES_PATH ? normalizarOverridesRemotos(leer(OVERRIDES_PATH, {})) : {};
-  let inv = aplicarOverrides(fus.inventario, overrides);
+  let inv = aplicarOverrides(fus.inventario.map(desempaquetar), overrides);
   const hoy = new Date().toISOString().slice(0, 10);
   const esPoke = c => juegoDe(c) === "pokemon" && c.estado !== "vendida";
 
@@ -72,9 +74,26 @@ async function main() {
   for (const [c, p] of prods) nuevas.set(c, await aplicarFuente(c, p, p ? precios[`3/${p.grupoId}`] : null, cargar, hoy));
   inv = inv.map(c => nuevas.get(c) || c);
   inv = await completarHistorial(inv, cargar, hoy, juegoDe).then(h => h.map((c, i) => (juegoDe(c) === "pokemon" ? inv[i] : c)));
+  // Relleno de días pasados (solo cuando se pide): mismo producto, mismo origen
+  const desde = process.env.POKECRIPTO_RELLENO_DESDE;
+  if (desde) {
+    const CAT = { pokemon: 3, yugioh: 2, digimon: 63 };
+    const claveDe = c => {
+      if (c.estado === "vendida" || c.precioSinRef) return null;
+      const p = prods.get(c);
+      if (p) return `3/${p.grupoId}/${p.pid}|${p.sub}`;
+      return esFilaTcgcsv(c) ? `${claveGrupoTcgcsv(c)}/${c.tcgcsvKey}` : null;
+    };
+    const claveFila = new Map();
+    for (const [i, c] of [...nuevas.keys()].entries()) { const k = claveDe(c); if (k) claveFila.set(nuevas.get(c), k); }
+    const { porClave, fallidos: sinDia } = await diasDelArchivo(desde, hoy, new Set(claveFila.values()));
+    console.log(`Relleno desde ${desde}: ${porClave.size} productos con datos; días fallidos: ${sinDia.length ? sinDia.join(", ") : "ninguno"}`);
+    if (!porClave.size) throw new Error("el relleno no trajo nada: no se escribe");
+    inv = inv.map(c => (claveFila.has(c) && CAT[juegoDe(c)] ? rellenarDias(c, porClave.get(claveFila.get(c)) || {}) : c));
+  }
   inv = inv.map(c => {
     const h = c.priceHistory;
-    return plegarMeses(Array.isArray(h) && h.length > 1 ? { ...c, priceHistory: compactarHistorial(h, hoy) } : c, hoy);
+    return empaquetar(plegarMeses(Array.isArray(h) && h.length > 1 ? { ...c, priceHistory: compactarHistorial(h, hoy) } : c, hoy));
   });
   writeFileSync(INVENTARIO_PATH, JSON.stringify(inv));
 

@@ -3,6 +3,7 @@
 // Sin producto identificado con certeza no hay número: `precioSinRef`.
 import { claveCarta, grupoDeSet } from "./variantes-pokemon.mjs";
 import { histMesDeShard, rutaHist } from "./historial-pool.mjs";
+import { mezclarHistMes } from "./historial.mjs";
 import { precioDeResultados } from "./variantes-filas.mjs";
 import { conSnapshot } from "./juegos.mjs";
 
@@ -78,7 +79,9 @@ export async function aplicarFuente(fila, prod, resultados, cargar, hoy) {
   const estado = await cargar("tcgcrypto-hist/estado.json");
   const o = { ...fila, precioProd: key, codigo: prod.codigo, priceHistory: p ? conSnapshot(propio, p, hoy) : propio };
   delete o.precioSinRef; delete o.histMes; delete o.histHasta; delete o.histPend; delete o.histIntento; delete o.histSin;
-  if (hm) { o.histMes = hm; if (estado?.ultimoMes) o.histHasta = estado.ultimoMes; }
+  // los meses que la fila ya plegó del MISMO producto no se pierden si el archivo del pool aún no los tiene
+  const junto = fila.precioProd === key ? mezclarHistMes(hm, fila.histMes) : hm;
+  if (junto) { o.histMes = junto; if (estado?.ultimoMes) o.histHasta = estado.ultimoMes; }
   if (p) Object.assign(o, { tcgMarket: p.market, tcgLow: p.low, tcgHigh: p.high, tcgUpdated: hoy });
   else if (fila.precioProd !== key) Object.assign(o, { tcgMarket: null, tcgLow: null, tcgHigh: null, precioSinRef: true });
   return o;

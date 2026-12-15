@@ -401,7 +401,7 @@ export function GraficoPrecio({history, range, onRange, onSelectPoint, precioVen
   const MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
   const larga=tR>70*864e5;
   const etq=t=>{const d=new Date(t); return larga?`${MES[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`:`${d.getDate()} ${MES[d.getMonth()]}`;};
-  const xs=[0,1,2,3].map(k=>({x:padL+iw*k/3,t:t0+tR*k/3}));
+  const xs=[0,1,2,3].map(k=>({x:padL+iw*k/3,t:t0+tR*k/3})).map((m,i,a)=>({...m,texto:i&&etq(m.t)===etq(a[i-1].t)?"":etq(m.t)}));
   const sobre=new Map(linea.map(h=>[h.date,h.market]));
   const yDe=h=>py(delgado&&sobre.has(h.date)?sobre.get(h.date):h.market);
   const cerca=e=>{const rc=e.currentTarget.getBoundingClientRect(); const mxp=(e.clientX-rc.left)*(W/rc.width); let b=null,bd=1e9; filtered.forEach(h=>{const d=Math.abs(px(h.date)-mxp); if(d<bd){bd=d;b=h;}}); return b;};
@@ -425,7 +425,7 @@ export function GraficoPrecio({history, range, onRange, onSelectPoint, precioVen
       onPointerUp={()=>{ if(hov&&onSelectPoint) onSelectPoint(hov); setHov(null); }} onPointerLeave={()=>setHov(null)} onPointerCancel={()=>setHov(null)}>
       <defs><linearGradient id={gid.current} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={col} stopOpacity="0.35"/><stop offset="100%" stopColor={col} stopOpacity="0"/></linearGradient></defs>
       {ticks.map(v=><g key={v}><line x1={padL} y1={py(v)} x2={W-padR} y2={py(v)} stroke="#262626" strokeWidth="1"/>
-        <text x={W-padR+4} y={py(v)+3} fontSize="9" fill="#777" style={f}>{fmt(v)}</text></g>)}
+        {Math.abs(py(v)-py(last.market))>11&&<text x={W-padR+4} y={py(v)+3} fontSize="9" fill="#777" style={f}>{fmt(v)}</text>}</g>)}
       {precioVenta>0&&py(precioVenta)>=padT&&py(precioVenta)<=padT+ih&&<g><line x1={padL} y1={py(precioVenta)} x2={W-padR} y2={py(precioVenta)} stroke="#e0b341" strokeWidth="1" strokeDasharray="2,3" opacity="0.8"/>
         <text x={padL+2} y={py(precioVenta)-3} fontSize="9" fill="#e0b341" style={f}>meta {fmtUSD(precioVenta)}</text></g>}
       <path d={area} fill={`url(#${gid.current})`}/>
@@ -434,7 +434,7 @@ export function GraficoPrecio({history, range, onRange, onSelectPoint, precioVen
       <rect x={W-padR+1} y={py(last.market)-8} width={padR-2} height="16" rx="3" fill={col}/>
       <text x={W-padR+padR/2} y={py(last.market)+3.5} textAnchor="middle" fontSize="9" fontWeight="700" fill="#111" style={f}>{fmtUSD(last.market)}</text>
       {mx!==mn&&etqMM(mx,vMax,true)}{mx!==mn&&etqMM(mn,vMin,false)}
-      {xs.map((m,i)=><text key={i} x={m.x} y={H-6} textAnchor={i===0?"start":i===3?"end":"middle"} fontSize="9" fill="#777" style={f}>{etq(m.t)}</text>)}
+      {xs.map((m,i)=><text key={i} x={m.x} y={H-6} textAnchor={i===0?"start":i===3?"end":"middle"} fontSize="9" fill="#777" style={f}>{m.texto}</text>)}
       {hov&&<g><line x1={px(hov.date)} y1={padT} x2={px(hov.date)} y2={padT+ih} stroke="#aaa" strokeWidth="1" strokeDasharray="3,3"/>
         <line x1={padL} y1={yDe(hov)} x2={W-padR} y2={yDe(hov)} stroke="#aaa" strokeWidth="1" strokeDasharray="3,3"/>
         <circle cx={px(hov.date)} cy={yDe(hov)} r="4.5" fill="#fff" stroke={col} strokeWidth="2"/></g>}

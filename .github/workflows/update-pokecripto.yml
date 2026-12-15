@@ -2,10 +2,12 @@ name: Actualizar precios Pokécripto
 
 on:
   schedule:
-    - cron: '0 12 * * *'   # una vez al día -- ver nota de presupuesto de
-                          # API en build-pokecripto.mjs sobre por qué no
-                          # corre más seguido
-  workflow_dispatch: {}
+    - cron: '15 22 * * *'   # diario, DESPUÉS de que tcgcsv publica el día (~20:00 UTC)
+  workflow_dispatch:
+    inputs:
+      relleno:
+        description: "Rellenar precios diarios desde esta fecha (AAAA-MM-DD); vacío = no"
+        required: false
 
 concurrency:
   group: pokecripto-update
@@ -14,7 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Checkout feeder (el script vive acá)
         uses: actions/checkout@v4
@@ -42,9 +44,13 @@ jobs:
 
       # timeout propio (menor que el del job) para que, si el bot se pasa de tiempo, el paso de commit de abajo
       # SIEMPRE corra y persista lo que alcanzó a guardar (el bot escribe a disco cada 25 cartas y ante SIGTERM).
+      - name: 7zip (solo para el relleno)
+        if: github.event.inputs.relleno != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq p7zip-full
+
       - name: Correr build-pokecripto.mjs
         id: bot
-        timeout-minutes: 14
+        timeout-minutes: 35
         continue-on-error: true
         working-directory: feeder/modules/feed/scripts
         env:
@@ -53,6 +59,7 @@ jobs:
           POKECRIPTO_OVERRIDES_PATH: ${{ github.workspace }}/angst-data/pokecripto-overrides.json
           POKECRIPTO_ESTADO_PATH: ${{ github.workspace }}/angst-data/pokecripto-estado.json
           POKECRIPTO_MERGED_PATH: ${{ runner.temp }}/pokecripto-merged.json
+          POKECRIPTO_RELLENO_DESDE: ${{ github.event.inputs.relleno }}
         run: node build-pokecripto.mjs
 
       - name: Commitear y pushear a Angst-data, con reintento si hay conflicto

@@ -257,7 +257,7 @@ export function compactarHistorial(history, hoyISO, diasDiarios = 30) {
   const h = Array.isArray(history) ? history : [];
   if (h.length < 2) return h;
   const corte = new Date(hoyISO + "T12:00:00Z"); corte.setUTCDate(corte.getUTCDate() - diasDiarios);
-  const corteISO = corte.toISOString().slice(0, 10);
+  const corteISO = corte.toISOString().slice(0, 7) + "-01";   // inicio de mes, igual que plegarMeses: ningún mes queda a medias
   const recientes = [], porMes = new Map();
   const orden = [...h].filter(p => p && p.date).sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const ultimo = orden[orden.length - 1];
