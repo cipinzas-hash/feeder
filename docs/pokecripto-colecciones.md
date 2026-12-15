@@ -23,3 +23,14 @@ Las cartas de Mega/Tera que no son Double Rare se dan de baja **solo si siguen e
 
 ## Pruebas
 `tests/pokecripto-colecciones.mjs` (rarezas, ACE SPEC, independencia por colección, cartas que faltan, idempotencia). Además, montando la página real en jsdom con el estado real: sin claves `carpeta::cardId` repetidas, sin cartas huérfanas, ninguna carta conseguida dada de baja.
+
+## Una sola entrada por carta (15-dic-2026)
+En **Dark, Mega, Tera y ACE SPEC** las impresiones de una misma carta (mismo nombre: Mega Darkrai ex 48/101/116/120, Haunter en tres sets,
+Prime Catcher en dos) se muestran como UNA entrada, sin importar el set ni el ilustrador (`agruparImpresiones`, lib/colecciones.mjs).
+- La entrada muestra una impresión que aún no tienes (la primera que falta) y su borde sigue rojo hasta conseguir la última; con todas
+  conseguidas muestra la última. Una insignia `n/N` dice cuántas impresiones tienes.
+- El % de completitud cuenta entradas (cartas); el valor y la impresión de placeholders siguen contando cada impresión.
+- Las filas de inventario no cambian: cada impresión conserva su fila, costo, historial y estado. Entre colecciones se mantienen filas distintas.
+- Las colecciones de ilustrador y Pikachu 30 no se agrupan; en las de ilustrador solo cuentan como variantes las del mismo arte (cambio de colección o brillo),
+  que ya viven en la franja de variantes de cada carta.
+

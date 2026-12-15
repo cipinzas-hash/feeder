@@ -17,7 +17,7 @@ import { urlsFotoProducto, comparteFoto, urlsMiniDeFila, fotoHdDeFila } from "./
 import { mergePreciosBot, colaSinPrecio, planBusquedas, rankCandidatos, mezclarCandidatos, matchAutomatico, mergeOverrides, claveCandidato, urlsFoto, mismoSet } from "./lib/review.mjs";
 import { marcarEdicionLocal } from "../shared/localedit.js";
 import { esDoubleRare, esAceSpec, carpetaDeCat, carpetaDeInv, invEnCarpeta, invDeCarta, rarezaConocida, sobraPorRareza, entradasFaltantes,
-  resumenAvance, sumarAvances, serieColeccion, variacionMensual, mesDe, TOTAL_COLECCIONES, NOMBRES_COLECCIONES } from "./lib/colecciones.mjs";
+  resumenAvance, agrupaPorNombre, agruparImpresiones, sumarAvances, serieColeccion, variacionMensual, mesDe, TOTAL_COLECCIONES, NOMBRES_COLECCIONES } from "./lib/colecciones.mjs";
 import { useDesborde } from "../shared/ui.jsx";
 import { isDarkCard, POKECRIPTO_WORKER_URL, POKECRIPTO_AUTH_KEY, getPokecriptoAuth, encolarPokecriptoPending, buscarCartas, armarCartaNueva } from "./alta.js";
 
@@ -1603,6 +1603,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   // carta según el precio de referencia.
   function DarkCard({d,list}){
     const cons=getEstadoDark(d)==="conseguida";
+    if(d.impresiones) list=d.impresiones.map(x=>x.cardId);   // entrada con varias impresiones: ‹› recorre sus impresiones
     const abrir=guardLongPressClick(()=>{setDarkDetailId(d.cardId);setDarkDetailList(list||[]);});
     const press=bindLongPress(d.imageHd||d.image,d.cardId,list);
     if(normVista(darkView)==="lista") return(
@@ -1610,7 +1611,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         {d.image&&<DarkArt src={d.image} alt={d.name} cons={cons} wrapStyle={{width:36,borderRadius:4,flexShrink:0}}/>}
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:13,color:cons?"#fff":"#888",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontWeight:cons?600:400}}>{d.name}</div>
-          <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#666",marginBottom:2}}>#{d.number}</div>
+          <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#666",marginBottom:2}}>#{d.number}{d.nImpresiones>1?` · ${d.nTengo}/${d.nImpresiones} impresiones`:""}</div>
           <InsigniasPokemon set={d.setName||d.set} number={d.number} name={d.name} view="lista" tengo={poseidasPoke.get(d.cardId)}/>
         </div>
         {d.tcgMarket&&<div style={{fontFamily:"'Caveat',cursive",fontSize:14,fontWeight:700,color:"#5c9cff",flexShrink:0}}>{fmtUSD(d.tcgMarket)}</div>}
@@ -1632,6 +1633,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         {cons&&<div style={{position:"absolute",top:2,right:2,background:"#2e7d52",borderRadius:"50%",width:isSmall?12:16,height:isSmall?12:16,display:"flex",alignItems:"center",justifyContent:"center"}}>
           <span style={{color:"#fff",fontSize:isSmall?7:9,fontWeight:700}}>✓</span>
         </div>}
+        {d.nImpresiones>1&&<div style={{position:"absolute",top:2,left:2,background:"rgba(0,0,0,0.75)",borderRadius:8,padding:isSmall?"0 3px":"1px 5px",fontFamily:"'DM Sans',sans-serif",fontSize:isSmall?7:9,fontWeight:700,color:cons?"#2e9d62":"#e53935"}}>{d.nTengo}/{d.nImpresiones}</div>}
         <div style={{background:"rgba(0,0,0,0.7)",padding:isSmall?"2px 3px":"3px 4px",textAlign:"center"}}>
           <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:isSmall?8:9,color:"#aac756"}}>{d.number}</div>
           {(normVista(darkView)==="L"||normVista(darkView)==="XL")&&<div style={{fontFamily:"'DM Sans',sans-serif",fontSize:normVista(darkView)==="XL"?13:11,color:"#eee",lineHeight:1.2,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden",marginBottom:2}}>{d.name}</div>}
@@ -2765,8 +2767,13 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     const cat=autocolCarpeta;
     const esDark=cat==="Dark Collection";
     const catMerged=darkCat.filter(d=>(d.carpeta||"Dark Collection")===cat).map(mergeDarkWithInv);
-    const conseguidas=catMerged.filter(d=>getEstadoDark(d)==="conseguida").length;
-    const total=catMerged.length;
+    // Una sola entrada por carta en Dark, Mega, Tera y ACE SPEC (15-dic-2026): las impresiones de una misma carta se agrupan; el borde sigue rojo
+    // hasta conseguir la última y la entrada muestra una impresión que aún no tienes. Valor, impresión y navegación siguen contando cada impresión.
+    const catEntradas=agrupaPorNombre(cat)?agruparImpresiones(catMerged,d=>getEstadoDark(d)==="conseguida"):catMerged;
+    const entradasPorSet={};
+    catEntradas.forEach(d=>{const k=d.setId||d.setName||"Sin set"; (entradasPorSet[k]=entradasPorSet[k]||[]).push(d);});
+    const conseguidas=catEntradas.filter(d=>getEstadoDark(d)==="conseguida").length;
+    const total=catEntradas.length;
     // Valor $ de la colección completa vs. lo que ya tenemos (23-sep-2026,
     // a pedido de Cristopher: "no solo completación en porcentajes") --
     // usa tcgMarket actual de cada carta (viene de inv vía mergeDarkWithInv/
@@ -2794,10 +2801,10 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     const faltantes=cardIdsOrdenados.map(id=>catMerged.find(d=>d.cardId===id)).filter(d=>d&&getEstadoDark(d)!=="conseguida");
     // Grilla visible: respeta el filtro "sin precio" cuando está prendido.
     const qDk=normName(dkTexto);
-    const catParaGrid=catMerged.filter(d=>(!soloSinPrecio||d.tcgMarket==null)
-      &&(!qDk||normName(`${d.name} ${d.number}`).includes(qDk))
+    const catParaGrid=catEntradas.filter(d=>(!soloSinPrecio||d.tcgMarket==null)
+      &&(!qDk||(d.impresiones||[d]).some(x=>normName(`${x.name} ${x.number}`).includes(qDk)))
       &&(dkModo==="todas"||(dkModo==="tengo")===(getEstadoDark(d)==="conseguida"))
-      &&(!dkSello||selloIds.has(d.cardId)));
+      &&(!dkSello||(d.impresiones||[d]).some(x=>selloIds.has(x.cardId))));
     const hayFiltroDk=!!qDk||dkModo!=="todas"||dkSello;
     const porSet={};
     catParaGrid.forEach(d=>{
@@ -2917,7 +2924,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         </div>}
         {setGroups.map(({setName,setId,cards,releaseDate})=>{
           // Avance del set sobre TODAS sus cartas (no sobre las visibles con el filtro "sin precio"), con valor (issue #40).
-          const rs=resumenAvance(porSetFull[setId]?.cards||cards,c=>getEstadoDark(c)==="conseguida");
+          const rs=resumenAvance(entradasPorSet[setId]||porSetFull[setId]?.cards||cards,c=>getEstadoDark(c)==="conseguida");
           // Diagnóstico holo/estándar (cambio 7): si hay más objetos de carta
           // que números de colección únicos, pokemontcg.io está modelando el
           // holo como una entrada separada — ya está cubierta por el fetch

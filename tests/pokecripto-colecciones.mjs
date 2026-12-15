@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { esDoubleRare, esAceSpec, carpetaDeInv, carpetaDeCat, invEnCarpeta, invDeCarta, rarezaConocida, sobraPorRareza, entradasFaltantes,
   resumenAvance, sumarAvances, registrarSnapshotMes, serieColeccion, variacionMensual, mesDe, TOTAL_COLECCIONES,
-  NOMBRES_COLECCIONES, avancesDeInventario } from "../modules/pokecripto/lib/colecciones.mjs";
+  NOMBRES_COLECCIONES, avancesDeInventario, agrupaPorNombre, agruparImpresiones, COLECCIONES_POR_NOMBRE } from "../modules/pokecripto/lib/colecciones.mjs";
 
 // rareza: solo "Double Rare" es normal; ACE SPEC por rareza o por subtipo (desde que existen)
 assert.equal(esDoubleRare({ rarity: "Double Rare" }), true);
@@ -126,6 +126,26 @@ assert.deepEqual([av41.porColeccion["Dark Collection"].total, av41.porColeccion[
 assert.equal(av41.porColeccion.Tera.conPrecio, 0);
 assert.equal(av41.total.total, 4, "Price Watch, Cambio y las filas sin carpeta no son colecciones");
 assert.equal(avancesDeInventario(null).total.total, 0);
+// ── Una sola entrada por carta (15-dic-2026) ──
+assert.deepEqual(COLECCIONES_POR_NOMBRE, ["Dark Collection", "Mega", "Tera", "ACE SPEC"]);
+assert.equal(agrupaPorNombre("Dark Collection"), true); assert.equal(agrupaPorNombre("Yuka Morii"), false); assert.equal(agrupaPorNombre("Pikachu 30"), false);
+const imp = (cardId, name, estado) => ({ cardId, name, estado, setId: cardId.split("-")[0] });
+const tengo = d => d.estado !== "hunting";
+const gDark = agruparImpresiones([imp("me5-48", "Mega Darkrai ex", "hunting"), imp("me5-101", "Mega Darkrai ex", "hunting"), imp("me5-116", "Mega Darkrai ex", "hunting"),
+  imp("me5-120", "Mega Darkrai ex", "hunting"), imp("me4-93", "Crobat", "en_mano"), imp("me3-49", "Haunter", "hunting"), imp("me2-55", "Haunter", "en_mano")], tengo);
+assert.equal(gDark.length, 3, "7 impresiones → 3 cartas");
+const darkrai = gDark.find(g => g.name === "Mega Darkrai ex");
+assert.deepEqual([darkrai.nImpresiones, darkrai.nTengo, darkrai.completa], [4, 0, false]);
+assert.equal(darkrai.cardId, "me5-48", "muestra la primera que falta");
+const haunter = gDark.find(g => g.name === "Haunter");
+assert.equal(haunter.cardId, "me3-49", "no muestra la que ya tengo: muestra una que falta"); assert.equal(haunter.completa, false); assert.equal(tengo(haunter), false, "borde rojo hasta la última");
+assert.equal(gDark.find(g => g.name === "Crobat").completa, true);
+const medio = agruparImpresiones([imp("me5-48", "Mega Darkrai ex", "en_mano"), imp("me5-101", "Mega Darkrai ex", "hunting"), imp("me5-116", "Mega Darkrai ex", "en_mano")], tengo)[0];
+assert.deepEqual([medio.cardId, medio.nTengo, medio.completa], ["me5-101", 2, false], "con 2 de 3 muestra la que falta");
+const todas = agruparImpresiones([imp("me5-48", "Mega Darkrai ex", "en_mano"), imp("me5-101", "Mega Darkrai ex", "en_mano")], tengo)[0];
+assert.deepEqual([todas.cardId, todas.nTengo, todas.completa, tengo(todas)], ["me5-101", 2, true, true], "completa: muestra la última y cuenta como conseguida");
+assert.equal(agruparImpresiones([imp("a-1", "Prime Catcher", "hunting"), imp("b-2", "Prime  catcher", "hunting")], tengo).length, 1, "ignora mayúsculas y espacios");
+assert.deepEqual(agruparImpresiones(null, tengo), []);
 // el menú de la app y el bot comparten la misma lista de colecciones
 import { readFileSync } from "node:fs";
 const pagina = readFileSync(new URL("../modules/pokecripto/PokecriptoPage.jsx", import.meta.url), "utf8");

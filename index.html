@@ -6236,6 +6236,27 @@ ${linea}`, url: ev.url };
     }
     return out;
   }
+  var COLECCIONES_POR_NOMBRE = [DARK, "Mega", "Tera", "ACE SPEC"];
+  var agrupaPorNombre = (carpeta) => COLECCIONES_POR_NOMBRE.includes(carpeta);
+  var claveNombre2 = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  function agruparImpresiones(items, esConseguida) {
+    const orden = [], mapa3 = /* @__PURE__ */ new Map();
+    for (const d of items || []) {
+      if (!d) continue;
+      const k = claveNombre2(d.name) || String(d.cardId);
+      if (!mapa3.has(k)) {
+        mapa3.set(k, []);
+        orden.push(k);
+      }
+      mapa3.get(k).push(d);
+    }
+    return orden.map((k) => {
+      const impresiones = mapa3.get(k);
+      const faltan = impresiones.filter((d) => !esConseguida(d));
+      const mostrada = faltan[0] || impresiones[impresiones.length - 1];
+      return { ...mostrada, impresiones, nImpresiones: impresiones.length, nTengo: impresiones.length - faltan.length, completa: faltan.length === 0 };
+    });
+  }
   function resumenAvance(items, esConseguida) {
     let total = 0, conseguidas = 0, valorTotal = 0, valorConseguido = 0, conPrecio2 = 0;
     for (const d of items || []) {
@@ -7822,12 +7843,13 @@ ${item.link}`);
     }
     function DarkCard({ d, list }) {
       const cons = getEstadoDark(d) === "conseguida";
+      if (d.impresiones) list = d.impresiones.map((x) => x.cardId);
       const abrir2 = guardLongPressClick(() => {
         setDarkDetailId(d.cardId);
         setDarkDetailList(list || []);
       });
       const press = bindLongPress(d.imageHd || d.image, d.cardId, list);
-      if (normVista(darkView) === "lista") return /* @__PURE__ */ React.createElement("div", { onClick: abrir2, ...press, style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #1f1f1f", cursor: "pointer" } }, d.image && /* @__PURE__ */ React.createElement(DarkArt, { src: d.image, alt: d.name, cons, wrapStyle: { width: 36, borderRadius: 4, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: cons ? "#fff" : "#888", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: cons ? 600 : 400 } }, d.name), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#666", marginBottom: 2 } }, "#", d.number), /* @__PURE__ */ React.createElement(InsigniasPokemon, { set: d.setName || d.set, number: d.number, name: d.name, view: "lista", tengo: poseidasPoke.get(d.cardId) })), d.tcgMarket && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 14, fontWeight: 700, color: "#5c9cff", flexShrink: 0 } }, fmtUSD3(d.tcgMarket)), /* @__PURE__ */ React.createElement("div", { style: { width: 18, height: 18, borderRadius: "50%", border: `1.5px solid ${cons ? "#2e7d52" : "#e53935"}`, background: cons ? "#2e7d52" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, cons && /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: 9, fontWeight: 700 } }, "\u2713")));
+      if (normVista(darkView) === "lista") return /* @__PURE__ */ React.createElement("div", { onClick: abrir2, ...press, style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #1f1f1f", cursor: "pointer" } }, d.image && /* @__PURE__ */ React.createElement(DarkArt, { src: d.image, alt: d.name, cons, wrapStyle: { width: 36, borderRadius: 4, flexShrink: 0 } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: cons ? "#fff" : "#888", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: cons ? 600 : 400 } }, d.name), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#666", marginBottom: 2 } }, "#", d.number, d.nImpresiones > 1 ? ` \xB7 ${d.nTengo}/${d.nImpresiones} impresiones` : ""), /* @__PURE__ */ React.createElement(InsigniasPokemon, { set: d.setName || d.set, number: d.number, name: d.name, view: "lista", tengo: poseidasPoke.get(d.cardId) })), d.tcgMarket && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 14, fontWeight: 700, color: "#5c9cff", flexShrink: 0 } }, fmtUSD3(d.tcgMarket)), /* @__PURE__ */ React.createElement("div", { style: { width: 18, height: 18, borderRadius: "50%", border: `1.5px solid ${cons ? "#2e7d52" : "#e53935"}`, background: cons ? "#2e7d52" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 } }, cons && /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: 9, fontWeight: 700 } }, "\u2713")));
       const isSmall = normVista(darkView) === "S";
       return /* @__PURE__ */ React.createElement(
         "div",
@@ -7845,6 +7867,7 @@ ${item.link}`);
         },
         d.image ? /* @__PURE__ */ React.createElement(DarkArt, { src: d.image, alt: d.name, cons, wrapStyle: { width: "100%" } }) : /* @__PURE__ */ React.createElement("div", { style: { aspectRatio: String(ratioDe(juego)), background: "#1a1a1a", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 } }, "\u26AB"),
         cons && /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", top: 2, right: 2, background: "#2e7d52", borderRadius: "50%", width: isSmall ? 12 : 16, height: isSmall ? 12 : 16, display: "flex", alignItems: "center", justifyContent: "center" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#fff", fontSize: isSmall ? 7 : 9, fontWeight: 700 } }, "\u2713")),
+        d.nImpresiones > 1 && /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", top: 2, left: 2, background: "rgba(0,0,0,0.75)", borderRadius: 8, padding: isSmall ? "0 3px" : "1px 5px", fontFamily: "'DM Sans',sans-serif", fontSize: isSmall ? 7 : 9, fontWeight: 700, color: cons ? "#2e9d62" : "#e53935" } }, d.nTengo, "/", d.nImpresiones),
         /* @__PURE__ */ React.createElement("div", { style: { background: "rgba(0,0,0,0.7)", padding: isSmall ? "2px 3px" : "3px 4px", textAlign: "center" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: isSmall ? 8 : 9, color: "#aac756" } }, d.number), (normVista(darkView) === "L" || normVista(darkView) === "XL") && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: normVista(darkView) === "XL" ? 13 : 11, color: "#eee", lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", marginBottom: 2 } }, d.name), !isSmall && d.tcgMarket && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 8, color: "#5c9cff" } }, fmtUSD3(d.tcgMarket)), /* @__PURE__ */ React.createElement(InsigniasPokemon, { set: d.setName || d.set, number: d.number, name: d.name, view: normVista(darkView), tengo: poseidasPoke.get(d.cardId) }))
       );
     }
@@ -8763,8 +8786,14 @@ ${item.link}`);
       const cat = autocolCarpeta;
       const esDark = cat === "Dark Collection";
       const catMerged = darkCat.filter((d) => (d.carpeta || "Dark Collection") === cat).map(mergeDarkWithInv);
-      const conseguidas = catMerged.filter((d) => getEstadoDark(d) === "conseguida").length;
-      const total = catMerged.length;
+      const catEntradas = agrupaPorNombre(cat) ? agruparImpresiones(catMerged, (d) => getEstadoDark(d) === "conseguida") : catMerged;
+      const entradasPorSet = {};
+      catEntradas.forEach((d) => {
+        const k = d.setId || d.setName || "Sin set";
+        (entradasPorSet[k] = entradasPorSet[k] || []).push(d);
+      });
+      const conseguidas = catEntradas.filter((d) => getEstadoDark(d) === "conseguida").length;
+      const total = catEntradas.length;
       const valorTotal = catMerged.reduce((s, d) => s + (d.tcgMarket || 0), 0);
       const valorConseguido = catMerged.filter((d) => getEstadoDark(d) === "conseguida").reduce((s, d) => s + (d.tcgMarket || 0), 0);
       const sinPrecioCount = catMerged.filter((d) => d.tcgMarket == null).length;
@@ -8778,7 +8807,7 @@ ${item.link}`);
       const cardIdsOrdenados = setGroupsFull.flatMap((g) => g.cards.map((c) => c.cardId));
       const faltantes = cardIdsOrdenados.map((id) => catMerged.find((d) => d.cardId === id)).filter((d) => d && getEstadoDark(d) !== "conseguida");
       const qDk = normName(dkTexto);
-      const catParaGrid = catMerged.filter((d) => (!soloSinPrecio || d.tcgMarket == null) && (!qDk || normName(`${d.name} ${d.number}`).includes(qDk)) && (dkModo === "todas" || dkModo === "tengo" === (getEstadoDark(d) === "conseguida")) && (!dkSello || selloIds.has(d.cardId)));
+      const catParaGrid = catEntradas.filter((d) => (!soloSinPrecio || d.tcgMarket == null) && (!qDk || (d.impresiones || [d]).some((x) => normName(`${x.name} ${x.number}`).includes(qDk))) && (dkModo === "todas" || dkModo === "tengo" === (getEstadoDark(d) === "conseguida")) && (!dkSello || (d.impresiones || [d]).some((x) => selloIds.has(x.cardId))));
       const hayFiltroDk = !!qDk || dkModo !== "todas" || dkSello;
       const porSet = {};
       catParaGrid.forEach((d) => {
@@ -8857,7 +8886,7 @@ ${item.link}`);
         },
         repoblando ? "repoblando..." : "\u{1F504} repoblar"
       )), resyncStatus === "running" && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 9, color: "#444", marginBottom: 8 } }, "resincronizando sets trackeados en segundo plano\u2026"), catLoading && /* @__PURE__ */ React.createElement(PokeLoader, { active: true }), !catLoading && total === 0 && /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", padding: "32px 0" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 16, color: "#333", marginBottom: 6 } }, esDark ? "cargando cartas dark..." : `buscando cartas de ${cat} en ~200 sets, puede tardar unos minutos...`)), !catLoading && total > 0 && setGroups.length === 0 && /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", padding: "32px 0" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 16, color: "#333" } }, hayFiltroDk || soloSinPrecio ? "ninguna carta coincide con el filtro" : "cargando cat\xE1logo...")), setGroups.map(({ setName, setId, cards, releaseDate }) => {
-        const rs = resumenAvance(porSetFull[setId]?.cards || cards, (c) => getEstadoDark(c) === "conseguida");
+        const rs = resumenAvance(entradasPorSet[setId] || porSetFull[setId]?.cards || cards, (c) => getEstadoDark(c) === "conseguida");
         const numerosUnicos = new Set(cards.map((c) => c.number)).size;
         const hayVariantes = cards.length > numerosUnicos;
         return /* @__PURE__ */ React.createElement("div", { key: setId, "data-t": "set", style: { marginBottom: setAbierto(setId) ? 20 : 10 } }, /* @__PURE__ */ React.createElement("div", { "data-t": "set-cab", onClick: () => alternarSet(setId), style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, gap: 6, cursor: "pointer" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 17, fontWeight: 700, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", color: "#555", fontSize: 11 } }, setAbierto(setId) ? "\u25BE" : "\u25B8", " "), setName), /* @__PURE__ */ React.createElement("div", { "data-t": "set-fecha", style: { fontFamily: "'DM Sans',sans-serif", fontSize: 9, color: "#666", marginLeft: 15 } }, fmtFechaSet(releaseDate))), hayVariantes && /* @__PURE__ */ React.createElement(

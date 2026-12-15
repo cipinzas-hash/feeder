@@ -62,6 +62,32 @@ export function entradasFaltantes(catalogo, inv, nuevoId) {
   return out;
 }
 
+// ── Una sola entrada por carta (15-dic-2026) ─────────────────────────────────────────────────────────────────────────
+// En Dark, Mega, Tera y ACE SPEC una carta puede tener varias impresiones en el catálogo (Mega Darkrai ex 48/101/116/120; Haunter en
+// tres sets; Prime Catcher en dos). La pantalla las muestra como UNA entrada: se agrupan por nombre (da igual el set o el ilustrador).
+// La entrada muestra una impresión que AÚN NO tienes (la primera que falte) y su borde sigue rojo hasta que se completa la última;
+// con todas conseguidas muestra la última. Las filas de inventario no cambian: cada impresión sigue teniendo la suya.
+export const COLECCIONES_POR_NOMBRE = [DARK, "Mega", "Tera", "ACE SPEC"];
+export const agrupaPorNombre = carpeta => COLECCIONES_POR_NOMBRE.includes(carpeta);
+const claveNombre = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+// `items`: entradas del catálogo ya unidas con su carta de inventario; `esConseguida(d)` dice si la tienes.
+// Devuelve una entrada por carta: la impresión que se muestra + { impresiones, nImpresiones, nTengo, completa }.
+export function agruparImpresiones(items, esConseguida) {
+  const orden = [], mapa = new Map();
+  for (const d of items || []) {
+    if (!d) continue;
+    const k = claveNombre(d.name) || String(d.cardId);
+    if (!mapa.has(k)) { mapa.set(k, []); orden.push(k); }
+    mapa.get(k).push(d);
+  }
+  return orden.map(k => {
+    const impresiones = mapa.get(k);
+    const faltan = impresiones.filter(d => !esConseguida(d));
+    const mostrada = faltan[0] || impresiones[impresiones.length - 1];
+    return { ...mostrada, impresiones, nImpresiones: impresiones.length, nTengo: impresiones.length - faltan.length, completa: faltan.length === 0 };
+  });
+}
+
 // ── Avance y valor (issue #40, 10-nov-2026) ─────────────────────────────────────────────────────────────────────────
 // Un mismo cálculo para el menú Colecciones, la cabecera de cada colección y la de cada set: así los tres niveles
 // no pueden divergir. `items` son entradas del catálogo ya unidas con su carta de inventario (tcgMarket, estado);
