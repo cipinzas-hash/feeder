@@ -9,6 +9,8 @@ import PokecriptoPage, { CARPETAS_DEFAULT } from "./PokecriptoPage.jsx";
 import PokecriptoJuego from "./PokecriptoJuego.jsx";
 import BuscarCatalogo from "./BuscarCatalogo.jsx";
 import { JUEGOS, juegoDe } from "./lib/juegos.mjs";
+import CostosPendientes, { AvisoCostos } from "./CostosPendientes.jsx";
+import { pendientesDeCosto, responderCostos } from "./lib/costos.mjs";
 
 const { useState, useMemo, useEffect } = React;
 const SEP = "::";
@@ -25,6 +27,8 @@ export default function PokecriptoRaiz(props) {
   }, [props.irA]);
   const esPoke = juego === "pokemon";
   const todas = props.inventario || [];
+  const [verCostos, setVerCostos] = useState(false);
+  const pendCostos = useMemo(() => pendientesDeCosto(todas), [todas]);   // de TODOS los juegos
   const hayOtros = useMemo(() => todas.some(f => juegoDe(f) !== "pokemon"), [todas]);
   const filas = useMemo(() => (esPoke && !hayOtros ? todas : todas.filter(f => juegoDe(f) === juego)), [todas, juego, esPoke, hayOtros]);
   const save = d => props.saveInventario(prev => {
@@ -54,7 +58,9 @@ export default function PokecriptoRaiz(props) {
   }, [juego]);
 
   return (
-    <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", background: "#0a0a0a" }}>
+    <div style={{ flex: 1, minHeight: 0, position: "relative", display: "flex", flexDirection: "column", background: "#0a0a0a" }}>
+      {verCostos && <CostosPendientes filas={pendCostos} onCerrar={() => setVerCostos(false)}
+        onResponder={(id, costo) => props.saveInventario(prev => responderCostos(prev || [], [{ id, costo }]))} />}
       <div style={{ flex: "none", display: "flex", gap: 6, justifyContent: "center", padding: "6px 12px 4px" }} role="tablist" aria-label="juego">
         {JUEGOS.map(j => (
           <button key={j.id} role="tab" aria-selected={j.id === juego} data-juego={j.id} onClick={() => setJuego(j.id)}
@@ -62,6 +68,7 @@ export default function PokecriptoRaiz(props) {
             {j.emoji} {j.nombre}
           </button>))}
       </div>
+      <AvisoCostos n={pendCostos.length} onAbrir={() => setVerCostos(true)} />
       <PokecriptoPage key={juego} {...props} juego={juego} abrirBuscar={pend && pend.juego === juego ? pend.n : null} onBuscarAbierto={() => setPend(null)} inventario={filas} saveInventario={esPoke && !hayOtros ? props.saveInventario : save}
         carpetas={carpetas} saveCarpetas={saveCarpetas}
         darkCatalogo={esPoke ? props.darkCatalogo : []} saveDarkCatalogo={esPoke ? props.saveDarkCatalogo : () => {}}

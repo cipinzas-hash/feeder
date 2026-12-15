@@ -77,7 +77,7 @@ export function marcasDeFilas(filas, juego, carpeta) {
 }
 // Filas (una por variante) de una carta en una colección
 export const filasDeCarta = (filas, juego, carpeta, k) => (filas || []).filter(f => juegoDe(f) === juego && f.carpeta === carpeta && f.cardId === k);
-const marcaVacia = m => !m.c && !m.e && !(m.q > 1) && !m.cu && !m.nt;
+const marcaVacia = m => !m.c && !m.e && !(m.q > 1) && !m.cu && !m.nt;   // `cp` (costo ya preguntado) no cuenta como marca
 
 const indices = new WeakMap();
 export function cartaDe(datos, k) {
@@ -143,6 +143,7 @@ export function aplicarMarca(inventario, { juego, datos, col, k, vkey, parche, h
     costoUSD: m.cu || 0, precioVentaUSD: prev ? prev.precioVentaUSD || 0 : 0, condicion: (prev && prev.condicion) || "NM",
     estado, cantidad: m.q || 1, notas: m.nt || "",
     fechaCompra: tiene ? (prev && prev.fechaCompra) || hoy : null, fechaVenta: null, precioVendidoUSD: null,
+    ...(m.cp ? { costoPreguntado: true } : {}),
     ...(extra || {}),
   };
   return prev ? inv.map(f => (f.id === id ? fila : f)) : [...inv, fila];

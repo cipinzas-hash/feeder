@@ -7,6 +7,7 @@ import { pokemonVariantesUrl, fetchJsonSafe } from "../shared/constants.js";
 import { grupoDeSet, variantesDeShard } from "./lib/variantes-pokemon.mjs";
 import { filaDeVariante, accionCasilla } from "./lib/variantes-filas.mjs";
 import { FranjaVariantes, Insignia } from "./FranjaVariantes.jsx";
+import { pedirCosto } from "./lib/costos.mjs";
 import { filaTiene } from "./lib/juegos.mjs";
 
 const { useState, useEffect, useMemo } = React;
@@ -95,8 +96,13 @@ export function InsigniasPokemon({ set, number, name, view = "M", tengo }) {
 export function marcarConPreguntas(filas, v, onMarcar) {
   const acc = accionCasilla(filas, v.key);
   if (acc === "quitar") { if (window.confirm("¿Quitar esta variante? Si es un ejemplar aparte se borra con su historial.")) onMarcar(v, "quitar"); return; }
-  if (acc === "preguntar") { onMarcar(v, window.confirm("Ya tienes esta carta sin variante asignada.\n\nAceptar = ES esta variante (la carta que ya tengo).\nCancelar = es OTRO ejemplar (se suma aparte).") ? "asignar" : "agregar"); return; }
-  onMarcar(v, "agregar");
+  const detalle = v.etiqueta || "";
+  if (acc === "preguntar") {
+    if (window.confirm("Ya tienes esta carta sin variante asignada.\n\nAceptar = ES esta variante (la carta que ya tengo).\nCancelar = es OTRO ejemplar (se suma aparte).")) onMarcar(v, "asignar");
+    else onMarcar(v, "agregar", pedirCosto(detalle));
+    return;
+  }
+  onMarcar(v, "agregar", pedirCosto(detalle));   // ejemplar nuevo: se pregunta el costo (issue #50)
 }
 
 // Franja de variantes de la ficha, la MISMA de Yu-Gi-Oh!/Digimon (FranjaVariantes): casilla «la tengo» por variante (se pueden marcar varias; cada

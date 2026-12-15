@@ -48,7 +48,7 @@ const sinVariante = fila => {
 //   agregar → la tengo: promueve la fila «hunting» de la carta, o crea un ejemplar nuevo
 //   asignar → la fila original que ya tengo ES esta variante (no crea filas)
 //   quitar  → ya no la tengo: desasigna / vuelve a hunting / quita el ejemplar extra
-export function aplicarVariantePoke(inventario, { fila, v, accion, hoy }) {
+export function aplicarVariantePoke(inventario, { fila, v, accion, hoy, costo }) {
   const inv = Array.isArray(inventario) ? inventario : [];
   if (!fila || !v || !v.key) return inv;
   const hs = hermanasDe(inv, fila);
@@ -66,9 +66,10 @@ export function aplicarVariantePoke(inventario, { fila, v, accion, hoy }) {
     if (existente || !base || !filaTiene(base)) return inv;
     return reemplazar(base, conVariante(base, v, hoy));
   }
-  // agregar
-  if (existente) return filaTiene(existente) ? inv : reemplazar(existente, { ...existente, estado: "en_mano", fechaCompra: existente.fechaCompra || hoy });
-  if (base && !filaTiene(base)) return reemplazar(base, conVariante(base, v, hoy, { estado: "en_mano", cantidad: 1, fechaCompra: hoy, variantePromovida: true }));
+  // agregar (`costo`: lo que respondió a «¿a cuánto la conseguiste?»; sin respuesta queda en «Costos pendientes»)
+  const ec = costo == null || Number.isNaN(costo) ? {} : { costoUSD: costo, costoPreguntado: true };
+  if (existente) return filaTiene(existente) ? inv : reemplazar(existente, { ...existente, estado: "en_mano", fechaCompra: existente.fechaCompra || hoy, ...ec });
+  if (base && !filaTiene(base)) return reemplazar(base, conVariante(base, v, hoy, { estado: "en_mano", cantidad: 1, fechaCompra: hoy, variantePromovida: true, ...ec }));
   const raiz = cardIdRaiz(fila);
   const o = base || fila;
   // Id y cardId del ejemplar extra: por producto (`pid`). Pero Normal, Reverse y Holo de UNA carta suelen ser el MISMO producto (mismo `pid`, distinto subtipo):
@@ -83,7 +84,7 @@ export function aplicarVariantePoke(inventario, { fila, v, accion, hoy }) {
     ...sinVariante(o), id: nuevoId, cardId: nuevoCardId, baseCardId: raiz,
     tcgId: undefined, tcgOverride: undefined, tcgIntento: undefined, histMes: undefined, precioObjetivo: undefined,
     priceHistory: [], tcgMarket: null, tcgLow: null, tcgHigh: null, tcgUpdated: null,
-    costoUSD: 0, precioVentaUSD: 0, condicion: "NM", estado: "en_mano", cantidad: 1, notas: "", fechaCompra: hoy, fechaVenta: null, precioVendidoUSD: null,
+    costoUSD: 0, precioVentaUSD: 0, condicion: "NM", estado: "en_mano", cantidad: 1, notas: "", fechaCompra: hoy, fechaVenta: null, precioVendidoUSD: null, ...ec,
   };
   for (const k of Object.keys(nueva)) if (nueva[k] === undefined) delete nueva[k];
   return [...inv, conVariante(nueva, v, hoy)];

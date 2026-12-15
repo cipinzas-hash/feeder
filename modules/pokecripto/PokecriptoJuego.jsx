@@ -15,6 +15,7 @@ import { registrarSnapshotMes, serieColeccion, variacionMensual, mesDe } from ".
 import { marcarEdicionLocal } from "../shared/localedit.js";
 import EfectoCarta from "./EfectoCarta.jsx";
 import { FranjaVariantes, Insignia } from "./FranjaVariantes.jsx";
+import { pedirCosto } from "./lib/costos.mjs";
 import {
   MarcoPoke, VariacionMes, HistorialMensual, GraficoPrecio, fmtUSD, BarraSet, ChipHerramienta, fmtDateShort, computeHistMetrics, BotonCerrar,
 } from "./PokecriptoPage.jsx";
@@ -97,6 +98,8 @@ function TarjetaImpresion({ it, datos, own, view, abrirRef }) {
 }
 const TarjetaMem = React.memo(TarjetaImpresion, (x, y) => x.it === y.it && x.view === y.view && x.datos === y.datos && x.own === y.own);
 
+// Al marcar una copia: «¿a cuánto la conseguiste?» (issue #50). Vacío o Cancelar la marca igual, sin costo, y queda en «Costos pendientes».
+const conCosto = etiqueta => { const n = pedirCosto(etiqueta); return n == null ? { c: 1 } : { c: 1, cu: n, cp: 1 }; };
 function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, onMarca, zoomInicial, onZoomEstado }) {
   const [rango, setRango] = useState("todo");
   const [sel, setSel] = useState(null);
@@ -166,7 +169,7 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
             </div>
           </div>
           {datos.tcg && <EfectoCarta juego={datos.tcg} nombre={carta.n} />}
-          <FranjaVariantes vs={tile.vs} selKey={selKey} onSel={x => setSelKey(x.key)} tiene={tiene} onToggle={x => onMarca(x.key, { c: tiene(x.key) ? 0 : 1 })} />
+          <FranjaVariantes vs={tile.vs} selKey={selKey} onSel={x => setSelKey(x.key)} tiene={tiene} onToggle={x => onMarca(x.key, tiene(x.key) ? { c: 0 } : conCosto(x.etiqueta))} />
           {celdas.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6, flex: "none" }}>
             {celdas.map(c => (
               <div key={c.label} style={{ background: "#1a1a1a", borderRadius: 8, padding: "6px 8px", minWidth: 0 }}>
@@ -192,7 +195,7 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
             </div>
           )}
           <div style={{ display: "flex", gap: 6, flex: "none" }}>
-            <button data-t="tengo" onClick={() => onMarca(v.key, { c: cons ? 0 : 1 })} style={btnAcc(cons ? "transparent" : "#2e7d52", cons ? "#999" : "#fff")}>{cons ? "↺ volver a hunting" : "✓ marcar conseguida"}</button>
+            <button data-t="tengo" onClick={() => onMarca(v.key, cons ? { c: 0 } : conCosto(v.etiqueta))} style={btnAcc(cons ? "transparent" : "#2e7d52", cons ? "#999" : "#fff")}>{cons ? "↺ volver a hunting" : "✓ marcar conseguida"}</button>
             {cons && <button data-t="editar" onClick={abrirEditar} style={btnAcc("transparent", "#999")}>✎ editar</button>}
             {fila && <button data-t="quitar" onClick={() => { if (window.confirm(`¿Quitar ${v.etiqueta} de ${carta.n} de tu inventario?`)) onMarca(v.key, { c: 0, q: 0, cu: 0, nt: "" }); }} title="quitar del inventario" style={btnAcc("transparent", "#777", { flex: "none", padding: "10px 12px" })}>🗑</button>}
           </div>
@@ -230,7 +233,7 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
         </div>
         <div style={{ ...f, fontSize: 10, color: "#777", marginBottom: 5 }}>Notas</div>
         <textarea rows={2} value={ed.nt} onChange={e => setEd(x => ({ ...x, nt: e.target.value }))} style={{ width: "100%", border: "1px dashed #444", borderRadius: 8, padding: "8px 10px", fontSize: 13, color: "#fff", background: "#111", boxSizing: "border-box", marginBottom: 12, resize: "none" }} />
-        <button data-t="guardar" onClick={() => { onMarca(v.key, { cu: parseFloat(ed.cu) || 0, q: ed.q || 1, nt: (ed.nt || "").trim() }); setEditar(false); }} style={{ width: "100%", background: "#aac756", border: "none", borderRadius: 10, padding: "11px", ...f, fontSize: 13, fontWeight: 700, color: "#111", cursor: "pointer" }}>guardar</button>
+        <button data-t="guardar" onClick={() => { onMarca(v.key, { cu: parseFloat(ed.cu) || 0, q: ed.q || 1, nt: (ed.nt || "").trim(), cp: 1 }); setEditar(false); }} style={{ width: "100%", background: "#aac756", border: "none", borderRadius: 10, padding: "11px", ...f, fontSize: 13, fontWeight: 700, color: "#111", cursor: "pointer" }}>guardar</button>
       </div>
     </div>}
   </>);

@@ -1361,8 +1361,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     setView("coleccion");
   }
   // Variantes de Pokémon como ejemplares (unificación 22-nov-2026): ver lib/variantes-filas.mjs
-  function marcarVariante(fila,v,accion){
-    const next=aplicarVariantePoke(inv,{fila,v,accion,hoy});
+  function marcarVariante(fila,v,accion,costo){
+    const next=aplicarVariantePoke(inv,{fila,v,accion,hoy,costo});
     if(next===inv) return;
     saveInventario(next);
     const nuevas=pendientesDeCambio(inv,next).filter(c=>c._baja||!inv.some(x=>x.id===c.id));
@@ -1991,7 +1991,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   const vSelPoke=claveSelPoke?vsPoke.find(v=>v.key===claveSelPoke)||null:null;
   const filaSelPoke=vSelPoke?filaDeVariante(filasPoke,vSelPoke.key):null;
   const elegirVarPoke=v=>setSelVar({id:darkDetailId,key:v.key});
-  const marcarVarPoke=(v,acc)=>{ if(filaBasePoke) marcarVariante(filaBasePoke,v,acc); };
+  const marcarVarPoke=(v,acc,costo)=>{ if(filaBasePoke) marcarVariante(filaBasePoke,v,acc,costo); };
   React.useEffect(()=>{
     setPoolHmPoke(null);
     if(!vSelPoke||!vSelPoke.grupoId||!CAT_JUEGO.pokemon) return undefined;
@@ -2295,7 +2295,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
               <input type="number" step="0.01" value={editFields.precioObjetivo||""} onChange={e=>setEditFields(fl=>({...fl,precioObjetivo:e.target.value}))} style={inputSt}/>
             </div>}
             <div style={{display:"flex",gap:8}}>
-              <button onClick={()=>{updCarta(carta.id,{costoUSD:parseFloat(editFields.costoUSD)||0,precioVentaUSD:parseFloat(editFields.precioVentaUSD)||0,condicion:editFields.condicion,notas:editFields.notas||"",carpeta:editFields.carpeta,cantidad:editFields.cantidad||1,precioObjetivo:editFields.precioObjetivo?parseFloat(editFields.precioObjetivo):null});
+              <button onClick={()=>{updCarta(carta.id,{costoUSD:parseFloat(editFields.costoUSD)||0,costoPreguntado:true,precioVentaUSD:parseFloat(editFields.precioVentaUSD)||0,condicion:editFields.condicion,notas:editFields.notas||"",carpeta:editFields.carpeta,cantidad:editFields.cantidad||1,precioObjetivo:editFields.precioObjetivo?parseFloat(editFields.precioObjetivo):null});
                 if((editFields.carpeta==="Price Watch")!==(carta.carpeta==="Price Watch")) encolarPokecriptoPending([{id:carta.id,_patch:{carpeta:editFields.carpeta}}]); // el bot refresca Price Watch primero y todos los días
                 setEditMode(false);}}
                 style={{flex:1,background:"#fff",border:"none",borderRadius:8,padding:"10px",...f,fontSize:13,color:"#111",cursor:"pointer",fontWeight:600}}>guardar</button>
