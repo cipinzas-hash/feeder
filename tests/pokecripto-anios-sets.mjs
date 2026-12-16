@@ -1,7 +1,7 @@
 // Issue #52: año de lanzamiento de los sets, cruzado por nombre de set. Correr: node tests/pokecripto-anios-sets.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { anioDeFecha, conAnio, anioPokemon, anioDeTabla, tablaAnios, fechasMarcador } from "../modules/pokecripto/lib/anios-sets.mjs";
+import { anioDeFecha, conAnio, anioPokemon, anioDeTabla, tablaAnios, fechasMarcador, ANIO_GRUPO } from "../modules/pokecripto/lib/anios-sets.mjs";
 let n = 0;
 const t = (nombre, fn) => { fn(); n++; console.log("✓", nombre); };
 
@@ -33,6 +33,18 @@ t("Pokémon: usa la equivalencia de nombres de la cotización (alias, exacto, co
   assert.equal(anioPokemon(indice, "151"), "2023", "alias de set");
   assert.equal(anioPokemon(indice, "Delta Reign"), "", "sin fecha: sin año");
   assert.equal(anioPokemon(indice, "Set inventado"), ""); assert.equal(anioPokemon(null, "Prismatic Evolutions"), "");
+});
+t("sets con fecha de importación: año verificado por grupo; si TCGplayer trae fecha real, gana esa", () => {
+  const indice = { grupos: [{ id: 1422, nombre: "POP Series 1", fecha: "" }, { id: 2289, nombre: "Blister Exclusives", fecha: "" }, { id: 1447, nombre: "POP Series 2", fecha: "2005-08-01" }] };
+  assert.equal(anioPokemon(indice, "POP Series 1"), "2004");
+  assert.equal(conAnio("Blister Exclusives", anioPokemon(indice, "Blister Exclusives")), "Blister Exclusives (varios años)");
+  assert.equal(anioPokemon(indice, "POP Series 2"), "2005");
+});
+t("ningún set de Pokémon del catálogo queda sin año ni con una fecha de importación", () => {
+  const idx = JSON.parse(readFileSync(new URL("../modules/feed/data/pokemon-variantes/index.json", import.meta.url)));
+  const sin = idx.grupos.filter(g => !anioDeFecha(g.fecha) && !ANIO_GRUPO[g.id]).map(g => g.nombre);
+  assert.deepEqual(sin, [], "sets sin año: " + sin.join(", "));
+  for (const g of idx.grupos) if (anioDeFecha(g.fecha)) assert.ok(!(g.id in ANIO_GRUPO), `${g.nombre}: tiene fecha real y corrección`);
 });
 t("las tablas generadas cubren los sets del catálogo", () => {
   for (const j of ["yugioh", "digimon"]) {

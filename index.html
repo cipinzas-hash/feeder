@@ -6109,9 +6109,39 @@ ${msg.replace(/^Escribe solo[^\n]*\n\n/, "")}`;
   // modules/pokecripto/lib/anios-sets.mjs
   var anioDeFecha = (f9) => fechaSetISO(f9).slice(0, 4);
   var conAnio = (nombre, anio) => nombre && anio ? `${nombre} (${anio})` : nombre || "";
+  var ANIO_GRUPO = {
+    1543: "2004",
+    // EX Trainer Kit 1: Latias & Latios (jun 2004)
+    1542: "2006",
+    // EX Trainer Kit 2: Plusle & Minun (mar 2006)
+    1422: "2004",
+    // POP Series 1 (sep 2004)
+    1447: "2005",
+    // POP Series 2 (ago 2005)
+    1442: "2006",
+    // POP Series 3 (abr 2006)
+    1452: "2006",
+    // POP Series 4 (ago 2006)
+    1439: "2007",
+    // POP Series 5 (mar 2007)
+    1432: "2007",
+    // POP Series 6 (sep 2007)
+    1414: "2008",
+    // POP Series 7 (mar 2008)
+    1450: "2008",
+    // POP Series 8 (sep 2008)
+    1446: "2009",
+    // POP Series 9 (mar 2009)
+    2776: "2021",
+    // First Partner Pack (Galar, Alola, Kalos, Unova, Sinnoh, Hoenn, Johto, Kanto: mar-oct 2021)
+    2289: "varios a\xF1os",
+    // Blister Exclusives (cajón de TCGplayer)
+    2374: "varios a\xF1os"
+    // Miscellaneous Cards & Products (cajón de TCGplayer)
+  };
   var anioPokemon = (indice, nombreSet) => {
     const g = nombreSet ? grupoDeSet(indice, nombreSet) : null;
-    return g ? anioDeFecha(g.fecha) : "";
+    return g ? anioDeFecha(g.fecha) || ANIO_GRUPO[g.id] || "" : "";
   };
   var anioDeTabla = (tabla, nombreSet) => tabla && nombreSet && /^\d{4}$/.test(tabla[nombreSet] || "") ? tabla[nombreSet] : "";
 
