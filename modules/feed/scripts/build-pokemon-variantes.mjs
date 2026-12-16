@@ -9,6 +9,7 @@
 //   modules/feed/data/pokemon-variantes/index.json    { generado, grupos: [{id, nombre, abrev, fecha, n}] }   (fecha = publishedOn: la app muestra el año del set)
 //   modules/feed/data/pokemon-variantes/<groupId>.json { g, cartas: { "<num>|<nombre>": [ [pid, sub, sufijo, market, low, high, grupoSello|0, rareza] … ] } }
 // Los precios son los del día de la corrida (el catálogo se regenera cada semana): el precio vigente de cada carta sigue viniendo del bot diario.
+import { fechasMarcador } from "../../pokecripto/lib/anios-sets.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -121,11 +122,12 @@ fs.rmSync(SALIDA, { recursive: true, force: true });
 fs.mkdirSync(SALIDA, { recursive: true });
 let bytes = 0;
 const indice = [];
+const marcador = fechasMarcador(grupos.map(g => g.publishedOn), new Date().toISOString().slice(0, 10));   // fecha de importación de TCGplayer, no de lanzamiento
 for (const g of grupos) {
   const cartas = salida.get(g.groupId) || {}, u = unicas.get(g.groupId); if (!Object.keys(cartas).length && !u) continue;
   const texto = JSON.stringify({ g: g.groupId, cartas, ...(u ? { u } : {}) });
   fs.writeFileSync(path.join(SALIDA, `${g.groupId}.json`), texto); bytes += texto.length;
-  indice.push({ id: g.groupId, nombre: g.name, abrev: g.abbreviation || "", fecha: String(g.publishedOn || "").slice(0, 10), n: Object.keys(cartas).length });
+  indice.push({ id: g.groupId, nombre: g.name, abrev: g.abbreviation || "", fecha: marcador.has(String(g.publishedOn || "").slice(0, 10)) ? "" : String(g.publishedOn || "").slice(0, 10), n: Object.keys(cartas).length });
 }
 fs.writeFileSync(path.join(SALIDA, "index.json"), JSON.stringify({ generado: new Date().toISOString(), categoria: CAT, grupos: indice }));
 fs.mkdirSync(path.dirname(REPORTE), { recursive: true });

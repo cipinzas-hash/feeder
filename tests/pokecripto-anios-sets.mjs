@@ -1,7 +1,7 @@
 // Issue #52: año de lanzamiento de los sets, cruzado por nombre de set. Correr: node tests/pokecripto-anios-sets.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { anioDeFecha, conAnio, anioPokemon, anioDeTabla, tablaAnios } from "../modules/pokecripto/lib/anios-sets.mjs";
+import { anioDeFecha, conAnio, anioPokemon, anioDeTabla, tablaAnios, fechasMarcador } from "../modules/pokecripto/lib/anios-sets.mjs";
 let n = 0;
 const t = (nombre, fn) => { fn(); n++; console.log("✓", nombre); };
 
@@ -15,6 +15,13 @@ t("conAnio: «Set (año)»; sin año queda el nombre; sin nombre queda vacío", 
 });
 t("tablaAnios: del catálogo, sin pisar el primero ni guardar sets sin fecha", () => {
   assert.deepEqual(tablaAnios(["A", "B", "A", "C"], ["2020-01-02", "", "2021-05-05", "2019-12-31"]), { A: "2020", C: "2019" });
+});
+t("fecha de importación de TCGplayer (reciente y compartida por muchos sets) no cuenta como lanzamiento", () => {
+  const sets = [...Array.from({ length: 10 }, (_, i) => `Viejo ${i}`), "Nuevo", "Clásico"], fechas = [...Array(10).fill("2026-12-15"), "2026-11-06", "2004-12-01"];
+  assert.deepEqual([...fechasMarcador(fechas, "2026-12-16")], ["2026-12-15"]);
+  assert.deepEqual(tablaAnios(sets, fechas, "2026-12-16"), { Nuevo: "2026", "Clásico": "2004" });
+  const ok = tablaAnios(["A", "B"], ["2026-12-15", "2026-12-15"], "2026-12-16"); assert.deepEqual(ok, { A: "2026", B: "2026" }, "dos sets el mismo día sí es un lanzamiento real");
+  const viejos = Array(10).fill("2004-12-01"); assert.equal(fechasMarcador(viejos, "2026-12-16").size, 0, "una fecha antigua repetida es real");
 });
 t("tabla de Yu-Gi-Oh!/Digimon: año por nombre exacto", () => {
   assert.equal(anioDeTabla({ "Maze of Machines": "2026" }, "Maze of Machines"), "2026");
@@ -32,7 +39,7 @@ t("las tablas generadas cubren los sets del catálogo", () => {
     const d = JSON.parse(readFileSync(new URL(`../modules/feed/data/tcgcrypto-${j}.json`, import.meta.url)));
     const tabla = JSON.parse(readFileSync(new URL(`../modules/feed/data/set-anios-${j}.json`, import.meta.url)));
     const con = d.sets.filter((s, i) => anioDeFecha(d.setFechas[i])).length;
-    assert.ok(Object.keys(tabla).length >= con * 0.95, `${j}: tabla ${Object.keys(tabla).length} vs sets con fecha ${con}`);
+    assert.ok(Object.keys(tabla).length >= con * 0.9 && Object.keys(tabla).length <= con, `${j}: tabla ${Object.keys(tabla).length} vs sets con fecha ${con}`);
     assert.ok(Object.values(tabla).every(a => /^\d{4}$/.test(a)));
     assert.ok(JSON.stringify(tabla).length < 30000, "la tabla es chica");
   }

@@ -261,7 +261,7 @@ function escribir(nombreArchivo, obj) {
   fs.writeFileSync(path.join(DATA, nombreArchivo), JSON.stringify(obj));
   // tabla set → año (la app la cruza al mostrar el set; issue #52). Archivo aparte y chico: el inventario no lleva el año.
   const m = /^tcgcrypto-(\w+)\.json$/.exec(nombreArchivo);
-  if (m && Array.isArray(obj.sets) && Array.isArray(obj.setFechas)) fs.writeFileSync(path.join(DATA, `set-anios-${m[1]}.json`), JSON.stringify(tablaAnios(obj.sets, obj.setFechas)));
+  if (m && Array.isArray(obj.sets) && Array.isArray(obj.setFechas)) fs.writeFileSync(path.join(DATA, `set-anios-${m[1]}.json`), JSON.stringify(tablaAnios(obj.sets, obj.setFechas, new Date().toISOString().slice(0, 10))));
   return fs.statSync(path.join(DATA, nombreArchivo)).size;
 }
 
