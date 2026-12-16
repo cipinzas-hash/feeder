@@ -3,7 +3,7 @@
 // diverjan en matching/normalización (issue #9).
 import { POKE_BASE, fetchPoke, getPrimaryPrice, normNum, normName, fetchTCGPrice, fetchTCGCandidatos, addSnapshot, refreshPrecio as refreshPrecioCompartido, fuenteCompatible } from "./lib/pricing.mjs";
 import { marcarCortes, ultimoSegmento, esMercadoDelgado, serieSuave, extrasSnapshot, historialConMensual, mezclarHistMes } from "./lib/historial.mjs";
-import { Miscelaneos } from "./Miscelaneos.jsx";
+import { Miscelaneos, historialDePrint } from "./Miscelaneos.jsx";
 import { PanelVariantesPokemon, InsigniasPokemon, SelectorVariantePoke, useVariantesPokemon, useSellosPokemon, varianteBase, marcarConPreguntas } from "./VariantesPokemon.jsx";
 import { aplicarVariantePoke, parcheVariante, hermanasDe, esFilaVariante, nuevaConVariante, claveInicial, filaDeVariante, cardIdRaiz } from "./lib/variantes-filas.mjs";
 import { fetchDataJson } from "../shared/catalog.js";
@@ -702,7 +702,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   const [dkModo,          setDkModo]          = React.useState("todas"); // todas | faltan | tengo
   const [dkSello,         setDkSello]         = React.useState(false);   // 🏅 solo cartas con alguna variante de sello
   const [autocolCarpeta, setAutocolCarpeta] = React.useState(null);
-  const [misc, setMisc] = React.useState({nombre:"",entradas:[]});   // edición de Misceláneos abierta
+  const [misc, setMisc] = React.useState({entradas:[]});   // prints de todas las ediciones de Misceláneos
+  const miscPorId=React.useMemo(()=>new Map(misc.entradas.map(d=>[d.cardId,d])),[misc]);
+  const filasPorPrint=React.useMemo(()=>{ const m=new Map(); for(const c of inventario||[]){ if(!c.tcgcsvKey||c.estado==="vendida") continue; if(!m.has(c.tcgcsvKey)) m.set(c.tcgcsvKey,[]); m.get(c.tcgcsvKey).push(c); } return m; },[inventario]);
 
   // ── Memoria de posición de scroll entre pantallas (26-sep-2026, a pedido
   // de Cristopher) -- antes, volver de la ficha/una carpeta/Dark Collection
@@ -1410,13 +1412,13 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
       estado:tengo?"sin_publicar":"hunting",cantidad:1,notas:"",fechaCompra:tengo?hoy:null,fechaVenta:null,precioVendidoUSD:null}]);
   }
   function catDeCarta(cardId){
-    if(String(cardId).startsWith("misc-")) return misc.entradas.find(d=>d.cardId===cardId);
+    if(String(cardId).startsWith("misc-")) return miscPorId.get(cardId);
     return darkCat.find(d=>d.cardId===cardId&&(!autocolCarpeta||carpetaDeCat(d)===autocolCarpeta))||darkCat.find(d=>d.cardId===cardId);
   }
   // Cada colección es individual (issue #39): la carta de inventario es la de SU colección, nunca la de otra.
   function mergeDarkWithInv(catalogEntry){
     if(catalogEntry.tcgcsvKey&&String(catalogEntry.cardId).startsWith("misc-")){   // cada print es su propia carta: se cruza por producto
-      const filas=inv.filter(c=>c.tcgcsvKey===catalogEntry.tcgcsvKey&&c.estado!=="vendida");
+      const filas=filasPorPrint.get(catalogEntry.tcgcsvKey)||[];
       const fila=filas.find(c=>c.carpeta!=="Price Watch")||filas[0];
       if(!fila) return {...catalogEntry,id:null,estado:"hunting",notas:"",precioUSD:null};
       return {...catalogEntry,...fila,cardId:catalogEntry.cardId,setId:catalogEntry.setId,setName:catalogEntry.setName,releaseDate:catalogEntry.releaseDate,
@@ -2031,6 +2033,10 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     return m;
   },[inv]);
 
+  React.useEffect(()=>{
+    const p=miscPorId.get(darkDetailId); if(!p||p.histMes!==undefined) return;
+    historialDePrint(p).then(h=>setMisc(m=>({entradas:m.entradas.map(d=>d.cardId===p.cardId?{...d,histMes:h}:d)})));
+  },[darkDetailId]);   // eslint-disable-line
   function resolverDetalle(ref){
     if(!ref) return null;
     if(typeof ref==="string"&&ref.startsWith("inv:")){
@@ -2565,7 +2571,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     return(
       <MarcoPoke scrollRef={mainRef}>
         <Miscelaneos volver={()=>setCarpetaView(null)}
-          onAbrir={(nombre,entradas)=>{setMisc({nombre,entradas});setCarpetaView(null);setAutocolCarpeta(entradas[0].carpeta);}}/>
+          onAbrir={entradas=>{setMisc({entradas});setCarpetaView(null);setAutocolCarpeta("misc:todas");}}/>
         <div style={{height:32}}/>
       </MarcoPoke>
     );
@@ -2843,7 +2849,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     });
     const setGroupsFull=Object.values(porSetFull).sort(compararSetsPorFecha(g=>g.releaseDate,(a,b)=>String(a.setName).localeCompare(String(b.setName))));
     const cardIdsOrdenados=setGroupsFull.flatMap(g=>g.cards.map(c=>c.cardId)); // orden real completo, para ‹› e impresión
-    const faltantes=cardIdsOrdenados.map(id=>catMerged.find(d=>d.cardId===id)).filter(d=>d&&getEstadoDark(d)!=="conseguida");
+    const mergedPorId=new Map(catMerged.map(d=>[d.cardId,d]));
+      const faltantes=cardIdsOrdenados.map(id=>mergedPorId.get(id)).filter(d=>d&&getEstadoDark(d)!=="conseguida");
     // Grilla visible: respeta el filtro "sin precio" cuando está prendido.
     const qDk=normName(dkTexto);
     const catParaGrid=catEntradas.filter(d=>(!soloSinPrecio||d.tcgMarket==null)
@@ -2874,9 +2881,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         {renderRevisionModal()}
 
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
-          <button onClick={()=>{setAutocolCarpeta(null);if(esMisc)setCarpetaView("Misceláneos");}} style={{background:"transparent",border:"none",fontSize:20,color:"#444",cursor:"pointer",padding:0}}>←</button>
+          <button onClick={()=>{setAutocolCarpeta(null);}} style={{background:"transparent",border:"none",fontSize:20,color:"#444",cursor:"pointer",padding:0}}>←</button>
           <div style={{flex:1}}>
-            <div style={{fontFamily:"'Caveat',cursive",fontSize:22,fontWeight:700,color:"#fff"}}>{esDark?"⚫ Dark Collection":esMisc?`📦 ${misc.nombre}`:`${CARPETAS_ICONS[cat]||"🎨"} ${cat}`}</div>
+            <div style={{fontFamily:"'Caveat',cursive",fontSize:22,fontWeight:700,color:"#fff"}}>{esDark?"⚫ Dark Collection":esMisc?"📦 Misceláneos":`${CARPETAS_ICONS[cat]||"🎨"} ${cat}`}</div>
           </div>
         </div>
         {/* Tarjeta de la colección en dos mitades (nov-2026): izquierda = detalles de la completación (conteo, %, barra y
