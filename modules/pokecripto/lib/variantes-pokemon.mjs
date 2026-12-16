@@ -10,7 +10,7 @@ export const claveCarta = (numero, nombre) => `${normNum(numero)}|${normName(nom
 const ALIAS = {
   "Scarlet & Violet": 22873, "151": 23237, "Scarlet & Violet Black Star Promos": 22872, "Sword & Shield": 2585, "Sun & Moon": 1863, "XY": 1387,
   "XY Black Star Promos": 1451, "SM Black Star Promos": 1861, "McDonald's Collection 2015": 1694, "McDonald's Collection 2016": 3087,
-  "McDonald's Collection 2019": 2555, "McDonald's Collection 2022": 3150, "Wizards Black Star Promos": 1418, "BW Black Star Promos": 1407,
+  "McDonald's Collection 2019": 2555, "McDonald's Collection 2022": 3150, "Wizards Black Star Promos": 1418, "EX Trainer Kit Latias": 1543, "EX Trainer Kit Latios": 1543, "EX Trainer Kit 2 Plusle": 1542, "EX Trainer Kit 2 Minun": 1542, "BW Black Star Promos": 1407,
 };
 
 // Grupo del catálogo que corresponde al nombre de set de la app (alias, exacto, luego compatible)

@@ -40,6 +40,11 @@ t("sets con fecha de importación: año verificado por grupo; si TCGplayer trae 
   assert.equal(conAnio("Blister Exclusives", anioPokemon(indice, "Blister Exclusives")), "Blister Exclusives (varios años)");
   assert.equal(anioPokemon(indice, "POP Series 2"), "2005");
 });
+t("los kits de entrenador se llaman distinto en la app y en TCGplayer: igual encuentran su año", () => {
+  const idx = JSON.parse(readFileSync(new URL("../modules/feed/data/pokemon-variantes/index.json", import.meta.url)));
+  assert.equal(anioPokemon(idx, "EX Trainer Kit Latios"), "2004"); assert.equal(anioPokemon(idx, "EX Trainer Kit Latias"), "2004");
+  assert.equal(anioPokemon(idx, "EX Trainer Kit 2 Minun"), "2006");
+});
 t("ningún set de Pokémon del catálogo queda sin año ni con una fecha de importación", () => {
   const idx = JSON.parse(readFileSync(new URL("../modules/feed/data/pokemon-variantes/index.json", import.meta.url)));
   const sin = idx.grupos.filter(g => !anioDeFecha(g.fecha) && !ANIO_GRUPO[g.id]).map(g => g.nombre);
