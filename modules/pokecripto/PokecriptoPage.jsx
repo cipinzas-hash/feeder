@@ -1988,7 +1988,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   // El precio, las métricas y el gráfico dependen de la variante elegida, así que se calculan ANTES de dibujar la ficha (hooks a nivel de pantalla).
   // Cada variante que tengo es su propio ejemplar (lib/variantes-filas.mjs) y se pueden tener varias de la misma carta.
   const rVar=esPoke&&darkDetailId?resolverDetalle(darkDetailId):null;
-  const vsPoke=useVariantesPokemon(rVar?.detalle?.setName||rVar?.detalle?.set,rVar?.detalle?.number,rVar?.detalle?.name,!!rVar);
+  const vsPoke=useVariantesPokemon(rVar?.detalle?.setName||rVar?.detalle?.set,rVar?.detalle?.number,rVar?.detalle?.name,!!rVar&&!String(darkDetailId).startsWith("misc:"));
   const filaBasePoke=rVar?(rVar.row||(rVar.detalle.id?inv.find(c=>c.id===rVar.detalle.id)||null:null)):null;   // en una colección: la fila de inventario ligada a la entrada del catálogo
   const filasPoke=filaBasePoke?hermanasDe(inv,filaBasePoke):[];
   const claveSelPoke=(()=>{
@@ -2017,12 +2017,18 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     return m;
   },[inv]);
 
+  const miscRef=React.useRef(new Map());
   function resolverDetalle(ref){
     if(!ref) return null;
     if(typeof ref==="string"&&ref.startsWith("inv:")){
       const row=inv.find(c=>c.id===ref.slice(4));
       if(!row) return null;
       return {detalle:{...row,setName:row.set},ctx:row.carpeta==="Price Watch"?"watch":"carpeta",catalogEntry:null,row};
+    }
+    if(typeof ref==="string"&&ref.startsWith("misc:")){   // print de Misceláneos: si ya se sigue, su fila; si no, los datos del catálogo
+      const d=miscRef.current.get(ref); if(!d) return null;
+      const row=inv.find(c=>c.tcgcsvKey===d.tcgcsvKey&&c.carpeta==="Price Watch");
+      return {detalle:row?{...row,setName:row.set,histMes:row.histMes||d.histMes}:d,ctx:"watch",catalogEntry:null,row:row||null};
     }
     const catalogEntry=catDeCarta(ref);
     const invPlano=!catalogEntry?inv.find(c=>c.cardId===ref&&c.carpeta!=="Price Watch"):null;
@@ -2541,6 +2547,17 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   }
 
   // ── VISTA CARPETA (MLP / Staples / Dark desde icono) ─────────────────────────
+  if(carpetaView==="Misceláneos"){
+    return(
+      <MarcoPoke scrollRef={mainRef}>
+        {renderZoom()}
+        {renderDetalleCarta()}
+        <Miscelaneos inv={inv} saveInventario={saveInventario} miscRef={miscRef} volver={()=>setCarpetaView(null)}
+          onAbrir={(ref,lista)=>{setDarkDetailList(lista);setDarkDetailId(ref);}}/>
+        <div style={{height:32}}/>
+      </MarcoPoke>
+    );
+  }
   if(carpetaView){
     const esDark=carpetaView==="Dark Collection";
     if(esDark){ setTimeout(()=>{setCarpetaView(null);setAutocolCarpeta("Dark Collection");},0); return null; }
@@ -2566,8 +2583,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             ))}
           </div>
         </div>
-        {carpetaView==="Price Watch"&&<Miscelaneos inv={inv} saveInventario={saveInventario}/>}
-        <div style={{display:"flex",gap:6,marginBottom:12,flexWrap:"wrap"}}>
+                <div style={{display:"flex",gap:6,marginBottom:12,flexWrap:"wrap"}}>
           {[["sin_publicar","sin publicar"],["en_mano","en mano"],["a_la_venta","a la venta"],["vendida","vendida"]].map(([k,l])=>{
             const n=cartasCarpeta.filter(c=>c.estado===k).length;
             if(!n) return null;
@@ -3057,15 +3073,15 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
       )}
       {/* Iconos de carpetas hardcodeadas */}
       <div style={{display:"flex",gap:8,marginBottom:14}}>
-        {[FIJA1,"Staples & Meta","Colecciones","Price Watch"].map(cat=>{
+        {[FIJA1,"Staples & Meta","Colecciones","Price Watch",...(esPoke?["Misceláneos"]:[])].map(cat=>{
           const n=cat==="Colecciones"?0:inv.filter(c=>c.carpeta===cat).length;
           return(
             <button key={cat} onClick={()=>cat==="Colecciones"?setView("colecciones_menu"):setCarpetaView(cat)}
               style={{flex:1,background:"#1a1a1a",border:"none",borderRadius:10,padding:"10px 8px",cursor:"pointer",textAlign:"center"}}>
-              <div style={{fontSize:20,marginBottom:4}}>{cat==="Colecciones"?"🗂️":CARPETAS_ICONS[cat]}</div>
+              <div style={{fontSize:20,marginBottom:4}}>{cat==="Colecciones"?"🗂️":cat==="Misceláneos"?"📦":CARPETAS_ICONS[cat]}</div>
               <div style={{fontFamily:"'Caveat',cursive",fontSize:13,color:"#fff",lineHeight:1.2}}>{cat}</div>
               <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:9,color:"rgba(255,255,255,0.35)",marginTop:3}}>
-                {cat==="Colecciones"?(esPoke?`${1+COLECCIONES_ILUSTRADOR.length} en curso`:"explorar"):`${n} cartas${cat==="Price Watch"&&alertasWatch.length?` · 🎯 ${alertasWatch.length}`:""}`}
+                {cat==="Misceláneos"?"prints":cat==="Colecciones"?(esPoke?`${1+COLECCIONES_ILUSTRADOR.length} en curso`:"explorar"):`${n} cartas${cat==="Price Watch"&&alertasWatch.length?` · 🎯 ${alertasWatch.length}`:""}`}
               </div>
             </button>
           );
