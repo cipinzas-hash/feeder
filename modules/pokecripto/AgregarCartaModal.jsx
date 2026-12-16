@@ -1,5 +1,6 @@
 // Alta rápida de cartas desde ➕ Registrar: buscar → elegir → destino/carpeta → guardar, sin salir del módulo actual.
 // La lógica (búsqueda, armado de la carta, cola para el bot de precios) es la misma de PokecriptoPage: vive en alta.js.
+import { conAnio, anioDeFecha } from "./lib/anios-sets.mjs";
 import { CARPETAS_DEFAULT } from "./PokecriptoPage.jsx";
 import VentanaArriba, { Hechos } from "../../core/VentanaArriba.jsx";
 import { isDarkCard, buscarCartas, armarCartaNueva, encolarPokecriptoPending } from "./alta.js";
@@ -85,7 +86,7 @@ function AgregarCartaModal({ inventario, carpetas, priceCache, saveInventario, p
           {carta.images && carta.images.small && <img src={carta.images.small} alt={carta.name} style={{ width: 52, borderRadius: 6, flexShrink: 0 }} />}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontFamily: C, fontSize: 20, fontWeight: 700, color: "#111", lineHeight: 1.2 }}>{carta.name}</div>
-            <div style={{ fontFamily: F, fontSize: 11, color: "#888" }}>{carta.set && carta.set.name} · #{carta.number}{carta.rarity ? ` · ${carta.rarity}` : ""}</div>
+            <div style={{ fontFamily: F, fontSize: 11, color: "#888" }}>{carta.set && conAnio(carta.set.name, anioDeFecha(carta.set.releaseDate))} · #{carta.number}{carta.rarity ? ` · ${carta.rarity}` : ""}</div>
             {precioDe(carta) && <div style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: "#2e7d52", marginTop: 3 }}>{fmtUSD(precioDe(carta))} <span style={{ fontWeight: 400, color: "#bbb", fontSize: 10 }}>TCGPlayer</span></div>}
           </div>
         </div>
@@ -163,7 +164,7 @@ function AgregarCartaModal({ inventario, carpetas, priceCache, saveInventario, p
             {c.images && c.images.small && <img src={c.images.small} alt={c.name} style={{ width: 44, borderRadius: 5, flexShrink: 0 }} />}
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontFamily: C, fontSize: 17, fontWeight: 700, color: "#111", lineHeight: 1.2 }}>{c.name}</div>
-              <div style={{ fontFamily: F, fontSize: 11, color: "#888" }}>{c.set && c.set.name} · #{c.number}{c.rarity ? ` · ${c.rarity}` : ""}</div>
+              <div style={{ fontFamily: F, fontSize: 11, color: "#888" }}>{c.set && conAnio(c.set.name, anioDeFecha(c.set.releaseDate))} · #{c.number}{c.rarity ? ` · ${c.rarity}` : ""}</div>
               {p && <div style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: "#2e7d52" }}>{fmtUSD(p)}</div>}
             </div>
             <div style={{ fontFamily: F, fontSize: 10, color: "#aaa", textAlign: "right", flexShrink: 0 }}>

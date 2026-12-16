@@ -6,7 +6,7 @@
 // aparte y se mostrarían como si fueran la misma carta (la sonda midió 348 de 887 filas con «promos del mismo nombre»: demasiado ruido).
 //
 // Salida (se commitea; datos públicos, no es el inventario):
-//   modules/feed/data/pokemon-variantes/index.json    { generado, grupos: [{id, nombre, abrev, n}] }
+//   modules/feed/data/pokemon-variantes/index.json    { generado, grupos: [{id, nombre, abrev, fecha, n}] }   (fecha = publishedOn: la app muestra el año del set)
 //   modules/feed/data/pokemon-variantes/<groupId>.json { g, cartas: { "<num>|<nombre>": [ [pid, sub, sufijo, market, low, high, grupoSello|0, rareza] … ] } }
 // Los precios son los del día de la corrida (el catálogo se regenera cada semana): el precio vigente de cada carta sigue viniendo del bot diario.
 import fs from "node:fs";
@@ -125,7 +125,7 @@ for (const g of grupos) {
   const cartas = salida.get(g.groupId) || {}, u = unicas.get(g.groupId); if (!Object.keys(cartas).length && !u) continue;
   const texto = JSON.stringify({ g: g.groupId, cartas, ...(u ? { u } : {}) });
   fs.writeFileSync(path.join(SALIDA, `${g.groupId}.json`), texto); bytes += texto.length;
-  indice.push({ id: g.groupId, nombre: g.name, abrev: g.abbreviation || "", n: Object.keys(cartas).length });
+  indice.push({ id: g.groupId, nombre: g.name, abrev: g.abbreviation || "", fecha: String(g.publishedOn || "").slice(0, 10), n: Object.keys(cartas).length });
 }
 fs.writeFileSync(path.join(SALIDA, "index.json"), JSON.stringify({ generado: new Date().toISOString(), categoria: CAT, grupos: indice }));
 fs.mkdirSync(path.dirname(REPORTE), { recursive: true });

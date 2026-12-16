@@ -2,6 +2,7 @@
 // colecciones), muestra el texto del efecto, deja elegir variante y carpeta y crea el ejemplar («la tengo» o «solo la sigo») con su historial completo de
 // precios (3 datos por mes desde feb-2024). También importa mazos (.ydk o lista de texto). Índice de nombres: ~0,5 MB al primer tipeo; archivo por letra
 // al elegir la carta. Si el pool aún no se generó, cae al catálogo de colecciones.
+import { useEtiquetaSet } from "./AniosSets.jsx";
 import { fetchPoolIndice, fetchPoolLetra, fetchTcgCryptoData } from "../shared/catalog.js";
 import { MarcoPoke, fmtUSD, BotonCerrar } from "./PokecriptoPage.jsx";
 import { JUEGOS, aplicarMarca, precioDeCarta, pendientesDeCambio, claveVersion } from "./lib/juegos.mjs";
@@ -20,6 +21,7 @@ const CONDICIONES = ["NM", "LP", "MP", "HP", "DMG"];   // las mismas que en Pok�
 
 export default function BuscarCatalogo({ juego, filas, saveInventario, carpetas, crearCarpeta, onVolver }) {
   const info = JUEGOS.find(j => j.id === juego);
+  const etiquetaSet = useEtiquetaSet(juego);   // «Set (año)» (issue #52)
   const [modo, setModo] = useState("carta");
   const [idx, setIdx] = useState(null), [aviso, setAviso] = useState(null), [error, setError] = useState(null);
   const [q, setQ] = useState(""), [sel, setSel] = useState(null);
@@ -110,7 +112,7 @@ export default function BuscarCatalogo({ juego, filas, saveInventario, carpetas,
             {vistas[e[0]] && vistas[e[0]].img && <img src={vistas[e[0]].img} alt="" loading="lazy" style={{ width: 40, borderRadius: 4, flex: "none", aspectRatio: juego === "yugioh" ? "59/86" : "63/88", objectFit: "cover", background: "#111" }} />}
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{e[1]}</div>
-              {vistas[e[0]] && <div style={{ ...f, fontSize: 10, color: "#777", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{vistas[e[0]].set}{vistas[e[0]].num ? ` · ${vistas[e[0]].num}` : ""}{vistas[e[0]].n > 1 ? ` · ${vistas[e[0]].n} versiones` : ""}</div>}
+              {vistas[e[0]] && <div style={{ ...f, fontSize: 10, color: "#777", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{etiquetaSet(vistas[e[0]].set)}{vistas[e[0]].num ? ` · ${vistas[e[0]].num}` : ""}{vistas[e[0]].n > 1 ? ` · ${vistas[e[0]].n} versiones` : ""}</div>}
             </div>
             {vistas[e[0]] && vistas[e[0]].min != null && <div style={{ ...cv, fontSize: 15, fontWeight: 700, color: "#5c9cff", flex: "none" }}>{vistas[e[0]].max !== vistas[e[0]].min ? `${fmtUSD(vistas[e[0]].min)} – ${fmtUSD(vistas[e[0]].max)}` : fmtUSD(vistas[e[0]].min)}</div>}
           </div>))}
@@ -132,7 +134,7 @@ export default function BuscarCatalogo({ juego, filas, saveInventario, carpetas,
                   <span style={{ ...f, fontSize: 12, color: x.d.color, width: 16, textAlign: "center" }}>{x.d.icono}</span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ ...f, fontSize: 11, color: "#ddd", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.d.etiqueta}</div>
-                    <div style={{ ...f, fontSize: 9, color: "#666", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.set}{x.num ? ` · ${x.num}` : ""}</div>
+                    <div style={{ ...f, fontSize: 9, color: "#666", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{etiquetaSet(x.set)}{x.num ? ` · ${x.num}` : ""}</div>
                   </div>
                   <span style={{ ...cv, fontSize: 15, fontWeight: 700, color: x.market != null ? "#5c9cff" : "#555" }}>{x.market != null ? fmtUSD(x.market) : "—"}</span>
                 </div>))}

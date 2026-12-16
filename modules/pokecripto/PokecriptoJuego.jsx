@@ -9,6 +9,7 @@ import { fetchTcgCryptoData, fetchDataJson } from "../shared/catalog.js";
 import { histMesDeShard, rutaHist, CAT_JUEGO } from "./lib/historial-pool.mjs";
 import { TAMANOS_VISTA, ratioDe, alturaFicha, abiertoPorDefecto as plegadoPorDefecto } from "./lib/vistas.mjs";
 import { fmtFechaSet, compararSetsPorFecha } from "./lib/fechas-sets.mjs";
+import { conAnio, anioDeFecha } from "./lib/anios-sets.mjs";
 import { htmlPlaceholders } from "./lib/imprimir.mjs";
 import { avancesDeJuego, claveHistorial } from "./lib/historial-colecciones-juegos.mjs";
 import { registrarSnapshotMes, serieColeccion, variacionMensual, mesDe } from "./lib/colecciones.mjs";
@@ -156,7 +157,7 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
             </div>
             <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
               <div style={{ ...cv, fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{carta.n}</div>
-              <div style={{ ...f, fontSize: 10, color: "#777", lineHeight: 1.3 }}>{tile.num ? `#${tile.num} · ` : ""}{datos.sets[tile.setIdx] || ""} · {col.nombre}</div>
+              <div style={{ ...f, fontSize: 10, color: "#777", lineHeight: 1.3 }}>{tile.num ? `#${tile.num} · ` : ""}{conAnio(datos.sets[tile.setIdx] || "", anioDeFecha(datos.setFechas && datos.setFechas[tile.setIdx]))} · {col.nombre}</div>
               <div><span style={{ ...f, fontSize: 9, background: nTengo ? "rgba(76,175,128,0.16)" : "#222", color: nTengo ? "#4caf80" : "#888", borderRadius: 20, padding: "2px 9px", fontWeight: 600 }}>{nTengo ? `conseguida · ${nTengo}/${tile.vs.length} variante${tile.vs.length > 1 ? "s" : ""}` : "falta"}</span></div>
               <div style={{ marginTop: 2 }}>
                 <div style={lbl}>mercado · {v.etiqueta}</div>
@@ -208,7 +209,7 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
       <div style={{ width: "min(80vw,380px)", maxHeight: "52vh" }}><ImagenCarta datos={datos} pid={zoom} alt={carta.n} cons grande style={{ borderRadius: 10, objectFit: "contain" }} /></div>
       <div data-t="zoom-datos" onClick={e => e.stopPropagation()} style={{ marginTop: 10, textAlign: "center", maxWidth: "86vw" }}>
         <div style={{ ...cv, fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.15 }}>{carta.n}</div>
-        <div style={{ ...f, fontSize: 11, color: "#999", marginTop: 2 }}>{tile.num ? `#${tile.num} · ` : ""}{datos.sets[tile.setIdx] || ""} · {col.nombre}</div>
+        <div style={{ ...f, fontSize: 11, color: "#999", marginTop: 2 }}>{tile.num ? `#${tile.num} · ` : ""}{conAnio(datos.sets[tile.setIdx] || "", anioDeFecha(datos.setFechas && datos.setFechas[tile.setIdx]))} · {col.nombre}</div>
         <div style={{ ...f, fontSize: 12, marginTop: 4, display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
           <span style={{ color: v.market != null ? "#5c9cff" : "rgba(255,255,255,0.35)", fontWeight: 700 }}>{v.market != null ? fmtUSD(v.market) : "sin precio"}</span>
           <span style={{ color: "#ccc" }}>{v.etiqueta}</span>
@@ -327,7 +328,7 @@ const VistaColeccion = React.memo(function VistaColeccion({ juego, datos, col, f
     const cartas = [];
     for (const g of [...grupos].reverse()) for (const it of g.items) {                 // del lanzamiento más antiguo al más nuevo, como en Pokémon
       if (soloFaltan && ownDe(it)) continue;
-      cartas.push({ image: urlImagenGrande(it.rep.pid), col: col.nombre, set: g.setName, num: it.num ? `#${it.num}` : "" });
+      cartas.push({ image: urlImagenGrande(it.rep.pid), col: col.nombre, set: conAnio(g.setName, anioDeFecha(datos.setFechas && datos.setFechas[g.setIdx])), num: it.num ? `#${it.num}` : "" });
     }
     w.document.open(); w.document.write(htmlPlaceholders({ titulo: col.nombre, tipo: soloFaltan ? "faltantes" : "todas", cartas, ancho: juego === "yugioh" ? 59 : 63, alto: juego === "yugioh" ? 86 : 88 })); w.document.close();
   };
@@ -376,7 +377,7 @@ const VistaColeccion = React.memo(function VistaColeccion({ juego, datos, col, f
         <input value={texto} onChange={e => setTexto(e.target.value)} placeholder="buscar por nombre, número, edición…" style={{ width: "100%", boxSizing: "border-box", background: "#151515", border: "1px solid #262626", borderRadius: 8, color: "#fff", padding: "8px 10px", fontSize: 12, marginBottom: 8 }} />
         <div style={{ ...f, fontSize: 9, color: "#666", marginBottom: 3 }}>Set ({grupos.length})</div>
         <select data-t="filtro-set" value={filtroSet} onChange={e => setFiltroSet(e.target.value)} style={{ width: "100%", background: "#151515", color: "#ddd", border: "1px solid #262626", borderRadius: 8, padding: "6px 8px", fontSize: 11, marginBottom: 8 }}>
-          <option value="">todos los sets</option>{grupos.map(g => <option key={g.setIdx} value={String(g.setIdx)}>{g.setName} ({g.items.length})</option>)}
+          <option value="">todos los sets</option>{grupos.map(g => <option key={g.setIdx} value={String(g.setIdx)}>{conAnio(g.setName, anioDeFecha(datos.setFechas && datos.setFechas[g.setIdx]))} · {g.items.length}</option>)}
         </select>
         <div style={{ ...f, fontSize: 9, color: "#666", marginBottom: 3 }}>Variantes</div>
         <select data-t="filtro-var" value={filtroVar} onChange={e => setFiltroVar(e.target.value)} style={{ width: "100%", background: "#151515", color: "#ddd", border: "1px solid #262626", borderRadius: 8, padding: "6px 8px", fontSize: 11, marginBottom: 8 }}>

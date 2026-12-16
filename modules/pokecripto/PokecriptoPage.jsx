@@ -13,6 +13,7 @@ import { fechaSetISO, fmtFechaSet, compararSetsPorFecha } from "./lib/fechas-set
 import { htmlPlaceholders } from "./lib/imprimir.mjs";
 import { adjuntarHistorial } from "./historialAlAgregar.js";
 import { pendientesDeCambio, filaTiene } from "./lib/juegos.mjs";
+import { useEtiquetaSet } from "./AniosSets.jsx";
 import { urlsFotoProducto, comparteFoto, urlsMiniDeFila, fotoHdDeFila, pidDeFila } from "./lib/imagen-variante.mjs";
 import { mergePreciosBot, colaSinPrecio, planBusquedas, rankCandidatos, mezclarCandidatos, matchAutomatico, mergeOverrides, claveCandidato, urlsFoto, mismoSet } from "./lib/review.mjs";
 import { marcarEdicionLocal } from "../shared/localedit.js";
@@ -645,6 +646,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   const esPoke=juego==="pokemon";
   const FIJA1=esPoke?"MLP":"Para cambio";   // la primera carpeta fija: MLP en Pokémon, «Para cambio» en Yu-Gi-Oh! y Digimon
   const inv     = inventario||[];
+  const etiquetaSet = useEtiquetaSet(juego);   // «Set (año)»: el año se cruza por nombre de set, no se guarda en cada carta (issue #52)
   // Price Watch siempre existe como carpeta (12-oct-2026): el estado guardado de antes no la traía y, como los valores por
   // defecto solo se usan cuando NO hay nada guardado, nunca aparecía como destino al agregar o editar una carta.
   const cats    = React.useMemo(()=>{ const b=carpetas||[...CARPETAS_DEFAULT]; return b.includes("Price Watch")?b:[...b,"Price Watch"]; },[carpetas]);
@@ -1465,7 +1467,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
       ||String(a.number||"").localeCompare(String(b.number||""),undefined,{numeric:true}));
     // plantilla única de los tres juegos (lib/imprimir.mjs)
     const html=htmlPlaceholders({titulo:cat,tipo:tipo||"placeholders",ancho:63,alto:88,
-      cartas:ordenadas.map(d=>({image:d.id?fotoHdDeFila(d):(d.imageHd||d.image),col:d.carpeta||"Dark Collection",set:d.setName||d.setId||"",num:d.codigo?`${numFmt(d)} · ${d.codigo}`:numFmt(d)}))});
+      cartas:ordenadas.map(d=>({image:d.id?fotoHdDeFila(d):(d.imageHd||d.image),col:d.carpeta||"Dark Collection",set:etiquetaSet(d.setName||d.setId||"",d.releaseDate),num:d.codigo?`${numFmt(d)} · ${d.codigo}`:numFmt(d)}))});
     w.document.open(); w.document.write(html); w.document.close();
   }
   // Imagen de una carta por cardId, sea de Dark/ilustrador (vía catálogo) o
@@ -1665,7 +1667,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             {carta&&(carta.image||pidDeFila(carta))&&<FotoFB key={carta.id+"|"+(pidDeFila(carta)||"")} urls={urlsMiniDeFila(carta)} style={{width:44,borderRadius:6,flexShrink:0}}/>}
             <div>
               <div style={{fontFamily:"'Caveat',cursive",fontSize:20,fontWeight:700,color:"#fff"}}>{carta?.name}</div>
-              <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#555"}}>#{carta?.number} · {carta?.setName}</div>
+              <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#555"}}>#{carta?.number} · {etiquetaSet(carta?.setName,carta?.releaseDate)}</div>
             </div>
           </div>
           <input autoFocus type="number" step="0.01" value={darkPrecioInput} onChange={e=>setDarkPrecioInput(e.target.value)} placeholder="lo que pagué USD (0 si fue regalo)"
@@ -1921,7 +1923,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
               <div style={{minWidth:0}}>
                 <div style={{fontSize:11,color:"#888"}}>TU CARTA</div>
                 <div style={{fontSize:15,fontWeight:700}}>{carta.name}</div>
-                <div style={{fontSize:13}}>#{carta.number}{d.total?`/${d.total}`:""} · {carta.set}</div>
+                <div style={{fontSize:13}}>#{carta.number}{d.total?`/${d.total}`:""} · {etiquetaSet(carta.set)}</div>
                 <div style={{fontSize:11,color:"#888"}}>código de set: {carta.setCode||"—"}</div>
                 {carta.tcgMarket!=null&&<div style={{fontSize:12,color:"#5c9cff",marginTop:2}}>precio actual: {fmtUSD(carta.tcgMarket)}</div>}
               </div>
@@ -2060,7 +2062,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         <img src={zoomImage} style={{maxWidth:"90vw",maxHeight:r?"70vh":"90vh",borderRadius:12,boxShadow:"0 8px 40px rgba(0,0,0,0.5)"}}/>
         {d&&<div onClick={e=>e.stopPropagation()} style={{marginTop:12,textAlign:"center",maxWidth:"86vw"}}>
           <div style={{fontFamily:"'Caveat',cursive",fontSize:20,fontWeight:700,color:"#fff",lineHeight:1.15}}>{d.name}</div>
-          <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#999",marginTop:2}}>#{d.number} · {d.setName||d.set} · {d.carpeta||(r.catalogEntry?carpetaDeCat(r.catalogEntry):"")}</div>
+          <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#999",marginTop:2}}>#{d.number} · {etiquetaSet(d.setName||d.set,d.releaseDate)} · {d.carpeta||(r.catalogEntry?carpetaDeCat(r.catalogEntry):"")}</div>
           <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:12,marginTop:5,display:"flex",gap:8,justifyContent:"center",flexWrap:"wrap"}}>
             <span style={{color:d.tcgMarket?"#5c9cff":"rgba(255,255,255,0.35)",fontWeight:700}}>{d.tcgMarket?fmtUSD(d.tcgMarket):"sin precio"}</span>
             {extras.map((e,i)=><span key={i} style={{color:e.color||"#ccc"}}>{e.t}</span>)}
@@ -2163,7 +2165,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
               </div>
               <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:3}}>
                 <div style={{fontFamily:"'Caveat',cursive",fontSize:20,fontWeight:700,color:"#fff",lineHeight:1.1,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{detalle.name}</div>
-                <div style={{...f,fontSize:10,color:"#777",lineHeight:1.3}}>#{detalle.number} · {detalle.setName}{colLabel?` · ${colLabel}`:""}</div>
+                <div style={{...f,fontSize:10,color:"#777",lineHeight:1.3}}>#{detalle.number} · {etiquetaSet(detalle.setName||detalle.set,detalle.releaseDate)}{colLabel?` · ${colLabel}`:""}</div>
                 <div><span style={{...f,fontSize:9,background:est.bg,color:est.color,borderRadius:20,padding:"2px 9px",fontWeight:600}}>{est.label}</span></div>
                 <div style={{marginTop:2}}>
                   <div style={lbl}>mercado{conVar?` · ${vSelPoke.etiqueta}`:""}</div>
@@ -2705,7 +2707,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                   style={{width:40,borderRadius:5,flexShrink:0}}/>}
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{...f,fontSize:13,color:"#fff",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.name}</div>
-                  <div style={{...f,fontSize:10,color:"#666",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>#{c.number} · {c.set||c.setName} · {carpetaDeInv(c)}</div>
+                  <div style={{...f,fontSize:10,color:"#666",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>#{c.number} · {etiquetaSet(c.set||c.setName)} · {carpetaDeInv(c)}</div>
                   <div style={{...f,fontSize:10,color:"#888",marginTop:2}}>{extra.split(" · ").slice(0,2).join(" · ")}</div>
                 </div>
                 <div style={{...f,fontSize:12,fontWeight:700,color:colorH(e.delta),flexShrink:0,width:62,textAlign:"right"}}>{fmtPctH(e.delta)}</div>
@@ -3186,7 +3188,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                   <div style={{fontFamily:"'Caveat',cursive",fontSize:17,fontWeight:700,color:"#111",lineHeight:1.2,flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{carta.name}</div>
                   <span style={{fontFamily:"'DM Sans',sans-serif",fontSize:9,background:est.bg,color:est.color,borderRadius:10,padding:"2px 7px",fontWeight:600,flexShrink:0,marginTop:2}}>{est.label}</span>
                 </div>
-                <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#aaa",marginBottom:6}}>{carta.carpeta} · {carta.set} · {carta.condicion}</div>
+                <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#aaa",marginBottom:6}}>{carta.carpeta} · {etiquetaSet(carta.set)} · {carta.condicion}</div>
                 <div style={{display:"flex",alignItems:"baseline",gap:8,flexWrap:"wrap"}}>
                   <span style={{fontFamily:"'Caveat',cursive",fontSize:20,fontWeight:700,color:colorVenta||"#111"}}>{fmtUSD(carta.precioVentaUSD)}</span>
                   {carta.tcgMarket&&<span style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#bbb"}}>{fmtUSD(carta.tcgMarket)} TCG</span>}

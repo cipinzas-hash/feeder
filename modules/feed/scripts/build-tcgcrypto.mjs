@@ -10,6 +10,7 @@
 // última corrida: el sandbox de desarrollo no puede leer logs de Actions, así que el script deja el diagnóstico en un archivo).
 // Un archivo de juego NO se pisa si la corrida de ese juego queda vacía (mejor datos de ayer que un módulo vacío).
 
+import { tablaAnios } from "../../pokecripto/lib/anios-sets.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -258,6 +259,9 @@ async function construirDigimon() {
 function escribir(nombreArchivo, obj) {
   fs.mkdirSync(DATA, { recursive: true });
   fs.writeFileSync(path.join(DATA, nombreArchivo), JSON.stringify(obj));
+  // tabla set → año (la app la cruza al mostrar el set; issue #52). Archivo aparte y chico: el inventario no lleva el año.
+  const m = /^tcgcrypto-(\w+)\.json$/.exec(nombreArchivo);
+  if (m && Array.isArray(obj.sets) && Array.isArray(obj.setFechas)) fs.writeFileSync(path.join(DATA, `set-anios-${m[1]}.json`), JSON.stringify(tablaAnios(obj.sets, obj.setFechas)));
   return fs.statSync(path.join(DATA, nombreArchivo)).size;
 }
 
