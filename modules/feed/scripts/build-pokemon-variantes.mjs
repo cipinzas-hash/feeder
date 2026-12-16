@@ -9,6 +9,7 @@
 //   modules/feed/data/pokemon-variantes/index.json    { generado, grupos: [{id, nombre, abrev, fecha, n}] }   (fecha = publishedOn: la app muestra el año del set)
 //   modules/feed/data/pokemon-variantes/<groupId>.json { g, cartas: { "<num>|<nombre>": [ [pid, sub, sufijo, market, low, high, grupoSello|0, rareza] … ] } }
 // Los precios son los del día de la corrida (el catálogo se regenera cada semana): el precio vigente de cada carta sigue viniendo del bot diario.
+import { esMiscelanea } from "../../pokecripto/lib/miscelaneos.mjs";
 import { fechasMarcador } from "../../pokecripto/lib/anios-sets.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -109,7 +110,7 @@ for (const [k1, hermanos] of porGrupoNumNombre) {
   const conPrecio = lista.filter(v => v[3] != null || v[4] != null);
   if (new Set(lista.map(v => `${v[0]}|${v[1]}`)).size < 2 || conPrecio.length < 1) {
     // una sola variante: no se lista en `cartas`, pero se anota en `u` ([pid, subtipo, rareza]) para poder ubicar su historial de precios (lib/historial-pool.mjs)
-    if (conPrecio.length >= 1) { if (!unicas.has(base.grupo)) unicas.set(base.grupo, {}); unicas.get(base.grupo)[`${base.num}|${base.base}`] = [conPrecio[0][0], conPrecio[0][1], conPrecio[0][7]]; }
+    if (conPrecio.length >= 1) { if (!unicas.has(base.grupo)) unicas.set(base.grupo, {}); unicas.get(base.grupo)[`${base.num}|${base.base}`] = [conPrecio[0][0], conPrecio[0][1], conPrecio[0][7], conPrecio[0][3]]; }
     continue;
   }
   conteo.conVarias++;
@@ -125,7 +126,10 @@ const indice = [];
 const marcador = fechasMarcador(grupos.map(g => g.publishedOn), new Date().toISOString().slice(0, 10));   // fecha de importación de TCGplayer, no de lanzamiento
 for (const g of grupos) {
   const cartas = salida.get(g.groupId) || {}, u = unicas.get(g.groupId); if (!Object.keys(cartas).length && !u) continue;
-  const texto = JSON.stringify({ g: g.groupId, cartas, ...(u ? { u } : {}) });
+  // Misceláneos (Price Watch) muestra los nombres tal como los lista TCGplayer: `n` = { clave: nombre } solo en ediciones no principales.
+  const n = {};
+  if (esMiscelanea(g.name)) for (const p of productos) if (p.grupo === g.groupId) { const k = `${p.num}|${p.base}`; if ((cartas[k] || (u && u[k])) && !n[k]) n[k] = p.nombre.replace(/\s*[([].*$/, "").replace(/\s+-\s+[\w/]+$/, ""); }
+  const texto = JSON.stringify({ g: g.groupId, cartas, ...(u ? { u } : {}), ...(Object.keys(n).length ? { n } : {}) });
   fs.writeFileSync(path.join(SALIDA, `${g.groupId}.json`), texto); bytes += texto.length;
   indice.push({ id: g.groupId, nombre: g.name, abrev: g.abbreviation || "", fecha: marcador.has(String(g.publishedOn || "").slice(0, 10)) ? "" : String(g.publishedOn || "").slice(0, 10), n: Object.keys(cartas).length });
 }

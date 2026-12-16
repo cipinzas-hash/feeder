@@ -3,6 +3,7 @@
 // diverjan en matching/normalización (issue #9).
 import { POKE_BASE, fetchPoke, getPrimaryPrice, normNum, normName, fetchTCGPrice, fetchTCGCandidatos, addSnapshot, refreshPrecio as refreshPrecioCompartido, fuenteCompatible } from "./lib/pricing.mjs";
 import { marcarCortes, ultimoSegmento, esMercadoDelgado, serieSuave, extrasSnapshot, historialConMensual, mezclarHistMes } from "./lib/historial.mjs";
+import { Miscelaneos } from "./Miscelaneos.jsx";
 import { PanelVariantesPokemon, InsigniasPokemon, SelectorVariantePoke, useVariantesPokemon, useSellosPokemon, varianteBase, marcarConPreguntas } from "./VariantesPokemon.jsx";
 import { aplicarVariantePoke, parcheVariante, hermanasDe, esFilaVariante, nuevaConVariante, claveInicial, filaDeVariante, cardIdRaiz } from "./lib/variantes-filas.mjs";
 import { fetchDataJson } from "../shared/catalog.js";
@@ -2565,6 +2566,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             ))}
           </div>
         </div>
+        {carpetaView==="Price Watch"&&<Miscelaneos inv={inv} saveInventario={saveInventario}/>}
         <div style={{display:"flex",gap:6,marginBottom:12,flexWrap:"wrap"}}>
           {[["sin_publicar","sin publicar"],["en_mano","en mano"],["a_la_venta","a la venta"],["vendida","vendida"]].map(([k,l])=>{
             const n=cartasCarpeta.filter(c=>c.estado===k).length;
