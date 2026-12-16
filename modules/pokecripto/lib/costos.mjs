@@ -1,10 +1,12 @@
-// Costo de compra de cada ejemplar (issue #50). Sin React: se prueba en node.
+// Costo de compra de cada ejemplar (issue #50, #51). Sin React: se prueba en node.
 //  · al marcar una copia se pregunta «¿a cuánto la conseguiste?» (variantes-filas.mjs, juegos.mjs)
 //  · las cartas que ya tienes sin costo se piden UNA vez en «Costos pendientes»
 // `costoPreguntado` marca «ya se preguntó»: se pone al responder (también 0) o al saltar, y no vuelve a salir. Editar el costo a mano también cuenta.
 import { filaTiene } from "./juegos.mjs";
 
-export const sinCosto = f => filaTiene(f) && !(f.costoUSD > 0) && !f.costoPreguntado;
+// Price Watch es una lista de seguimiento (cartas que NO tengo): nunca pide costo, aunque la fila tenga otro estado.
+export const esPriceWatch = f => /(^|::)Price Watch$/.test(String(f && f.carpeta || ""));
+export const sinCosto = f => filaTiene(f) && !esPriceWatch(f) && !(f.costoUSD > 0) && !f.costoPreguntado;
 export const pendientesDeCosto = inv => (Array.isArray(inv) ? inv : []).filter(sinCosto);
 
 // "8,50", "$8.5", " 12 " → número; "" → null (sin respuesta); basura o negativo → NaN

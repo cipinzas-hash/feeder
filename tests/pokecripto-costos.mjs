@@ -68,3 +68,22 @@ t("la bandera sobrevive a editar la fila después", () => {
   assert.equal(b[0].costoPreguntado, true);
 });
 console.log(`${n} pruebas`);
+// ── Price Watch no pide costo; la foto sale del producto cotizado ──
+const { esPriceWatch } = await import("../modules/pokecripto/lib/costos.mjs");
+const { pidDeFila, urlsMiniDeFila, fotoHdDeFila } = await import("../modules/pokecripto/lib/imagen-variante.mjs");
+t("Price Watch nunca está en pendientes, aunque la fila figure en_mano", () => {
+  const pw = { id: "w", estado: "en_mano", costoUSD: 0, carpeta: "Price Watch", juego: "yugioh" };
+  assert.equal(esPriceWatch(pw), true); assert.equal(pendientesDeCosto([pw, { ...pw, id: "x", carpeta: "Eldlich" }]).length, 1);
+});
+t("foto: variante, producto cotizado (precioProd) o la de siempre", () => {
+  const base = { image: "https://images.pokemontcg.io/sv8pt5/14.png", imageHd: "https://images.pokemontcg.io/sv8pt5/14_hires.png" };
+  assert.equal(pidDeFila({ ...base, tcgcsvPid: 648637 }), 648637);
+  assert.equal(pidDeFila({ ...base, precioProd: "648637|Holofoil" }), 648637);
+  assert.equal(pidDeFila(base), null);
+  assert.match(urlsMiniDeFila({ ...base, precioProd: "648637|Holofoil" })[0], /648637_200w\.jpg$/);
+  assert.equal(urlsMiniDeFila(base)[0], base.image);
+  assert.match(fotoHdDeFila({ ...base, precioProd: "648637|Holofoil" }), /648637/);
+  assert.equal(fotoHdDeFila(base), base.imageHd);
+  assert.ok(urlsMiniDeFila({ ...base, precioProd: "648637|Holofoil" }).includes(base.image), "queda la foto vieja como respaldo");
+});
+console.log(`${n} pruebas`);

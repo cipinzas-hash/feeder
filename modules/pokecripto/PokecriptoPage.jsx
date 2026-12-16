@@ -13,7 +13,7 @@ import { fechaSetISO, fmtFechaSet, compararSetsPorFecha } from "./lib/fechas-set
 import { htmlPlaceholders } from "./lib/imprimir.mjs";
 import { adjuntarHistorial } from "./historialAlAgregar.js";
 import { pendientesDeCambio, filaTiene } from "./lib/juegos.mjs";
-import { urlsFotoProducto, comparteFoto, urlsMiniDeFila, fotoHdDeFila } from "./lib/imagen-variante.mjs";
+import { urlsFotoProducto, comparteFoto, urlsMiniDeFila, fotoHdDeFila, pidDeFila } from "./lib/imagen-variante.mjs";
 import { mergePreciosBot, colaSinPrecio, planBusquedas, rankCandidatos, mezclarCandidatos, matchAutomatico, mergeOverrides, claveCandidato, urlsFoto, mismoSet } from "./lib/review.mjs";
 import { marcarEdicionLocal } from "../shared/localedit.js";
 import { esDoubleRare, esAceSpec, carpetaDeCat, carpetaDeInv, invEnCarpeta, invDeCarta, rarezaConocida, sobraPorRareza, entradasFaltantes,
@@ -73,12 +73,15 @@ function FotoFB({urls,style,vacio,alt,...resto}){
   return <img src={lista[i]} alt={alt||""} referrerPolicy="no-referrer" onError={()=>setI(k=>k+1)} style={style} {...resto}/>;
 }
 const ART_CLIP = "inset(9% 6% 41% 6%)";
-function DarkArt({src,alt,cons,wrapStyle,imgFit}){
-  if(cons) return <img src={src} alt={alt} style={{...wrapStyle,filter:"none",display:"block"}}/>;
+function DarkArt({src,alt,cons,wrapStyle,imgFit,respaldo}){
+  const [fallo,setFallo]=React.useState(false);
+  if(fallo&&respaldo) src=respaldo;
+  const alFallar=()=>{ if(respaldo&&!fallo) setFallo(true); };
+  if(cons) return <img src={src} alt={alt} onError={alFallar} style={{...wrapStyle,filter:"none",display:"block"}}/>;
   const base={position:"absolute",inset:0,width:"100%",height:"100%",objectFit:imgFit||"cover",display:"block"};
   return (
     <div style={{position:"relative",overflow:"hidden",...wrapStyle}}>
-      <img src={src} alt={alt} style={{...base,position:"static",filter:"grayscale(1) brightness(0.6)"}}/>
+      <img src={src} alt={alt} onError={alFallar} style={{...base,position:"static",filter:"grayscale(1) brightness(0.6)"}}/>
       <img src={src} alt="" aria-hidden="true" style={{...base,clipPath:ART_CLIP,pointerEvents:"none"}}/>
     </div>
   );
@@ -1409,8 +1412,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
       id:invMatch.id,
       image:invMatch.image||catalogEntry.image,
       imageHd:invMatch.imageHd||catalogEntry.image,
+      imagenOriginal:invMatch.image||catalogEntry.image,
       tcgMarket:invMatch.tcgMarket??null,
-      codigo:invMatch.codigo||"",precioSinRef:!!invMatch.precioSinRef,
+      codigo:invMatch.codigo||"",precioSinRef:!!invMatch.precioSinRef,tcgcsvPid:invMatch.tcgcsvPid||null,precioProd:invMatch.precioProd||null,
       tcgLow:invMatch.tcgLow??null,
       tcgHigh:invMatch.tcgHigh??null,
       priceHistory:invMatch.priceHistory||[],
@@ -1461,7 +1465,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
       ||String(a.number||"").localeCompare(String(b.number||""),undefined,{numeric:true}));
     // plantilla única de los tres juegos (lib/imprimir.mjs)
     const html=htmlPlaceholders({titulo:cat,tipo:tipo||"placeholders",ancho:63,alto:88,
-      cartas:ordenadas.map(d=>({image:d.imageHd||d.image,col:d.carpeta||"Dark Collection",set:d.setName||d.setId||"",num:d.codigo?`${numFmt(d)} · ${d.codigo}`:numFmt(d)}))});
+      cartas:ordenadas.map(d=>({image:d.id?fotoHdDeFila(d):(d.imageHd||d.image),col:d.carpeta||"Dark Collection",set:d.setName||d.setId||"",num:d.codigo?`${numFmt(d)} · ${d.codigo}`:numFmt(d)}))});
     w.document.open(); w.document.write(html); w.document.close();
   }
   // Imagen de una carta por cardId, sea de Dark/ilustrador (vía catálogo) o
@@ -1605,10 +1609,11 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     const cons=getEstadoDark(d)==="conseguida";
     if(d.impresiones) list=d.impresiones.map(x=>x.cardId);   // entrada con varias impresiones: ‹› recorre sus impresiones
     const abrir=guardLongPressClick(()=>{setDarkDetailId(d.cardId);setDarkDetailList(list||[]);});
-    const press=bindLongPress(d.imageHd||d.image,d.cardId,list);
+    const fotoMini=d.id?urlsMiniDeFila(d)[0]:d.image, fotoRes=d.imagenOriginal||d.image;   // con fila: la foto de SU producto (pool general y carpetas)
+    const press=bindLongPress(d.id?fotoHdDeFila(d):(d.imageHd||d.image),d.cardId,list);
     if(normVista(darkView)==="lista") return(
       <div onClick={abrir} {...press} style={{display:"flex",alignItems:"center",gap:8,padding:"7px 0",borderBottom:"1px solid #1f1f1f",cursor:"pointer"}}>
-        {d.image&&<DarkArt src={d.image} alt={d.name} cons={cons} wrapStyle={{width:36,borderRadius:4,flexShrink:0}}/>}
+        {d.image&&<DarkArt src={fotoMini} respaldo={fotoRes} alt={d.name} cons={cons} wrapStyle={{width:36,borderRadius:4,flexShrink:0}}/>}
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:13,color:cons?"#fff":"#888",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontWeight:cons?600:400}}>{d.name}</div>
           <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#666",marginBottom:2}}>#{d.number}{d.nTotal>1?` · ${d.nTengo}/${d.nTotal}${d.sinAsignar>0?" ? sin asignar":""}`:""}</div>
@@ -1627,7 +1632,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
           border:cons?"2px solid #2e7d52":"2px solid #e53935",
           boxShadow:cons?"0 2px 8px rgba(46,125,82,0.3)":"0 2px 8px rgba(229,57,53,0.3)"}}>
         {d.image
-          ?<DarkArt src={d.image} alt={d.name} cons={cons} wrapStyle={{width:"100%"}}/>
+          ?<DarkArt src={fotoMini} respaldo={fotoRes} alt={d.name} cons={cons} wrapStyle={{width:"100%"}}/>
           :<div style={{aspectRatio:String(ratioDe(juego)),background:"#1a1a1a",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>⚫</div>
         }
         {cons&&<div style={{position:"absolute",top:2,right:2,background:"#2e7d52",borderRadius:"50%",width:isSmall?12:16,height:isSmall?12:16,display:"flex",alignItems:"center",justifyContent:"center"}}>
@@ -1657,7 +1662,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         <div onClick={e=>e.stopPropagation()} style={{position:"relative",width:"min(96vw,420px)",background:"#111",borderRadius:"16px 16px 0 0",padding:"22px 20px 40px"}}>
           <BotonCerrar onClick={()=>setDarkPriceModal(null)}/>
           <div style={{display:"flex",gap:10,alignItems:"center",marginBottom:16}}>
-            {carta?.image&&<img src={carta.image} style={{width:44,borderRadius:6,flexShrink:0}}/>}
+            {carta&&(carta.image||pidDeFila(carta))&&<FotoFB key={carta.id+"|"+(pidDeFila(carta)||"")} urls={urlsMiniDeFila(carta)} style={{width:44,borderRadius:6,flexShrink:0}}/>}
             <div>
               <div style={{fontFamily:"'Caveat',cursive",fontSize:20,fontWeight:700,color:"#fff"}}>{carta?.name}</div>
               <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#555"}}>#{carta?.number} · {carta?.setName}</div>
@@ -1912,7 +1917,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             <div style={{fontSize:14,color:"#8fe0a8",padding:"20px 0"}}>No quedan cartas sin precio en la cola 🎉</div>
           ):(<>
             <div style={{display:"flex",gap:10,alignItems:"center",background:"#1a1a1a",borderRadius:12,padding:10,marginBottom:12}}>
-              <FotoFB key={"t"+carta.id} urls={urlsFoto({image:carta.image,cardId:carta.cardId})} style={{width:56,borderRadius:4,flexShrink:0}} vacio={<div style={{width:56,height:78,borderRadius:4,background:"#333",flexShrink:0}}/>}/>
+              <FotoFB key={"t"+carta.id} urls={pidDeFila(carta)?urlsMiniDeFila(carta):urlsFoto({image:carta.image,cardId:carta.cardId})} style={{width:56,borderRadius:4,flexShrink:0}} vacio={<div style={{width:56,height:78,borderRadius:4,background:"#333",flexShrink:0}}/>}/>
               <div style={{minWidth:0}}>
                 <div style={{fontSize:11,color:"#888"}}>TU CARTA</div>
                 <div style={{fontSize:15,fontWeight:700}}>{carta.name}</div>
@@ -2572,7 +2577,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             return(
               <div key={c.id} onClick={guardLongPressClick(()=>{abrirDetalleInv(c.id,fichaListCarpeta);})}
                 style={{display:"flex",gap:10,padding:"10px 0",borderBottom:"1px solid rgba(255,255,255,0.07)",cursor:"pointer",alignItems:"center"}}>
-                {(c.image||c.tcgcsvPid)&&<FotoFB key={c.id+"|"+(c.tcgcsvPid||"")} urls={urlsMiniDeFila(c)} style={{width:40,borderRadius:5,flexShrink:0}} {...bindLongPress(fotoHdDeFila(c),"inv:"+c.id,fichaListCarpeta.map(i=>"inv:"+i))}/>}
+                {(c.image||pidDeFila(c))&&<FotoFB key={c.id+"|"+(pidDeFila(c)||"")} urls={urlsMiniDeFila(c)} style={{width:40,borderRadius:5,flexShrink:0}} {...bindLongPress(fotoHdDeFila(c),"inv:"+c.id,fichaListCarpeta.map(i=>"inv:"+i))}/>}
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:13,color:"#fff",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.name}</div>
                   <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"rgba(255,255,255,0.35)"}}>{c.condicion}{(c.cantidad||1)>1?` · ×${c.cantidad}`:""}</div>
@@ -2602,8 +2607,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                 <div key={c.id} onClick={guardLongPressClick(()=>{abrirDetalleInv(c.id,fichaListCarpeta);})}
                   style={{cursor:"pointer",borderRadius:isSmall?6:8,overflow:"hidden",border:"2px solid transparent",position:"relative"}}
                   {...bindLongPress(fotoHdDeFila(c),"inv:"+c.id,fichaListCarpeta.map(i=>"inv:"+i))}>
-                  {(c.image||c.tcgcsvPid)
-                    ?<FotoFB key={c.id+"|"+(c.tcgcsvPid||"")} urls={urlsMiniDeFila(c)} alt={c.name} style={{width:"100%",display:"block"}}/>
+                  {(c.image||pidDeFila(c))
+                    ?<FotoFB key={c.id+"|"+(pidDeFila(c)||"")} urls={urlsMiniDeFila(c)} alt={c.name} style={{width:"100%",display:"block"}}/>
                     :<div style={{aspectRatio:String(ratioDe(juego)),background:"#1a1a1a",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>🃏</div>
                   }
                   {(c.cantidad||1)>1&&<div style={{position:"absolute",top:2,left:2,background:"rgba(0,0,0,0.75)",borderRadius:4,padding:"1px 5px",fontFamily:"'DM Sans',sans-serif",fontSize:9,color:"#fff"}}>×{c.cantidad}</div>}
@@ -2696,7 +2701,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             return(
               <div key={c.id+"-"+i} onClick={()=>{setDarkDetailId(ref);setDarkDetailList(refs);}}
                 style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:"1px solid rgba(255,255,255,0.07)",cursor:"pointer"}}>
-                {c.image&&<img src={c.image} onClick={ev=>{ev.stopPropagation();const mapa={};h.entradas.forEach(x=>{const dd=x.prevMarket!=null?x.newMarket-x.prevMarket:null;mapa["inv:"+x.carta.id]=x.prevMarket!=null?`${fmtUSD(x.prevMarket)} → ${fmtUSD(x.newMarket)}${dd!=null?` · ${signo(dd)}${fmtUSD(Math.abs(dd))}`:""} · ${fmtPctH(x.delta)}`:`primer snapshot · ${fmtUSD(x.newMarket)}`;});setZoomImage(c.imageHd||c.image);setZoomCardId(ref);setZoomList(refs);setZoomExtra(mapa);}}
+                {(c.image||pidDeFila(c))&&<FotoFB key={c.id+"|"+(pidDeFila(c)||"")} urls={urlsMiniDeFila(c)} onClick={ev=>{ev.stopPropagation();const mapa={};h.entradas.forEach(x=>{const dd=x.prevMarket!=null?x.newMarket-x.prevMarket:null;mapa["inv:"+x.carta.id]=x.prevMarket!=null?`${fmtUSD(x.prevMarket)} → ${fmtUSD(x.newMarket)}${dd!=null?` · ${signo(dd)}${fmtUSD(Math.abs(dd))}`:""} · ${fmtPctH(x.delta)}`:`primer snapshot · ${fmtUSD(x.newMarket)}`;});setZoomImage(fotoHdDeFila(c));setZoomCardId(ref);setZoomList(refs);setZoomExtra(mapa);}}
                   style={{width:40,borderRadius:5,flexShrink:0}}/>}
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{...f,fontSize:13,color:"#fff",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.name}</div>
@@ -3167,9 +3172,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
           return(
             <div key={carta.id} onClick={guardLongPressClick(()=>{abrirDetalleInv(carta.id,filtradas.map(x=>x.id));})}
               style={{display:"flex",gap:10,padding:"12px 0",borderBottom:"1px solid #f0f0f0",cursor:"pointer",alignItems:"flex-start"}}>
-              <div style={{position:"relative",flexShrink:0}} {...bindLongPress(carta.imageHd||carta.image,"inv:"+carta.id,filtradas.map(x=>"inv:"+x.id))}>
-                {carta.image
-                  ?<img src={carta.image} alt={carta.name} style={{width:52,borderRadius:6,boxShadow:"0 1px 6px rgba(0,0,0,0.1)"}}/>
+              <div style={{position:"relative",flexShrink:0}} {...bindLongPress(fotoHdDeFila(carta),"inv:"+carta.id,filtradas.map(x=>"inv:"+x.id))}>
+                {(carta.image||pidDeFila(carta))
+                  ?<FotoFB key={carta.id+"|"+(pidDeFila(carta)||"")} urls={urlsMiniDeFila(carta)} alt={carta.name} style={{width:52,borderRadius:6,boxShadow:"0 1px 6px rgba(0,0,0,0.1)"}}/>
                   :<div style={{width:52,height:72,borderRadius:6,background:"#f0f0f0",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20}}>🃏</div>
                 }
                 {carta.isDark&&<span style={{position:"absolute",top:-3,right:-3,fontSize:10}}>⚫</span>}
@@ -3208,9 +3213,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
           return(
             <div key={carta.id} onClick={guardLongPressClick(()=>{abrirDetalleInv(carta.id,filtradas.map(x=>x.id));})}
               style={{display:"flex",gap:8,padding:"8px",border:"1px solid #f0f0f0",borderRadius:10,cursor:"pointer",alignItems:"flex-start"}}>
-              <div style={{position:"relative",flexShrink:0}} {...bindLongPress(carta.imageHd||carta.image,"inv:"+carta.id,filtradas.map(x=>"inv:"+x.id))}>
-                {carta.image
-                  ?<img src={carta.image} alt={carta.name} style={{width:40,borderRadius:5}}/>
+              <div style={{position:"relative",flexShrink:0}} {...bindLongPress(fotoHdDeFila(carta),"inv:"+carta.id,filtradas.map(x=>"inv:"+x.id))}>
+                {(carta.image||pidDeFila(carta))
+                  ?<FotoFB key={carta.id+"|"+(pidDeFila(carta)||"")} urls={urlsMiniDeFila(carta)} alt={carta.name} style={{width:40,borderRadius:5}}/>
                   :<div style={{width:40,height:56,borderRadius:5,background:"#f0f0f0",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>🃏</div>
                 }
                 {carta.isDark&&<span style={{position:"absolute",top:-3,right:-3,fontSize:9}}>⚫</span>}
@@ -3233,9 +3238,9 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
           return(
             <div key={carta.id} onClick={guardLongPressClick(()=>{abrirDetalleInv(carta.id,filtradas.map(x=>x.id));})}
               style={{cursor:"pointer",borderRadius:8,overflow:"hidden",border:"1px solid #f0f0f0",position:"relative"}}
-              {...bindLongPress(carta.imageHd||carta.image,"inv:"+carta.id,filtradas.map(x=>"inv:"+x.id))}>
-              {carta.image
-                ?<img src={carta.image} alt={carta.name} style={{width:"100%",display:"block"}}/>
+              {...bindLongPress(fotoHdDeFila(carta),"inv:"+carta.id,filtradas.map(x=>"inv:"+x.id))}>
+              {(carta.image||pidDeFila(carta))
+                ?<FotoFB key={carta.id+"|"+(pidDeFila(carta)||"")} urls={urlsMiniDeFila(carta)} alt={carta.name} style={{width:"100%",display:"block"}}/>
                 :<div style={{aspectRatio:"2/3",background:"#f0f0f0",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20}}>🃏</div>
               }
               {(carta.cantidad||1)>1&&<div style={{position:"absolute",top:2,left:2,background:"rgba(0,0,0,0.7)",borderRadius:4,padding:"1px 4px",fontFamily:"'DM Sans',sans-serif",fontSize:8,color:"#fff"}}>×{carta.cantidad}</div>}

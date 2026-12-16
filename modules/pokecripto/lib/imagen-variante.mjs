@@ -20,8 +20,15 @@ export function urlsFotoProducto(pid, { orden = "ficha", respaldo = [] } = {}) {
 // ¿otra variante de la carta usa el mismo producto (y por lo tanto la misma foto)? Ej.: Normal y Reverse Holofoil de Risky Ruins (pid 654466)
 export const comparteFoto = (vs, v) => !!v && v.pid != null && Array.isArray(vs) && vs.some(x => x.key !== v.key && x.pid === v.pid);
 
-// Filas de inventario que ya son una variante (traen `tcgcsvPid`): su miniatura y su zoom usan la foto de SU producto; las demás, la de siempre.
-export const urlsMiniDeFila = c => urlsFotoProducto(c && c.tcgcsvPid, { orden: "mini", respaldo: [c && c.image] });
-export const fotoHdDeFila = c => (c && c.tcgcsvPid
-  ? urlsFotoProducto(c.tcgcsvPid, { orden: "hd", respaldo: [c.imageHd, c.image] })[0]
+// Producto de TCGplayer de una fila: el de su variante (`tcgcsvPid`) o, si no tiene variante, el que el bot le amarró para cotizarla (`precioProd` = "pid|subtipo").
+// Así la foto es SIEMPRE la del producto que se está cotizando (sellos, Prize Pack, Jumbo…), no la genérica de set+número. Sin producto: la de siempre.
+export const pidDeFila = c => {
+  if (!c) return null;
+  if (c.tcgcsvPid) return c.tcgcsvPid;
+  const m = /^(\d+)\|/.exec(c.precioProd || "");
+  return m ? Number(m[1]) : null;
+};
+export const urlsMiniDeFila = c => urlsFotoProducto(pidDeFila(c), { orden: "mini", respaldo: [c && c.image] });
+export const fotoHdDeFila = c => (pidDeFila(c)
+  ? urlsFotoProducto(pidDeFila(c), { orden: "hd", respaldo: [c.imageHd, c.image] })[0]
   : (c && (c.imageHd || c.image)) || null);
