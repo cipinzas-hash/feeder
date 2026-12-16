@@ -5136,72 +5136,50 @@ ${linea}`, url: ev.url };
   var f = { fontFamily: "'DM Sans',sans-serif" };
   var caja = { ...f, width: "100%", textAlign: "left", background: "#151515", border: "1px solid #2a2a2a", borderRadius: 10, color: "#fff", padding: "10px 12px", marginBottom: 6, cursor: "pointer" };
   var datos = (ruta2) => fetchJsonSafe(pokemonVariantesUrl("index").replace("pokemon-variantes/index.json", ruta2));
-  var ultimaSel = null;
-  function Miscelaneos({ inv, saveInventario, miscRef, onAbrir, volver }) {
+  function Miscelaneos({ volver, onAbrir }) {
     const [grupos, setGrupos] = useState8(null);
-    const [sel, setSel0] = useState8(ultimaSel);
-    const setSel = (g) => {
-      ultimaSel = g;
-      setSel0(g);
-    };
-    const [prints, setPrints] = useState8(null);
-    const [q, setQ] = useState8("");
+    const [cargando2, setCargando] = useState8(null);
     useEffect6(() => {
       fetchJsonSafe(pokemonVariantesUrl("index")).then((d) => setGrupos(d ? d.grupos.filter((g) => esMiscelanea(g.nombre)) : []));
     }, []);
-    useEffect6(() => {
-      let vivo = true;
-      setPrints(null);
-      setQ("");
-      if (!sel) return void 0;
-      Promise.all([fetchJsonSafe(pokemonVariantesUrl(sel.id)), datos(rutaHist(CAT_JUEGO.pokemon, sel.id))]).then(([sh, hist]) => {
-        if (!vivo) return;
-        if (!sh) return setPrints([]);
-        const hoy = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), lista = [];
-        const todas = [...Object.entries(sh.cartas || {}), ...Object.entries(sh.u || {}).map(([k, u]) => [k, [[u[0], u[1], "", u[3] ?? null, null, null, 0, u[2]]]])];
-        for (const [k, vs] of todas) for (const [pid, sub2, sufijo, market, low, high, gs, rareza] of vs) {
-          const key = `${pid}|${sub2}`, image = PLANTILLA_IMAGEN_POKEMON.replace("{id}", pid);
-          lista.push({
-            ref: `misc:${key}`,
-            cardId: `misc-${key}`,
-            name: sh.n && sh.n[k] || k.split("|")[1],
-            set: sel.nombre,
-            setName: sel.nombre,
-            number: k.split("|")[0],
-            rarity: rareza || "",
-            artist: "",
-            image,
-            imageHd: image.replace("_200w", "_in_1000x1000"),
-            tcgcsvKey: key,
-            tcgcsvGrupo: gs || sel.id,
-            tcgcsvPid: pid,
-            tcgcsvSub: sub2,
-            varianteEtiqueta: [sub2, sufijo].filter(Boolean).join(" \xB7 "),
-            tcgMarket: market ?? null,
-            tcgLow: low ?? null,
-            tcgHigh: high ?? null,
-            tcgUpdated: market != null ? hoy : null,
-            priceHistory: market != null ? [{ date: hoy, market, low: low ?? null, high: high ?? null, tid: String(pid), var: sub2 || null }] : [],
-            histMes: hist && histMesDeShard(hist, key) || void 0
-          });
-        }
-        lista.sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0));
-        lista.forEach((p) => miscRef.current.set(p.ref, p));
-        setPrints(lista);
-      });
-      return () => {
-        vivo = false;
-      };
-    }, [sel]);
-    const seguidas = new Set((inv || []).filter((r) => r.carpeta === "Price Watch").map((r) => r.tcgcsvKey));
-    const seguir = (p) => {
-      if (seguidas.has(p.tcgcsvKey)) return;
-      const { ref, setName, ...fila } = p;
-      saveInventario((prev) => [...prev || [], { ...fila, id: ref, setCode: "", costoUSD: 0, precioVentaUSD: 0, condicion: "NM", estado: "hunting", carpeta: "Price Watch", cantidad: 1, notas: "", fechaCompra: null, fechaVenta: null, precioVendidoUSD: null }]);
+    const abrir2 = async (g) => {
+      setCargando(g.id);
+      const [sh, hist] = await Promise.all([fetchJsonSafe(pokemonVariantesUrl(g.id)), datos(rutaHist(CAT_JUEGO.pokemon, g.id))]);
+      if (!sh) return setCargando(null);
+      const hoy = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), lista = [];
+      const todas = [...Object.entries(sh.cartas || {}), ...Object.entries(sh.u || {}).map(([k, u]) => [k, [[u[0], u[1], "", u[3] ?? null, null, null, 0, u[2]]]])];
+      for (const [k, vs] of todas) for (const [pid, sub2, sufijo, market, low, high, gs, rareza] of vs) {
+        const key = `${pid}|${sub2}`, image = PLANTILLA_IMAGEN_POKEMON.replace("{id}", pid);
+        lista.push({
+          cardId: `misc-${key}`,
+          name: sh.n && sh.n[k] || k.split("|")[1],
+          setName: g.nombre,
+          setId: `misc-${g.id}`,
+          releaseDate: g.fecha,
+          carpeta: `misc:${g.id}`,
+          number: k.split("|")[0],
+          rarity: rareza || "",
+          artist: "",
+          image,
+          imageHd: image.replace("_200w", "_in_1000x1000"),
+          tcgcsvKey: key,
+          tcgcsvGrupo: gs || g.id,
+          tcgcsvPid: pid,
+          tcgcsvSub: sub2,
+          varianteEtiqueta: [sub2, sufijo].filter(Boolean).join(" \xB7 "),
+          tcgMarket: market ?? null,
+          tcgLow: low ?? null,
+          tcgHigh: high ?? null,
+          tcgUpdated: market != null ? hoy : null,
+          priceHistory: market != null ? [{ date: hoy, market, low: low ?? null, high: high ?? null, tid: String(pid), var: sub2 || null }] : [],
+          histMes: hist && histMesDeShard(hist, key) || void 0
+        });
+      }
+      lista.sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0));
+      if (lista.length) onAbrir(g.nombre, lista);
+      else setCargando(null);
     };
-    const ver = (prints || []).filter((p) => `${p.name} ${p.number}`.toLowerCase().includes(q.toLowerCase()));
-    const visibles = ver.slice(0, q ? 150 : 90);
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 16 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => sel ? setSel(null) : volver(), style: { background: "transparent", border: "none", fontSize: 20, color: "#888", cursor: "pointer", padding: 0 } }, "\u2190"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 22, fontWeight: 700, color: "#fff" } }, "\u{1F4E6} ", sel ? sel.nombre : "Miscel\xE1neos")), !sel && (!grupos ? /* @__PURE__ */ React.createElement("div", { style: { ...f, color: "#888" } }, "Cargando\u2026") : grupos.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { ...f, color: "#888" } }, "No se pudo cargar el cat\xE1logo.") : grupos.map((g) => /* @__PURE__ */ React.createElement("button", { key: g.id, style: caja, onClick: () => setSel(g) }, g.nombre, /* @__PURE__ */ React.createElement("span", { style: { float: "right", color: "#666" } }, (g.fecha || "").slice(0, 4))))), sel && !prints && /* @__PURE__ */ React.createElement("div", { style: { ...f, color: "#888" } }, "Cargando\u2026"), sel && prints && /* @__PURE__ */ React.createElement("input", { value: q, onChange: (e) => setQ(e.target.value), placeholder: "Buscar carta o n\xFAmero", style: { ...caja, cursor: "text" } }), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8 } }, sel && visibles.map((p) => /* @__PURE__ */ React.createElement("div", { key: p.ref, style: { ...f, textAlign: "center", color: "#fff", minWidth: 0 } }, /* @__PURE__ */ React.createElement("img", { src: p.image, loading: "lazy", alt: p.name, onClick: () => onAbrir(p.ref, visibles.map((x) => x.ref)), style: { width: "100%", borderRadius: 6, cursor: "pointer" } }), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10, color: "#aaa", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, p.name, " #", p.number), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 9, color: "#666" } }, p.varianteEtiqueta || "Normal"), /* @__PURE__ */ React.createElement("button", { onClick: () => seguir(p), style: { background: "transparent", border: "1px solid #333", borderRadius: 8, color: "#fff", fontSize: 11, padding: "3px 8px" } }, p.tcgMarket != null ? `$${Number(p.tcgMarket).toFixed(2)}` : "\u2014", " ", seguidas.has(p.tcgcsvKey) ? "\u2713" : "\u{1F3AF}")))), sel && ver.length > visibles.length && /* @__PURE__ */ React.createElement("div", { style: { ...f, fontSize: 12, color: "#888", marginTop: 8 } }, "Mostrando ", visibles.length, " de ", ver.length, ". Usa el buscador."));
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 16 } }, /* @__PURE__ */ React.createElement("button", { onClick: volver, style: { background: "transparent", border: "none", fontSize: 20, color: "#888", cursor: "pointer", padding: 0 } }, "\u2190"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 22, fontWeight: 700, color: "#fff" } }, "\u{1F4E6} Miscel\xE1neos")), !grupos ? /* @__PURE__ */ React.createElement("div", { style: { ...f, color: "#888" } }, "Cargando\u2026") : grupos.length === 0 ? /* @__PURE__ */ React.createElement("div", { style: { ...f, color: "#888" } }, "No se pudo cargar el cat\xE1logo.") : grupos.map((g) => /* @__PURE__ */ React.createElement("button", { key: g.id, style: caja, disabled: cargando2 != null, onClick: () => abrir2(g) }, g.nombre, /* @__PURE__ */ React.createElement("span", { style: { float: "right", color: "#666" } }, cargando2 === g.id ? "cargando\u2026" : (g.fecha || "").slice(0, 4)))));
   }
 
   // modules/pokecripto/lib/juegos.mjs
@@ -7276,6 +7254,7 @@ ${item.link}`);
     const [dkModo, setDkModo] = React.useState("todas");
     const [dkSello, setDkSello] = React.useState(false);
     const [autocolCarpeta, setAutocolCarpeta] = React.useState(null);
+    const [misc, setMisc] = React.useState({ nombre: "", entradas: [] });
     const mainRef = React.useRef(null);
     const scrollPosRef = React.useRef({});
     const lastSigRef = React.useRef(null);
@@ -7885,10 +7864,47 @@ ${item.link}`);
       setSelectedPoint(null);
       setConfirmDelSnap(null);
     }
+    function agregarPrint(p, carpeta) {
+      const { setId, setName, releaseDate, cardId, ...base } = p, tengo = carpeta !== "Price Watch";
+      saveInventario((prev) => [...prev || [], {
+        ...base,
+        id: `${carpeta}:${p.tcgcsvKey}`,
+        cardId,
+        set: setName,
+        setCode: "",
+        carpeta,
+        costoUSD: 0,
+        precioVentaUSD: 0,
+        condicion: "NM",
+        estado: tengo ? "sin_publicar" : "hunting",
+        cantidad: 1,
+        notas: "",
+        fechaCompra: tengo ? hoy : null,
+        fechaVenta: null,
+        precioVendidoUSD: null
+      }]);
+    }
     function catDeCarta(cardId) {
+      if (String(cardId).startsWith("misc-")) return misc.entradas.find((d) => d.cardId === cardId);
       return darkCat.find((d) => d.cardId === cardId && (!autocolCarpeta || carpetaDeCat(d) === autocolCarpeta)) || darkCat.find((d) => d.cardId === cardId);
     }
     function mergeDarkWithInv(catalogEntry) {
+      if (catalogEntry.tcgcsvKey && String(catalogEntry.cardId).startsWith("misc-")) {
+        const filas = inv.filter((c) => c.tcgcsvKey === catalogEntry.tcgcsvKey && c.estado !== "vendida");
+        const fila = filas.find((c) => c.carpeta !== "Price Watch") || filas[0];
+        if (!fila) return { ...catalogEntry, id: null, estado: "hunting", notas: "", precioUSD: null };
+        return {
+          ...catalogEntry,
+          ...fila,
+          cardId: catalogEntry.cardId,
+          setId: catalogEntry.setId,
+          setName: catalogEntry.setName,
+          releaseDate: catalogEntry.releaseDate,
+          histMes: fila.histMes || catalogEntry.histMes,
+          precioUSD: fila.costoUSD ?? null,
+          estado: fila.carpeta === "Price Watch" ? "hunting" : fila.estado
+        };
+      }
       const invMatch = invEnCarpeta(inv, catalogEntry.cardId, carpetaDeCat(catalogEntry));
       if (!invMatch) return { ...catalogEntry, id: null, estado: "hunting", tcgMarket: null, tcgLow: null, tcgHigh: null, priceHistory: [], notas: "", precioUSD: null };
       return {
@@ -8386,7 +8402,7 @@ ${item.link}`);
       }, style: btn2("transparent", "#bbb", { width: "100%", marginTop: 8, border: "1px solid #333" }) }, revFocoId ? "Cerrar sin cambios" : "Saltar esta carta")), revAviso && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#ffcf70", marginTop: 10 } }, revAviso), revFallidas.length > 0 && /* @__PURE__ */ React.createElement("button", { onClick: () => revFallidas.forEach((x) => guardarOverrideRemoto(x.id, x.ov)), style: btn2("#333", "#fff", { marginTop: 8, fontSize: 12, padding: "8px 12px" }) }, "\u21BB reintentar ", revFallidas.length, " elecci\xF3n(es) pendientes de enviar al bot")));
     }
     const rVar = esPoke && darkDetailId ? resolverDetalle(darkDetailId) : null;
-    const vsPoke = useVariantesPokemon(rVar?.detalle?.setName || rVar?.detalle?.set, rVar?.detalle?.number, rVar?.detalle?.name, !!rVar && !String(darkDetailId).startsWith("misc:"));
+    const vsPoke = useVariantesPokemon(rVar?.detalle?.setName || rVar?.detalle?.set, rVar?.detalle?.number, rVar?.detalle?.name, !!rVar && !String(darkDetailId).startsWith("misc-"));
     const filaBasePoke = rVar ? rVar.row || (rVar.detalle.id ? inv.find((c) => c.id === rVar.detalle.id) || null : null) : null;
     const filasPoke = filaBasePoke ? hermanasDe(inv, filaBasePoke) : [];
     const claveSelPoke = (() => {
@@ -8424,19 +8440,12 @@ ${item.link}`);
       }
       return m;
     }, [inv]);
-    const miscRef = React.useRef(/* @__PURE__ */ new Map());
     function resolverDetalle(ref) {
       if (!ref) return null;
       if (typeof ref === "string" && ref.startsWith("inv:")) {
         const row = inv.find((c) => c.id === ref.slice(4));
         if (!row) return null;
         return { detalle: { ...row, setName: row.set }, ctx: row.carpeta === "Price Watch" ? "watch" : "carpeta", catalogEntry: null, row };
-      }
-      if (typeof ref === "string" && ref.startsWith("misc:")) {
-        const d = miscRef.current.get(ref);
-        if (!d) return null;
-        const row = inv.find((c) => c.tcgcsvKey === d.tcgcsvKey && c.carpeta === "Price Watch");
-        return { detalle: row ? { ...row, setName: row.set, histMes: row.histMes || d.histMes } : d, ctx: "watch", catalogEntry: null, row: row || null };
       }
       const catalogEntry = catDeCarta(ref);
       const invPlano = !catalogEntry ? inv.find((c) => c.cardId === ref && c.carpeta !== "Price Watch") : null;
@@ -8496,7 +8505,9 @@ ${item.link}`);
       const { detalle, ctx, catalogEntry } = r;
       const esWatch = ctx === "watch", esCarpeta = ctx === "carpeta";
       const conVar = esPoke && !!vSelPoke;
-      const carta = ctx === "coleccion" ? conVar ? filaSelPoke && filaTiene(filaSelPoke) ? filaSelPoke : null : esPoke && filaBasePoke && filaTiene(filaBasePoke) ? filaBasePoke : null : conVar ? filaSelPoke || null : r.row;
+      const printMisc = String(detalle.cardId).startsWith("misc-") && ctx === "coleccion" ? catalogEntry : null;
+      const filasMisc = printMisc ? inv.filter((c) => c.tcgcsvKey === printMisc.tcgcsvKey && c.estado !== "vendida") : [];
+      const carta = printMisc ? filasMisc.find((c) => c.carpeta !== "Price Watch") || null : ctx === "coleccion" ? conVar ? filaSelPoke && filaTiene(filaSelPoke) ? filaSelPoke : null : esPoke && filaBasePoke && filaTiene(filaBasePoke) ? filaBasePoke : null : conVar ? filaSelPoke || null : r.row;
       const dd = conVar ? filaSelPoke || {} : detalle;
       const mkt = conVar ? filaSelPoke && filaSelPoke.tcgMarket != null ? filaSelPoke.tcgMarket : vSelPoke.market : detalle.tcgMarket;
       const lowV = conVar ? filaSelPoke && filaSelPoke.tcgLow != null ? filaSelPoke.tcgLow : vSelPoke.low : detalle.tcgLow;
@@ -8605,7 +8616,7 @@ ${item.link}`);
           style: { background: "transparent", border: "1px dashed #5a2020", borderRadius: 8, padding: "3px 9px", ...f10, fontSize: 10, color: "#e08080", cursor: filaGraf && filaGraf.id ? "pointer" : "default" }
         },
         "\xD7 borrar"
-      ))) : /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 150px", minHeight: 90, background: "#1a1a1a", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", ...f10, fontSize: 11, color: "rgba(255,255,255,0.3)", textAlign: "center", padding: "0 16px" } }, "el historial aparece cuando haya al menos dos snapshots de precio"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flex: "none" } }, ctx === "coleccion" && catalogEntry && conVar && filaBasePoke && /* @__PURE__ */ React.createElement("button", { "data-t": "tengo", onClick: () => marcarConPreguntas(filasPoke, vSelPoke, marcarVarPoke), style: btnAcc(consV ? "transparent" : "#2e7d52", consV ? "#999" : "#fff") }, consV ? "\u21BA volver a hunting" : "\u2713 marcar conseguida"), ctx === "coleccion" && catalogEntry && !(conVar && filaBasePoke) && /* @__PURE__ */ React.createElement("button", { onClick: () => toggleDark(detalle.cardId), style: btnAcc(cons ? "transparent" : "#2e7d52", cons ? "#999" : "#fff") }, cons ? "\u21BA volver a hunting" : "\u2713 marcar conseguida"), carta && /* @__PURE__ */ React.createElement(React.Fragment, null, carta.estado === "hunting" && /* @__PURE__ */ React.createElement("button", { onClick: () => updCarta(carta.id, { estado: "sin_publicar", fechaCompra: carta.fechaCompra || hoy }), style: btnAcc("#7c4dff") }, "\u2713 ya la consegu\xED"), esCarpeta && carta.estado !== "vendida" && carta.estado !== "hunting" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { onClick: () => updCarta(carta.id, { estado: carta.estado === "sin_publicar" ? "a_la_venta" : "sin_publicar" }), style: btnAcc("#2a2a2a") }, carta.estado === "sin_publicar" ? "\u{1F3F7}\uFE0F a la venta" : "\u{1F4E6} quitar"), /* @__PURE__ */ React.createElement("button", { onClick: () => setVendModal(true), style: btnAcc("#2e7d52") }, "\u2713 vender")), /* @__PURE__ */ React.createElement("button", { onClick: () => {
+      ))) : /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 150px", minHeight: 90, background: "#1a1a1a", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", ...f10, fontSize: 11, color: "rgba(255,255,255,0.3)", textAlign: "center", padding: "0 16px" } }, "el historial aparece cuando haya al menos dos snapshots de precio"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flex: "none" } }, ctx === "coleccion" && catalogEntry && conVar && filaBasePoke && /* @__PURE__ */ React.createElement("button", { "data-t": "tengo", onClick: () => marcarConPreguntas(filasPoke, vSelPoke, marcarVarPoke), style: btnAcc(consV ? "transparent" : "#2e7d52", consV ? "#999" : "#fff") }, consV ? "\u21BA volver a hunting" : "\u2713 marcar conseguida"), ctx === "coleccion" && catalogEntry && !(conVar && filaBasePoke) && /* @__PURE__ */ React.createElement("button", { onClick: () => toggleDark(detalle.cardId), style: btnAcc(cons ? "transparent" : "#2e7d52", cons ? "#999" : "#fff") }, cons ? "\u21BA volver a hunting" : "\u2713 marcar conseguida"), printMisc && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 8 } }, !carta && /* @__PURE__ */ React.createElement("button", { onClick: () => agregarPrint(printMisc, "Miscel\xE1neos"), style: btnAcc("#2e7d52") }, "\u2713 la tengo"), filasMisc.some((c) => c.carpeta === "Price Watch") ? /* @__PURE__ */ React.createElement("span", { style: { color: "#888", fontSize: 12 } }, "\u{1F3AF} en Price Watch") : /* @__PURE__ */ React.createElement("button", { onClick: () => agregarPrint(printMisc, "Price Watch"), style: btnAcc("#2a2a2a") }, "\u{1F3AF} seguir precio")), carta && /* @__PURE__ */ React.createElement(React.Fragment, null, carta.estado === "hunting" && /* @__PURE__ */ React.createElement("button", { onClick: () => updCarta(carta.id, { estado: "sin_publicar", fechaCompra: carta.fechaCompra || hoy }), style: btnAcc("#7c4dff") }, "\u2713 ya la consegu\xED"), esCarpeta && carta.estado !== "vendida" && carta.estado !== "hunting" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { onClick: () => updCarta(carta.id, { estado: carta.estado === "sin_publicar" ? "a_la_venta" : "sin_publicar" }), style: btnAcc("#2a2a2a") }, carta.estado === "sin_publicar" ? "\u{1F3F7}\uFE0F a la venta" : "\u{1F4E6} quitar"), /* @__PURE__ */ React.createElement("button", { onClick: () => setVendModal(true), style: btnAcc("#2e7d52") }, "\u2713 vender")), /* @__PURE__ */ React.createElement("button", { onClick: () => {
         setEditFields({ costoUSD: carta.costoUSD || 0, precioVentaUSD: carta.precioVentaUSD || 0, condicion: carta.condicion || "NM", notas: carta.notas || "", carpeta: carta.carpeta || cats[0], fechaCompra: carta.fechaCompra || hoy, cantidad: carta.cantidad || 1, precioObjetivo: carta.precioObjetivo || "" });
         setEditMode(true);
       }, style: btnAcc("transparent", "#999") }, esWatch ? "\u270E objetivo" : "\u270E editar"), ctx === "coleccion" ? conVar && filaBasePoke && /* @__PURE__ */ React.createElement(
@@ -8852,16 +8863,14 @@ ${item.link}`);
       ))));
     }
     if (carpetaView === "Miscel\xE1neos") {
-      return /* @__PURE__ */ React.createElement(MarcoPoke, { scrollRef: mainRef }, renderZoom(), renderDetalleCarta(), /* @__PURE__ */ React.createElement(
+      return /* @__PURE__ */ React.createElement(MarcoPoke, { scrollRef: mainRef }, /* @__PURE__ */ React.createElement(
         Miscelaneos,
         {
-          inv,
-          saveInventario,
-          miscRef,
           volver: () => setCarpetaView(null),
-          onAbrir: (ref, lista) => {
-            setDarkDetailList(lista);
-            setDarkDetailId(ref);
+          onAbrir: (nombre, entradas) => {
+            setMisc({ nombre, entradas });
+            setCarpetaView(null);
+            setAutocolCarpeta(entradas[0].carpeta);
           }
         }
       ), /* @__PURE__ */ React.createElement("div", { style: { height: 32 } }));
@@ -9023,7 +9032,8 @@ ${item.link}`);
     if (autocolCarpeta) {
       const cat = autocolCarpeta;
       const esDark = cat === "Dark Collection";
-      const catMerged = darkCat.filter((d) => (d.carpeta || "Dark Collection") === cat).map(mergeDarkWithInv);
+      const esMisc = String(cat).startsWith("misc:");
+      const catMerged = (esMisc ? misc.entradas : darkCat).filter((d) => (d.carpeta || "Dark Collection") === cat).map(mergeDarkWithInv);
       let avanceDe2 = null;
       if (esDark) {
         const filasPorRaiz = /* @__PURE__ */ new Map();
@@ -9077,7 +9087,10 @@ ${item.link}`);
       const catLoading = allSetsLoading;
       const serieCol = serieColeccion(histColecciones, cat);
       const vmCol = variacionMensual(histColecciones, cat, mesDe(hoy));
-      return /* @__PURE__ */ React.createElement(MarcoPoke, { scrollRef: mainRef }, renderZoom(), renderDarkPriceModal(), renderDetalleCarta(), renderRevisionModal(), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setAutocolCarpeta(null), style: { background: "transparent", border: "none", fontSize: 20, color: "#444", cursor: "pointer", padding: 0 } }, "\u2190"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 22, fontWeight: 700, color: "#fff" } }, esDark ? "\u26AB Dark Collection" : `${CARPETAS_ICONS[cat] || "\u{1F3A8}"} ${cat}`))), (total > 0 || catMerged.length > 0 || sinPrecioCount > 0 || serieCol.length > 0) && (() => {
+      return /* @__PURE__ */ React.createElement(MarcoPoke, { scrollRef: mainRef }, renderZoom(), renderDarkPriceModal(), renderDetalleCarta(), renderRevisionModal(), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => {
+        setAutocolCarpeta(null);
+        if (esMisc) setCarpetaView("Miscel\xE1neos");
+      }, style: { background: "transparent", border: "none", fontSize: 20, color: "#444", cursor: "pointer", padding: 0 } }, "\u2190"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 22, fontWeight: 700, color: "#fff" } }, esDark ? "\u26AB Dark Collection" : esMisc ? `\u{1F4E6} ${misc.nombre}` : `${CARPETAS_ICONS[cat] || "\u{1F3A8}"} ${cat}`))), (total > 0 || catMerged.length > 0 || sinPrecioCount > 0 || serieCol.length > 0) && (() => {
         const hayOpciones = catMerged.length > 0 || sinPrecioCount > 0 || serieCol.length > 0;
         return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "stretch", gap: 12, background: "#151515", borderRadius: 10, padding: "10px 14px", marginBottom: histColAbierto && serieCol.length > 0 ? 6 : 10 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, total > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#aac756" } }, conseguidas, "/", total), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 12, color: "#888" } }, Math.round(conseguidas / total * 100), "%")), /* @__PURE__ */ React.createElement("div", { style: { height: 3, background: "#1f1f1f", borderRadius: 99, overflow: "hidden", margin: "4px 0 6px" } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", width: `${conseguidas / total * 100}%`, background: "#2e7d52", borderRadius: 99 } }))), valorTotal > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(valorConseguido), " ", /* @__PURE__ */ React.createElement("span", { style: { color: "#555", fontSize: 13 } }, "/ ", fmtUSD3(valorTotal))), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#aac756" } }, Math.round(valorConseguido / valorTotal * 100), "% del valor"))), hayOpciones && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { width: 1, background: "#222", flex: "none" } }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 6, alignContent: "center", justifyContent: "center" } }, selloIds.size > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: dkSello, onClick: () => setDkSello((v) => !v), title: "solo cartas con variante de sello (liga, prerelease, campeonato\u2026)" }, "\u{1F3C5} ", selloIds.size), catMerged.length > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: dkPanel || hayFiltroDk, onClick: () => setDkPanel((v) => !v), title: "buscar y filtrar" }, "\u{1F50E}"), catMerged.length > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { onClick: () => setHojaImprimir(true), title: "imprimir placeholders" }, "\u{1F5A8}\uFE0F"), sinPrecioCount > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: soloSinPrecio, onClick: () => setSoloSinPrecio((v) => !v), title: soloSinPrecio ? "mostrando solo sin precio" : "filtrar sin precio" }, soloSinPrecio ? "\u2715" : "\u{1F50D}", " ", sinPrecioCount), serieCol.length > 0 && /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: histColAbierto, onClick: () => setHistColAbierto((v) => !v), title: "historial mensual" }, "\u{1F4C8}", vmCol && vmCol.pct != null && /* @__PURE__ */ React.createElement("span", { style: { color: colorDelta(vmCol.delta), fontWeight: 700 } }, " ", vmCol.delta > 0 ? "\u25B2" : vmCol.delta < 0 ? "\u25BC" : "\u25A0", Math.abs(vmCol.pct), "%")))));
       })(), dkPanel && /* @__PURE__ */ React.createElement("div", { "data-t": "dk-panel", style: { background: "#151515", borderRadius: 10, padding: "8px 12px", marginBottom: 10, display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ React.createElement("input", { value: dkTexto, onChange: (e) => setDkTexto(e.target.value), placeholder: "nombre o n\xFAmero", style: { width: "100%", background: "#111", border: "1px dashed #444", borderRadius: 8, padding: "7px 10px", fontSize: 14, color: "#fff", fontFamily: "'DM Sans',sans-serif", outline: "none", boxSizing: "border-box" } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, [["todas", "todas"], ["faltan", "me faltan"], ["tengo", "las tengo"]].map(([k, l]) => /* @__PURE__ */ React.createElement("button", { key: k, onClick: () => setDkModo(k), style: { flex: 1, fontFamily: "'DM Sans',sans-serif", fontSize: 11, padding: "5px 4px", borderRadius: 8, border: "1px dashed " + (dkModo === k ? "#fff" : "#444"), background: dkModo === k ? "#fff" : "transparent", color: dkModo === k ? "#111" : "#999", cursor: "pointer" } }, l))), hayFiltroDk && /* @__PURE__ */ React.createElement("button", { onClick: () => {
