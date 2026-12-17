@@ -5131,32 +5131,27 @@ ${linea}`, url: ev.url };
   }
   var avisoHistorial = (fila, hoyISO5) => fila && !fila.histMes && fila.histPend && !fila.histSin ? `\u23F3 historial llega en ~${diasParaHistorial(hoyISO5)} d\xEDas` : null;
 
-  // modules/pokecripto/lib/miscelaneos.mjs
-  var RX = /promo|mcdonald|league|miscellaneous|deck exclusive|prize pack|trick or trade|jumbo|trainer kit|blister|professor|pop series|countdown|battle academy|first partner|rumble|pikachu world|burger king|best of|trading card game classic|starter set|my first battle/i;
-  var esMiscelanea = (n) => RX.test(n || "") && !/world championship/i.test(n || "");
-
   // modules/pokecripto/Miscelaneos.jsx
   var { useState: useState8, useEffect: useEffect6 } = React;
   var memoria = null;
-  function printsDe(g, sh) {
-    const hoy = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), lista = [];
-    const todas = [...Object.entries(sh.cartas || {}), ...Object.entries(sh.u || {}).map(([k, u]) => [k, [[u[0], u[1], "", u[3] ?? null, null, null, 0, u[2]]]])];
-    for (const [k, vs] of todas) for (const [pid, sub2, sufijo, market, low, high, gs, rareza] of vs) {
-      const key = `${pid}|${sub2}`, image = PLANTILLA_IMAGEN_POKEMON.replace("{id}", pid);
-      lista.push({
-        cardId: `misc-${key}`,
-        name: sh.n && sh.n[k] || k.split("|")[1],
+  function printsDe(g) {
+    const hoy = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    return g.cartas.map(([pid, sub2, nombre, numero, rareza, sufijo, market, low, high]) => {
+      const image = PLANTILLA_IMAGEN_POKEMON.replace("{id}", pid);
+      return {
+        cardId: `misc-${pid}|${sub2}`,
+        name: nombre,
         setName: g.nombre,
         setId: `misc-${g.id}`,
         releaseDate: g.fecha,
         carpeta: "misc:todas",
-        number: k.split("|")[0],
-        rarity: rareza || "",
+        number: numero.split("/")[0],
+        rarity: rareza,
         artist: "",
         image,
         imageHd: image.replace("_200w", "_in_1000x1000"),
-        tcgcsvKey: key,
-        tcgcsvGrupo: gs || g.id,
+        tcgcsvKey: `${pid}|${sub2}`,
+        tcgcsvGrupo: g.id,
         tcgcsvPid: pid,
         tcgcsvSub: sub2,
         varianteEtiqueta: [sub2, sufijo].filter(Boolean).join(" \xB7 "),
@@ -5165,9 +5160,8 @@ ${linea}`, url: ev.url };
         tcgHigh: high ?? null,
         tcgUpdated: market != null ? hoy : null,
         priceHistory: market != null ? [{ date: hoy, market, low: low ?? null, high: high ?? null, tid: String(pid), var: sub2 || null }] : []
-      });
-    }
-    return lista.sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0));
+      };
+    }).sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0));
   }
   async function historialDePrint(p) {
     const hist = await fetchJsonSafe(pokemonVariantesUrl("index").replace("pokemon-variantes/index.json", rutaHist(CAT_JUEGO.pokemon, p.tcgcsvGrupo)));
@@ -5179,21 +5173,11 @@ ${linea}`, url: ev.url };
       let vivo = true;
       (async () => {
         if (memoria) return onAbrir(memoria);
-        const indice = await fetchJsonSafe(pokemonVariantesUrl("index"));
-        const grupos = indice ? indice.grupos.filter((g) => esMiscelanea(g.nombre)) : [];
-        const lista = [];
-        let fallos = 0;
-        for (let i = 0; i < grupos.length && vivo; i += 8) {
-          const lote = grupos.slice(i, i + 8), datos = await Promise.all(lote.map((g) => fetchJsonSafe(pokemonVariantesUrl(g.id))));
-          lote.forEach((g, j) => {
-            if (datos[j]) lista.push(...printsDe(g, datos[j]));
-            else fallos++;
-          });
-          if (vivo) setAvance(`Cargando ${Math.min(i + 8, grupos.length)} de ${grupos.length} sets\u2026`);
-        }
+        const datos = await fetchJsonSafe(pokemonVariantesUrl("miscelaneos"));
         if (!vivo) return;
+        const lista = datos ? datos.grupos.flatMap(printsDe) : [];
         if (!lista.length) return setAvance("No se pudo cargar el cat\xE1logo.");
-        if (!fallos) memoria = lista;
+        memoria = lista;
         onAbrir(lista);
       })();
       return () => {
@@ -15819,7 +15803,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   var TABS = [["s", "Por sobre"], ["c", "Por categor\xEDa"], ["p", "Por compra"]];
   var CX = 160;
   var CY = 100;
-  var RX2 = 146;
+  var RX = 146;
   var RY = 88;
   function TortaModal({ datos, modo, onModo, periodLabel, onPrev, onNext, tabInicial, onClose }) {
     const [tab, setTab] = useState33(tabInicial || "s");
@@ -15882,23 +15866,23 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     if (tab === "p" && r.ficha) migas.push({ t: `${r.ficha.e} ${r.ficha.l}` });
     const titulo = r.ficha ? `${r.ficha.e} ${r.ficha.l}` : cat ? `${emojiCategoria(cat)} ${cat}` : sobreFila && tab === "s" ? `${sobreFila.row.emoji || ""} ${sobreFila.row.label}` : "\u{1F4CA} Gasto";
     let svg;
-    if (r.ficha) svg = /* @__PURE__ */ React.createElement("svg", { width: "308", height: "200", viewBox: "0 0 320 200", role: "img", "aria-label": `Compra ${r.ficha.l}` }, /* @__PURE__ */ React.createElement("ellipse", { cx: CX, cy: CY, rx: RX2, ry: RY, fill: "#111111", stroke: "#fff", strokeWidth: "2" }), /* @__PURE__ */ React.createElement("text", { x: CX, y: CY, textAnchor: "middle", dominantBaseline: "middle", fontSize: "44" }, r.ficha.e));
+    if (r.ficha) svg = /* @__PURE__ */ React.createElement("svg", { width: "308", height: "200", viewBox: "0 0 320 200", role: "img", "aria-label": `Compra ${r.ficha.l}` }, /* @__PURE__ */ React.createElement("ellipse", { cx: CX, cy: CY, rx: RX, ry: RY, fill: "#111111", stroke: "#fff", strokeWidth: "2" }), /* @__PURE__ */ React.createElement("text", { x: CX, y: CY, textAnchor: "middle", dominantBaseline: "middle", fontSize: "44" }, r.ficha.e));
     else if (items.length === 0) svg = /* @__PURE__ */ React.createElement("div", { style: { height: 200, display: "flex", alignItems: "center", justifyContent: "center", color: "#aaa", fontSize: 13, textAlign: "center", padding: "0 20px" } }, "A\xFAn no hay gastos registrados ", anual ? "en los \xFAltimos 12 meses" : "en este per\xEDodo", ".");
     else {
       let cum = -Math.PI / 2;
       const trozos = [], emojis = [];
       items.forEach((x, i) => {
         const p = x.d / total, a = p * 2 * Math.PI, mid = cum + a / 2, f9 = p >= 0.06 ? 0.7 : 0.88, op = hi < 0 || hi === i ? 1 : 0.3;
-        let ex = CX + RX2 * f9 * Math.cos(mid), ey = CY + RY * f9 * Math.sin(mid);
+        let ex = CX + RX * f9 * Math.cos(mid), ey = CY + RY * f9 * Math.sin(mid);
         if (items.length === 1) {
-          trozos.push(/* @__PURE__ */ React.createElement("ellipse", { key: x.key, "data-i": i, cx: CX, cy: CY, rx: RX2, ry: RY, fill: color(i, 1), stroke: "#fff", strokeWidth: "2", style: { cursor: "pointer" } }));
+          trozos.push(/* @__PURE__ */ React.createElement("ellipse", { key: x.key, "data-i": i, cx: CX, cy: CY, rx: RX, ry: RY, fill: color(i, 1), stroke: "#fff", strokeWidth: "2", style: { cursor: "pointer" } }));
           ex = CX;
           ey = CY - RY * 0.45;
         } else {
-          const x1 = CX + RX2 * Math.cos(cum), y1 = CY + RY * Math.sin(cum);
+          const x1 = CX + RX * Math.cos(cum), y1 = CY + RY * Math.sin(cum);
           cum += a;
-          const x2 = CX + RX2 * Math.cos(cum), y2 = CY + RY * Math.sin(cum);
-          trozos.push(/* @__PURE__ */ React.createElement("path", { key: x.key, "data-i": i, d: `M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${RX2},${RY} 0 ${a > Math.PI ? 1 : 0},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z`, fill: color(i, items.length), stroke: "#fff", strokeWidth: "2", style: { cursor: "pointer", opacity: op } }));
+          const x2 = CX + RX * Math.cos(cum), y2 = CY + RY * Math.sin(cum);
+          trozos.push(/* @__PURE__ */ React.createElement("path", { key: x.key, "data-i": i, d: `M${CX},${CY} L${x1.toFixed(1)},${y1.toFixed(1)} A${RX},${RY} 0 ${a > Math.PI ? 1 : 0},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z`, fill: color(i, items.length), stroke: "#fff", strokeWidth: "2", style: { cursor: "pointer", opacity: op } }));
         }
         emojis.push(/* @__PURE__ */ React.createElement("text", { key: "e" + x.key, "data-i": i, x: ex.toFixed(1), y: ey.toFixed(1), textAnchor: "middle", dominantBaseline: "middle", fontSize: p >= 0.06 ? 18 : 14, style: { cursor: "pointer", opacity: op === 1 ? 1 : 0.4 } }, x.e));
       });

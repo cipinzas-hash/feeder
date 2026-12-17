@@ -126,13 +126,15 @@ const indice = [];
 const marcador = fechasMarcador(grupos.map(g => g.publishedOn), new Date().toISOString().slice(0, 10));   // fecha de importación de TCGplayer, no de lanzamiento
 for (const g of grupos) {
   const cartas = salida.get(g.groupId) || {}, u = unicas.get(g.groupId); if (!Object.keys(cartas).length && !u) continue;
-  // Misceláneos (Price Watch) muestra los nombres tal como los lista TCGplayer: `n` = { clave: nombre } solo en ediciones no principales.
-  const n = {};
-  if (esMiscelanea(g.name)) for (const p of productos) if (p.grupo === g.groupId) { const k = `${p.num}|${p.base}`; if ((cartas[k] || (u && u[k])) && !n[k]) n[k] = p.nombre.replace(/\s*[([].*$/, "").replace(/\s+-\s+[\w/]+$/, ""); }
-  const texto = JSON.stringify({ g: g.groupId, cartas, ...(u ? { u } : {}), ...(Object.keys(n).length ? { n } : {}) });
+  const texto = JSON.stringify({ g: g.groupId, cartas, ...(u ? { u } : {}) });
   fs.writeFileSync(path.join(SALIDA, `${g.groupId}.json`), texto); bytes += texto.length;
   indice.push({ id: g.groupId, nombre: g.name, abrev: g.abbreviation || "", fecha: marcador.has(String(g.publishedOn || "").slice(0, 10)) ? "" : String(g.publishedOn || "").slice(0, 10), n: Object.keys(cartas).length });
 }
+// Misceláneos: exactamente lo que TCGplayer lista en cada edición no principal (sin sellos ni reimpresiones traídos de otros sets).
+const misc = grupos.filter(g => esMiscelanea(g.name)).map(g => ({ id: g.groupId, nombre: g.name, fecha: marcador.has(String(g.publishedOn || "").slice(0, 10)) ? "" : String(g.publishedOn || "").slice(0, 10),
+  cartas: productos.filter(p => p.grupo === g.groupId).flatMap(p => (precios.get(p.pid) || []).map(r => [p.pid, r.sub, p.nombre.replace(/\s*[([].*$/, "").replace(/\s+-\s+[\w/]+$/, ""), p.numero || "", p.rareza || "", p.sufijo || "", r2(r.market), r2(r.low), r2(r.high)])) })).filter(g => g.cartas.length);
+fs.writeFileSync(path.join(SALIDA, "miscelaneos.json"), JSON.stringify({ generado: new Date().toISOString(), grupos: misc }));
+console.log(`Misceláneos: ${misc.length} ediciones, ${misc.reduce((n, g) => n + g.cartas.length, 0)} entradas`);
 fs.writeFileSync(path.join(SALIDA, "index.json"), JSON.stringify({ generado: new Date().toISOString(), categoria: CAT, grupos: indice }));
 fs.mkdirSync(path.dirname(REPORTE), { recursive: true });
 const grandes = indice.sort((a, b) => b.n - a.n).slice(0, 5).map(x => `${x.nombre} (${x.n})`).join(" · ");
