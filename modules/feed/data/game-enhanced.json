@@ -1,18 +1,18 @@
 {
  "version": 1,
- "generatedAt": "2026-12-16T19:06:16.744Z",
+ "generatedAt": "2026-12-17T15:20:10.155Z",
  "fuentes": {
   "decomps": {
    "ok": true,
-   "actualizado": "2026-12-16T19:06:16.744Z",
-   "generadoPorLaFuente": "2026-12-16T14:58:10Z",
-   "proyectosEnLaFuente": 3554,
+   "actualizado": "2026-12-17T15:20:10.155Z",
+   "generadoPorLaFuente": "2026-12-17T10:21:31Z",
+   "proyectosEnLaFuente": 3548,
    "proyectos": 84,
-   "ports": 108
+   "ports": 107
   },
   "igdb": {
    "ok": true,
-   "actualizado": "2026-12-16T19:06:16.744Z",
+   "actualizado": "2026-12-17T15:20:10.155Z",
    "fichas": 78,
    "jugadosConDesarrolladora": 75,
    "estudios": 58,
@@ -23,34 +23,34 @@
   },
   "readmes": {
    "ok": true,
-   "actualizado": "2026-12-16T19:06:16.744Z",
-   "pedidos": 4,
-   "reutilizados": 187,
+   "actualizado": "2026-12-17T15:20:10.155Z",
+   "pedidos": 9,
+   "reutilizados": 181,
    "sinReadme": 4,
    "fallos": 0,
-   "conReadme": 187,
+   "conReadme": 186,
    "conEstado": 49
   },
   "plataformas": {
    "ok": true,
-   "actualizado": "2026-12-16T19:06:16.744Z",
-   "repos": 182,
-   "pedidos": 0,
-   "reutilizados": 182,
+   "actualizado": "2026-12-17T15:20:10.155Z",
+   "repos": 181,
+   "pedidos": 6,
+   "reutilizados": 175,
    "fallos": 0,
    "conSugerencias": 48,
    "sugerencias": 78
   },
   "portadas": {
    "ok": true,
-   "actualizado": "2026-12-16T19:06:16.744Z",
-   "proyectos": 192,
+   "actualizado": "2026-12-17T15:20:10.155Z",
+   "proyectos": 191,
    "conPortadaIgdb": 178,
    "soloImagenDelRepo": 2,
-   "sinImagen": 12,
-   "consultados": 0,
+   "sinImagen": 11,
+   "consultados": 1,
    "fallos": 0,
-   "llamadas": 0
+   "llamadas": 1
   }
  },
  "semilla": [
@@ -347,9 +347,9 @@
    "subtipo": "static-recomp",
    "plataforma": "Mobile",
    "estrellas": 103,
-   "ultimoCommit": "2026-12-16T14:28:35Z",
-   "release": "v1.0.49",
-   "fechaRelease": "2026-12-16T14:28:52Z",
+   "ultimoCommit": "2026-12-17T08:45:45Z",
+   "release": "v1.0.54",
+   "fechaRelease": "2026-12-17T08:46:00Z",
    "url": "https://github.com/bhuiyah/ff9-recomp-android",
    "jugableUrl": null,
    "pideAssets": null,
@@ -369,7 +369,7 @@
    "subtipo": "decompilation",
    "plataforma": "PS1",
    "estrellas": 461,
-   "ultimoCommit": "2026-12-16T11:35:36Z",
+   "ultimoCommit": "2026-12-17T08:46:26Z",
    "release": null,
    "fechaRelease": null,
    "url": "https://github.com/CTR-tools/ctr-native",
@@ -391,9 +391,9 @@
    "subtipo": "static-recomp",
    "plataforma": "GameCube",
    "estrellas": 240,
-   "ultimoCommit": "2026-12-16T06:32:13Z",
-   "release": "v1.0.90",
-   "fechaRelease": "2026-12-16T07:24:56Z",
+   "ultimoCommit": "2026-12-17T04:24:22Z",
+   "release": "v1.0.94",
+   "fechaRelease": "2026-12-17T05:03:59Z",
    "url": "https://github.com/Hero88go/melee-unlocked",
    "jugableUrl": null,
    "pideAssets": null,
@@ -405,6 +405,94 @@
    "relacion": "quiero",
    "tuJuego": "Super Smash Bros. Melee",
    "dias": 0
+  },
+  {
+   "id": "d-reshaped-sonic-adventure",
+   "tipo": "d",
+   "titulo": "Sonic Adventure",
+   "subtipo": "decompilation",
+   "plataforma": "Dreamcast",
+   "estrellas": 125,
+   "ultimoCommit": "2026-12-17T07:51:08Z",
+   "release": "v0.1.0-rc.1",
+   "fechaRelease": "2026-12-04T18:35:18Z",
+   "url": "https://github.com/reshaped/sonic-adventure",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [
+    "Sonic Adventure"
+   ],
+   "relacion": "terminado",
+   "tuJuego": "Sonic Adventure",
+   "dias": 0
+  },
+  {
+   "id": "d-riviergrullon-kirby-epic-yarn-recomp",
+   "tipo": "d",
+   "titulo": "Kirby's Epic Yarn (kirby-epic-yarn-recomp)",
+   "subtipo": "static-recomp",
+   "plataforma": "Wii",
+   "estrellas": 84,
+   "ultimoCommit": "2026-12-17T05:11:33Z",
+   "release": "v0.2.9",
+   "fechaRelease": "2026-12-17T05:13:59Z",
+   "url": "https://github.com/RivierGrullon/kirby-epic-yarn-recomp",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [
+    "Kirby’s Epic Yarn"
+   ],
+   "relacion": "terminado",
+   "tuJuego": "Kirby’s Epic Yarn",
+   "dias": 0
+  },
+  {
+   "id": "d-elkiro1311-smrpg-recompiled",
+   "tipo": "d",
+   "titulo": "Super Mario RPG (Switch) (SMRPG Recomp)",
+   "subtipo": "static-recomp",
+   "plataforma": "Switch",
+   "estrellas": 127,
+   "ultimoCommit": "2026-12-16T20:21:01Z",
+   "release": "0.69.0-beta",
+   "fechaRelease": "2026-12-16T20:21:38Z",
+   "url": "https://github.com/ElKiro1311/smrpg-recompiled",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [
+    "Super Mario RPG"
+   ],
+   "relacion": "jugando",
+   "tuJuego": "Super Mario RPG",
+   "dias": 1
+  },
+  {
+   "id": "d-elkiro1311-smrpg-recompiled-android",
+   "tipo": "d",
+   "titulo": "Super Mario RPG (Switch) (SMRPG Recomp for Android)",
+   "subtipo": "static-recomp",
+   "plataforma": "Switch",
+   "estrellas": 16,
+   "ultimoCommit": "2026-12-16T22:44:39Z",
+   "release": "0.16.0-alpha",
+   "fechaRelease": "2026-12-16T22:46:58Z",
+   "url": "https://github.com/ElKiro1311/smrpg-recompiled-android",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [
+    "Super Mario RPG"
+   ],
+   "relacion": "jugando",
+   "tuJuego": "Super Mario RPG",
+   "dias": 1
   },
   {
    "id": "d-mpolizel-dk1snesrecomp",
@@ -426,7 +514,73 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Donkey Kong Country",
-   "dias": 0
+   "dias": 1
+  },
+  {
+   "id": "d-mstan-supermarioworldrecomp",
+   "tipo": "d",
+   "titulo": "Super Mario World (SuperMarioWorldRecomp)",
+   "subtipo": "static-recomp",
+   "plataforma": "SNES",
+   "estrellas": 214,
+   "ultimoCommit": "2026-12-16T21:59:52Z",
+   "release": "v0.15.17",
+   "fechaRelease": "2026-12-09T18:21:21Z",
+   "url": "https://github.com/mstan/SuperMarioWorldRecomp",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [
+    "Super Mario World"
+   ],
+   "relacion": "terminado",
+   "tuJuego": "Super Mario World",
+   "dias": 1
+  },
+  {
+   "id": "d-mstan-zeldaalttpsnesrecomp",
+   "tipo": "d",
+   "titulo": "The Legend of Zelda: A Link to the Past (ZeldaAlttPSNESRecomp)",
+   "subtipo": "static-recomp",
+   "plataforma": "SNES",
+   "estrellas": 113,
+   "ultimoCommit": "2026-12-16T22:00:31Z",
+   "release": "v0.6.8",
+   "fechaRelease": "2026-12-09T00:14:28Z",
+   "url": "https://github.com/mstan/ZeldaAlttPSNESRecomp",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [
+    "The Legend of Zelda: A Link to the Past"
+   ],
+   "relacion": "terminado",
+   "tuJuego": "The Legend of Zelda: A Link to the Past",
+   "dias": 1
+  },
+  {
+   "id": "d-rwwo8-odysseyrecomp",
+   "tipo": "d",
+   "titulo": "Super Mario Odyssey (OdysseyRecomp)",
+   "subtipo": "static-recomp",
+   "plataforma": "Switch",
+   "estrellas": 133,
+   "ultimoCommit": "2026-12-17T02:15:48Z",
+   "release": "0.3.1",
+   "fechaRelease": "2026-12-17T02:17:33Z",
+   "url": "https://github.com/rwwo8/OdysseyRecomp",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": true,
+   "inactivo": false,
+   "tuyos": [
+    "Super Mario Odyssey"
+   ],
+   "relacion": "terminado",
+   "tuJuego": "Super Mario Odyssey",
+   "dias": 1
   },
   {
    "id": "d-simon3sarkis-super-odyssey-pc-recomp",
@@ -434,7 +588,7 @@
    "titulo": "Super Mario Odyssey (Super Odyssey PC Recomp)",
    "subtipo": "static-recomp",
    "plataforma": "Switch",
-   "estrellas": 928,
+   "estrellas": 937,
    "ultimoCommit": "2026-12-16T08:22:06Z",
    "release": "v1.4.10",
    "fechaRelease": "2026-12-16T08:34:39Z",
@@ -448,28 +602,50 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Super Mario Odyssey",
-   "dias": 0
+   "dias": 1
   },
   {
-   "id": "d-elkiro1311-smrpg-recompiled",
+   "id": "d-swiftshine-key",
    "tipo": "d",
-   "titulo": "Super Mario RPG (Switch) (SMRPG Recomp)",
-   "subtipo": "static-recomp",
-   "plataforma": "Switch",
-   "estrellas": 125,
-   "ultimoCommit": "2026-12-15T15:38:59Z",
-   "release": "0.68.1-beta",
-   "fechaRelease": "2026-12-15T16:45:01Z",
-   "url": "https://github.com/ElKiro1311/smrpg-recompiled",
+   "titulo": "Kirby's Epic Yarn",
+   "subtipo": "decompilation",
+   "plataforma": "Wii",
+   "estrellas": 61,
+   "ultimoCommit": "2026-12-16T15:25:10Z",
+   "release": null,
+   "fechaRelease": null,
+   "url": "https://github.com/Swiftshine/key",
    "jugableUrl": null,
    "pideAssets": null,
    "ia": false,
    "inactivo": false,
    "tuyos": [
-    "Super Mario RPG"
+    "Kirby’s Epic Yarn"
    ],
-   "relacion": "jugando",
-   "tuJuego": "Super Mario RPG",
+   "relacion": "terminado",
+   "tuJuego": "Kirby’s Epic Yarn",
+   "dias": 1
+  },
+  {
+   "id": "d-tmcleroy-soulcalibur2-recomp",
+   "tipo": "d",
+   "titulo": "Soulcalibur II (Soulcalibur II Recomp)",
+   "subtipo": "static-recomp",
+   "plataforma": "Arcade",
+   "estrellas": 202,
+   "ultimoCommit": "2026-12-16T21:40:17Z",
+   "release": "v1.4.0",
+   "fechaRelease": "2026-12-16T20:01:11Z",
+   "url": "https://github.com/tmcleroy/soulcalibur2-recomp",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [
+    "SoulCalibur II"
+   ],
+   "relacion": "terminado",
+   "tuJuego": "SoulCalibur II",
    "dias": 1
   },
   {
@@ -492,7 +668,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Metroid Fusion",
-   "dias": 1
+   "dias": 2
   },
   {
    "id": "d-metroidret-mzm",
@@ -514,50 +690,6 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Metroid: Zero Mission",
-   "dias": 1
-  },
-  {
-   "id": "d-tmcleroy-soulcalibur2-recomp",
-   "tipo": "d",
-   "titulo": "Soulcalibur II (Soulcalibur II Recomp)",
-   "subtipo": "static-recomp",
-   "plataforma": "Arcade",
-   "estrellas": 202,
-   "ultimoCommit": "2026-12-15T22:28:24Z",
-   "release": "v1.3.0",
-   "fechaRelease": "2026-12-15T03:08:30Z",
-   "url": "https://github.com/tmcleroy/soulcalibur2-recomp",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [
-    "SoulCalibur II"
-   ],
-   "relacion": "terminado",
-   "tuJuego": "SoulCalibur II",
-   "dias": 1
-  },
-  {
-   "id": "d-elkiro1311-smrpg-recompiled-android",
-   "tipo": "d",
-   "titulo": "Super Mario RPG (Switch) (SMRPG Recomp for Android)",
-   "subtipo": "static-recomp",
-   "plataforma": "Switch",
-   "estrellas": 16,
-   "ultimoCommit": "2026-12-15T06:58:41Z",
-   "release": "0.15.1-alpha",
-   "fechaRelease": "2026-12-15T06:58:43Z",
-   "url": "https://github.com/ElKiro1311/smrpg-recompiled-android",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [
-    "Super Mario RPG"
-   ],
-   "relacion": "jugando",
-   "tuJuego": "Super Mario RPG",
    "dias": 2
   },
   {
@@ -580,29 +712,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Wolfenstein 3D",
-   "dias": 2
-  },
-  {
-   "id": "d-reshaped-sonic-adventure",
-   "tipo": "d",
-   "titulo": "Sonic Adventure",
-   "subtipo": "decompilation",
-   "plataforma": "Dreamcast",
-   "estrellas": 124,
-   "ultimoCommit": "2026-12-14T15:56:20Z",
-   "release": "v0.1.0-rc.1",
-   "fechaRelease": "2026-12-04T18:35:18Z",
-   "url": "https://github.com/reshaped/sonic-adventure",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [
-    "Sonic Adventure"
-   ],
-   "relacion": "terminado",
-   "tuJuego": "Sonic Adventure",
-   "dias": 2
+   "dias": 3
   },
   {
    "id": "d-threetoucansinatrenchcoat-catherinefullbody",
@@ -610,7 +720,7 @@
    "titulo": "Catherine: Full Body (Catherine: Full Body PC Port)",
    "subtipo": "source-port",
    "plataforma": "Switch",
-   "estrellas": 113,
+   "estrellas": 115,
    "ultimoCommit": "2026-12-14T15:54:47Z",
    "release": "v2.0.4",
    "fechaRelease": "2026-12-14T16:08:19Z",
@@ -626,7 +736,7 @@
    "imagenRepo": "https://repository-images.githubusercontent.com/1472117428/ceae071d-be74-44f9-a5ba-265ae50b3e3c",
    "relacion": "terminado",
    "tuJuego": "Catherine: Full Body",
-   "dias": 2
+   "dias": 3
   },
   {
    "id": "d-adanft-tekkentagdecomp",
@@ -634,7 +744,7 @@
    "titulo": "Tekken Tag Tournament (Tekken Tag Tournament PC port)",
    "subtipo": "source-port",
    "plataforma": "Arcade",
-   "estrellas": 19,
+   "estrellas": 20,
    "ultimoCommit": "2026-12-13T12:42:13Z",
    "release": "v0.2.1",
    "fechaRelease": "2026-12-13T18:14:23Z",
@@ -648,7 +758,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Tekken Tag Tournament",
-   "dias": 3
+   "dias": 4
   },
   {
    "id": "d-maurizi-ff9-3ds",
@@ -670,7 +780,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Final Fantasy IX",
-   "dias": 3
+   "dias": 4
   },
   {
    "id": "d-albeoris-memoria",
@@ -678,7 +788,7 @@
    "titulo": "Final Fantasy IX (Memoria)",
    "subtipo": "engine-remake",
    "plataforma": "PC",
-   "estrellas": 743,
+   "estrellas": 744,
    "ultimoCommit": "2026-12-12T21:54:32Z",
    "release": "v2026.11.09",
    "fechaRelease": "2026-11-09T19:22:02Z",
@@ -692,7 +802,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Final Fantasy IX",
-   "dias": 4
+   "dias": 5
   },
   {
    "id": "d-mstan-supermarioland2recomp",
@@ -714,7 +824,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Super Mario Land 2: 6 Golden Coins",
-   "dias": 4
+   "dias": 5
   },
   {
    "id": "d-rotmill-dino-crisis-modern-edition",
@@ -736,7 +846,7 @@
    ],
    "relacion": "quiero",
    "tuJuego": "Dino Crisis",
-   "dias": 4
+   "dias": 5
   },
   {
    "id": "d-wigwoo1-sonic-adventure-dc-decomp",
@@ -758,7 +868,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Sonic Adventure",
-   "dias": 4
+   "dias": 5
   },
   {
    "id": "d-maurizi-ff9-decomp",
@@ -766,7 +876,7 @@
    "titulo": "Final Fantasy IX (ff9-decomp)",
    "subtipo": "decompilation",
    "plataforma": "PS1",
-   "estrellas": 14,
+   "estrellas": 15,
    "ultimoCommit": "2026-12-09T15:29:50Z",
    "release": null,
    "fechaRelease": null,
@@ -780,29 +890,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Final Fantasy IX",
-   "dias": 7
-  },
-  {
-   "id": "d-mstan-supermarioworldrecomp",
-   "tipo": "d",
-   "titulo": "Super Mario World (SuperMarioWorldRecomp)",
-   "subtipo": "static-recomp",
-   "plataforma": "SNES",
-   "estrellas": 213,
-   "ultimoCommit": "2026-12-09T18:17:18Z",
-   "release": "v0.15.17",
-   "fechaRelease": "2026-12-09T18:21:21Z",
-   "url": "https://github.com/mstan/SuperMarioWorldRecomp",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [
-    "Super Mario World"
-   ],
-   "relacion": "terminado",
-   "tuJuego": "Super Mario World",
-   "dias": 7
+   "dias": 8
   },
   {
    "id": "d-jackpoison-prog-ringout",
@@ -824,29 +912,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "SoulCalibur II",
-   "dias": 8
-  },
-  {
-   "id": "d-mstan-zeldaalttpsnesrecomp",
-   "tipo": "d",
-   "titulo": "The Legend of Zelda: A Link to the Past (ZeldaAlttPSNESRecomp)",
-   "subtipo": "static-recomp",
-   "plataforma": "SNES",
-   "estrellas": 113,
-   "ultimoCommit": "2026-12-08T23:56:17Z",
-   "release": "v0.6.8",
-   "fechaRelease": "2026-12-09T00:14:28Z",
-   "url": "https://github.com/mstan/ZeldaAlttPSNESRecomp",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [
-    "The Legend of Zelda: A Link to the Past"
-   ],
-   "relacion": "terminado",
-   "tuJuego": "The Legend of Zelda: A Link to the Past",
-   "dias": 8
+   "dias": 9
   },
   {
    "id": "d-snesrev-smw",
@@ -868,29 +934,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Super Mario World",
-   "dias": 8
-  },
-  {
-   "id": "d-ragnaroek-iron-wolf",
-   "tipo": "d",
-   "titulo": "Wolfenstein 3D (Iron Wolf)",
-   "subtipo": "source-port",
-   "plataforma": "DOS",
-   "estrellas": 88,
-   "ultimoCommit": "2026-12-04T12:16:51Z",
-   "release": null,
-   "fechaRelease": null,
-   "url": "https://github.com/Ragnaroek/iron-wolf",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [
-    "Wolfenstein 3D"
-   ],
-   "relacion": "terminado",
-   "tuJuego": "Wolfenstein 3D",
-   "dias": 12
+   "dias": 9
   },
   {
    "id": "d-spannerisms-jpdasm",
@@ -915,6 +959,28 @@
    "dias": 12
   },
   {
+   "id": "d-ragnaroek-iron-wolf",
+   "tipo": "d",
+   "titulo": "Wolfenstein 3D (Iron Wolf)",
+   "subtipo": "source-port",
+   "plataforma": "DOS",
+   "estrellas": 88,
+   "ultimoCommit": "2026-12-04T12:16:51Z",
+   "release": null,
+   "fechaRelease": null,
+   "url": "https://github.com/Ragnaroek/iron-wolf",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [
+    "Wolfenstein 3D"
+   ],
+   "relacion": "terminado",
+   "tuJuego": "Wolfenstein 3D",
+   "dias": 13
+  },
+  {
    "id": "d-doldecomp-melee",
    "tipo": "d",
    "titulo": "Super Smash Bros. Melee",
@@ -934,72 +1000,6 @@
    ],
    "relacion": "quiero",
    "tuJuego": "Super Smash Bros. Melee",
-   "dias": 13
-  },
-  {
-   "id": "d-rwwo8-odysseyrecomp",
-   "tipo": "d",
-   "titulo": "Super Mario Odyssey (OdysseyRecomp)",
-   "subtipo": "static-recomp",
-   "plataforma": "Switch",
-   "estrellas": 133,
-   "ultimoCommit": "2026-12-04T03:47:37Z",
-   "release": "0.3.0",
-   "fechaRelease": "2026-12-04T03:43:44Z",
-   "url": "https://github.com/rwwo8/OdysseyRecomp",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": true,
-   "inactivo": false,
-   "tuyos": [
-    "Super Mario Odyssey"
-   ],
-   "relacion": "terminado",
-   "tuJuego": "Super Mario Odyssey",
-   "dias": 13
-  },
-  {
-   "id": "d-swiftshine-key",
-   "tipo": "d",
-   "titulo": "Kirby's Epic Yarn",
-   "subtipo": "decompilation",
-   "plataforma": "Wii",
-   "estrellas": 61,
-   "ultimoCommit": "2026-12-03T21:53:22Z",
-   "release": null,
-   "fechaRelease": null,
-   "url": "https://github.com/Swiftshine/key",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [
-    "Kirby’s Epic Yarn"
-   ],
-   "relacion": "terminado",
-   "tuJuego": "Kirby’s Epic Yarn",
-   "dias": 13
-  },
-  {
-   "id": "d-riviergrullon-kirby-epic-yarn-recomp",
-   "tipo": "d",
-   "titulo": "Kirby's Epic Yarn (kirby-epic-yarn-recomp)",
-   "subtipo": "static-recomp",
-   "plataforma": "Wii",
-   "estrellas": 83,
-   "ultimoCommit": "2026-11-30T19:16:28Z",
-   "release": "v0.2.8",
-   "fechaRelease": "2026-12-02T14:46:45Z",
-   "url": "https://github.com/RivierGrullon/kirby-epic-yarn-recomp",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [
-    "Kirby’s Epic Yarn"
-   ],
-   "relacion": "terminado",
-   "tuJuego": "Kirby’s Epic Yarn",
    "dias": 14
   },
   {
@@ -1022,7 +1022,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "The Legend of Zelda: A Link to the Past",
-   "dias": 15
+   "dias": 16
   },
   {
    "id": "d-yeoldpress-alttp-dx",
@@ -1044,7 +1044,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "The Legend of Zelda: A Link to the Past",
-   "dias": 16
+   "dias": 17
   },
   {
    "id": "d-deez-coder-smo-android-port",
@@ -1066,7 +1066,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Super Mario Odyssey",
-   "dias": 20
+   "dias": 21
   },
   {
    "id": "d-patataofcourse-rhgold",
@@ -1088,7 +1088,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Rhythm Heaven (DS)",
-   "dias": 24
+   "dias": 25
   },
   {
    "id": "d-okxmir-kirby-triple-deluxe-recompiled",
@@ -1110,7 +1110,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Kirby: Triple Deluxe",
-   "dias": 29
+   "dias": 30
   },
   {
    "id": "d-punpckhdq-halo",
@@ -1132,7 +1132,7 @@
    ],
    "relacion": "jugando",
    "tuJuego": "Halo: Combat Evolved",
-   "dias": 29
+   "dias": 30
   },
   {
    "id": "d-alexbeavs-ps1-ports-dino-crisis-recomp",
@@ -1154,7 +1154,7 @@
    ],
    "relacion": "quiero",
    "tuJuego": "Dino Crisis",
-   "dias": 31
+   "dias": 32
   },
   {
    "id": "d-alexbeavs-ps1-ports-final-fantasy-ix-recomp",
@@ -1176,29 +1176,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Final Fantasy IX",
-   "dias": 31
-  },
-  {
-   "id": "d-ecwolfengine-ecwolf",
-   "tipo": "d",
-   "titulo": "Wolfenstein 3D (ECWolf)",
-   "subtipo": "decompilation",
-   "plataforma": "PC",
-   "estrellas": 78,
-   "ultimoCommit": "2026-11-08T17:33:08Z",
-   "release": "1.4.2",
-   "fechaRelease": "2026-11-10T22:50:13Z",
-   "url": "https://github.com/ECWolfEngine/ECWolf",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [
-    "Wolfenstein 3D"
-   ],
-   "relacion": "terminado",
-   "tuJuego": "Wolfenstein 3D",
-   "dias": 36
+   "dias": 32
   },
   {
    "id": "d-lamb2k-re4dc",
@@ -1223,6 +1201,28 @@
    "dias": 36
   },
   {
+   "id": "d-ecwolfengine-ecwolf",
+   "tipo": "d",
+   "titulo": "Wolfenstein 3D (ECWolf)",
+   "subtipo": "decompilation",
+   "plataforma": "PC",
+   "estrellas": 78,
+   "ultimoCommit": "2026-11-08T17:33:08Z",
+   "release": "1.4.2",
+   "fechaRelease": "2026-11-10T22:50:13Z",
+   "url": "https://github.com/ECWolfEngine/ECWolf",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [
+    "Wolfenstein 3D"
+   ],
+   "relacion": "terminado",
+   "tuJuego": "Wolfenstein 3D",
+   "dias": 37
+  },
+  {
    "id": "d-palaceswitcher-smw-nes-disassembly",
    "tipo": "d",
    "titulo": "Super Mario World (Hummer Team NES port)",
@@ -1242,7 +1242,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Super Mario World",
-   "dias": 36
+   "dias": 37
   },
   {
    "id": "d-mwrnk-desktop-melee",
@@ -1264,7 +1264,7 @@
    ],
    "relacion": "quiero",
    "tuJuego": "Super Smash Bros. Melee",
-   "dias": 38
+   "dias": 39
   },
   {
    "id": "d-mayo1970-melee-ps3",
@@ -1286,7 +1286,7 @@
    ],
    "relacion": "quiero",
    "tuJuego": "Super Smash Bros. Melee",
-   "dias": 40
+   "dias": 41
   },
   {
    "id": "d-reflectionhle-reflectionhle",
@@ -1308,7 +1308,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Wolfenstein 3D",
-   "dias": 46
+   "dias": 47
   },
   {
    "id": "d-rinnegatamante-crash-team-racing-high-octane",
@@ -1330,7 +1330,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Crash Team Racing",
-   "dias": 46
+   "dias": 47
   },
   {
    "id": "d-turtlesoupy-opensmash",
@@ -1352,7 +1352,7 @@
    ],
    "relacion": "quiero",
    "tuJuego": "Super Smash Bros. Melee",
-   "dias": 47
+   "dias": 48
   },
   {
    "id": "d-countallegrex-sa1-psp",
@@ -1374,7 +1374,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Sonic Adventure",
-   "dias": 49
+   "dias": 50
   },
   {
    "id": "d-coz-0-smo-recomp",
@@ -1396,7 +1396,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Super Mario Odyssey",
-   "dias": 49
+   "dias": 50
   },
   {
    "id": "d-rrika-cdcenginedxhr",
@@ -1418,7 +1418,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Deus Ex: Human Revolution",
-   "dias": 49
+   "dias": 50
   },
   {
    "id": "d-techprogabe-melee-x",
@@ -1440,7 +1440,7 @@
    ],
    "relacion": "quiero",
    "tuJuego": "Super Smash Bros. Melee",
-   "dias": 51
+   "dias": 52
   },
   {
    "id": "d-sonicfreak1337-sarecomp",
@@ -1462,7 +1462,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Sonic Adventure",
-   "dias": 59
+   "dias": 60
   },
   {
    "id": "d-technicallycomputers-metal-slug-x-recomp",
@@ -1484,7 +1484,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Metal Slug X",
-   "dias": 67
+   "dias": 68
   },
   {
    "id": "d-adonis-singh-re4",
@@ -1506,7 +1506,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Resident Evil 4",
-   "dias": 75
+   "dias": 76
   },
   {
    "id": "d-snesrev-zelda3",
@@ -1514,7 +1514,7 @@
    "titulo": "The Legend of Zelda: A Link to the Past (zelda3)",
    "subtipo": "engine-remake",
    "plataforma": "SNES",
-   "estrellas": 5065,
+   "estrellas": 5067,
    "ultimoCommit": "2026-10-02T23:58:23Z",
    "release": "v0.3",
    "fechaRelease": "2023-08-17T01:18:40Z",
@@ -1528,7 +1528,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "The Legend of Zelda: A Link to the Past",
-   "dias": 75
+   "dias": 76
   },
   {
    "id": "d-monsterdruide1-odysseydecomp",
@@ -1550,7 +1550,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Super Mario Odyssey",
-   "dias": 78
+   "dias": 79
   },
   {
    "id": "d-fishb0nes98-tekken3recompiled",
@@ -1572,7 +1572,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Tekken 3",
-   "dias": 84
+   "dias": 85
   },
   {
    "id": "d-elliotttate-dkc1recomp",
@@ -1594,7 +1594,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Donkey Kong Country",
-   "dias": 88
+   "dias": 89
   },
   {
    "id": "d-jonrosner-melee-native",
@@ -1616,7 +1616,7 @@
    ],
    "relacion": "quiero",
    "tuJuego": "Super Smash Bros. Melee",
-   "dias": 98
+   "dias": 99
   },
   {
    "id": "d-sp00nznet-tokyojungle",
@@ -1624,7 +1624,7 @@
    "titulo": "Tokyo Jungle (Tokyo Jungle Recompiled)",
    "subtipo": "static-recomp",
    "plataforma": "PS3",
-   "estrellas": 21,
+   "estrellas": 22,
    "ultimoCommit": "2026-09-06T12:05:33Z",
    "release": null,
    "fechaRelease": null,
@@ -1638,7 +1638,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Tokyo Jungle",
-   "dias": 101
+   "dias": 102
   },
   {
    "id": "d-isofrieze-smwdisx",
@@ -1646,7 +1646,7 @@
    "titulo": "Super Mario World",
    "subtipo": "disassembly",
    "plataforma": "SNES",
-   "estrellas": 188,
+   "estrellas": 189,
    "ultimoCommit": "2026-08-20T03:50:59Z",
    "release": null,
    "fechaRelease": null,
@@ -1682,7 +1682,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Crash Team Racing",
-   "dias": 135
+   "dias": 136
   },
   {
    "id": "d-ctr-tools-ctr-modsdk",
@@ -1690,7 +1690,7 @@
    "titulo": "Crash Team Racing",
    "subtipo": "decompilation",
    "plataforma": "PS1",
-   "estrellas": 459,
+   "estrellas": 458,
    "ultimoCommit": "2026-07-05T11:20:07Z",
    "release": "r11",
    "fechaRelease": "2023-03-26T16:14:18Z",
@@ -1704,7 +1704,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Crash Team Racing",
-   "dias": 164
+   "dias": 165
   },
   {
    "id": "d-entroper-ff1disassembly",
@@ -1726,7 +1726,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Final Fantasy (Remaster)",
-   "dias": 194
+   "dias": 195
   },
   {
    "id": "d-luigi587-generationsdecomp",
@@ -1748,7 +1748,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Sonic Generations",
-   "dias": 395
+   "dias": 396
   },
   {
    "id": "d-soulcalibur-ii-research-group-scii-re",
@@ -1770,7 +1770,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "SoulCalibur II",
-   "dias": 403
+   "dias": 404
   },
   {
    "id": "d-doldecomp-sadx",
@@ -1801,7 +1801,7 @@
    "titulo": "The Legend of Zelda: A Link to the Past (zelda3-android)",
    "subtipo": "source-port",
    "plataforma": "SNES",
-   "estrellas": 217,
+   "estrellas": 218,
    "ultimoCommit": "2024-06-03T00:50:23Z",
    "release": "v1.0.1",
    "fechaRelease": "2023-08-22T02:31:15Z",
@@ -1815,7 +1815,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "The Legend of Zelda: A Link to the Past",
-   "dias": 927
+   "dias": 928
   },
   {
    "id": "d-jmxamongusmodder-cuphead-decomp",
@@ -1882,7 +1882,7 @@
    ],
    "relacion": "jugando",
    "tuJuego": "Halo: Combat Evolved",
-   "dias": 1258
+   "dias": 1259
   },
   {
    "id": "d-everything8215-ff2",
@@ -1904,7 +1904,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Final Fantasy II (Remaster)",
-   "dias": 1472
+   "dias": 1473
   },
   {
    "id": "d-yoshifanatic1-donkey-kong-country-1-disassembly",
@@ -1926,7 +1926,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Donkey Kong Country",
-   "dias": 1851
+   "dias": 1852
   },
   {
    "id": "d-daniele-rapagnani-alephone-android",
@@ -1948,7 +1948,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Marathon",
-   "dias": 2035
+   "dias": 2036
   },
   {
    "id": "d-yoshifanatic1-super-mario-rpg-disassembly",
@@ -1970,7 +1970,7 @@
    ],
    "relacion": "jugando",
    "tuJuego": "Super Mario RPG",
-   "dias": 2052
+   "dias": 2053
   },
   {
    "id": "d-yoshifanatic1-smw-smas-smasw-disassembly",
@@ -1992,7 +1992,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Super Mario World",
-   "dias": 2113
+   "dias": 2114
   },
   {
    "id": "d-jiggeryponkery-ff1-mmc5",
@@ -2014,7 +2014,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Final Fantasy (Remaster)",
-   "dias": 2145
+   "dias": 2146
   },
   {
    "id": "d-galaxyhaxz-smw-src",
@@ -2036,7 +2036,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Super Mario World",
-   "dias": 2209
+   "dias": 2210
   },
   {
    "id": "d-psilupan-fray",
@@ -2058,7 +2058,7 @@
    ],
    "relacion": "quiero",
    "tuJuego": "Super Smash Bros. Melee",
-   "dias": 2341
+   "dias": 2342
   },
   {
    "id": "d-huderlem-kirbydreamland",
@@ -2080,7 +2080,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Kirby’s Dream Land",
-   "dias": 2374
+   "dias": 2375
   },
   {
    "id": "d-benwenger-finalfantasydisassembly",
@@ -2102,7 +2102,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Final Fantasy (Remaster)",
-   "dias": 2629
+   "dias": 2630
   },
   {
    "id": "d-walkingeyerobot-alttp-disassembly",
@@ -2124,7 +2124,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "The Legend of Zelda: A Link to the Past",
-   "dias": 2943
+   "dias": 2944
   },
   {
    "id": "d-gnaghi-smwdisc",
@@ -2195,16 +2195,16 @@
  ],
  "ports": [
   {
-   "id": "p-dubrovskiy-yevhen-stakelogic-gt-2-pc",
+   "id": "p-underdecoded-gen2recomped",
    "tipo": "p",
-   "titulo": "Gran Turismo 2 (Gran Turismo 2 PC, VR & Browser)",
-   "subtipo": "browser-port",
-   "plataforma": "PS1",
-   "estrellas": 252,
-   "ultimoCommit": "2026-12-16T08:53:47Z",
-   "release": "v1.2.0",
-   "fechaRelease": "2026-12-16T08:19:36Z",
-   "url": "https://github.com/dubrovskiy-yevhen-stakelogic/gt-2-pc",
+   "titulo": "Pokemon Gold/Silver/Crystal (Gen2Recomped)",
+   "subtipo": "static-recomp",
+   "plataforma": "Game Boy Color",
+   "estrellas": 493,
+   "ultimoCommit": "2026-12-17T09:21:58Z",
+   "release": "v0.8.72",
+   "fechaRelease": "2026-12-17T09:29:04Z",
+   "url": "https://github.com/UNDERdecoded/Gen2Recomped",
    "jugableUrl": null,
    "pideAssets": null,
    "ia": true,
@@ -2219,9 +2219,9 @@
    "subtipo": "static-recomp",
    "plataforma": "GameCube",
    "estrellas": 240,
-   "ultimoCommit": "2026-12-16T06:32:13Z",
-   "release": "v1.0.90",
-   "fechaRelease": "2026-12-16T07:24:56Z",
+   "ultimoCommit": "2026-12-17T04:24:22Z",
+   "release": "v1.0.94",
+   "fechaRelease": "2026-12-17T05:03:59Z",
    "url": "https://github.com/Hero88go/melee-unlocked",
    "jugableUrl": null,
    "pideAssets": null,
@@ -2233,6 +2233,82 @@
    "relacion": "quiero",
    "tuJuego": "Super Smash Bros. Melee",
    "dias": 0
+  },
+  {
+   "id": "p-imyourhuckleberryponcho-pokemon-xd-pc-port",
+   "tipo": "p",
+   "titulo": "Pokémon XD: Gale of Darkness (Pokemon XD PC Port)",
+   "subtipo": "source-port",
+   "plataforma": "GameCube",
+   "estrellas": 147,
+   "ultimoCommit": "2026-12-17T02:11:19Z",
+   "release": "v0.9.13",
+   "fechaRelease": "2026-12-17T04:16:37Z",
+   "url": "https://github.com/imyourhuckleberryponcho/Pokemon-XD-PC-Port",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [],
+   "dias": 0
+  },
+  {
+   "id": "p-bryanthaboi-gen1recomp",
+   "tipo": "p",
+   "titulo": "Pokemon RBY / GSC / FRLF / RSE (G1R Deluxe)",
+   "subtipo": "static-recomp",
+   "plataforma": "Game Boy",
+   "estrellas": 4287,
+   "ultimoCommit": "2026-12-16T18:05:20Z",
+   "release": "v0.4.16",
+   "fechaRelease": "2026-12-16T18:21:28Z",
+   "url": "https://github.com/bryanthaboi/gen1recomp",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": true,
+   "inactivo": false,
+   "tuyos": [],
+   "dias": 1
+  },
+  {
+   "id": "p-dubrovskiy-yevhen-stakelogic-gt-2-pc",
+   "tipo": "p",
+   "titulo": "Gran Turismo 2 (Gran Turismo 2 PC, VR & Browser)",
+   "subtipo": "browser-port",
+   "plataforma": "PS1",
+   "estrellas": 253,
+   "ultimoCommit": "2026-12-17T01:35:23Z",
+   "release": "v1.2.0",
+   "fechaRelease": "2026-12-16T08:19:36Z",
+   "url": "https://github.com/dubrovskiy-yevhen-stakelogic/gt-2-pc",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": true,
+   "inactivo": false,
+   "tuyos": [],
+   "dias": 1
+  },
+  {
+   "id": "p-tmcleroy-soulcalibur2-recomp",
+   "tipo": "p",
+   "titulo": "Soulcalibur II (Soulcalibur II Recomp)",
+   "subtipo": "static-recomp",
+   "plataforma": "Arcade",
+   "estrellas": 202,
+   "ultimoCommit": "2026-12-16T21:40:17Z",
+   "release": "v1.4.0",
+   "fechaRelease": "2026-12-16T20:01:11Z",
+   "url": "https://github.com/tmcleroy/soulcalibur2-recomp",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [
+    "SoulCalibur II"
+   ],
+   "relacion": "terminado",
+   "tuJuego": "SoulCalibur II",
+   "dias": 1
   },
   {
    "id": "p-cheviman-outrunners-port",
@@ -2250,7 +2326,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 0
+   "dias": 1
   },
   {
    "id": "p-vornoff-neogeo-launcher",
@@ -2259,16 +2335,16 @@
    "subtipo": "static-recomp",
    "plataforma": "Arcade",
    "estrellas": 134,
-   "ultimoCommit": "2026-12-16T10:22:17Z",
-   "release": "v0.20",
-   "fechaRelease": "2026-12-16T10:33:14Z",
+   "ultimoCommit": "2026-12-16T17:08:19Z",
+   "release": "v0.20.1",
+   "fechaRelease": "2026-12-16T17:12:47Z",
    "url": "https://github.com/vornoff/neogeo-launcher",
    "jugableUrl": null,
    "pideAssets": null,
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 0
+   "dias": 1
   },
   {
    "id": "p-novum-vkquake",
@@ -2276,7 +2352,7 @@
    "titulo": "vkQuake",
    "subtipo": "source-port",
    "plataforma": "DOS",
-   "estrellas": 2335,
+   "estrellas": 2336,
    "ultimoCommit": "2026-12-15T06:44:27Z",
    "release": "1.38.0",
    "fechaRelease": "2026-12-15T08:03:18Z",
@@ -2286,7 +2362,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 1
+   "dias": 2
   },
   {
    "id": "p-nathanialf-ico-pc",
@@ -2304,25 +2380,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 1
-  },
-  {
-   "id": "p-underdecoded-gen2recomped",
-   "tipo": "p",
-   "titulo": "Pokemon Gold/Silver/Crystal (Gen2Recomped)",
-   "subtipo": "static-recomp",
-   "plataforma": "Game Boy Color",
-   "estrellas": 493,
-   "ultimoCommit": "2026-12-16T06:12:57Z",
-   "release": "v0.8.69",
-   "fechaRelease": "2026-12-16T06:19:44Z",
-   "url": "https://github.com/UNDERdecoded/Gen2Recomped",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": true,
-   "inactivo": false,
-   "tuyos": [],
-   "dias": 1
+   "dias": 2
   },
   {
    "id": "p-mstan-supermetroidrecomp",
@@ -2330,8 +2388,8 @@
    "titulo": "Super Metroid (SuperMetroidRecomp)",
    "subtipo": "static-recomp",
    "plataforma": "SNES",
-   "estrellas": 183,
-   "ultimoCommit": "2026-12-16T02:05:14Z",
+   "estrellas": 186,
+   "ultimoCommit": "2026-12-16T21:59:57Z",
    "release": "v0.4.19",
    "fechaRelease": "2026-12-16T02:12:10Z",
    "url": "https://github.com/mstan/SuperMetroidRecomp",
@@ -2340,7 +2398,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 1
+   "dias": 2
   },
   {
    "id": "p-cheviman-tmnt-port",
@@ -2358,25 +2416,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 1
-  },
-  {
-   "id": "p-imyourhuckleberryponcho-pokemon-xd-pc-port",
-   "tipo": "p",
-   "titulo": "Pokémon XD: Gale of Darkness (Pokemon XD PC Port)",
-   "subtipo": "source-port",
-   "plataforma": "GameCube",
-   "estrellas": 146,
-   "ultimoCommit": "2026-12-16T03:32:47Z",
-   "release": "v0.9.12",
-   "fechaRelease": "2026-12-16T04:24:10Z",
-   "url": "https://github.com/imyourhuckleberryponcho/Pokemon-XD-PC-Port",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [],
-   "dias": 1
+   "dias": 2
   },
   {
    "id": "p-mikesemicolond-roguesquadron64recomp",
@@ -2395,7 +2435,25 @@
    "inactivo": false,
    "tuyos": [],
    "imagenRepo": "https://repository-images.githubusercontent.com/1213945966/a833f642-6ce8-4284-a909-f15e474621a4",
-   "dias": 1
+   "dias": 2
+  },
+  {
+   "id": "p-snaity-core-pe2-pc-port",
+   "tipo": "p",
+   "titulo": "Parasite Eve II (PE2PC)",
+   "subtipo": "source-port",
+   "plataforma": "PS1",
+   "estrellas": 122,
+   "ultimoCommit": "2026-12-15T06:36:38Z",
+   "release": "v0.10.0",
+   "fechaRelease": "2026-12-15T06:46:19Z",
+   "url": "https://github.com/Snaity-CORE/pe2-pc-port",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [],
+   "dias": 2
   },
   {
    "id": "p-matymeatboy-rekhcom",
@@ -2413,24 +2471,6 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 1
-  },
-  {
-   "id": "p-bryanthaboi-gen1recomp",
-   "tipo": "p",
-   "titulo": "Pokemon RBY / GSC / FRLF / RSE (G1R Deluxe)",
-   "subtipo": "static-recomp",
-   "plataforma": "Game Boy",
-   "estrellas": 4286,
-   "ultimoCommit": "2026-12-14T18:44:07Z",
-   "release": "v0.4.13",
-   "fechaRelease": "2026-12-14T22:14:32Z",
-   "url": "https://github.com/bryanthaboi/gen1recomp",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": true,
-   "inactivo": false,
-   "tuyos": [],
    "dias": 2
   },
   {
@@ -2439,7 +2479,7 @@
    "titulo": "Pokémon Emerald (pokeemerald-3Ds-dualscreen)",
    "subtipo": "source-port",
    "plataforma": "GBA",
-   "estrellas": 893,
+   "estrellas": 897,
    "ultimoCommit": "2026-12-14T19:14:44Z",
    "release": "v0.6.0",
    "fechaRelease": "2026-12-14T20:21:02Z",
@@ -2450,7 +2490,7 @@
    "inactivo": false,
    "tuyos": [],
    "imagenRepo": "https://repository-images.githubusercontent.com/1389305211/2c46140e-5522-46dd-b937-60c9c0d178f8",
-   "dias": 2
+   "dias": 3
   },
   {
    "id": "p-asobicodes-rac-rs",
@@ -2458,7 +2498,7 @@
    "titulo": "Ratchet & Clank (rac-rs)",
    "subtipo": "static-recomp",
    "plataforma": "PS2",
-   "estrellas": 327,
+   "estrellas": 328,
    "ultimoCommit": "2026-12-14T09:49:41Z",
    "release": "v0.7.1",
    "fechaRelease": "2026-12-14T10:03:40Z",
@@ -2468,29 +2508,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 2
-  },
-  {
-   "id": "p-tmcleroy-soulcalibur2-recomp",
-   "tipo": "p",
-   "titulo": "Soulcalibur II (Soulcalibur II Recomp)",
-   "subtipo": "static-recomp",
-   "plataforma": "Arcade",
-   "estrellas": 202,
-   "ultimoCommit": "2026-12-15T22:28:24Z",
-   "release": "v1.3.0",
-   "fechaRelease": "2026-12-15T03:08:30Z",
-   "url": "https://github.com/tmcleroy/soulcalibur2-recomp",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [
-    "SoulCalibur II"
-   ],
-   "relacion": "terminado",
-   "tuJuego": "SoulCalibur II",
-   "dias": 2
+   "dias": 3
   },
   {
    "id": "p-opengp-dev-opengp",
@@ -2498,7 +2516,7 @@
    "titulo": "Mario Kart Arcade GP 2 (OpenGP)",
    "subtipo": "static-recomp",
    "plataforma": "Arcade",
-   "estrellas": 127,
+   "estrellas": 128,
    "ultimoCommit": "2026-12-14T22:09:26Z",
    "release": "v1.1.2",
    "fechaRelease": "2026-12-14T10:14:18Z",
@@ -2506,42 +2524,6 @@
    "jugableUrl": null,
    "pideAssets": null,
    "ia": true,
-   "inactivo": false,
-   "tuyos": [],
-   "dias": 2
-  },
-  {
-   "id": "p-snaity-core-pe2-pc-port",
-   "tipo": "p",
-   "titulo": "Parasite Eve II (PE2PC)",
-   "subtipo": "source-port",
-   "plataforma": "PS1",
-   "estrellas": 121,
-   "ultimoCommit": "2026-12-15T06:36:38Z",
-   "release": "v0.10.0",
-   "fechaRelease": "2026-12-15T06:46:19Z",
-   "url": "https://github.com/Snaity-CORE/pe2-pc-port",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": true,
-   "inactivo": false,
-   "tuyos": [],
-   "dias": 2
-  },
-  {
-   "id": "p-koenhendriks-ssx3-recomp",
-   "tipo": "p",
-   "titulo": "SSX 3 (ssx3-recomp)",
-   "subtipo": "static-recomp",
-   "plataforma": "PS2",
-   "estrellas": 124,
-   "ultimoCommit": "2026-12-13T21:10:53Z",
-   "release": "v1.0.0",
-   "fechaRelease": "2026-12-13T21:14:24Z",
-   "url": "https://github.com/koenhendriks/SSX3-recomp",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
    "inactivo": false,
    "tuyos": [],
    "dias": 3
@@ -2552,7 +2534,7 @@
    "titulo": "Guitar Hero (Guitar Dream Engine)",
    "subtipo": "engine-remake",
    "plataforma": "PS2",
-   "estrellas": 123,
+   "estrellas": 124,
    "ultimoCommit": "2026-12-14T04:13:09Z",
    "release": "gdul/v1.1.19",
    "fechaRelease": "2026-12-14T05:01:59Z",
@@ -2570,29 +2552,11 @@
    "titulo": "The Legend of Zelda: The Wind Waker (BlueWake)",
    "subtipo": "static-recomp",
    "plataforma": "GameCube",
-   "estrellas": 733,
+   "estrellas": 735,
    "ultimoCommit": "2026-12-13T07:30:48Z",
    "release": "v0.14.0",
    "fechaRelease": "2026-12-13T05:01:01Z",
    "url": "https://github.com/chrissotraidis/bluewake",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": true,
-   "inactivo": false,
-   "tuyos": [],
-   "dias": 4
-  },
-  {
-   "id": "p-matt-pulsipher-gt3-revisited",
-   "tipo": "p",
-   "titulo": "Gran Turismo 3 A-Spec (GT3 Revisited)",
-   "subtipo": "engine-remake",
-   "plataforma": "PS2",
-   "estrellas": 468,
-   "ultimoCommit": "2026-12-16T09:18:34Z",
-   "release": "v0.9.6",
-   "fechaRelease": "2026-12-12T23:36:25Z",
-   "url": "https://github.com/matt-pulsipher/GT3-revisited",
    "jugableUrl": null,
    "pideAssets": null,
    "ia": true,
@@ -2606,8 +2570,8 @@
    "titulo": "Metal Gear Solid: The Twin Snakes (Twin Snakes Recomp)",
    "subtipo": "static-recomp",
    "plataforma": "GameCube",
-   "estrellas": 385,
-   "ultimoCommit": "2026-12-13T09:01:07Z",
+   "estrellas": 387,
+   "ultimoCommit": "2026-12-17T03:36:21Z",
    "release": "v1.1.3",
    "fechaRelease": "2026-12-13T04:31:00Z",
    "url": "https://github.com/gminustwo/mgs-snakes",
@@ -2619,13 +2583,49 @@
    "dias": 4
   },
   {
+   "id": "p-koenhendriks-ssx3-recomp",
+   "tipo": "p",
+   "titulo": "SSX 3 (ssx3-recomp)",
+   "subtipo": "static-recomp",
+   "plataforma": "PS2",
+   "estrellas": 124,
+   "ultimoCommit": "2026-12-13T21:10:53Z",
+   "release": "v1.0.0",
+   "fechaRelease": "2026-12-13T21:14:24Z",
+   "url": "https://github.com/koenhendriks/SSX3-recomp",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [],
+   "dias": 4
+  },
+  {
+   "id": "p-matt-pulsipher-gt3-revisited",
+   "tipo": "p",
+   "titulo": "Gran Turismo 3 A-Spec (GT3 Revisited)",
+   "subtipo": "engine-remake",
+   "plataforma": "PS2",
+   "estrellas": 468,
+   "ultimoCommit": "2026-12-17T09:42:24Z",
+   "release": "v0.9.6",
+   "fechaRelease": "2026-12-12T23:36:25Z",
+   "url": "https://github.com/matt-pulsipher/GT3-revisited",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": true,
+   "inactivo": false,
+   "tuyos": [],
+   "dias": 5
+  },
+  {
    "id": "p-tmcleroy-cps2recomp",
    "tipo": "p",
    "titulo": "Street Fighter Alpha 2 (CPS-2 Recomp)",
    "subtipo": "static-recomp",
    "plataforma": "Arcade",
-   "estrellas": 358,
-   "ultimoCommit": "2026-12-16T08:31:25Z",
+   "estrellas": 361,
+   "ultimoCommit": "2026-12-16T22:11:34Z",
    "release": "v2.6.0",
    "fechaRelease": "2026-12-13T00:04:07Z",
    "url": "https://github.com/tmcleroy/cps2recomp",
@@ -2634,7 +2634,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 4
+   "dias": 5
   },
   {
    "id": "p-matt-pulsipher-gt4-revisited",
@@ -2642,8 +2642,8 @@
    "titulo": "Gran Turismo 4 (GT4 Revisited)",
    "subtipo": "engine-remake",
    "plataforma": "PS2",
-   "estrellas": 344,
-   "ultimoCommit": "2026-12-16T09:21:41Z",
+   "estrellas": 351,
+   "ultimoCommit": "2026-12-17T10:00:36Z",
    "release": "v0.2.1",
    "fechaRelease": "2026-12-12T23:36:11Z",
    "url": "https://github.com/matt-pulsipher/GT4-revisited",
@@ -2652,7 +2652,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 4
+   "dias": 5
   },
   {
    "id": "p-rotmill-dino-crisis-modern-edition",
@@ -2674,7 +2674,7 @@
    ],
    "relacion": "quiero",
    "tuJuego": "Dino Crisis",
-   "dias": 4
+   "dias": 5
   },
   {
    "id": "p-nautaro-dbz-bt4-tag-team-decomp",
@@ -2682,7 +2682,7 @@
    "titulo": "Dragon Ball Z: Budokai Tenkaichi 4",
    "subtipo": "engine-remake",
    "plataforma": "PS2",
-   "estrellas": 152,
+   "estrellas": 153,
    "ultimoCommit": "2026-12-09T03:49:11Z",
    "release": "v0.1.40.0-R4.7",
    "fechaRelease": "2026-12-13T03:09:58Z",
@@ -2690,42 +2690,6 @@
    "jugableUrl": null,
    "pideAssets": null,
    "ia": false,
-   "inactivo": false,
-   "tuyos": [],
-   "dias": 4
-  },
-  {
-   "id": "p-batinium-gta-sa-ps2-recompiled",
-   "tipo": "p",
-   "titulo": "Grand Theft Auto: San Andreas (GTA San Andreas PS2 Recompiled)",
-   "subtipo": "static-recomp",
-   "plataforma": "PS2",
-   "estrellas": 334,
-   "ultimoCommit": "2026-12-13T11:46:39Z",
-   "release": "v0.1.1",
-   "fechaRelease": "2026-12-11T17:15:41Z",
-   "url": "https://github.com/batinium/gta-sa-ps2-recompiled",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": true,
-   "inactivo": false,
-   "tuyos": [],
-   "dias": 5
-  },
-  {
-   "id": "p-chasem-dev-orre-launcher",
-   "tipo": "p",
-   "titulo": "Pokémon Colosseum (Colosseum Launcher)",
-   "subtipo": "engine-remake",
-   "plataforma": "GameCube",
-   "estrellas": 254,
-   "ultimoCommit": "2026-12-16T11:26:30Z",
-   "release": "v0.7.1",
-   "fechaRelease": "2026-12-11T11:53:13Z",
-   "url": "https://github.com/chasem-dev/orre-launcher",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": true,
    "inactivo": false,
    "tuyos": [],
    "dias": 5
@@ -2736,7 +2700,7 @@
    "titulo": "Sonic Riders (Sonic Riders native port)",
    "subtipo": "static-recomp",
    "plataforma": "GameCube",
-   "estrellas": 122,
+   "estrellas": 124,
    "ultimoCommit": "2026-12-15T23:29:26Z",
    "release": "v0.14.4",
    "fechaRelease": "2026-12-12T07:03:02Z",
@@ -2749,12 +2713,48 @@
    "dias": 5
   },
   {
+   "id": "p-batinium-gta-sa-ps2-recompiled",
+   "tipo": "p",
+   "titulo": "Grand Theft Auto: San Andreas (GTA San Andreas PS2 Recompiled)",
+   "subtipo": "static-recomp",
+   "plataforma": "PS2",
+   "estrellas": 348,
+   "ultimoCommit": "2026-12-13T11:46:39Z",
+   "release": "v0.1.1",
+   "fechaRelease": "2026-12-11T17:15:41Z",
+   "url": "https://github.com/batinium/gta-sa-ps2-recompiled",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": true,
+   "inactivo": false,
+   "tuyos": [],
+   "dias": 6
+  },
+  {
+   "id": "p-chasem-dev-orre-launcher",
+   "tipo": "p",
+   "titulo": "Pokémon Colosseum (Colosseum Launcher)",
+   "subtipo": "engine-remake",
+   "plataforma": "GameCube",
+   "estrellas": 254,
+   "ultimoCommit": "2026-12-17T00:14:46Z",
+   "release": "v0.7.1",
+   "fechaRelease": "2026-12-11T11:53:13Z",
+   "url": "https://github.com/chasem-dev/orre-launcher",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": true,
+   "inactivo": false,
+   "tuyos": [],
+   "dias": 6
+  },
+  {
    "id": "p-denzi-gh-crashwoc-nuworld",
    "tipo": "p",
    "titulo": "Crash Bandicoot: The Wrath of Cortex (CrashWOC: NuWorld)",
    "subtipo": "engine-remake",
    "plataforma": "PS2",
-   "estrellas": 121,
+   "estrellas": 122,
    "ultimoCommit": "2026-12-15T16:58:02Z",
    "release": "v0.11.3",
    "fechaRelease": "2026-12-11T07:09:18Z",
@@ -2765,7 +2765,7 @@
    "inactivo": false,
    "tuyos": [],
    "imagenRepo": "https://repository-images.githubusercontent.com/1419054466/def01e3a-1bd8-4a86-920f-1e3ceb478ae8",
-   "dias": 5
+   "dias": 6
   },
   {
    "id": "p-enrique363-voldorium",
@@ -2783,7 +2783,25 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 5
+   "dias": 6
+  },
+  {
+   "id": "p-u0rhs-burnout3-native",
+   "tipo": "p",
+   "titulo": "Burnout 3: Takedown (Burnout 3 Native)",
+   "subtipo": "engine-remake",
+   "plataforma": "PS2",
+   "estrellas": 149,
+   "ultimoCommit": "2026-12-10T04:22:10Z",
+   "release": "v1.5.2",
+   "fechaRelease": "2026-12-10T04:46:01Z",
+   "url": "https://github.com/u0rhs/burnout3-native",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [],
+   "dias": 7
   },
   {
    "id": "p-abedegno-underworld-exhumed",
@@ -2791,7 +2809,7 @@
    "titulo": "Underworld Exhumed",
    "subtipo": "static-recomp",
    "plataforma": "DOS",
-   "estrellas": 123,
+   "estrellas": 124,
    "ultimoCommit": "2026-12-10T22:16:07Z",
    "release": "uw2-v1.2.5",
    "fechaRelease": "2026-12-10T21:28:58Z",
@@ -2802,7 +2820,7 @@
    "inactivo": false,
    "tuyos": [],
    "imagenRepo": "https://repository-images.githubusercontent.com/1398811852/e3e6b22c-7ca0-41c2-aa12-bf4a932b686c",
-   "dias": 6
+   "dias": 7
   },
   {
    "id": "p-wootbeer-snprecomp",
@@ -2820,7 +2838,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 6
+   "dias": 7
   },
   {
    "id": "p-destinity13-timesplitters-2-native-recomp-windows-linux-steamdeck",
@@ -2838,7 +2856,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 6
+   "dias": 7
   },
   {
    "id": "p-mstan-megamanxsnesrecomp",
@@ -2846,8 +2864,8 @@
    "titulo": "Mega Man X (Mega Man X SNES Recomp)",
    "subtipo": "static-recomp",
    "plataforma": "SNES",
-   "estrellas": 258,
-   "ultimoCommit": "2026-12-09T18:20:32Z",
+   "estrellas": 259,
+   "ultimoCommit": "2026-12-16T21:59:31Z",
    "release": "v2.4.17",
    "fechaRelease": "2026-12-09T18:23:56Z",
    "url": "https://github.com/mstan/MegaManXSNESRecomp",
@@ -2856,7 +2874,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 7
+   "dias": 8
   },
   {
    "id": "p-mstan-supermarioworldrecomp",
@@ -2864,8 +2882,8 @@
    "titulo": "Super Mario World (SuperMarioWorldRecomp)",
    "subtipo": "static-recomp",
    "plataforma": "SNES",
-   "estrellas": 213,
-   "ultimoCommit": "2026-12-09T18:17:18Z",
+   "estrellas": 214,
+   "ultimoCommit": "2026-12-16T21:59:52Z",
    "release": "v0.15.17",
    "fechaRelease": "2026-12-09T18:21:21Z",
    "url": "https://github.com/mstan/SuperMarioWorldRecomp",
@@ -2878,25 +2896,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Super Mario World",
-   "dias": 7
-  },
-  {
-   "id": "p-u0rhs-burnout3-native",
-   "tipo": "p",
-   "titulo": "Burnout 3: Takedown (Burnout 3 Native)",
-   "subtipo": "engine-remake",
-   "plataforma": "PS2",
-   "estrellas": 148,
-   "ultimoCommit": "2026-12-10T04:22:10Z",
-   "release": "v1.5.2",
-   "fechaRelease": "2026-12-10T04:46:01Z",
-   "url": "https://github.com/u0rhs/burnout3-native",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [],
-   "dias": 7
+   "dias": 8
   },
   {
    "id": "p-mstan-zeldaalttpsnesrecomp",
@@ -2905,7 +2905,7 @@
    "subtipo": "static-recomp",
    "plataforma": "SNES",
    "estrellas": 113,
-   "ultimoCommit": "2026-12-08T23:56:17Z",
+   "ultimoCommit": "2026-12-16T22:00:31Z",
    "release": "v0.6.8",
    "fechaRelease": "2026-12-09T00:14:28Z",
    "url": "https://github.com/mstan/ZeldaAlttPSNESRecomp",
@@ -2918,7 +2918,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "The Legend of Zelda: A Link to the Past",
-   "dias": 8
+   "dias": 9
   },
   {
    "id": "p-jackpoison-prog-ringout",
@@ -2940,42 +2940,6 @@
    ],
    "relacion": "terminado",
    "tuJuego": "SoulCalibur II",
-   "dias": 9
-  },
-  {
-   "id": "p-mr-finster-vf2-recomp",
-   "tipo": "p",
-   "titulo": "Virtua Fighter 2 (arcade recompilation)",
-   "subtipo": "static-recomp",
-   "plataforma": "Arcade",
-   "estrellas": 126,
-   "ultimoCommit": "2026-12-07T11:40:27Z",
-   "release": "v0.1.26",
-   "fechaRelease": "2026-12-07T23:43:38Z",
-   "url": "https://github.com/mr-finster/vf2-recomp",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": true,
-   "inactivo": false,
-   "tuyos": [],
-   "dias": 9
-  },
-  {
-   "id": "p-thatguymcd-dkr-r",
-   "tipo": "p",
-   "titulo": "Diddy Kong Racing",
-   "subtipo": "static-recomp",
-   "plataforma": "N64",
-   "estrellas": 287,
-   "ultimoCommit": "2026-12-06T20:35:22Z",
-   "release": "Version1.0.18",
-   "fechaRelease": "2026-12-06T18:49:19Z",
-   "url": "https://github.com/ThatGuyMcd/DKR-R",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": true,
-   "inactivo": false,
-   "tuyos": [],
    "dias": 10
   },
   {
@@ -2997,13 +2961,49 @@
    "dias": 10
   },
   {
+   "id": "p-mr-finster-vf2-recomp",
+   "tipo": "p",
+   "titulo": "Virtua Fighter 2 (arcade recompilation)",
+   "subtipo": "static-recomp",
+   "plataforma": "Arcade",
+   "estrellas": 126,
+   "ultimoCommit": "2026-12-07T11:40:27Z",
+   "release": "v0.1.26",
+   "fechaRelease": "2026-12-07T23:43:38Z",
+   "url": "https://github.com/mr-finster/vf2-recomp",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": true,
+   "inactivo": false,
+   "tuyos": [],
+   "dias": 10
+  },
+  {
+   "id": "p-thatguymcd-dkr-r",
+   "tipo": "p",
+   "titulo": "Diddy Kong Racing",
+   "subtipo": "static-recomp",
+   "plataforma": "N64",
+   "estrellas": 288,
+   "ultimoCommit": "2026-12-16T21:20:22Z",
+   "release": "Version1.0.18",
+   "fechaRelease": "2026-12-06T18:49:19Z",
+   "url": "https://github.com/ThatGuyMcd/DKR-R",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": true,
+   "inactivo": false,
+   "tuyos": [],
+   "dias": 11
+  },
+  {
    "id": "p-blacklabelhq-symphonyrecomp",
    "tipo": "p",
    "titulo": "Castlevania: Symphony of the Night (SymphonyRecomp)",
    "subtipo": "static-recomp",
    "plataforma": "PS1",
-   "estrellas": 1241,
-   "ultimoCommit": "2026-12-06T14:17:20Z",
+   "estrellas": 1243,
+   "ultimoCommit": "2026-12-16T23:13:31Z",
    "release": "v1.3.0p",
    "fechaRelease": "2026-12-04T01:51:42Z",
    "url": "https://github.com/BlackLabelHQ/SymphonyRecomp",
@@ -3012,7 +3012,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 13
+   "dias": 14
   },
   {
    "id": "p-dahsidiabdallah-conkerbfdreloaded",
@@ -3030,7 +3030,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 13
+   "dias": 14
   },
   {
    "id": "p-rob646464-luigis-mansion-recompiled",
@@ -3038,7 +3038,7 @@
    "titulo": "Luigi's Mansion (Luigi's Mansion Recompiled)",
    "subtipo": "static-recomp",
    "plataforma": "GameCube",
-   "estrellas": 406,
+   "estrellas": 409,
    "ultimoCommit": "2026-12-16T05:05:35Z",
    "release": "v1.1.7",
    "fechaRelease": "2026-12-02T00:11:02Z",
@@ -3048,7 +3048,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 15
+   "dias": 16
   },
   {
    "id": "p-obaidr1-hercules-recompiled",
@@ -3066,7 +3066,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 15
+   "dias": 16
   },
   {
    "id": "p-ssunnking-open-nectar-pikmin-native-pc-mobile-port",
@@ -3074,7 +3074,7 @@
    "titulo": "Pikmin (Open Nectar PC Port)",
    "subtipo": "source-port",
    "plataforma": "GameCube",
-   "estrellas": 342,
+   "estrellas": 343,
    "ultimoCommit": "2026-12-07T04:07:39Z",
    "release": "1.4",
    "fechaRelease": "2026-11-30T10:42:18Z",
@@ -3084,7 +3084,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 16
+   "dias": 17
   },
   {
    "id": "p-jackandbeans-snap64recomp",
@@ -3092,7 +3092,7 @@
    "titulo": "Pokemon Snap",
    "subtipo": "static-recomp",
    "plataforma": "N64",
-   "estrellas": 150,
+   "estrellas": 151,
    "ultimoCommit": "2026-11-30T23:28:52Z",
    "release": "v1.1.9",
    "fechaRelease": "2026-11-30T23:16:06Z",
@@ -3103,7 +3103,7 @@
    "inactivo": false,
    "tuyos": [],
    "imagenRepo": "https://repository-images.githubusercontent.com/1358365242/3c26ac06-2644-40d1-b517-24aacda2b0d4",
-   "dias": 16
+   "dias": 17
   },
   {
    "id": "p-marcoscodas-bravely-emerald",
@@ -3111,7 +3111,7 @@
    "titulo": "Pokemon Emerald (Bravely Emerald HD-2D)",
    "subtipo": "engine-remake",
    "plataforma": "GBA",
-   "estrellas": 184,
+   "estrellas": 186,
    "ultimoCommit": "2026-11-29T16:42:16Z",
    "release": "v1.0.3",
    "fechaRelease": "2026-11-29T19:12:26Z",
@@ -3121,7 +3121,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 17
+   "dias": 18
   },
   {
    "id": "p-mr-finster-vf3-recomp",
@@ -3139,7 +3139,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 17
+   "dias": 18
   },
   {
    "id": "p-mr-finster-vf1-recomp",
@@ -3157,7 +3157,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 17
+   "dias": 18
   },
   {
    "id": "p-jkdansereau-goldeneye-pc-port",
@@ -3176,7 +3176,7 @@
    "inactivo": false,
    "tuyos": [],
    "imagenRepo": "https://repository-images.githubusercontent.com/1351803914/4d954526-e051-4f4c-a29f-98a6b9c049fe",
-   "dias": 18
+   "dias": 19
   },
   {
    "id": "p-zloikiller-nfshp2-port-win",
@@ -3184,7 +3184,7 @@
    "titulo": "Need for Speed: Hot Pursuit 2 (nfshp2-port-win)",
    "subtipo": "source-port",
    "plataforma": "PS2",
-   "estrellas": 168,
+   "estrellas": 169,
    "ultimoCommit": "2026-11-28T01:40:02Z",
    "release": "0.17",
    "fechaRelease": "2026-11-28T01:44:29Z",
@@ -3194,7 +3194,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 19
+   "dias": 20
   },
   {
    "id": "p-mabec-games-f-zero-glinux",
@@ -3212,7 +3212,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 19
+   "dias": 20
   },
   {
    "id": "p-retroportingtoolkit-f-zeroforever",
@@ -3221,7 +3221,7 @@
    "subtipo": "static-recomp",
    "plataforma": "SNES",
    "estrellas": 129,
-   "ultimoCommit": "2026-12-15T23:58:08Z",
+   "ultimoCommit": "2026-12-16T21:59:14Z",
    "release": "v2.1.2",
    "fechaRelease": "2026-11-25T10:27:33Z",
    "url": "https://github.com/RetroPortingToolKit/F-ZeroForever",
@@ -3230,7 +3230,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 21
+   "dias": 22
   },
   {
    "id": "p-diegodedios-alienrerecomp",
@@ -3248,7 +3248,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 21
+   "dias": 22
   },
   {
    "id": "p-verdite-project-verdite2",
@@ -3266,7 +3266,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 21
+   "dias": 22
   },
   {
    "id": "p-god-hand-rearmed-god-hand-rearmed",
@@ -3274,8 +3274,8 @@
    "titulo": "God Hand (God Hand: Rearmed)",
    "subtipo": "static-recomp",
    "plataforma": "PS2",
-   "estrellas": 309,
-   "ultimoCommit": "2026-12-16T14:32:06Z",
+   "estrellas": 311,
+   "ultimoCommit": "2026-12-17T09:15:15Z",
    "release": "v0.6.9.6",
    "fechaRelease": "2026-11-24T19:58:54Z",
    "url": "https://github.com/God-Hand-Rearmed/God-Hand-Rearmed",
@@ -3284,7 +3284,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 22
+   "dias": 23
   },
   {
    "id": "p-lucas-martinic-mario64mr",
@@ -3292,7 +3292,7 @@
    "titulo": "Super Mario 64 (Mario 64 MR)",
    "subtipo": "engine-remake",
    "plataforma": "N64",
-   "estrellas": 300,
+   "estrellas": 302,
    "ultimoCommit": "2026-12-10T04:23:33Z",
    "release": "v1.4",
    "fechaRelease": "2026-11-24T14:03:14Z",
@@ -3302,7 +3302,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 22
+   "dias": 23
   },
   {
    "id": "p-shipa-2-xerenge",
@@ -3310,7 +3310,7 @@
    "titulo": "Burnout Revenge (Xerenge)",
    "subtipo": "static-recomp",
    "plataforma": "PS2",
-   "estrellas": 400,
+   "estrellas": 403,
    "ultimoCommit": "2026-12-10T19:26:41Z",
    "release": "v0.4.19",
    "fechaRelease": "2026-11-23T17:48:22Z",
@@ -3320,7 +3320,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 23
+   "dias": 24
   },
   {
    "id": "p-mstan-megamanx4recomp",
@@ -3338,7 +3338,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 23
+   "dias": 24
   },
   {
    "id": "p-mstan-apeescaperecomp",
@@ -3356,7 +3356,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 25
+   "dias": 26
   },
   {
    "id": "p-sciaschi-cbfd-recompiled",
@@ -3364,7 +3364,7 @@
    "titulo": "Conker's Bad Fur Day (Conker's Bad Fur Day: Recompiled)",
    "subtipo": "static-recomp",
    "plataforma": "N64",
-   "estrellas": 361,
+   "estrellas": 363,
    "ultimoCommit": "2026-11-19T02:25:31Z",
    "release": "V0.1.7",
    "fechaRelease": "2026-11-19T02:38:18Z",
@@ -3375,7 +3375,7 @@
    "inactivo": false,
    "tuyos": [],
    "imagenRepo": "https://repository-images.githubusercontent.com/1388317348/504b8c7e-a257-4497-bbef-38710f3f818a",
-   "dias": 28
+   "dias": 29
   },
   {
    "id": "p-madxbio97-sf-pc-port",
@@ -3393,7 +3393,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 28
+   "dias": 29
   },
   {
    "id": "p-rac-native-rac1-native-game",
@@ -3411,7 +3411,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 30
+   "dias": 31
   },
   {
    "id": "p-chrissotraidis-goldenpad",
@@ -3429,7 +3429,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 31
+   "dias": 32
   },
   {
    "id": "p-gothamor-gta-vcs-recomp",
@@ -3437,7 +3437,7 @@
    "titulo": "Grand Theft Auto: Vice City Stories (GTA: Vice City Stories — Native PC port (PS2 static recompilation))",
    "subtipo": "static-recomp",
    "plataforma": "PS2",
-   "estrellas": 866,
+   "estrellas": 873,
    "ultimoCommit": "2026-11-27T01:04:26Z",
    "release": "v0.3.0",
    "fechaRelease": "2026-11-14T13:15:02Z",
@@ -3447,7 +3447,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 32
+   "dias": 33
   },
   {
    "id": "p-blacklabelhq-medievilrecomp",
@@ -3465,7 +3465,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 32
+   "dias": 33
   },
   {
    "id": "p-vnnc1-gow-native-pc",
@@ -3473,7 +3473,7 @@
    "titulo": "God of War (GOW Native PC)",
    "subtipo": "static-recomp",
    "plataforma": "PS2",
-   "estrellas": 308,
+   "estrellas": 309,
    "ultimoCommit": "2026-11-14T02:26:20Z",
    "release": "v0.6.1",
    "fechaRelease": "2026-11-14T04:01:30Z",
@@ -3491,7 +3491,7 @@
    "titulo": "God of War (GoW PC port)",
    "subtipo": "source-port",
    "plataforma": "PS2",
-   "estrellas": 245,
+   "estrellas": 246,
    "ultimoCommit": "2026-11-13T02:13:34Z",
    "release": "launcher-v0.4.0",
    "fechaRelease": "2026-11-13T02:32:21Z",
@@ -3499,24 +3499,6 @@
    "jugableUrl": null,
    "pideAssets": null,
    "ia": true,
-   "inactivo": false,
-   "tuyos": [],
-   "dias": 34
-  },
-  {
-   "id": "p-brazilianhobbyist-project-re-visited-re3",
-   "tipo": "p",
-   "titulo": "Resident Evil 3: Nemesis (Project RE: Visited)",
-   "subtipo": "static-recomp",
-   "plataforma": "PS1",
-   "estrellas": 106,
-   "ultimoCommit": "2026-11-12T00:36:38Z",
-   "release": "v2.3.1",
-   "fechaRelease": "2026-11-12T00:41:46Z",
-   "url": "https://github.com/BrazilianHobbyist/Project-RE-Visited-RE3",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
    "inactivo": false,
    "tuyos": [],
    "dias": 35
@@ -3541,6 +3523,24 @@
    ],
    "relacion": "terminado",
    "tuJuego": "The Legend of Zelda: A Link to the Past",
+   "dias": 36
+  },
+  {
+   "id": "p-brazilianhobbyist-project-re-visited-re3",
+   "tipo": "p",
+   "titulo": "Resident Evil 3: Nemesis (Project RE: Visited)",
+   "subtipo": "static-recomp",
+   "plataforma": "PS1",
+   "estrellas": 106,
+   "ultimoCommit": "2026-11-12T00:36:38Z",
+   "release": "v2.3.1",
+   "fechaRelease": "2026-11-12T00:41:46Z",
+   "url": "https://github.com/BrazilianHobbyist/Project-RE-Visited-RE3",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [],
    "dias": 36
   },
   {
@@ -3577,7 +3577,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 43
+   "dias": 44
   },
   {
    "id": "p-jorge262007-fftarecomp",
@@ -3595,7 +3595,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 45
+   "dias": 46
   },
   {
    "id": "p-eandis-sdoj-recomp",
@@ -3613,7 +3613,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 46
+   "dias": 47
   },
   {
    "id": "p-jeschete-vs-nativeport",
@@ -3622,7 +3622,7 @@
    "subtipo": "source-port",
    "plataforma": "PS1",
    "estrellas": 115,
-   "ultimoCommit": "2026-12-16T14:14:08Z",
+   "ultimoCommit": "2026-12-17T04:40:27Z",
    "release": "0.0.11",
    "fechaRelease": "2026-11-01T03:13:02Z",
    "url": "https://github.com/JEschete/VS-NativePort",
@@ -3631,7 +3631,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 46
+   "dias": 47
   },
   {
    "id": "p-brawmario-libsm64-godot",
@@ -3649,7 +3649,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 49
+   "dias": 50
   },
   {
    "id": "p-josiahg2502-glitch-mother3recomp",
@@ -3667,7 +3667,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 49
+   "dias": 50
   },
   {
    "id": "p-centollos-switchwaker",
@@ -3685,7 +3685,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 50
+   "dias": 51
   },
   {
    "id": "p-moesuito-gt4-staticrecomp",
@@ -3693,7 +3693,7 @@
    "titulo": "Gran Turismo 4 (GT4Recomp)",
    "subtipo": "static-recomp",
    "plataforma": "PS2",
-   "estrellas": 731,
+   "estrellas": 734,
    "ultimoCommit": "2026-11-11T13:00:01Z",
    "release": "v1.2.5",
    "fechaRelease": "2026-10-26T18:32:42Z",
@@ -3703,7 +3703,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 51
+   "dias": 52
   },
   {
    "id": "p-aliveteam-alive-reversing",
@@ -3721,7 +3721,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 51
+   "dias": 52
   },
   {
    "id": "p-griches-eternaldarknessrecomp",
@@ -3739,7 +3739,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 53
+   "dias": 54
   },
   {
    "id": "p-sal063-ace-combat-5-static-recompilation",
@@ -3757,7 +3757,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 53
+   "dias": 54
   },
   {
    "id": "p-kitrinx-ultima7-decomp",
@@ -3766,7 +3766,7 @@
    "subtipo": "static-recomp",
    "plataforma": "DOS",
    "estrellas": 112,
-   "ultimoCommit": "2026-12-11T06:43:17Z",
+   "ultimoCommit": "2026-12-16T15:55:26Z",
    "release": "v0.5.1",
    "fechaRelease": "2026-10-24T18:54:01Z",
    "url": "https://github.com/Kitrinx/Ultima7_Decomp",
@@ -3775,7 +3775,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 53
+   "dias": 54
   },
   {
    "id": "p-jackpriceburns-foxhollow",
@@ -3793,7 +3793,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 53
+   "dias": 54
   },
   {
    "id": "p-fliperama86-cvlod-recomp",
@@ -3811,7 +3811,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 54
+   "dias": 55
   },
   {
    "id": "p-troyedwardsjr-z2rs",
@@ -3819,7 +3819,7 @@
    "titulo": "Zelda II: The Adventure of Link (z2rs)",
    "subtipo": "engine-remake",
    "plataforma": "NES",
-   "estrellas": 225,
+   "estrellas": 226,
    "ultimoCommit": "2026-10-22T04:30:20Z",
    "release": "v0.6.0",
    "fechaRelease": "2026-10-22T04:42:39Z",
@@ -3847,7 +3847,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 57
+   "dias": 58
   },
   {
    "id": "p-dabdavis-perfect-dark-dabs-mod",
@@ -3855,17 +3855,17 @@
    "titulo": "Perfect Dark (Dab's Mod)",
    "subtipo": "static-recomp",
    "plataforma": "N64",
-   "estrellas": 247,
+   "estrellas": 250,
    "ultimoCommit": "2026-10-21T00:54:35Z",
    "release": "v3.15.1",
    "fechaRelease": "2026-10-21T01:00:10Z",
    "url": "https://github.com/DabDavis/perfect-dark-dabs-mod",
    "jugableUrl": null,
    "pideAssets": null,
-   "ia": true,
+   "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 57
+   "dias": 58
   },
   {
    "id": "p-sp00nznet-burnout3",
@@ -3873,7 +3873,7 @@
    "titulo": "Burnout 3: Takedown (burnout3 (xboxrecomp))",
    "subtipo": "static-recomp",
    "plataforma": "PS2",
-   "estrellas": 171,
+   "estrellas": 172,
    "ultimoCommit": "2026-10-20T09:47:41Z",
    "release": "v0.1.0",
    "fechaRelease": "2026-10-20T09:49:10Z",
@@ -3883,7 +3883,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 57
+   "dias": 58
   },
   {
    "id": "p-sonicfreak1337-sarecomp",
@@ -3905,7 +3905,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Sonic Adventure",
-   "dias": 59
+   "dias": 60
   },
   {
    "id": "p-cdlewis-snowboardkids2-recomp",
@@ -3913,7 +3913,7 @@
    "titulo": "Snowboard Kids 2",
    "subtipo": "static-recomp",
    "plataforma": "N64",
-   "estrellas": 119,
+   "estrellas": 120,
    "ultimoCommit": "2026-10-25T02:54:42Z",
    "release": "v2.0.2",
    "fechaRelease": "2026-10-17T21:17:34Z",
@@ -3924,24 +3924,6 @@
    "inactivo": false,
    "tuyos": [],
    "imagenRepo": "https://repository-images.githubusercontent.com/1136986611/eb1e6a1d-e87b-49e3-bf62-43a09bc556cf",
-   "dias": 60
-  },
-  {
-   "id": "p-discostarslayer-pcsx2-reliquary",
-   "tipo": "p",
-   "titulo": "PCSX2 (PCSX2 Reliquary)",
-   "subtipo": "static-recomp",
-   "plataforma": "PS2",
-   "estrellas": 139,
-   "ultimoCommit": "2026-10-29T13:39:50Z",
-   "release": "v1.10.0-reliquary",
-   "fechaRelease": "2026-10-16T21:06:16Z",
-   "url": "https://github.com/DiscoStarslayer/pcsx2-reliquary",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": true,
-   "inactivo": false,
-   "tuyos": [],
    "dias": 61
   },
   {
@@ -3950,7 +3932,7 @@
    "titulo": "The World Is Not Enough (I Could Have Given You the World)",
    "subtipo": "static-recomp",
    "plataforma": "N64",
-   "estrellas": 104,
+   "estrellas": 105,
    "ultimoCommit": "2026-10-27T22:09:10Z",
    "release": "ICHGYTW_0.1.96",
    "fechaRelease": "2026-10-17T06:57:51Z",
@@ -3968,8 +3950,8 @@
    "titulo": "Yu-Gi-Oh! Forbidden Memories (Yu-Gi-Oh-Forbidden-Memories-Recompiled)",
    "subtipo": "static-recomp",
    "plataforma": "PS1",
-   "estrellas": 365,
-   "ultimoCommit": "2026-12-16T12:58:52Z",
+   "estrellas": 366,
+   "ultimoCommit": "2026-12-16T16:54:34Z",
    "release": "v0.3.0",
    "fechaRelease": "2026-10-11T15:30:19Z",
    "url": "https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled",
@@ -3978,7 +3960,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 66
+   "dias": 67
   },
   {
    "id": "p-zumbo06-crash2recomp",
@@ -3996,7 +3978,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 69
+   "dias": 70
   },
   {
    "id": "p-twilitrealm-dusklight",
@@ -4004,7 +3986,7 @@
    "titulo": "The Legend of Zelda: Twilight Princess (Dusklight)",
    "subtipo": "source-port",
    "plataforma": "GameCube",
-   "estrellas": 6689,
+   "estrellas": 6694,
    "ultimoCommit": "2026-12-13T00:45:01Z",
    "release": "v2.0.3",
    "fechaRelease": "2026-09-30T07:06:44Z",
@@ -4015,7 +3997,7 @@
    "inactivo": false,
    "tuyos": [],
    "imagenRepo": "https://repository-images.githubusercontent.com/1106809206/8ca7b8b8-a77b-4a02-a76a-ddb959872328",
-   "dias": 77
+   "dias": 78
   },
   {
    "id": "p-andrebrumdev-gow2-recomp",
@@ -4033,7 +4015,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 77
+   "dias": 78
   },
   {
    "id": "p-rainchus-donkey-kong-64-recompiled",
@@ -4051,7 +4033,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 78
+   "dias": 79
   },
   {
    "id": "p-team-beef-studios-quakequest",
@@ -4070,7 +4052,7 @@
    "inactivo": false,
    "tuyos": [],
    "imagenRepo": "https://repository-images.githubusercontent.com/189354490/1b9a9f00-86ed-11e9-8412-c7a0c75b27ef",
-   "dias": 78
+   "dias": 79
   },
   {
    "id": "p-endprodukt-cannonball-dx",
@@ -4088,7 +4070,7 @@
    "ia": true,
    "inactivo": false,
    "tuyos": [],
-   "dias": 78
+   "dias": 79
   },
   {
    "id": "p-skynettx-raptor",
@@ -4106,7 +4088,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 79
+   "dias": 80
   },
   {
    "id": "p-novapowers0-bloodyroar2recomp",
@@ -4124,7 +4106,7 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 81
+   "dias": 82
   },
   {
    "id": "p-harvestmoon64recomp-harvestmoon64recomp",
@@ -4142,7 +4124,25 @@
    "ia": false,
    "inactivo": false,
    "tuyos": [],
-   "dias": 82
+   "dias": 83
+  },
+  {
+   "id": "p-unchiga-yugiohforbiddenmemoriesrecomp",
+   "tipo": "p",
+   "titulo": "Yu-Gi-Oh! Forbidden Memories (YuGiOhForbiddenMemoriesRecomp)",
+   "subtipo": "static-recomp",
+   "plataforma": "PS1",
+   "estrellas": 152,
+   "ultimoCommit": "2026-09-26T20:40:10Z",
+   "release": "v0.6.2",
+   "fechaRelease": "2026-09-20T04:49:40Z",
+   "url": "https://github.com/Unchiga/YuGiOhForbiddenMemoriesRecomp",
+   "jugableUrl": null,
+   "pideAssets": null,
+   "ia": false,
+   "inactivo": false,
+   "tuyos": [],
+   "dias": 88
   },
   {
    "id": "p-elliotttate-dkc1recomp",
@@ -4164,25 +4164,7 @@
    ],
    "relacion": "terminado",
    "tuJuego": "Donkey Kong Country",
-   "dias": 88
-  },
-  {
-   "id": "p-unchiga-yugiohforbiddenmemoriesrecomp",
-   "tipo": "p",
-   "titulo": "Yu-Gi-Oh! Forbidden Memories (YuGiOhForbiddenMemoriesRecomp)",
-   "subtipo": "static-recomp",
-   "plataforma": "PS1",
-   "estrellas": 152,
-   "ultimoCommit": "2026-09-26T20:40:10Z",
-   "release": "v0.6.2",
-   "fechaRelease": "2026-09-20T04:49:40Z",
-   "url": "https://github.com/Unchiga/YuGiOhForbiddenMemoriesRecomp",
-   "jugableUrl": null,
-   "pideAssets": null,
-   "ia": false,
-   "inactivo": false,
-   "tuyos": [],
-   "dias": 88
+   "dias": 89
   }
  ],
  "estudios": [
@@ -4215,7 +4197,7 @@
    "estudio": "Tose",
    "relacion": "terminado",
    "tuJuego": "Final Fantasy (Remaster)",
-   "dias": 14
+   "dias": 15
   },
   {
    "id": "e-427396",
@@ -4244,7 +4226,7 @@
    "estudio": "FreakZone Games",
    "relacion": "terminado",
    "tuJuego": "The Angry Video Game Nerd Adventures",
-   "dias": 45
+   "dias": 46
   },
   {
    "id": "e-424071",
@@ -4272,7 +4254,7 @@
    "estudio": "Nintendo",
    "relacion": "terminado",
    "tuJuego": "Rhythm Heaven Megamix",
-   "dias": 73
+   "dias": 74
   },
   {
    "id": "e-417186",
@@ -4302,7 +4284,7 @@
    "estudio": "HAL Laboratory",
    "relacion": "terminado",
    "tuJuego": "Kirby’s Dream Land 2",
-   "dias": -77
+   "dias": -76
   },
   {
    "id": "e-176043",
@@ -4330,7 +4312,7 @@
    "estudio": "Nintendo R&D1",
    "relacion": "terminado",
    "tuJuego": "Super Mario Land 2: 6 Golden Coins",
-   "dias": 135
+   "dias": 136
   },
   {
    "id": "e-347662",
@@ -4358,7 +4340,7 @@
    "estudio": "Drinkbox Studios",
    "relacion": "terminado",
    "tuJuego": "Guacamelee!",
-   "dias": -195
+   "dias": -194
   },
   {
    "id": "e-325611",
@@ -4389,7 +4371,7 @@
    "estudio": "Naughty Dog",
    "relacion": "terminado",
    "tuJuego": "Crash Team Racing",
-   "dias": -379
+   "dias": -378
   },
   {
    "id": "e-417647",
@@ -4417,7 +4399,7 @@
    "estudio": "Blizzard Entertainment",
    "relacion": "terminado",
    "tuJuego": "StarCraft II: Heart of the Swarm",
-   "dias": -835
+   "dias": -834
   }
  ]
 }
