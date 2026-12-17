@@ -704,7 +704,6 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   const [autocolCarpeta, setAutocolCarpeta] = React.useState(null);
   const [misc, setMisc] = React.useState({entradas:[]});   // prints de todas las ediciones de Misceláneos
   const miscPorId=React.useMemo(()=>new Map(misc.entradas.map(d=>[d.cardId,d])),[misc]);
-  const filasPorPrint=React.useMemo(()=>{ const m=new Map(); for(const c of inventario||[]){ if(!c.tcgcsvKey||c.estado==="vendida") continue; if(!m.has(c.tcgcsvKey)) m.set(c.tcgcsvKey,[]); m.get(c.tcgcsvKey).push(c); } return m; },[inventario]);
 
   // ── Memoria de posición de scroll entre pantallas (26-sep-2026, a pedido
   // de Cristopher) -- antes, volver de la ficha/una carpeta/Dark Collection
@@ -1406,11 +1405,6 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   // que use el mismo mecanismo confiable de snapshots que cualquier carta. ──
   // La entrada del catálogo de una carta en la colección abierta (la misma carta puede estar en dos colecciones); sin
   // colección abierta (historial, zoom suelto), la primera.
-  function agregarPrint(p,carpeta){
-    const {setId,setName,releaseDate,cardId,...base}=p, tengo=carpeta!=="Price Watch";
-    saveInventario(prev=>[...(prev||[]),{...base,id:`${carpeta}:${p.tcgcsvKey}`,cardId,set:setName,setCode:"",carpeta,costoUSD:0,precioVentaUSD:0,condicion:"NM",
-      estado:tengo?"sin_publicar":"hunting",cantidad:1,notas:"",fechaCompra:tengo?hoy:null,fechaVenta:null,precioVendidoUSD:null}]);
-  }
   function catDeCarta(cardId){
     if(String(cardId).startsWith("misc-")) return miscPorId.get(cardId);
     return darkCat.find(d=>d.cardId===cardId&&(!autocolCarpeta||carpetaDeCat(d)===autocolCarpeta))||darkCat.find(d=>d.cardId===cardId);
@@ -1418,11 +1412,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   // Cada colección es individual (issue #39): la carta de inventario es la de SU colección, nunca la de otra.
   function mergeDarkWithInv(catalogEntry){
     if(catalogEntry.tcgcsvKey&&String(catalogEntry.cardId).startsWith("misc-")){   // cada print es su propia carta: se cruza por producto
-      const filas=filasPorPrint.get(catalogEntry.tcgcsvKey)||[];
-      const fila=filas.find(c=>c.carpeta!=="Price Watch")||filas[0];
-      if(!fila) return {...catalogEntry,id:null,estado:"hunting",notas:"",precioUSD:null};
-      return {...catalogEntry,...fila,cardId:catalogEntry.cardId,setId:catalogEntry.setId,setName:catalogEntry.setName,releaseDate:catalogEntry.releaseDate,
-        histMes:fila.histMes||catalogEntry.histMes,precioUSD:fila.costoUSD??null,estado:fila.carpeta==="Price Watch"?"hunting":fila.estado};
+      return {...catalogEntry,id:null,estado:"hunting",notas:"",precioUSD:null};
     }
     const invMatch=invEnCarpeta(inv,catalogEntry.cardId,carpetaDeCat(catalogEntry));
     if(!invMatch) return {...catalogEntry, id:null, estado:"hunting", tcgMarket:null, tcgLow:null, tcgHigh:null, priceHistory:[], notas:"", precioUSD:null};
@@ -1625,7 +1615,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   // hunting como en conseguida, para decidir si conviene salir a buscar la
   // carta según el precio de referencia.
   function DarkCard({d,list}){
-    const cons=getEstadoDark(d)==="conseguida";
+    const info=String(d.cardId).startsWith("misc-"), cons=info||getEstadoDark(d)==="conseguida";
     if(d.impresiones) list=d.impresiones.map(x=>x.cardId);   // entrada con varias impresiones: ‹› recorre sus impresiones
     const abrir=guardLongPressClick(()=>{setDarkDetailId(d.cardId);setDarkDetailList(list||[]);});
     const fotoMini=d.id?urlsMiniDeFila(d)[0]:d.image, fotoRes=d.imagenOriginal||d.image;   // con fila: la foto de SU producto (pool general y carpetas)
@@ -1639,22 +1629,22 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
           <InsigniasPokemon set={d.setName||d.set} number={d.number} name={d.name} view="lista" tengo={poseidasPoke.get(d.cardId)}/>
         </div>
         {d.tcgMarket&&<div style={{fontFamily:"'Caveat',cursive",fontSize:14,fontWeight:700,color:"#5c9cff",flexShrink:0}}>{fmtUSD(d.tcgMarket)}</div>}
-        <div style={{width:18,height:18,borderRadius:"50%",border:`1.5px solid ${cons?"#2e7d52":"#e53935"}`,background:cons?"#2e7d52":"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
+        {!info&&<div style={{width:18,height:18,borderRadius:"50%",border:`1.5px solid ${cons?"#2e7d52":"#e53935"}`,background:cons?"#2e7d52":"transparent",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
           {cons&&<span style={{color:"#fff",fontSize:9,fontWeight:700}}>✓</span>}
-        </div>
+        </div>}
       </div>
     );
     const isSmall=normVista(darkView)==="S";
     return(
       <div onClick={abrir} {...press}
         style={{position:"relative",cursor:"pointer",borderRadius:isSmall?6:8,overflow:"hidden",
-          border:cons?"2px solid #2e7d52":"2px solid #e53935",
-          boxShadow:cons?"0 2px 8px rgba(46,125,82,0.3)":"0 2px 8px rgba(229,57,53,0.3)"}}>
+          border:info?"2px solid #222":cons?"2px solid #2e7d52":"2px solid #e53935",
+          boxShadow:info?"none":cons?"0 2px 8px rgba(46,125,82,0.3)":"0 2px 8px rgba(229,57,53,0.3)"}}>
         {d.image
           ?<DarkArt src={fotoMini} respaldo={fotoRes} alt={d.name} cons={cons} wrapStyle={{width:"100%"}}/>
           :<div style={{aspectRatio:String(ratioDe(juego)),background:"#1a1a1a",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>⚫</div>
         }
-        {cons&&<div style={{position:"absolute",top:2,right:2,background:"#2e7d52",borderRadius:"50%",width:isSmall?12:16,height:isSmall?12:16,display:"flex",alignItems:"center",justifyContent:"center"}}>
+        {cons&&!info&&<div style={{position:"absolute",top:2,right:2,background:"#2e7d52",borderRadius:"50%",width:isSmall?12:16,height:isSmall?12:16,display:"flex",alignItems:"center",justifyContent:"center"}}>
           <span style={{color:"#fff",fontSize:isSmall?7:9,fontWeight:700}}>✓</span>
         </div>}
         {d.nTotal>1&&<div style={{position:"absolute",top:2,left:2,background:"rgba(0,0,0,0.75)",borderRadius:8,padding:isSmall?"0 3px":"1px 5px",fontFamily:"'DM Sans',sans-serif",fontSize:isSmall?7:9,fontWeight:700,color:cons?"#2e9d62":"#e53935"}}>{d.nTengo}/{d.nTotal}{d.sinAsignar>0?" ?":""}</div>}
@@ -2104,9 +2094,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     // Variante elegida en la franja (Pokémon): decide precio, métricas, gráfico y a qué ejemplar apuntan las acciones. Sin variante elegida
     // (la carta de siempre, sin variante asignada) la ficha se ve tal cual hasta hoy.
     const conVar=esPoke&&!!vSelPoke;
-    const printMisc=String(detalle.cardId).startsWith("misc-")&&ctx==="coleccion"?catalogEntry:null;
-    const filasMisc=printMisc?inv.filter(c=>c.tcgcsvKey===printMisc.tcgcsvKey&&c.estado!=="vendida"):[];
-    const carta=printMisc?(filasMisc.find(c=>c.carpeta!=="Price Watch")||null):ctx==="coleccion"
+    const carta=String(detalle.cardId).startsWith("misc-")?null:ctx==="coleccion"
       ?(conVar?(filaSelPoke&&filaTiene(filaSelPoke)?filaSelPoke:null):(esPoke&&filaBasePoke&&filaTiene(filaBasePoke)?filaBasePoke:null))
       :(conVar?(filaSelPoke||null):r.row);                   // fila de inventario editable (colección / carpeta / Price Watch)
     const dd=conVar?(filaSelPoke||{}):detalle;               // datos propios (costo, cantidad, notas…) de lo que se está viendo
@@ -2178,7 +2166,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                   const etq=pidSel&&comparteFoto(vsPoke,vSelPoke)?(vSelPoke.etiqueta||vSelPoke.sub||""):"";   // Normal y Reverse: mismo producto, misma foto
                   return(<div style={{position:"relative",flex:"none"}}>
                     <FotoFB key={urlsF.join("|")} urls={urlsF} alt={detalle.name}
-                      style={{width:126,height:alturaFicha(juego),objectFit:"contain",borderRadius:8,cursor:"pointer",filter:cons?"none":"grayscale(1) brightness(0.65)",background:"#000",display:"block"}}
+                      style={{width:126,height:alturaFicha(juego),objectFit:"contain",borderRadius:8,cursor:"pointer",filter:cons||String(detalle.cardId).startsWith("misc-")?"none":"grayscale(1) brightness(0.65)",background:"#000",display:"block"}}
                       {...bindLongPress(zoomF)}
                       onClick={()=>{setZoomImage(zoomF);setZoomExtra(null);}}/>
                     {etq&&<div title="TCGplayer usa la misma foto para estas variantes" style={{position:"absolute",left:4,right:4,bottom:6,textAlign:"center",pointerEvents:"none",...f,fontSize:9,fontWeight:700,color:"#fff",background:"rgba(0,0,0,0.72)",borderRadius:99,padding:"2px 6px",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>✨ {etq}</div>}
@@ -2265,11 +2253,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             <div style={{display:"flex",gap:6,flex:"none"}}>
               {ctx==="coleccion"&&catalogEntry&&conVar&&filaBasePoke&&<button data-t="tengo" onClick={()=>marcarConPreguntas(filasPoke,vSelPoke,marcarVarPoke)} style={btnAcc(consV?"transparent":"#2e7d52",consV?"#999":"#fff")}>{consV?"↺ volver a hunting":"✓ marcar conseguida"}</button>}
               {ctx==="coleccion"&&catalogEntry&&!(conVar&&filaBasePoke)&&<button onClick={()=>toggleDark(detalle.cardId)} style={btnAcc(cons?"transparent":"#2e7d52",cons?"#999":"#fff")}>{cons?"↺ volver a hunting":"✓ marcar conseguida"}</button>}
-              {printMisc&&<div style={{display:"flex",gap:8,marginBottom:8}}>
-              {!carta&&<button onClick={()=>agregarPrint(printMisc,"Misceláneos")} style={btnAcc("#2e7d52")}>✓ la tengo</button>}
-              {filasMisc.some(c=>c.carpeta==="Price Watch")?<span style={{color:"#888",fontSize:12}}>🎯 en Price Watch</span>:<button onClick={()=>agregarPrint(printMisc,"Price Watch")} style={btnAcc("#2a2a2a")}>🎯 seguir precio</button>}
-            </div>}
-            {carta&&<>
+              {carta&&<>
                 {carta.estado==="hunting"&&<button onClick={()=>updCarta(carta.id,{estado:"sin_publicar",fechaCompra:carta.fechaCompra||hoy})} style={btnAcc("#7c4dff")}>✓ ya la conseguí</button>}
                 {esCarpeta&&carta.estado!=="vendida"&&carta.estado!=="hunting"&&<>
                   <button onClick={()=>updCarta(carta.id,{estado:carta.estado==="sin_publicar"?"a_la_venta":"sin_publicar"})} style={btnAcc("#2a2a2a")}>{carta.estado==="sin_publicar"?"🏷️ a la venta":"📦 quitar"}</button>
@@ -2895,7 +2879,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
           return(
             <div style={{display:"flex",alignItems:"stretch",gap:12,background:"#151515",borderRadius:10,padding:"10px 14px",marginBottom:(histColAbierto&&serieCol.length>0)?6:10}}>
               <div style={{flex:1,minWidth:0}}>
-                {total>0&&<>
+                {esMisc&&<div style={{fontFamily:"'DM Sans',sans-serif",fontSize:12,color:"#888"}}>{total} prints · solo informativo</div>}
+                {total>0&&!esMisc&&<>
                   <div style={{display:"flex",alignItems:"baseline",gap:6}}>
                     <span style={{fontFamily:"'Caveat',cursive",fontSize:20,fontWeight:700,color:"#aac756"}}>{conseguidas}/{total}</span>
                     <span style={{fontFamily:"'DM Sans',sans-serif",fontSize:12,color:"#888"}}>{Math.round(conseguidas/total*100)}%</span>
@@ -2904,7 +2889,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                     <div style={{height:"100%",width:`${conseguidas/total*100}%`,background:"#2e7d52",borderRadius:99}}/>
                   </div>
                 </>}
-                {valorTotal>0&&<div style={{display:"flex",alignItems:"baseline",gap:6,flexWrap:"wrap"}}>
+                {valorTotal>0&&!esMisc&&<div style={{display:"flex",alignItems:"baseline",gap:6,flexWrap:"wrap"}}>
                   <span style={{fontFamily:"'Caveat',cursive",fontSize:15,fontWeight:700,color:"#fff"}}>{fmtUSD(valorConseguido)} <span style={{color:"#555",fontSize:13}}>/ {fmtUSD(valorTotal)}</span></span>
                   <span style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#aac756"}}>{Math.round(valorConseguido/valorTotal*100)}% del valor</span>
                 </div>}
@@ -2914,7 +2899,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                 <div style={{flex:1,minWidth:0,display:"flex",flexWrap:"wrap",gap:6,alignContent:"center",justifyContent:"center"}}>
                   {selloIds.size>0&&<ChipHerramienta activo={dkSello} onClick={()=>setDkSello(v=>!v)} title="solo cartas con variante de sello (liga, prerelease, campeonato…)">🏅 {selloIds.size}</ChipHerramienta>}
                   {catMerged.length>0&&<ChipHerramienta activo={dkPanel||hayFiltroDk} onClick={()=>setDkPanel(v=>!v)} title="buscar y filtrar">🔎</ChipHerramienta>}
-                  {catMerged.length>0&&<ChipHerramienta onClick={()=>setHojaImprimir(true)} title="imprimir placeholders">🖨️</ChipHerramienta>}
+                  {!esMisc&&catMerged.length>0&&<ChipHerramienta onClick={()=>setHojaImprimir(true)} title="imprimir placeholders">🖨️</ChipHerramienta>}
                   {sinPrecioCount>0&&<ChipHerramienta activo={soloSinPrecio} onClick={()=>setSoloSinPrecio(v=>!v)} title={soloSinPrecio?"mostrando solo sin precio":"filtrar sin precio"}>{soloSinPrecio?"✕":"🔍"} {sinPrecioCount}</ChipHerramienta>}
                   {serieCol.length>0&&<ChipHerramienta activo={histColAbierto} onClick={()=>setHistColAbierto(v=>!v)} title="historial mensual">
                     📈{vmCol&&vmCol.pct!=null&&<span style={{color:colorDelta(vmCol.delta),fontWeight:700}}> {vmCol.delta>0?"▲":vmCol.delta<0?"▼":"■"}{Math.abs(vmCol.pct)}%</span>}
@@ -2927,7 +2912,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
         {dkPanel&&<div data-t="dk-panel" style={{background:"#151515",borderRadius:10,padding:"8px 12px",marginBottom:10,display:"flex",flexDirection:"column",gap:8}}>
           <input value={dkTexto} onChange={e=>setDkTexto(e.target.value)} placeholder="nombre o número" style={{width:"100%",background:"#111",border:"1px dashed #444",borderRadius:8,padding:"7px 10px",fontSize:14,color:"#fff",fontFamily:"'DM Sans',sans-serif",outline:"none",boxSizing:"border-box"}}/>
           <div style={{display:"flex",gap:6}}>
-            {[["todas","todas"],["faltan","me faltan"],["tengo","las tengo"]].map(([k,l])=>(
+            {!esMisc&&[["todas","todas"],["faltan","me faltan"],["tengo","las tengo"]].map(([k,l])=>(
               <button key={k} onClick={()=>setDkModo(k)} style={{flex:1,fontFamily:"'DM Sans',sans-serif",fontSize:11,padding:"5px 4px",borderRadius:8,border:"1px dashed "+(dkModo===k?"#fff":"#444"),background:dkModo===k?"#fff":"transparent",color:dkModo===k?"#111":"#999",cursor:"pointer"}}>{l}</button>))}
           </div>
           {hayFiltroDk&&<button onClick={()=>{setDkTexto("");setDkModo("todas");setDkSello(false);}} style={{alignSelf:"flex-start",background:"transparent",border:"none",color:"#888",fontFamily:"'DM Sans',sans-serif",fontSize:10,cursor:"pointer",padding:0}}>✕ quitar filtros</button>}
@@ -2993,11 +2978,11 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                 {hayVariantes&&<span title={`${cards.length} cartas · ${numerosUnicos} números únicos — hay variantes holo/estándar como entradas separadas`}
                   style={{fontFamily:"'DM Sans',sans-serif",fontSize:8,color:"#5c9cff",background:"rgba(92,156,255,0.12)",borderRadius:6,padding:"1px 5px",flexShrink:0}}>2 var.</span>}
                 <div style={{textAlign:"right",flexShrink:0}}>
-                  {rs.total>0&&rs.conseguidas===rs.total&&<div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,fontWeight:700,color:"#d4af37"}}>¡completada!</div>}
-                  <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:9,color:"#666",marginTop:1}}>{rs.conseguidas}/{rs.total}{rs.valorTotal>0?` · ${fmtUSD(rs.valorConseguido)} / ${fmtUSD(rs.valorTotal)}`:""}</div>
+                  {!esMisc&&rs.total>0&&rs.conseguidas===rs.total&&<div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,fontWeight:700,color:"#d4af37"}}>¡completada!</div>}
+                  <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:9,color:"#666",marginTop:1}}>{esMisc?`${rs.total} prints`:<>{rs.conseguidas}/{rs.total}{rs.valorTotal>0?` · ${fmtUSD(rs.valorConseguido)} / ${fmtUSD(rs.valorTotal)}`:""}</>}</div>
                 </div>
               </div>
-              <BarraSet conseguidas={rs.conseguidas} total={rs.total}/>
+              {!esMisc&&<BarraSet conseguidas={rs.conseguidas} total={rs.total}/>}
               {setAbierto(setId)&&(vistaD==="lista"
                 ?<div>{cards.map(d=><DarkCard key={d.cardId} d={d} list={cards.map(c=>c.cardId)}/>)}</div>
                 :<div style={{display:"grid",gridTemplateColumns:gridCols,gap:gapD}}>
