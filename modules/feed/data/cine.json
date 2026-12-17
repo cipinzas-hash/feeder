@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T12:32:36.944Z",
+  "generatedAt": "2026-12-17T18:51:24.675Z",
   "categories": [
     {
       "cat": "Películas",
@@ -19,7 +19,7 @@
             "imdb": null,
             "rt": null,
             "metascore": null,
-            "tmdb": 6.9
+            "tmdb": 6.8
           },
           "status": "Released",
           "nextEpisodeDate": null,
@@ -248,87 +248,6 @@
           "trending": false
         },
         {
-          "guid": "tmdb-movie-1437511",
-          "title": "Como robar un banco",
-          "link": "https://www.themoviedb.org/movie/1437511",
-          "summary": "Un hombre desesperado planea un elaborado atraco contra el corrupto sistema financiero que arruinó su vida, con un grupo que documenta sus actos en redes sociales.",
-          "image": "https://image.tmdb.org/t/p/w500/eeYxteqkQ06xL4Bx1uMttC1q317.jpg",
-          "pubDate": "2026-11-10",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-11-18T00:40:30.142Z",
-          "fullText": null,
-          "rating": {
-            "imdb": null,
-            "rt": 42,
-            "metascore": null,
-            "tmdb": 6.6
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "MVvWKh336m4",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Nicholas Hoult",
-              "character": "Ryan",
-              "order": 0
-            },
-            {
-              "name": "Zoë Kravitz",
-              "character": "Reagan Gardner",
-              "order": 1
-            },
-            {
-              "name": "Pete Davidson",
-              "character": "Vince",
-              "order": 2
-            },
-            {
-              "name": "John C. Reilly",
-              "character": "Agent West",
-              "order": 3
-            },
-            {
-              "name": "Anna Sawai",
-              "character": "Emi",
-              "order": 4
-            },
-            {
-              "name": "Rhenzy Feliz",
-              "character": "Hugo",
-              "order": 5
-            },
-            {
-              "name": "Christian Slater",
-              "character": "Walton",
-              "order": 6
-            },
-            {
-              "name": "Tati Gabrielle",
-              "character": "Skyler",
-              "order": 7
-            },
-            {
-              "name": "Paul Sparks",
-              "character": "Agent Roberts",
-              "order": 8
-            },
-            {
-              "name": "Young Mazino",
-              "character": "Marquis Collins",
-              "order": 9
-            }
-          ],
-          "trending": true
-        },
-        {
           "guid": "tmdb-movie-1286656",
           "title": "Yo soy Rocky",
           "link": "https://www.themoviedb.org/movie/1286656",
@@ -404,6 +323,87 @@
             {
               "name": "Robert Morgan",
               "character": "Burgess Meredith",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-1437511",
+          "title": "Como robar un banco",
+          "link": "https://www.themoviedb.org/movie/1437511",
+          "summary": "Un hombre desesperado planea un elaborado atraco contra el corrupto sistema financiero que arruinó su vida, con un grupo que documenta sus actos en redes sociales.",
+          "image": "https://image.tmdb.org/t/p/w500/eeYxteqkQ06xL4Bx1uMttC1q317.jpg",
+          "pubDate": "2026-11-10",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-11-18T00:40:30.142Z",
+          "fullText": null,
+          "rating": {
+            "imdb": null,
+            "rt": 42,
+            "metascore": null,
+            "tmdb": 6.6
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "MVvWKh336m4",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Nicholas Hoult",
+              "character": "Ryan",
+              "order": 0
+            },
+            {
+              "name": "Zoë Kravitz",
+              "character": "Reagan Gardner",
+              "order": 1
+            },
+            {
+              "name": "Pete Davidson",
+              "character": "Vince",
+              "order": 2
+            },
+            {
+              "name": "John C. Reilly",
+              "character": "Agent West",
+              "order": 3
+            },
+            {
+              "name": "Anna Sawai",
+              "character": "Emi",
+              "order": 4
+            },
+            {
+              "name": "Rhenzy Feliz",
+              "character": "Hugo",
+              "order": 5
+            },
+            {
+              "name": "Christian Slater",
+              "character": "Walton",
+              "order": 6
+            },
+            {
+              "name": "Tati Gabrielle",
+              "character": "Skyler",
+              "order": 7
+            },
+            {
+              "name": "Paul Sparks",
+              "character": "Agent Roberts",
+              "order": 8
+            },
+            {
+              "name": "Young Mazino",
+              "character": "Marquis Collins",
               "order": 9
             }
           ],
@@ -488,7 +488,7 @@
               "order": 10
             }
           ],
-          "trending": true
+          "trending": false
         },
         {
           "guid": "tmdb-movie-1562642",
@@ -731,7 +731,7 @@
               "order": 9
             }
           ],
-          "trending": false
+          "trending": true
         },
         {
           "guid": "tmdb-movie-1567605",
@@ -890,6 +890,256 @@
             {
               "name": "Rob Corddry",
               "character": "Miles Thomas",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-969681",
+          "title": "Spider-Man: Brand New Day",
+          "link": "https://www.themoviedb.org/movie/969681",
+          "summary": "Han pasado cuatro años desde los acontecimientos de No Way Home, y Peter Parker ahora es un adulto que vive completamente solo, ha desaparecido voluntariamente de las vidas y recuerdos de quienes ama. Combatiendo el crimen en una Nueva York que ya no conoce su nombre, se ha dedicado por completo a proteger su ciudad—un Spider-Man a tiempo completo—, pero a medida que aumentan las exigencias sobre él, la presión desencadena una evolución física que amenaza su existencia, al mismo tiempo que un extraño nuevo patrón de crímenes da lugar a una de las amenazas más poderosas a las que se ha enfrentado.",
+          "image": "https://image.tmdb.org/t/p/w500/tluwRNA7k0XfTtDkdLYKX1KOSCJ.jpg",
+          "pubDate": "2026-07-29",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-11-29T18:36:38.391Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 8,
+            "rt": null,
+            "metascore": 66,
+            "tmdb": 8.5
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": {
+            "top": {
+              "rating": 8,
+              "text": "(CASTELLANO)\r\n\r\nNo entré especialmente bien en Spider-Man: Un nuevo día. Durante buena parte del comienzo sentí que la película avanzaba sin terminar de encontrar algo que realmente me atrapara. Había espectáculo, personajes conocidos y todos los ingredientes que uno espera de una producción de este tamaño, pero me faltaba emoción. Y con Spider-Man eso es especialmente importante, porque nunca ha sido para mí simplemente un superhéroe más.\r\n\r\nLuego algo cambia.\r\n\r\nDestin Daniel Cretton empieza a reducir poco a poco la distancia entre el espectáculo y Peter Parker, y la película mejora muchísimo cuando recuerda que la verdadera fuerza del personaje nunca ha estado únicamente en trepar paredes, lanzar telarañas o enfrentarse a enemigos imposibles. Está en todo lo que pierde mientras intenta ",
+              "author": "Marco-Hugo Landeta Vacas"
+            },
+            "bottom": null
+          },
+          "trailer": {
+            "key": "P3uI5sLosKU",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Tom Holland",
+              "character": "Peter Parker / Spider-Man",
+              "order": 0
+            },
+            {
+              "name": "Sadie Sink",
+              "character": "Jean Grey",
+              "order": 1
+            },
+            {
+              "name": "Tramell Tillman",
+              "character": "William 'Bill' Metzger",
+              "order": 2
+            },
+            {
+              "name": "Zendaya",
+              "character": "MJ",
+              "order": 3
+            },
+            {
+              "name": "Jacob Batalon",
+              "character": "Ned Leeds",
+              "order": 4
+            },
+            {
+              "name": "Jon Bernthal",
+              "character": "Frank Castle / Punisher",
+              "order": 5
+            },
+            {
+              "name": "Mark Ruffalo",
+              "character": "Bruce Banner / Hulk",
+              "order": 6
+            },
+            {
+              "name": "Florence Pugh",
+              "character": "Yelena Belova / Black Widow",
+              "order": 7
+            },
+            {
+              "name": "Liza Colón-Zayas",
+              "character": "Detective Jean DeWolff",
+              "order": 8
+            },
+            {
+              "name": "Marisa Tomei",
+              "character": "May Parker",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-1623160",
+          "title": "En nombre de otro",
+          "link": "https://www.themoviedb.org/movie/1623160",
+          "summary": "En la mañana de Nochebuena, un hombre entra en una comisaría y confiesa haber matado a dos personas... o tres. Pero detrás de su confesión se esconde una pregunta más difícil de contestar: por qué ha decidido entregarse ahora y qué pretende con su confesión. A partir de ahí, su relato no tarda en vincularse a otro crimen que parecía cerrado, y cuya resolución escapa de toda lógica.",
+          "image": "https://image.tmdb.org/t/p/w500/wCPh8HMAxXkcfvE5os2CR92qM2k.jpg",
+          "pubDate": "2026-12-11",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-12-12T21:43:16.114Z",
+          "fullText": null,
+          "rating": {
+            "imdb": null,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 7.9
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "drVqSxPSa6w",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Eduard Fernández",
+              "character": "Ezequiel Quiroga Garcia",
+              "order": 0
+            },
+            {
+              "name": "Mario Casas",
+              "character": "Víctor Varela",
+              "order": 1
+            },
+            {
+              "name": "Blanca Suárez",
+              "character": "Mirna Koleff",
+              "order": 2
+            },
+            {
+              "name": "Nicolás Francella",
+              "character": "Sergio Luján",
+              "order": 3
+            },
+            {
+              "name": "Alexandra Jiménez",
+              "character": "Paula Griñán",
+              "order": 4
+            },
+            {
+              "name": "Blanca Parés",
+              "character": "Peque",
+              "order": 5
+            },
+            {
+              "name": "Javier Beltrán",
+              "character": "Oficial Sanz",
+              "order": 6
+            },
+            {
+              "name": "Ana Wagener",
+              "character": "Samantha Goodrich",
+              "order": 7
+            },
+            {
+              "name": "Cristina Plazas",
+              "character": "Jueza Velasco",
+              "order": 8
+            },
+            {
+              "name": "Carolina Román",
+              "character": "Martina",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-1400940",
+          "title": "Clayface",
+          "link": "https://www.themoviedb.org/movie/1400940",
+          "summary": "El meteórico ascenso de Matt Hagen, desde chico de la calle en Gotham hasta promesa de Hollywood, se ve trágicamente truncado cuando las acciones de un jefe del crimen local lo dejan horriblemente desfigurado. Abandonado por su equipo y sin nada que perder, Matt busca un tratamiento celular vanguardista que, milagrosamente, le devuelve su aspecto anterior… pero que también afecta inesperadamente a su percepción de la realidad, sumiéndolo en una espiral destructiva de venganza que lo consume por completo.",
+          "image": "https://image.tmdb.org/t/p/w500/6ihSDJlBNcvoTWzSA0jonZyOXTs.jpg",
+          "pubDate": "2026-10-19",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-11-20T00:22:24.150Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 7.5,
+            "rt": null,
+            "metascore": 59,
+            "tmdb": 7.4
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "f7jlCqdtwdM",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Tom Rhys Harries",
+              "character": "Matt Hagen / Clayface",
+              "order": 0
+            },
+            {
+              "name": "Naomi Ackie",
+              "character": "Caitlyn Corr",
+              "order": 1
+            },
+            {
+              "name": "Eddie Marsan",
+              "character": "Frank Fitzpatrick",
+              "order": 2
+            },
+            {
+              "name": "Max Minghella",
+              "character": "John Borrelli",
+              "order": 3
+            },
+            {
+              "name": "David Dencik",
+              "character": "Markos Szabo",
+              "order": 4
+            },
+            {
+              "name": "Francesca Corney",
+              "character": "Rosie",
+              "order": 5
+            },
+            {
+              "name": "Ruby Sear",
+              "character": "Theresa",
+              "order": 6
+            },
+            {
+              "name": "Wil Coban",
+              "character": "Bones",
+              "order": 7
+            },
+            {
+              "name": "Joshua James",
+              "character": "Corey Bowery",
+              "order": 8
+            },
+            {
+              "name": "Jake Curran",
+              "character": "Patches",
               "order": 9
             }
           ],
@@ -1065,337 +1315,6 @@
           "trending": true
         },
         {
-          "guid": "tmdb-movie-1623160",
-          "title": "En nombre de otro",
-          "link": "https://www.themoviedb.org/movie/1623160",
-          "summary": "En la mañana de Nochebuena, un hombre entra en una comisaría y confiesa haber matado a dos personas... o tres. Pero detrás de su confesión se esconde una pregunta más difícil de contestar: por qué ha decidido entregarse ahora y qué pretende con su confesión. A partir de ahí, su relato no tarda en vincularse a otro crimen que parecía cerrado, y cuya resolución escapa de toda lógica.",
-          "image": "https://image.tmdb.org/t/p/w500/wCPh8HMAxXkcfvE5os2CR92qM2k.jpg",
-          "pubDate": "2026-12-11",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-12-12T21:43:16.114Z",
-          "fullText": null,
-          "rating": {
-            "imdb": null,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 7.9
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "drVqSxPSa6w",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Eduard Fernández",
-              "character": "Ezequiel Quiroga Garcia",
-              "order": 0
-            },
-            {
-              "name": "Mario Casas",
-              "character": "Víctor Varela",
-              "order": 1
-            },
-            {
-              "name": "Blanca Suárez",
-              "character": "Mirna Koleff",
-              "order": 2
-            },
-            {
-              "name": "Nicolás Francella",
-              "character": "Sergio Luján",
-              "order": 3
-            },
-            {
-              "name": "Alexandra Jiménez",
-              "character": "Paula Griñán",
-              "order": 4
-            },
-            {
-              "name": "Blanca Parés",
-              "character": "Peque",
-              "order": 5
-            },
-            {
-              "name": "Javier Beltrán",
-              "character": "Oficial Sanz",
-              "order": 6
-            },
-            {
-              "name": "Ana Wagener",
-              "character": "Samantha Goodrich",
-              "order": 7
-            },
-            {
-              "name": "Cristina Plazas",
-              "character": "Jueza Velasco",
-              "order": 8
-            },
-            {
-              "name": "Carolina Román",
-              "character": "Martina",
-              "order": 9
-            }
-          ],
-          "trending": true
-        },
-        {
-          "guid": "tmdb-movie-969681",
-          "title": "Spider-Man: Brand New Day",
-          "link": "https://www.themoviedb.org/movie/969681",
-          "summary": "Han pasado cuatro años desde los acontecimientos de No Way Home, y Peter Parker ahora es un adulto que vive completamente solo, ha desaparecido voluntariamente de las vidas y recuerdos de quienes ama. Combatiendo el crimen en una Nueva York que ya no conoce su nombre, se ha dedicado por completo a proteger su ciudad—un Spider-Man a tiempo completo—, pero a medida que aumentan las exigencias sobre él, la presión desencadena una evolución física que amenaza su existencia, al mismo tiempo que un extraño nuevo patrón de crímenes da lugar a una de las amenazas más poderosas a las que se ha enfrentado.",
-          "image": "https://image.tmdb.org/t/p/w500/tluwRNA7k0XfTtDkdLYKX1KOSCJ.jpg",
-          "pubDate": "2026-07-29",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-11-29T18:36:38.391Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 8,
-            "rt": null,
-            "metascore": 66,
-            "tmdb": 8.5
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": {
-            "top": {
-              "rating": 8,
-              "text": "(CASTELLANO)\r\n\r\nNo entré especialmente bien en Spider-Man: Un nuevo día. Durante buena parte del comienzo sentí que la película avanzaba sin terminar de encontrar algo que realmente me atrapara. Había espectáculo, personajes conocidos y todos los ingredientes que uno espera de una producción de este tamaño, pero me faltaba emoción. Y con Spider-Man eso es especialmente importante, porque nunca ha sido para mí simplemente un superhéroe más.\r\n\r\nLuego algo cambia.\r\n\r\nDestin Daniel Cretton empieza a reducir poco a poco la distancia entre el espectáculo y Peter Parker, y la película mejora muchísimo cuando recuerda que la verdadera fuerza del personaje nunca ha estado únicamente en trepar paredes, lanzar telarañas o enfrentarse a enemigos imposibles. Está en todo lo que pierde mientras intenta ",
-              "author": "Marco-Hugo Landeta Vacas"
-            },
-            "bottom": null
-          },
-          "trailer": {
-            "key": "P3uI5sLosKU",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Tom Holland",
-              "character": "Peter Parker / Spider-Man",
-              "order": 0
-            },
-            {
-              "name": "Sadie Sink",
-              "character": "Jean Grey",
-              "order": 1
-            },
-            {
-              "name": "Tramell Tillman",
-              "character": "William 'Bill' Metzger",
-              "order": 2
-            },
-            {
-              "name": "Zendaya",
-              "character": "MJ",
-              "order": 3
-            },
-            {
-              "name": "Jacob Batalon",
-              "character": "Ned Leeds",
-              "order": 4
-            },
-            {
-              "name": "Jon Bernthal",
-              "character": "Frank Castle / Punisher",
-              "order": 5
-            },
-            {
-              "name": "Mark Ruffalo",
-              "character": "Bruce Banner / Hulk",
-              "order": 6
-            },
-            {
-              "name": "Florence Pugh",
-              "character": "Yelena Belova / Black Widow",
-              "order": 7
-            },
-            {
-              "name": "Liza Colón-Zayas",
-              "character": "Detective Jean DeWolff",
-              "order": 8
-            },
-            {
-              "name": "Marisa Tomei",
-              "character": "May Parker",
-              "order": 9
-            }
-          ],
-          "trending": true
-        },
-        {
-          "guid": "tmdb-movie-1400940",
-          "title": "Clayface",
-          "link": "https://www.themoviedb.org/movie/1400940",
-          "summary": "El meteórico ascenso de Matt Hagen, desde chico de la calle en Gotham hasta promesa de Hollywood, se ve trágicamente truncado cuando las acciones de un jefe del crimen local lo dejan horriblemente desfigurado. Abandonado por su equipo y sin nada que perder, Matt busca un tratamiento celular vanguardista que, milagrosamente, le devuelve su aspecto anterior… pero que también afecta inesperadamente a su percepción de la realidad, sumiéndolo en una espiral destructiva de venganza que lo consume por completo.",
-          "image": "https://image.tmdb.org/t/p/w500/6ihSDJlBNcvoTWzSA0jonZyOXTs.jpg",
-          "pubDate": "2026-10-19",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-11-20T00:22:24.150Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 7.5,
-            "rt": null,
-            "metascore": 59,
-            "tmdb": 7.4
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "f7jlCqdtwdM",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Tom Rhys Harries",
-              "character": "Matt Hagen / Clayface",
-              "order": 0
-            },
-            {
-              "name": "Naomi Ackie",
-              "character": "Caitlyn Corr",
-              "order": 1
-            },
-            {
-              "name": "Eddie Marsan",
-              "character": "Frank Fitzpatrick",
-              "order": 2
-            },
-            {
-              "name": "Max Minghella",
-              "character": "John Borrelli",
-              "order": 3
-            },
-            {
-              "name": "David Dencik",
-              "character": "Markos Szabo",
-              "order": 4
-            },
-            {
-              "name": "Francesca Corney",
-              "character": "Rosie",
-              "order": 5
-            },
-            {
-              "name": "Ruby Sear",
-              "character": "Theresa",
-              "order": 6
-            },
-            {
-              "name": "Wil Coban",
-              "character": "Bones",
-              "order": 7
-            },
-            {
-              "name": "Joshua James",
-              "character": "Corey Bowery",
-              "order": 8
-            },
-            {
-              "name": "Jake Curran",
-              "character": "Patches",
-              "order": 9
-            }
-          ],
-          "trending": true
-        },
-        {
-          "guid": "tmdb-movie-1300926",
-          "title": "Angry Birds 3: La Pelicula",
-          "link": "https://www.themoviedb.org/movie/1300926",
-          "summary": "Red se enfrenta a su mayor desafío hasta la fecha: sobrevivir a la paternidad mientras salva el mundo.",
-          "image": "https://image.tmdb.org/t/p/w500/Ac6pEfyqB2Aqvw5VQ2gYwESWHNz.jpg",
-          "pubDate": "2026-12-23",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-12-17T12:32:35.376Z",
-          "fullText": null,
-          "rating": {
-            "imdb": null,
-            "rt": null,
-            "metascore": null,
-            "tmdb": null
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "FjYzudbOzlY",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Jason Sudeikis",
-              "character": "Red (voice)",
-              "order": 0
-            },
-            {
-              "name": "Josh Gad",
-              "character": "Chuck (voice)",
-              "order": 1
-            },
-            {
-              "name": "Rachel Bloom",
-              "character": "Silver (voice)",
-              "order": 2
-            },
-            {
-              "name": "Emma Myers",
-              "character": "June (voice)",
-              "order": 3
-            },
-            {
-              "name": "Walker Scobell",
-              "character": "Glider (voice)",
-              "order": 4
-            },
-            {
-              "name": "Danny McBride",
-              "character": "Bomb (voice)",
-              "order": 5
-            },
-            {
-              "name": "Marcello Hernández",
-              "character": "Kurt (voice)",
-              "order": 6
-            },
-            {
-              "name": "Tim Robinson",
-              "character": "Porkchop (voice)",
-              "order": 7
-            },
-            {
-              "name": "Anna Cathcart",
-              "character": "Noelle (voice)",
-              "order": 8
-            },
-            {
-              "name": "Maitreyi Ramakrishnan",
-              "character": "Ava (voice)",
-              "order": 9
-            }
-          ],
-          "trending": true
-        },
-        {
           "guid": "tmdb-movie-1368337",
           "title": "La Odisea",
           "link": "https://www.themoviedb.org/movie/1368337",
@@ -1478,6 +1397,87 @@
             {
               "name": "Jarreth J. Merz",
               "character": "Leodes",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-1300926",
+          "title": "Angry Birds 3: La Pelicula",
+          "link": "https://www.themoviedb.org/movie/1300926",
+          "summary": "Red se enfrenta a su mayor desafío hasta la fecha: sobrevivir a la paternidad mientras salva el mundo.",
+          "image": "https://image.tmdb.org/t/p/w500/Ac6pEfyqB2Aqvw5VQ2gYwESWHNz.jpg",
+          "pubDate": "2026-12-23",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-12-17T12:32:35.376Z",
+          "fullText": null,
+          "rating": {
+            "imdb": null,
+            "rt": null,
+            "metascore": null,
+            "tmdb": null
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "FjYzudbOzlY",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Jason Sudeikis",
+              "character": "Red (voice)",
+              "order": 0
+            },
+            {
+              "name": "Josh Gad",
+              "character": "Chuck (voice)",
+              "order": 1
+            },
+            {
+              "name": "Rachel Bloom",
+              "character": "Silver (voice)",
+              "order": 2
+            },
+            {
+              "name": "Emma Myers",
+              "character": "June (voice)",
+              "order": 3
+            },
+            {
+              "name": "Walker Scobell",
+              "character": "Glider (voice)",
+              "order": 4
+            },
+            {
+              "name": "Danny McBride",
+              "character": "Bomb (voice)",
+              "order": 5
+            },
+            {
+              "name": "Marcello Hernández",
+              "character": "Kurt (voice)",
+              "order": 6
+            },
+            {
+              "name": "Tim Robinson",
+              "character": "Porkchop (voice)",
+              "order": 7
+            },
+            {
+              "name": "Anna Cathcart",
+              "character": "Noelle (voice)",
+              "order": 8
+            },
+            {
+              "name": "Maitreyi Ramakrishnan",
+              "character": "Ava (voice)",
               "order": 9
             }
           ],
@@ -3557,7 +3557,7 @@
             "imdb": null,
             "rt": null,
             "metascore": null,
-            "tmdb": 8.9
+            "tmdb": 8.7
           },
           "status": "Returning Series",
           "nextEpisodeDate": "2026-12-22",
@@ -3871,187 +3871,6 @@
           ]
         },
         {
-          "guid": "tmdb-tv-206559",
-          "title": "Binnelanders",
-          "link": "https://www.themoviedb.org/tv/206559",
-          "summary": "A South African Afrikaans soap opera. It is set in and around the fictional private hospital, Binneland Kliniek, in Pretoria, and the storyline follows the trials, trauma and tribulations of the staff and patients of the hospital.",
-          "image": "https://image.tmdb.org/t/p/w500/3bzECfllho8PphdYujLUIuhncJD.jpg",
-          "pubDate": "2005-10-13",
-          "source": "TMDb",
-          "categoria": "Series",
-          "firstSeenAt": "2026-12-10T00:38:40.102Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 7.8,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 5.4
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-09",
-          "numberOfSeasons": 22,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 52,
-              "fechaEstreno": "2005-10-13"
-            },
-            {
-              "numero": 2,
-              "episodios": 88,
-              "fechaEstreno": "2006-04-13"
-            },
-            {
-              "numero": 3,
-              "episodios": 260,
-              "fechaEstreno": "2007-05-09"
-            },
-            {
-              "numero": 4,
-              "episodios": 260,
-              "fechaEstreno": "2008-05-07"
-            },
-            {
-              "numero": 5,
-              "episodios": 237,
-              "fechaEstreno": "2009-05-07"
-            },
-            {
-              "numero": 6,
-              "episodios": 260,
-              "fechaEstreno": "2010-04-05"
-            },
-            {
-              "numero": 7,
-              "episodios": 260,
-              "fechaEstreno": "2011-04-04"
-            },
-            {
-              "numero": 8,
-              "episodios": 260,
-              "fechaEstreno": "2012-04-02"
-            },
-            {
-              "numero": 9,
-              "episodios": 260,
-              "fechaEstreno": "2013-04-01"
-            },
-            {
-              "numero": 10,
-              "episodios": 260,
-              "fechaEstreno": "2014-03-31"
-            },
-            {
-              "numero": 11,
-              "episodios": 260,
-              "fechaEstreno": "2015-03-30"
-            },
-            {
-              "numero": 12,
-              "episodios": 315,
-              "fechaEstreno": "2016-03-28"
-            },
-            {
-              "numero": 13,
-              "episodios": 260,
-              "fechaEstreno": "2017-06-12"
-            },
-            {
-              "numero": 14,
-              "episodios": 260,
-              "fechaEstreno": "2018-06-11"
-            },
-            {
-              "numero": 15,
-              "episodios": 260,
-              "fechaEstreno": "2019-06-10"
-            },
-            {
-              "numero": 16,
-              "episodios": 260,
-              "fechaEstreno": "2020-06-08"
-            },
-            {
-              "numero": 17,
-              "episodios": 260,
-              "fechaEstreno": "2021-06-07"
-            },
-            {
-              "numero": 18,
-              "episodios": 260,
-              "fechaEstreno": "2022-06-06"
-            },
-            {
-              "numero": 19,
-              "episodios": 260,
-              "fechaEstreno": "2023-06-05"
-            },
-            {
-              "numero": 20,
-              "episodios": 260,
-              "fechaEstreno": "2024-06-03"
-            },
-            {
-              "numero": 21,
-              "episodios": 260,
-              "fechaEstreno": "2025-06-02"
-            },
-            {
-              "numero": 22,
-              "episodios": 154,
-              "fechaEstreno": "2026-06-01"
-            }
-          ],
-          "currentSeason": 22,
-          "reviews": null,
-          "trailer": {
-            "key": "Uegxh8K8g3E",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Hans Strydom",
-              "character": "Dr. At Koster",
-              "order": 0
-            },
-            {
-              "name": "Germandt Geldenhuys",
-              "character": "Louis Koster",
-              "order": 66
-            },
-            {
-              "name": "Je-ani Swiegelaar",
-              "character": "Naomi Koster",
-              "order": 71
-            },
-            {
-              "name": "Gerald Steyn",
-              "character": "Dr. Uys Wagener",
-              "order": 81
-            },
-            {
-              "name": "Roberto Kyle",
-              "character": "Dr. Joe Olivier",
-              "order": 83
-            },
-            {
-              "name": "Antoinette Modise",
-              "character": "Bonnie Jacobs",
-              "order": 85
-            },
-            {
-              "name": "Megan Troskie",
-              "character": "Thalia Ferreira",
-              "order": 86
-            },
-            {
-              "name": "Izette Blignaut",
-              "character": "Petro van Zyl",
-              "order": 87
-            }
-          ]
-        },
-        {
           "guid": "tmdb-tv-2661",
           "title": "Kamen Rider",
           "link": "https://www.themoviedb.org/tv/2661",
@@ -4266,6 +4085,187 @@
           },
           "cast": [],
           "trending": false
+        },
+        {
+          "guid": "tmdb-tv-206559",
+          "title": "Binnelanders",
+          "link": "https://www.themoviedb.org/tv/206559",
+          "summary": "A South African Afrikaans soap opera. It is set in and around the fictional private hospital, Binneland Kliniek, in Pretoria, and the storyline follows the trials, trauma and tribulations of the staff and patients of the hospital.",
+          "image": "https://image.tmdb.org/t/p/w500/3bzECfllho8PphdYujLUIuhncJD.jpg",
+          "pubDate": "2005-10-13",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-10T00:38:40.102Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 7.8,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 5.4
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2026-12-09",
+          "numberOfSeasons": 22,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 52,
+              "fechaEstreno": "2005-10-13"
+            },
+            {
+              "numero": 2,
+              "episodios": 88,
+              "fechaEstreno": "2006-04-13"
+            },
+            {
+              "numero": 3,
+              "episodios": 260,
+              "fechaEstreno": "2007-05-09"
+            },
+            {
+              "numero": 4,
+              "episodios": 260,
+              "fechaEstreno": "2008-05-07"
+            },
+            {
+              "numero": 5,
+              "episodios": 237,
+              "fechaEstreno": "2009-05-07"
+            },
+            {
+              "numero": 6,
+              "episodios": 260,
+              "fechaEstreno": "2010-04-05"
+            },
+            {
+              "numero": 7,
+              "episodios": 260,
+              "fechaEstreno": "2011-04-04"
+            },
+            {
+              "numero": 8,
+              "episodios": 260,
+              "fechaEstreno": "2012-04-02"
+            },
+            {
+              "numero": 9,
+              "episodios": 260,
+              "fechaEstreno": "2013-04-01"
+            },
+            {
+              "numero": 10,
+              "episodios": 260,
+              "fechaEstreno": "2014-03-31"
+            },
+            {
+              "numero": 11,
+              "episodios": 260,
+              "fechaEstreno": "2015-03-30"
+            },
+            {
+              "numero": 12,
+              "episodios": 315,
+              "fechaEstreno": "2016-03-28"
+            },
+            {
+              "numero": 13,
+              "episodios": 260,
+              "fechaEstreno": "2017-06-12"
+            },
+            {
+              "numero": 14,
+              "episodios": 260,
+              "fechaEstreno": "2018-06-11"
+            },
+            {
+              "numero": 15,
+              "episodios": 260,
+              "fechaEstreno": "2019-06-10"
+            },
+            {
+              "numero": 16,
+              "episodios": 260,
+              "fechaEstreno": "2020-06-08"
+            },
+            {
+              "numero": 17,
+              "episodios": 260,
+              "fechaEstreno": "2021-06-07"
+            },
+            {
+              "numero": 18,
+              "episodios": 260,
+              "fechaEstreno": "2022-06-06"
+            },
+            {
+              "numero": 19,
+              "episodios": 260,
+              "fechaEstreno": "2023-06-05"
+            },
+            {
+              "numero": 20,
+              "episodios": 260,
+              "fechaEstreno": "2024-06-03"
+            },
+            {
+              "numero": 21,
+              "episodios": 260,
+              "fechaEstreno": "2025-06-02"
+            },
+            {
+              "numero": 22,
+              "episodios": 154,
+              "fechaEstreno": "2026-06-01"
+            }
+          ],
+          "currentSeason": 22,
+          "reviews": null,
+          "trailer": {
+            "key": "Uegxh8K8g3E",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Hans Strydom",
+              "character": "Dr. At Koster",
+              "order": 0
+            },
+            {
+              "name": "Germandt Geldenhuys",
+              "character": "Louis Koster",
+              "order": 66
+            },
+            {
+              "name": "Je-ani Swiegelaar",
+              "character": "Naomi Koster",
+              "order": 71
+            },
+            {
+              "name": "Gerald Steyn",
+              "character": "Dr. Uys Wagener",
+              "order": 81
+            },
+            {
+              "name": "Roberto Kyle",
+              "character": "Dr. Joe Olivier",
+              "order": 83
+            },
+            {
+              "name": "Antoinette Modise",
+              "character": "Bonnie Jacobs",
+              "order": 85
+            },
+            {
+              "name": "Megan Troskie",
+              "character": "Thalia Ferreira",
+              "order": 86
+            },
+            {
+              "name": "Izette Blignaut",
+              "character": "Petro van Zyl",
+              "order": 87
+            }
+          ]
         },
         {
           "guid": "tmdb-tv-11890",
@@ -5197,7 +5197,7 @@
           "currentSeason": 1,
           "reviews": null,
           "trailer": {
-            "key": "gPffR5K_jL4",
+            "key": "JMmlvuCHYaI",
             "site": "YouTube"
           },
           "cast": [
@@ -5220,102 +5220,6 @@
               "name": "장도연",
               "character": "",
               "order": 3
-            }
-          ]
-        },
-        {
-          "guid": "tmdb-tv-72879",
-          "title": "Demain nous appartient",
-          "link": "https://www.themoviedb.org/tv/72879",
-          "summary": "The story revolves around the people of Sète, France. Their lives are punctuated by family rivalries, romance and scenes from daily life, but also by plots involving police investigations, secrets and betrayals.",
-          "image": "https://image.tmdb.org/t/p/w500/zd4wQCN8rOC8zNd12IU2PLiRACx.jpg",
-          "pubDate": "2017-07-17",
-          "source": "TMDb",
-          "categoria": "Series",
-          "firstSeenAt": "2026-12-16T19:48:39.852Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 5.1,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 6.1
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-16",
-          "numberOfSeasons": 3,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 2020,
-              "fechaEstreno": "2017-07-17"
-            },
-            {
-              "numero": 2,
-              "episodios": 260,
-              "fechaEstreno": "2025-09-01"
-            },
-            {
-              "numero": 3,
-              "episodios": 85,
-              "fechaEstreno": "2026-08-31"
-            }
-          ],
-          "currentSeason": 3,
-          "reviews": null,
-          "trailer": {
-            "key": "fjNxHqcn0rU",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Ingrid Chauvin",
-              "character": "Chloé Delcourt",
-              "order": 0
-            },
-            {
-              "name": "Charlotte Valandrey",
-              "character": "Laurence",
-              "order": 1
-            },
-            {
-              "name": "Alexandre Brasseur",
-              "character": "Alex Bertrand",
-              "order": 2
-            },
-            {
-              "name": "Lorie Pester",
-              "character": "Lucie Salducci",
-              "order": 3
-            },
-            {
-              "name": "Samy Gharbi",
-              "character": "Karim Saeed",
-              "order": 4
-            },
-            {
-              "name": "Solène Hébert",
-              "character": "Victoire Lazzari",
-              "order": 5
-            },
-            {
-              "name": "Clément Remiens",
-              "character": "Maxime Delcourt",
-              "order": 6
-            },
-            {
-              "name": "Juliette Tresanini",
-              "character": "Sandrine Lazzari",
-              "order": 7
-            },
-            {
-              "name": "Cyril Garnier",
-              "character": "Thomas Delcourt",
-              "order": 8
-            },
-            {
-              "name": "Luce Mouchel",
-              "character": "Marianne Delcourt",
-              "order": 9
             }
           ]
         },
@@ -5561,6 +5465,174 @@
           "trending": false
         },
         {
+          "guid": "tmdb-tv-72879",
+          "title": "Demain nous appartient",
+          "link": "https://www.themoviedb.org/tv/72879",
+          "summary": "The story revolves around the people of Sète, France. Their lives are punctuated by family rivalries, romance and scenes from daily life, but also by plots involving police investigations, secrets and betrayals.",
+          "image": "https://image.tmdb.org/t/p/w500/zd4wQCN8rOC8zNd12IU2PLiRACx.jpg",
+          "pubDate": "2017-07-17",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-16T19:48:39.852Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 5.1,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 6.1
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2026-12-16",
+          "numberOfSeasons": 3,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 2020,
+              "fechaEstreno": "2017-07-17"
+            },
+            {
+              "numero": 2,
+              "episodios": 260,
+              "fechaEstreno": "2025-09-01"
+            },
+            {
+              "numero": 3,
+              "episodios": 85,
+              "fechaEstreno": "2026-08-31"
+            }
+          ],
+          "currentSeason": 3,
+          "reviews": null,
+          "trailer": {
+            "key": "fjNxHqcn0rU",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Ingrid Chauvin",
+              "character": "Chloé Delcourt",
+              "order": 0
+            },
+            {
+              "name": "Charlotte Valandrey",
+              "character": "Laurence",
+              "order": 1
+            },
+            {
+              "name": "Alexandre Brasseur",
+              "character": "Alex Bertrand",
+              "order": 2
+            },
+            {
+              "name": "Lorie Pester",
+              "character": "Lucie Salducci",
+              "order": 3
+            },
+            {
+              "name": "Samy Gharbi",
+              "character": "Karim Saeed",
+              "order": 4
+            },
+            {
+              "name": "Solène Hébert",
+              "character": "Victoire Lazzari",
+              "order": 5
+            },
+            {
+              "name": "Clément Remiens",
+              "character": "Maxime Delcourt",
+              "order": 6
+            },
+            {
+              "name": "Juliette Tresanini",
+              "character": "Sandrine Lazzari",
+              "order": 7
+            },
+            {
+              "name": "Cyril Garnier",
+              "character": "Thomas Delcourt",
+              "order": 8
+            },
+            {
+              "name": "Luce Mouchel",
+              "character": "Marianne Delcourt",
+              "order": 9
+            }
+          ]
+        },
+        {
+          "guid": "tmdb-tv-70672",
+          "title": "Hombres en una Misión",
+          "link": "https://www.themoviedb.org/tv/70672",
+          "summary": "Las celebridades masculinas juegan a la fantasía como estudiantes de secundaria, dan la bienvenida a estudiantes de transferencia estelar cada semana y participan en batallas de humor ingenioso y payasadas.",
+          "image": "https://image.tmdb.org/t/p/w500/zak7mqMxJGnnWplSdbjDtV7bg2Y.jpg",
+          "pubDate": "2015-12-05",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-10T00:38:41.174Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 8.1,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 7.3
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2026-12-12",
+          "numberOfSeasons": 1,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 555,
+              "fechaEstreno": "2015-12-05"
+            }
+          ],
+          "currentSeason": 1,
+          "reviews": null,
+          "trailer": {
+            "key": "7Y-ffN5O1ZQ",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "김영철",
+              "character": "Self",
+              "order": 0
+            },
+            {
+              "name": "민경훈",
+              "character": "Self",
+              "order": 1
+            },
+            {
+              "name": "강호동",
+              "character": "Self",
+              "order": 2
+            },
+            {
+              "name": "이수근",
+              "character": "Self",
+              "order": 3
+            },
+            {
+              "name": "김희철",
+              "character": "Self",
+              "order": 4
+            },
+            {
+              "name": "서장훈",
+              "character": "Self",
+              "order": 5
+            },
+            {
+              "name": "이상민",
+              "character": "Self",
+              "order": 6
+            }
+          ],
+          "trending": false
+        },
+        {
           "guid": "tmdb-tv-40663",
           "title": "相棒",
           "link": "https://www.themoviedb.org/tv/40663",
@@ -5748,78 +5820,6 @@
               "name": "Mitsuhiro Oikawa",
               "character": "神户尊(Takeru Kambe)",
               "order": 18
-            }
-          ],
-          "trending": false
-        },
-        {
-          "guid": "tmdb-tv-70672",
-          "title": "Hombres en una Misión",
-          "link": "https://www.themoviedb.org/tv/70672",
-          "summary": "Las celebridades masculinas juegan a la fantasía como estudiantes de secundaria, dan la bienvenida a estudiantes de transferencia estelar cada semana y participan en batallas de humor ingenioso y payasadas.",
-          "image": "https://image.tmdb.org/t/p/w500/zak7mqMxJGnnWplSdbjDtV7bg2Y.jpg",
-          "pubDate": "2015-12-05",
-          "source": "TMDb",
-          "categoria": "Series",
-          "firstSeenAt": "2026-12-10T00:38:41.174Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 8.1,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 7.3
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-12",
-          "numberOfSeasons": 1,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 555,
-              "fechaEstreno": "2015-12-05"
-            }
-          ],
-          "currentSeason": 1,
-          "reviews": null,
-          "trailer": {
-            "key": "7Y-ffN5O1ZQ",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "김영철",
-              "character": "Self",
-              "order": 0
-            },
-            {
-              "name": "민경훈",
-              "character": "Self",
-              "order": 1
-            },
-            {
-              "name": "강호동",
-              "character": "Self",
-              "order": 2
-            },
-            {
-              "name": "이수근",
-              "character": "Self",
-              "order": 3
-            },
-            {
-              "name": "김희철",
-              "character": "Self",
-              "order": 4
-            },
-            {
-              "name": "서장훈",
-              "character": "Self",
-              "order": 5
-            },
-            {
-              "name": "이상민",
-              "character": "Self",
-              "order": 6
             }
           ],
           "trending": false
@@ -7885,173 +7885,6 @@
               "name": "Dee Bradley Baker",
               "character": "Perry the Platypus / Dr. Diminutive (voice)",
               "order": 11
-            }
-          ],
-          "trending": false
-        },
-        {
-          "guid": "tmdb-tv-387",
-          "title": "Bob Esponja",
-          "link": "https://www.themoviedb.org/tv/387",
-          "summary": "Cerca del Atolón Bikini, a algunas leguas bajo el mar, en una ciudad submarina llamada Fondo de Bikini, vive Bob Esponja. No tiene un modo lógico de actuar en la vida, todo lo hace de una manera poco convencional. Sus buenas intenciones y sus ansias de hacer el bien suelen crear bastantes problemas. Bob Esponja ha sido producida en los estudios de Burbank, en California. Fue creado por Steve Hillenburg, el guionista de la serie de culto \"La vida moderna de Rocko\".",
-          "image": "https://image.tmdb.org/t/p/w500/7nCFpzcQ6pQttxCdvcKfjHkY9bE.jpg",
-          "pubDate": "1999-05-01",
-          "source": "TMDb",
-          "categoria": "Animación",
-          "firstSeenAt": "2026-11-17T15:38:01.578Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 8.2,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 7.7
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2026-11-20",
-          "numberOfSeasons": 18,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 41,
-              "fechaEstreno": "1999-05-01"
-            },
-            {
-              "numero": 2,
-              "episodios": 36,
-              "fechaEstreno": "2000-10-26"
-            },
-            {
-              "numero": 3,
-              "episodios": 40,
-              "fechaEstreno": "2002-01-21"
-            },
-            {
-              "numero": 4,
-              "episodios": 40,
-              "fechaEstreno": "2005-05-06"
-            },
-            {
-              "numero": 5,
-              "episodios": 36,
-              "fechaEstreno": "2007-04-13"
-            },
-            {
-              "numero": 6,
-              "episodios": 47,
-              "fechaEstreno": "2008-03-03"
-            },
-            {
-              "numero": 7,
-              "episodios": 52,
-              "fechaEstreno": "2009-07-19"
-            },
-            {
-              "numero": 8,
-              "episodios": 52,
-              "fechaEstreno": "2011-03-26"
-            },
-            {
-              "numero": 9,
-              "episodios": 47,
-              "fechaEstreno": "2012-10-27"
-            },
-            {
-              "numero": 10,
-              "episodios": 20,
-              "fechaEstreno": "2017-02-25"
-            },
-            {
-              "numero": 11,
-              "episodios": 51,
-              "fechaEstreno": "2017-09-23"
-            },
-            {
-              "numero": 12,
-              "episodios": 35,
-              "fechaEstreno": "2019-01-12"
-            },
-            {
-              "numero": 13,
-              "episodios": 64,
-              "fechaEstreno": "2020-10-22"
-            },
-            {
-              "numero": 14,
-              "episodios": 23,
-              "fechaEstreno": "2023-11-02"
-            },
-            {
-              "numero": 15,
-              "episodios": 24,
-              "fechaEstreno": "2024-12-03"
-            },
-            {
-              "numero": 16,
-              "episodios": 22,
-              "fechaEstreno": "2025-06-27"
-            },
-            {
-              "numero": 17,
-              "episodios": 26,
-              "fechaEstreno": "2026-06-12"
-            },
-            {
-              "numero": 18,
-              "episodios": 3,
-              "fechaEstreno": "2026-11-27"
-            }
-          ],
-          "currentSeason": 17,
-          "reviews": null,
-          "trailer": {
-            "key": "XdPt8QWTypI",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Tom Kenny",
-              "character": "SpongeBob SquarePants / Gary the Snail / French Narrator (voice) / Patchy The Pirate",
-              "order": 0
-            },
-            {
-              "name": "Bill Fagerbakke",
-              "character": "Patrick Star (voice)",
-              "order": 1
-            },
-            {
-              "name": "Rodger Bumpass",
-              "character": "Squidward (voice)",
-              "order": 2
-            },
-            {
-              "name": "Clancy Brown",
-              "character": "Mr. Krabs (voice)",
-              "order": 3
-            },
-            {
-              "name": "Carolyn Lawrence",
-              "character": "Sandy Cheeks (voice)",
-              "order": 4
-            },
-            {
-              "name": "Mary Jo Catlett",
-              "character": "Mrs. Puff (voice)",
-              "order": 5
-            },
-            {
-              "name": "Mr. Lawrence",
-              "character": "Plankton / Larry the Lobster (voice)",
-              "order": 6
-            },
-            {
-              "name": "Jill Talley",
-              "character": "Karen Plankton (voice)",
-              "order": 7
-            },
-            {
-              "name": "Lori Alan",
-              "character": "Pearl Krabs (voice)",
-              "order": 8
             }
           ],
           "trending": false
