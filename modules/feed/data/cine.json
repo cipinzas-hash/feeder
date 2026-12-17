@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T02:04:38.528Z",
+  "generatedAt": "2026-12-17T12:32:36.944Z",
   "categories": [
     {
       "cat": "Películas",
@@ -19,7 +19,7 @@
             "imdb": null,
             "rt": null,
             "metascore": null,
-            "tmdb": 7
+            "tmdb": 6.9
           },
           "status": "Released",
           "nextEpisodeDate": null,
@@ -100,7 +100,7 @@
             "imdb": null,
             "rt": null,
             "metascore": null,
-            "tmdb": 7
+            "tmdb": 7.1
           },
           "status": "Released",
           "nextEpisodeDate": null,
@@ -245,7 +245,7 @@
               "order": 9
             }
           ],
-          "trending": true
+          "trending": false
         },
         {
           "guid": "tmdb-movie-1437511",
@@ -329,87 +329,6 @@
           "trending": true
         },
         {
-          "guid": "tmdb-movie-1765072",
-          "title": "Puedes verlo todo",
-          "link": "https://www.themoviedb.org/movie/1765072",
-          "summary": "Treinta y cuatro días antes de ingresar en prisión, la famosa fundadora de Theranos, Elizabeth Holmes, invita a un equipo de rodaje escéptico a documentar cada uno de sus movimientos. Lo que comienza como un retrato íntimo se convierte en un alucinante viaje de tres años.",
-          "image": "https://image.tmdb.org/t/p/w500/g2PKUCpDChvYvT7IaUOYfjO0mbG.jpg",
-          "pubDate": "2026-10-16",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-11-21T22:51:52.675Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 7.9,
-            "rt": null,
-            "metascore": 98,
-            "tmdb": 8.8
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "IEx8D1Wb__U",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Elizabeth Holmes",
-              "character": "Self",
-              "order": 0
-            },
-            {
-              "name": "Nathan Fielder",
-              "character": "Self",
-              "order": 1
-            },
-            {
-              "name": "Billy Evans",
-              "character": "Self",
-              "order": 2
-            },
-            {
-              "name": "Amanda Seyfried",
-              "character": "Self / Elizabeth Holmes",
-              "order": 3
-            },
-            {
-              "name": "Christopher Abbott",
-              "character": "Billy Evans",
-              "order": 4
-            },
-            {
-              "name": "Christian Rasmus Holmes IV",
-              "character": "Self",
-              "order": 6
-            },
-            {
-              "name": "Noel Anne Holmes",
-              "character": "Self",
-              "order": 7
-            },
-            {
-              "name": "Gary Wilmes",
-              "character": "A24 Executive",
-              "order": 8
-            },
-            {
-              "name": "Phillip Andre Botello",
-              "character": "A24 Executive",
-              "order": 9
-            },
-            {
-              "name": "Nick Choksi",
-              "character": "Friend",
-              "order": 10
-            }
-          ],
-          "trending": false
-        },
-        {
           "guid": "tmdb-movie-1286656",
           "title": "Yo soy Rocky",
           "link": "https://www.themoviedb.org/movie/1286656",
@@ -486,6 +405,87 @@
               "name": "Robert Morgan",
               "character": "Burgess Meredith",
               "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-1765072",
+          "title": "Puedes verlo todo",
+          "link": "https://www.themoviedb.org/movie/1765072",
+          "summary": "Treinta y cuatro días antes de ingresar en prisión, la famosa fundadora de Theranos, Elizabeth Holmes, invita a un equipo de rodaje escéptico a documentar cada uno de sus movimientos. Lo que comienza como un retrato íntimo se convierte en un alucinante viaje de tres años.",
+          "image": "https://image.tmdb.org/t/p/w500/g2PKUCpDChvYvT7IaUOYfjO0mbG.jpg",
+          "pubDate": "2026-10-16",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-11-21T22:51:52.675Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 7.9,
+            "rt": null,
+            "metascore": 98,
+            "tmdb": 8.8
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "IEx8D1Wb__U",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Elizabeth Holmes",
+              "character": "Self",
+              "order": 0
+            },
+            {
+              "name": "Nathan Fielder",
+              "character": "Self",
+              "order": 1
+            },
+            {
+              "name": "Billy Evans",
+              "character": "Self",
+              "order": 2
+            },
+            {
+              "name": "Amanda Seyfried",
+              "character": "Self / Elizabeth Holmes",
+              "order": 3
+            },
+            {
+              "name": "Christopher Abbott",
+              "character": "Billy Evans",
+              "order": 4
+            },
+            {
+              "name": "Christian Rasmus Holmes IV",
+              "character": "Self",
+              "order": 6
+            },
+            {
+              "name": "Noel Anne Holmes",
+              "character": "Self",
+              "order": 7
+            },
+            {
+              "name": "Gary Wilmes",
+              "character": "A24 Executive",
+              "order": 8
+            },
+            {
+              "name": "Phillip Andre Botello",
+              "character": "A24 Executive",
+              "order": 9
+            },
+            {
+              "name": "Nick Choksi",
+              "character": "Friend",
+              "order": 10
             }
           ],
           "trending": true
@@ -896,21 +896,109 @@
           "trending": true
         },
         {
-          "guid": "tmdb-movie-1400940",
-          "title": "Clayface",
-          "link": "https://www.themoviedb.org/movie/1400940",
-          "summary": "El meteórico ascenso de Matt Hagen, desde chico de la calle en Gotham hasta promesa de Hollywood, se ve trágicamente truncado cuando las acciones de un jefe del crimen local lo dejan horriblemente desfigurado. Abandonado por su equipo y sin nada que perder, Matt busca un tratamiento celular vanguardista que, milagrosamente, le devuelve su aspecto anterior… pero que también afecta inesperadamente a su percepción de la realidad, sumiéndolo en una espiral destructiva de venganza que lo consume por completo.",
-          "image": "https://image.tmdb.org/t/p/w500/6ihSDJlBNcvoTWzSA0jonZyOXTs.jpg",
+          "guid": "tmdb-movie-791523",
+          "title": "Wildwood: El Bosque Salvaje",
+          "link": "https://www.themoviedb.org/movie/791523",
+          "summary": "Prue y su compañero de clase Curtis se ven arrastrados a un bosque mágico poblado por criaturas encantadas, aliados leales y adversarios formidables, mientras emprenden una misión desesperada para rescatar al hermano bebé de Prue —secuestrado por una bandada de cuervos liderada por una misteriosa mujer llamada Alexandra—.",
+          "image": "https://image.tmdb.org/t/p/w500/sJ1uZ4DKsjs2iqLtCX46TifxqoE.jpg",
           "pubDate": "2026-10-19",
           "source": "TMDb",
           "categoria": "Películas",
-          "firstSeenAt": "2026-11-20T00:22:24.150Z",
+          "firstSeenAt": "2026-11-21T22:51:51.357Z",
           "fullText": null,
           "rating": {
-            "imdb": 7.5,
+            "imdb": 8.7,
             "rt": null,
-            "metascore": 59,
-            "tmdb": 7.4
+            "metascore": 88,
+            "tmdb": 8.4
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": {
+            "top": {
+              "rating": 9,
+              "text": "He ido al cine sin mucha expectación. No vi trailer ni leí sinopsis, y la pelicula no parecía muy popular ni tenia publicidad por ninguna parte, pero el estudio Laika siempre me ha gustado, y por eso me decidí a verla. Ha sido una muy grata sorpresa y no decepciona ni un solo momento de la pelicula. Una imagen increible, historia bien narrada, personajes creíbles y emoción. Una muy buena pelicula. Sin duda la recomiendo.",
+              "author": "JaviG97"
+            },
+            "bottom": null
+          },
+          "trailer": {
+            "key": "bJQGtSeLPII",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Peyton Elizabeth Lee",
+              "character": "Prue McKeel (voice)",
+              "order": 0
+            },
+            {
+              "name": "Jacob Tremblay",
+              "character": "Curtis Mehlberg (voice)",
+              "order": 1
+            },
+            {
+              "name": "Carey Mulligan",
+              "character": "Alexandra (voice)",
+              "order": 2
+            },
+            {
+              "name": "Mahershala Ali",
+              "character": "Brenden (voice)",
+              "order": 3
+            },
+            {
+              "name": "Richard E. Grant",
+              "character": "Owl Rex (voice)",
+              "order": 4
+            },
+            {
+              "name": "Angela Bassett",
+              "character": "The General (voice)",
+              "order": 5
+            },
+            {
+              "name": "Awkwafina",
+              "character": "Septima (voice)",
+              "order": 6
+            },
+            {
+              "name": "Amandla Stenberg",
+              "character": "Niamh (voice)",
+              "order": 7
+            },
+            {
+              "name": "Tom Waits",
+              "character": "Maxim (voice)",
+              "order": 8
+            },
+            {
+              "name": "Charlie Day",
+              "character": "Dmitri (voice)",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-1381273",
+          "title": "Paper Tiger. Negocios de familia",
+          "link": "https://www.themoviedb.org/movie/1381273",
+          "summary": "Dos hermanos se ven envueltos en un plan que resulta ser demasiado bueno para ser verdad. Mientras intentan desenvolverse en el peligroso mundo de la mafia rusa, los lazos familiares comienzan a resquebrajarse, con consecuencias que cambiarán sus vidas.",
+          "image": "https://image.tmdb.org/t/p/w500/z5R6J4a1OPuXcB0bIASyikJocNb.jpg",
+          "pubDate": "2026-11-13",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-12-16T06:54:58.134Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 7,
+            "rt": 87,
+            "metascore": 79,
+            "tmdb": 7
           },
           "status": "Released",
           "nextEpisodeDate": null,
@@ -919,58 +1007,58 @@
           "currentSeason": null,
           "reviews": null,
           "trailer": {
-            "key": "f7jlCqdtwdM",
+            "key": "dUxQ3ltEEwU",
             "site": "YouTube"
           },
           "cast": [
             {
-              "name": "Tom Rhys Harries",
-              "character": "Matt Hagen / Clayface",
+              "name": "Adam Driver",
+              "character": "Gary Pearl",
               "order": 0
             },
             {
-              "name": "Naomi Ackie",
-              "character": "Caitlyn Corr",
+              "name": "Miles Teller",
+              "character": "Irwin Pearl",
               "order": 1
             },
             {
-              "name": "Eddie Marsan",
-              "character": "Frank Fitzpatrick",
+              "name": "Scarlett Johansson",
+              "character": "Hester Pearl",
               "order": 2
             },
             {
-              "name": "Max Minghella",
-              "character": "John Borrelli",
+              "name": "Gavin Goudey",
+              "character": "Scott Pearl",
               "order": 3
             },
             {
-              "name": "David Dencik",
-              "character": "Markos Szabo",
+              "name": "Roman Engel",
+              "character": "Benjamin Pearl",
               "order": 4
             },
             {
-              "name": "Francesca Corney",
-              "character": "Rosie",
+              "name": "Cindy Katz",
+              "character": "Iris Belfer",
               "order": 5
             },
             {
-              "name": "Ruby Sear",
-              "character": "Theresa",
+              "name": "Yavor Vesselinov",
+              "character": "Alexei Yunov",
               "order": 6
             },
             {
-              "name": "Wil Coban",
-              "character": "Bones",
+              "name": "Victor Ptak",
+              "character": "Semion Bogoyavich",
               "order": 7
             },
             {
-              "name": "Joshua James",
-              "character": "Corey Bowery",
+              "name": "Dimiter D. Marinov",
+              "character": "Daniil",
               "order": 8
             },
             {
-              "name": "Jake Curran",
-              "character": "Patches",
+              "name": "Raphael Corkhill",
+              "character": "Vasily",
               "order": 9
             }
           ],
@@ -1146,88 +1234,162 @@
           "trending": true
         },
         {
-          "guid": "tmdb-movie-791523",
-          "title": "Wildwood: El Bosque Salvaje",
-          "link": "https://www.themoviedb.org/movie/791523",
-          "summary": "Prue y su compañero de clase Curtis se ven arrastrados a un bosque mágico poblado por criaturas encantadas, aliados leales y adversarios formidables, mientras emprenden una misión desesperada para rescatar al hermano bebé de Prue —secuestrado por una bandada de cuervos liderada por una misteriosa mujer llamada Alexandra—.",
-          "image": "https://image.tmdb.org/t/p/w500/sJ1uZ4DKsjs2iqLtCX46TifxqoE.jpg",
+          "guid": "tmdb-movie-1400940",
+          "title": "Clayface",
+          "link": "https://www.themoviedb.org/movie/1400940",
+          "summary": "El meteórico ascenso de Matt Hagen, desde chico de la calle en Gotham hasta promesa de Hollywood, se ve trágicamente truncado cuando las acciones de un jefe del crimen local lo dejan horriblemente desfigurado. Abandonado por su equipo y sin nada que perder, Matt busca un tratamiento celular vanguardista que, milagrosamente, le devuelve su aspecto anterior… pero que también afecta inesperadamente a su percepción de la realidad, sumiéndolo en una espiral destructiva de venganza que lo consume por completo.",
+          "image": "https://image.tmdb.org/t/p/w500/6ihSDJlBNcvoTWzSA0jonZyOXTs.jpg",
           "pubDate": "2026-10-19",
           "source": "TMDb",
           "categoria": "Películas",
-          "firstSeenAt": "2026-11-21T22:51:51.357Z",
+          "firstSeenAt": "2026-11-20T00:22:24.150Z",
           "fullText": null,
           "rating": {
-            "imdb": 8.7,
+            "imdb": 7.5,
             "rt": null,
-            "metascore": 88,
-            "tmdb": 8.4
+            "metascore": 59,
+            "tmdb": 7.4
           },
           "status": "Released",
           "nextEpisodeDate": null,
           "numberOfSeasons": null,
           "seasons": null,
           "currentSeason": null,
-          "reviews": {
-            "top": {
-              "rating": 9,
-              "text": "He ido al cine sin mucha expectación. No vi trailer ni leí sinopsis, y la pelicula no parecía muy popular ni tenia publicidad por ninguna parte, pero el estudio Laika siempre me ha gustado, y por eso me decidí a verla. Ha sido una muy grata sorpresa y no decepciona ni un solo momento de la pelicula. Una imagen increible, historia bien narrada, personajes creíbles y emoción. Una muy buena pelicula. Sin duda la recomiendo.",
-              "author": "JaviG97"
-            },
-            "bottom": null
-          },
+          "reviews": null,
           "trailer": {
-            "key": "bJQGtSeLPII",
+            "key": "f7jlCqdtwdM",
             "site": "YouTube"
           },
           "cast": [
             {
-              "name": "Peyton Elizabeth Lee",
-              "character": "Prue McKeel (voice)",
+              "name": "Tom Rhys Harries",
+              "character": "Matt Hagen / Clayface",
               "order": 0
             },
             {
-              "name": "Jacob Tremblay",
-              "character": "Curtis Mehlberg (voice)",
+              "name": "Naomi Ackie",
+              "character": "Caitlyn Corr",
               "order": 1
             },
             {
-              "name": "Carey Mulligan",
-              "character": "Alexandra (voice)",
+              "name": "Eddie Marsan",
+              "character": "Frank Fitzpatrick",
               "order": 2
             },
             {
-              "name": "Mahershala Ali",
-              "character": "Brenden (voice)",
+              "name": "Max Minghella",
+              "character": "John Borrelli",
               "order": 3
             },
             {
-              "name": "Richard E. Grant",
-              "character": "Owl Rex (voice)",
+              "name": "David Dencik",
+              "character": "Markos Szabo",
               "order": 4
             },
             {
-              "name": "Angela Bassett",
-              "character": "The General (voice)",
+              "name": "Francesca Corney",
+              "character": "Rosie",
               "order": 5
             },
             {
-              "name": "Awkwafina",
-              "character": "Septima (voice)",
+              "name": "Ruby Sear",
+              "character": "Theresa",
               "order": 6
             },
             {
-              "name": "Amandla Stenberg",
-              "character": "Niamh (voice)",
+              "name": "Wil Coban",
+              "character": "Bones",
               "order": 7
             },
             {
-              "name": "Tom Waits",
-              "character": "Maxim (voice)",
+              "name": "Joshua James",
+              "character": "Corey Bowery",
               "order": 8
             },
             {
-              "name": "Charlie Day",
-              "character": "Dmitri (voice)",
+              "name": "Jake Curran",
+              "character": "Patches",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-1300926",
+          "title": "Angry Birds 3: La Pelicula",
+          "link": "https://www.themoviedb.org/movie/1300926",
+          "summary": "Red se enfrenta a su mayor desafío hasta la fecha: sobrevivir a la paternidad mientras salva el mundo.",
+          "image": "https://image.tmdb.org/t/p/w500/Ac6pEfyqB2Aqvw5VQ2gYwESWHNz.jpg",
+          "pubDate": "2026-12-23",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-12-17T12:32:35.376Z",
+          "fullText": null,
+          "rating": {
+            "imdb": null,
+            "rt": null,
+            "metascore": null,
+            "tmdb": null
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "FjYzudbOzlY",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Jason Sudeikis",
+              "character": "Red (voice)",
+              "order": 0
+            },
+            {
+              "name": "Josh Gad",
+              "character": "Chuck (voice)",
+              "order": 1
+            },
+            {
+              "name": "Rachel Bloom",
+              "character": "Silver (voice)",
+              "order": 2
+            },
+            {
+              "name": "Emma Myers",
+              "character": "June (voice)",
+              "order": 3
+            },
+            {
+              "name": "Walker Scobell",
+              "character": "Glider (voice)",
+              "order": 4
+            },
+            {
+              "name": "Danny McBride",
+              "character": "Bomb (voice)",
+              "order": 5
+            },
+            {
+              "name": "Marcello Hernández",
+              "character": "Kurt (voice)",
+              "order": 6
+            },
+            {
+              "name": "Tim Robinson",
+              "character": "Porkchop (voice)",
+              "order": 7
+            },
+            {
+              "name": "Anna Cathcart",
+              "character": "Noelle (voice)",
+              "order": 8
+            },
+            {
+              "name": "Maitreyi Ramakrishnan",
+              "character": "Ava (voice)",
               "order": 9
             }
           ],
@@ -1319,7 +1481,7 @@
               "order": 9
             }
           ],
-          "trending": true
+          "trending": false
         },
         {
           "guid": "tmdb-movie-1260649",
@@ -1400,7 +1562,7 @@
               "order": 9
             }
           ],
-          "trending": true
+          "trending": false
         },
         {
           "guid": "tmdb-movie-1421903",
@@ -1559,87 +1721,6 @@
             {
               "name": "Liza Koshy",
               "character": "Flight Attendant Paige",
-              "order": 9
-            }
-          ],
-          "trending": false
-        },
-        {
-          "guid": "tmdb-movie-1381273",
-          "title": "Paper Tiger. Negocios de familia",
-          "link": "https://www.themoviedb.org/movie/1381273",
-          "summary": "Dos hermanos se ven envueltos en un plan que resulta ser demasiado bueno para ser verdad. Mientras intentan desenvolverse en el peligroso mundo de la mafia rusa, los lazos familiares comienzan a resquebrajarse, con consecuencias que cambiarán sus vidas.",
-          "image": "https://image.tmdb.org/t/p/w500/z5R6J4a1OPuXcB0bIASyikJocNb.jpg",
-          "pubDate": "2026-11-13",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-12-16T06:54:58.134Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 7,
-            "rt": 87,
-            "metascore": 79,
-            "tmdb": 7
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "dUxQ3ltEEwU",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Adam Driver",
-              "character": "Gary Pearl",
-              "order": 0
-            },
-            {
-              "name": "Miles Teller",
-              "character": "Irwin Pearl",
-              "order": 1
-            },
-            {
-              "name": "Scarlett Johansson",
-              "character": "Hester Pearl",
-              "order": 2
-            },
-            {
-              "name": "Gavin Goudey",
-              "character": "Scott Pearl",
-              "order": 3
-            },
-            {
-              "name": "Roman Engel",
-              "character": "Benjamin Pearl",
-              "order": 4
-            },
-            {
-              "name": "Cindy Katz",
-              "character": "Iris Belfer",
-              "order": 5
-            },
-            {
-              "name": "Yavor Vesselinov",
-              "character": "Alexei Yunov",
-              "order": 6
-            },
-            {
-              "name": "Victor Ptak",
-              "character": "Semion Bogoyavich",
-              "order": 7
-            },
-            {
-              "name": "Dimiter D. Marinov",
-              "character": "Daniil",
-              "order": 8
-            },
-            {
-              "name": "Raphael Corkhill",
-              "character": "Vasily",
               "order": 9
             }
           ],
@@ -3476,7 +3557,7 @@
             "imdb": null,
             "rt": null,
             "metascore": null,
-            "tmdb": 9.2
+            "tmdb": 8.9
           },
           "status": "Returning Series",
           "nextEpisodeDate": "2026-12-22",
@@ -5099,7 +5180,7 @@
             "tmdb": 5.3
           },
           "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-16",
+          "nextEpisodeDate": "2026-12-23",
           "numberOfSeasons": 2,
           "seasons": [
             {
@@ -5139,6 +5220,102 @@
               "name": "장도연",
               "character": "",
               "order": 3
+            }
+          ]
+        },
+        {
+          "guid": "tmdb-tv-72879",
+          "title": "Demain nous appartient",
+          "link": "https://www.themoviedb.org/tv/72879",
+          "summary": "The story revolves around the people of Sète, France. Their lives are punctuated by family rivalries, romance and scenes from daily life, but also by plots involving police investigations, secrets and betrayals.",
+          "image": "https://image.tmdb.org/t/p/w500/zd4wQCN8rOC8zNd12IU2PLiRACx.jpg",
+          "pubDate": "2017-07-17",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-16T19:48:39.852Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 5.1,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 6.1
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2026-12-16",
+          "numberOfSeasons": 3,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 2020,
+              "fechaEstreno": "2017-07-17"
+            },
+            {
+              "numero": 2,
+              "episodios": 260,
+              "fechaEstreno": "2025-09-01"
+            },
+            {
+              "numero": 3,
+              "episodios": 85,
+              "fechaEstreno": "2026-08-31"
+            }
+          ],
+          "currentSeason": 3,
+          "reviews": null,
+          "trailer": {
+            "key": "fjNxHqcn0rU",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Ingrid Chauvin",
+              "character": "Chloé Delcourt",
+              "order": 0
+            },
+            {
+              "name": "Charlotte Valandrey",
+              "character": "Laurence",
+              "order": 1
+            },
+            {
+              "name": "Alexandre Brasseur",
+              "character": "Alex Bertrand",
+              "order": 2
+            },
+            {
+              "name": "Lorie Pester",
+              "character": "Lucie Salducci",
+              "order": 3
+            },
+            {
+              "name": "Samy Gharbi",
+              "character": "Karim Saeed",
+              "order": 4
+            },
+            {
+              "name": "Solène Hébert",
+              "character": "Victoire Lazzari",
+              "order": 5
+            },
+            {
+              "name": "Clément Remiens",
+              "character": "Maxime Delcourt",
+              "order": 6
+            },
+            {
+              "name": "Juliette Tresanini",
+              "character": "Sandrine Lazzari",
+              "order": 7
+            },
+            {
+              "name": "Cyril Garnier",
+              "character": "Thomas Delcourt",
+              "order": 8
+            },
+            {
+              "name": "Luce Mouchel",
+              "character": "Marianne Delcourt",
+              "order": 9
             }
           ]
         },
@@ -5382,102 +5559,6 @@
           },
           "cast": [],
           "trending": false
-        },
-        {
-          "guid": "tmdb-tv-72879",
-          "title": "Demain nous appartient",
-          "link": "https://www.themoviedb.org/tv/72879",
-          "summary": "The story revolves around the people of Sète, France. Their lives are punctuated by family rivalries, romance and scenes from daily life, but also by plots involving police investigations, secrets and betrayals.",
-          "image": "https://image.tmdb.org/t/p/w500/zd4wQCN8rOC8zNd12IU2PLiRACx.jpg",
-          "pubDate": "2017-07-17",
-          "source": "TMDb",
-          "categoria": "Series",
-          "firstSeenAt": "2026-12-16T19:48:39.852Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 5.1,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 6.1
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-16",
-          "numberOfSeasons": 3,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 2020,
-              "fechaEstreno": "2017-07-17"
-            },
-            {
-              "numero": 2,
-              "episodios": 260,
-              "fechaEstreno": "2025-09-01"
-            },
-            {
-              "numero": 3,
-              "episodios": 85,
-              "fechaEstreno": "2026-08-31"
-            }
-          ],
-          "currentSeason": 3,
-          "reviews": null,
-          "trailer": {
-            "key": "fjNxHqcn0rU",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Ingrid Chauvin",
-              "character": "Chloé Delcourt",
-              "order": 0
-            },
-            {
-              "name": "Charlotte Valandrey",
-              "character": "Laurence",
-              "order": 1
-            },
-            {
-              "name": "Alexandre Brasseur",
-              "character": "Alex Bertrand",
-              "order": 2
-            },
-            {
-              "name": "Lorie Pester",
-              "character": "Lucie Salducci",
-              "order": 3
-            },
-            {
-              "name": "Samy Gharbi",
-              "character": "Karim Saeed",
-              "order": 4
-            },
-            {
-              "name": "Solène Hébert",
-              "character": "Victoire Lazzari",
-              "order": 5
-            },
-            {
-              "name": "Clément Remiens",
-              "character": "Maxime Delcourt",
-              "order": 6
-            },
-            {
-              "name": "Juliette Tresanini",
-              "character": "Sandrine Lazzari",
-              "order": 7
-            },
-            {
-              "name": "Cyril Garnier",
-              "character": "Thomas Delcourt",
-              "order": 8
-            },
-            {
-              "name": "Luce Mouchel",
-              "character": "Marianne Delcourt",
-              "order": 9
-            }
-          ]
         },
         {
           "guid": "tmdb-tv-40663",
