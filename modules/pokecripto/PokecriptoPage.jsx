@@ -3,7 +3,7 @@
 // diverjan en matching/normalización (issue #9).
 import { POKE_BASE, fetchPoke, getPrimaryPrice, normNum, normName, fetchTCGPrice, fetchTCGCandidatos, addSnapshot, refreshPrecio as refreshPrecioCompartido, fuenteCompatible } from "./lib/pricing.mjs";
 import { marcarCortes, ultimoSegmento, esMercadoDelgado, serieSuave, extrasSnapshot, historialConMensual, mezclarHistMes } from "./lib/historial.mjs";
-import { Miscelaneos, historialDePrint } from "./Miscelaneos.jsx";
+import { Miscelaneos, historialDePrint, FAMILIAS } from "./Miscelaneos.jsx";
 import { PanelVariantesPokemon, InsigniasPokemon, SelectorVariantePoke, useVariantesPokemon, useSellosPokemon, varianteBase, marcarConPreguntas } from "./VariantesPokemon.jsx";
 import { aplicarVariantePoke, parcheVariante, hermanasDe, esFilaVariante, nuevaConVariante, claveInicial, filaDeVariante, cardIdRaiz } from "./lib/variantes-filas.mjs";
 import { fetchDataJson } from "../shared/catalog.js";
@@ -702,6 +702,10 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   const [dkModo,          setDkModo]          = React.useState("todas"); // todas | faltan | tengo
   const [dkSello,         setDkSello]         = React.useState(false);   // 🏅 solo cartas con alguna variante de sello
   const [autocolCarpeta, setAutocolCarpeta] = React.useState(null);
+  const [dkFamilia,setDkFamilia]=React.useState(null);   // filtro por familia en Misceláneos
+  const [miscLimite,setMiscLimite]=React.useState({});   // cuántas cartas se dibujan por set en Misceláneos
+  const [dkTextoIn,setDkTextoIn]=React.useState("");   // lo que se escribe; el filtro real espera una pausa
+  React.useEffect(()=>{ const t=setTimeout(()=>setDkTexto(dkTextoIn),250); return ()=>clearTimeout(t); },[dkTextoIn]);
   const [misc, setMisc] = React.useState({entradas:[]});   // prints de todas las ediciones de Misceláneos
   const miscPorId=React.useMemo(()=>new Map(misc.entradas.map(d=>[d.cardId,d])),[misc]);
 
@@ -2837,7 +2841,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
       const faltantes=cardIdsOrdenados.map(id=>mergedPorId.get(id)).filter(d=>d&&getEstadoDark(d)!=="conseguida");
     // Grilla visible: respeta el filtro "sin precio" cuando está prendido.
     const qDk=normName(dkTexto);
-    const catParaGrid=catEntradas.filter(d=>(!soloSinPrecio||d.tcgMarket==null)
+    const catParaGrid=catEntradas.filter(d=>(!soloSinPrecio||d.tcgMarket==null)&&(!esMisc||!dkFamilia||d.familia===dkFamilia)
       &&(!qDk||(d.impresiones||[d]).some(x=>normName(`${x.name} ${x.number}`).includes(qDk)))
       &&(dkModo==="todas"||(dkModo==="tengo")===(getEstadoDark(d)==="conseguida"))
       &&(!dkSello||(d.impresiones||[d]).some(x=>selloIds.has(x.cardId))));
@@ -2909,13 +2913,16 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
             </div>
           );
         })()}
+        {esMisc&&<div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}}>
+          {[null,...FAMILIAS].map(fa=><ChipHerramienta key={fa||"todas"} activo={dkFamilia===fa} onClick={()=>setDkFamilia(fa)}>{fa||"Todas"}</ChipHerramienta>)}
+        </div>}
         {dkPanel&&<div data-t="dk-panel" style={{background:"#151515",borderRadius:10,padding:"8px 12px",marginBottom:10,display:"flex",flexDirection:"column",gap:8}}>
-          <input value={dkTexto} onChange={e=>setDkTexto(e.target.value)} placeholder="nombre o número" style={{width:"100%",background:"#111",border:"1px dashed #444",borderRadius:8,padding:"7px 10px",fontSize:14,color:"#fff",fontFamily:"'DM Sans',sans-serif",outline:"none",boxSizing:"border-box"}}/>
+          <input value={dkTextoIn} onChange={e=>setDkTextoIn(e.target.value)} placeholder="nombre o número" style={{width:"100%",background:"#111",border:"1px dashed #444",borderRadius:8,padding:"7px 10px",fontSize:14,color:"#fff",fontFamily:"'DM Sans',sans-serif",outline:"none",boxSizing:"border-box"}}/>
           <div style={{display:"flex",gap:6}}>
             {!esMisc&&[["todas","todas"],["faltan","me faltan"],["tengo","las tengo"]].map(([k,l])=>(
               <button key={k} onClick={()=>setDkModo(k)} style={{flex:1,fontFamily:"'DM Sans',sans-serif",fontSize:11,padding:"5px 4px",borderRadius:8,border:"1px dashed "+(dkModo===k?"#fff":"#444"),background:dkModo===k?"#fff":"transparent",color:dkModo===k?"#111":"#999",cursor:"pointer"}}>{l}</button>))}
           </div>
-          {hayFiltroDk&&<button onClick={()=>{setDkTexto("");setDkModo("todas");setDkSello(false);}} style={{alignSelf:"flex-start",background:"transparent",border:"none",color:"#888",fontFamily:"'DM Sans',sans-serif",fontSize:10,cursor:"pointer",padding:0}}>✕ quitar filtros</button>}
+          {hayFiltroDk&&<button onClick={()=>{setDkTexto("");setDkTextoIn("");setDkModo("todas");setDkSello(false);}} style={{alignSelf:"flex-start",background:"transparent",border:"none",color:"#888",fontFamily:"'DM Sans',sans-serif",fontSize:10,cursor:"pointer",padding:0}}>✕ quitar filtros</button>}
         </div>}
         {histColAbierto&&serieCol.length>0&&<div style={{background:"#151515",borderRadius:10,padding:"8px 14px",marginBottom:10}}>
           {vmCol&&<VariacionMes v={vmCol}/>}
@@ -2967,7 +2974,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
           // holo como una entrada separada — ya está cubierta por el fetch
           // normal del set, esto es solo informativo para confirmarlo.
           const numerosUnicos=new Set(cards.map(c=>c.number)).size;
-          const hayVariantes=cards.length>numerosUnicos;
+          const hayVariantes=!esMisc&&cards.length>numerosUnicos;
+          const cartasVis=esMisc?cards.slice(0,miscLimite[setId]||60):cards;
           return(
             <div key={setId} data-t="set" style={{marginBottom:setAbierto(setId)?20:10}}>
               <div data-t="set-cab" onClick={()=>alternarSet(setId)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6,gap:6,cursor:"pointer"}}>
@@ -2984,10 +2992,11 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
               </div>
               {!esMisc&&<BarraSet conseguidas={rs.conseguidas} total={rs.total}/>}
               {setAbierto(setId)&&(vistaD==="lista"
-                ?<div>{cards.map(d=><DarkCard key={d.cardId} d={d} list={cards.map(c=>c.cardId)}/>)}</div>
-                :<div style={{display:"grid",gridTemplateColumns:gridCols,gap:gapD}}>
-                  {cards.map(d=><DarkCard key={d.cardId} d={d} list={cards.map(c=>c.cardId)}/>)}
-                </div>)
+                ?<div>{cartasVis.map(d=><DarkCard key={d.cardId} d={d} list={cards.map(c=>c.cardId)}/>)}</div>
+                :<><div style={{display:"grid",gridTemplateColumns:gridCols,gap:gapD}}>
+                  {cartasVis.map(d=><DarkCard key={d.cardId} d={d} list={cards.map(c=>c.cardId)}/>)}
+                </div>
+                {esMisc&&cartasVis.length<cards.length&&<button onClick={()=>setMiscLimite(m=>({...m,[setId]:(m[setId]||60)+120}))} style={{width:"100%",marginTop:8,background:"#151515",border:"1px solid #2a2a2a",borderRadius:10,color:"#aaa",padding:"10px",fontFamily:"'DM Sans',sans-serif",cursor:"pointer"}}>Mostrar más ({cards.length-cartasVis.length})</button>}</>)
               }
             </div>
           );

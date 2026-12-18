@@ -85,7 +85,7 @@ let reimpresiones = 0;
 const salida = new Map();               // grupo -> {clave: variantes[]}
 const unicas = new Map();               // grupo -> {clave: [pid, subtipo, rareza]} de las cartas con UNA sola variante
 const conteo = { cartas: 0, conVarias: 0, acabados: 0, patrones: 0, sellos: new Map() };
-const variantesDe = (p, grupoSello) => (precios.get(p.pid) || []).map(r => [p.pid, r.sub, p.sufijo, r2(r.market), r2(r.low), r2(r.high), grupoSello || 0, p.rareza]);
+const variantesDe = (p, grupoSello) => (precios.get(p.pid)?.length ? precios.get(p.pid) : [{ sub: "", market: null, low: null, high: null }]).map(r => [p.pid, r.sub, p.sufijo, r2(r.market), r2(r.low), r2(r.high), grupoSello || 0, p.rareza]);
 for (const [k1, hermanos] of porGrupoNumNombre) {
   const base = hermanos.find(p => !p.sufijo) || hermanos[0];
   conteo.cartas++;
