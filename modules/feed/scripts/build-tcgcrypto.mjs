@@ -10,6 +10,7 @@
 // última corrida: el sandbox de desarrollo no puede leer logs de Actions, así que el script deja el diagnóstico en un archivo).
 // Un archivo de juego NO se pisa si la corrida de ese juego queda vacía (mejor datos de ayer que un módulo vacío).
 
+import { POR_IMPRESION } from "../../pokecripto/lib/colecciones-impresion.mjs";
 import { tablaAnios } from "../../pokecripto/lib/anios-sets.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -135,9 +136,13 @@ const FILTROS_DIGIMON = [{ id: "t", nombre: "Tipo de carta" }, { id: "col", nomb
 const COLECCIONES_YGO = [
   { id: "zombie", nombre: "Zombie", emoji: "🧟", criterio: "Monstruos de tipo Zombie y cartas que mencionan Zombie en su texto (soporte)" },
   { id: "eldlich", nombre: "Eldlich", emoji: "💀", criterio: "Arquetipo Eldlich y su soporte (Golden Land), por arquetipo, nombre o texto" },
-  // Colección POR IMPRESIÓN (no por atributos de la carta): solo cuentan las impresiones de los sets «Hobby League 1» a «Hobby League 7».
+  // Colecciones POR IMPRESIÓN (no por atributos de la carta): solo cuentan las impresiones de sus sets (ver POR_IMPRESION).
   // Al armar el archivo se le agrega `sets` (índices de esos sets en `sets`); la pantalla restringe las versiones de cada carta a ellos.
   { id: "hobbyleague", nombre: "Hobby League", emoji: "🎟️", criterio: "Cartas promocionales de Hobby League 1 a 7 (2004-2008): solo cuenta la impresión de esos sets" },
+  { id: "championpack", nombre: "Champion Pack", emoji: "🏆", criterio: "Champion Pack 1 a 8 (2006-2009): solo cuenta la impresión de esos sets" },
+  { id: "tournamentpack", nombre: "Tournament Pack", emoji: "🎯", criterio: "Tournament Pack 1 a 8, los clásicos (2002-2006): solo cuenta la impresión de esos sets. Sin OTS, Speed Duel ni Ultimate" },
+  { id: "turbopack", nombre: "Turbo Pack", emoji: "🚀", criterio: "Turbo Pack: Booster One y Two (2009-2010), hasta el formato Edison: solo cuenta la impresión de esos sets" },
+  { id: "battlepack", nombre: "Battle Pack", emoji: "⚔️", criterio: "Battle Pack: Epic Dawn, War of the Giants (y Round 2) y Monster League (2012-2014): trae muchas cartas antiguas reimpresas. Sin los Prize Cards de torneo" },
 ];
 const esSetHobbyLeague = nombre => /^Hobby League \d+$/i.test(String(nombre || "").trim());
 function coleccionesYgo(f) {
@@ -153,13 +158,14 @@ async function construirYugioh() {
   let ygo = null;
   try { ygo = await mapaYgopro(); d.ygoproCartas = ygo.total; } catch (e) { diag.avisos.push("YGOPRODeck no respondió; se clasifica solo con datos de tcgcsv: " + e.message); }
   const nombresSets = [], setFechas = [], setIds = [], cartas = new Map(), pool = new Map();
-  const setsHL = [], clavesHL = new Set();            // índices de los sets Hobby League y cartas con alguna impresión en ellos
+  const setsPor = Object.fromEntries(Object.keys(POR_IMPRESION).map(id => [id, []])), clavesPor = Object.fromEntries(Object.keys(POR_IMPRESION).map(id => [id, new Set()]));   // sets y cartas de cada colección por impresión
   let sinClasificar = 0, porCodigo = 0, porNombre = 0, porExt = 0;
   const muestraSin = [], vistos = new Set();
   for (const s of sets) {
     const setIdx = nombresSets.push(s.grp.name) - 1;
     setFechas.push(String(s.grp.publishedOn || "").slice(0, 10)); setIds.push(s.grp.groupId);
-    const esHL = esSetHobbyLeague(s.grp.name); if (esHL) setsHL.push(setIdx);
+    const colsDelSet = Object.keys(POR_IMPRESION).filter(id => POR_IMPRESION[id](String(s.grp.name || "").trim()));
+    for (const id of colsDelSet) setsPor[id].push(setIdx);
     const precios = new Map();
     for (const r of s.precios) { if (!precios.has(r.productId)) precios.set(r.productId, []); precios.get(r.productId).push(r); }
     for (const p of s.productos) {
@@ -177,7 +183,7 @@ async function construirYugioh() {
       vistos.add(norm(f.nombre || p.name));
       const colecs = coleccionesYgo(f);
       const k = norm(f.nombre || p.name);
-      if (esHL) clavesHL.add(k);
+      for (const id of colsDelSet) clavesPor[id].add(k);
       let pc = pool.get(k);
       if (!pc) { pc = { k, n: f.nombre || quitaParentesis(p.name), m: metaYgo(f), x: f.texto || "", i: f.codigos || [], v: [] }; pool.set(k, pc); }
       const filas = precios.get(p.productId) || [null];
@@ -187,12 +193,19 @@ async function construirYugioh() {
       if (colecs.length && !cartas.has(k)) cartas.set(k, { k, n: pc.n, c: colecs, m: pc.m, v: pc.v });   // comparte las versiones con el pool
     }
   }
-  // Hobby League: la pertenencia es por impresión, así que una carta puede haberse creado antes (o no) por otra colección: se le suma la marca aquí.
-  for (const k of clavesHL) {
-    const pc = pool.get(k); if (!pc) continue;
-    let e = cartas.get(k);
-    if (!e) { e = { k, n: pc.n, c: [], m: pc.m, v: pc.v }; cartas.set(k, e); }
-    if (!e.c.includes("hobbyleague")) e.c.push("hobbyleague");
+  // Colecciones por impresión: la pertenencia es por impresión, así que una carta puede haberse creado antes (o no) por otra colección: se le suma la marca aquí.
+  // Una carta que SOLO está por impresión se guarda con las versiones de esos sets (la pantalla igual filtra por `sets`); si ya estaba por atributos
+  // (Zombie, Eldlich) conserva todas sus versiones. Así el archivo no arrastra cientos de impresiones que ninguna colección muestra.
+  const soloImpresion = new Set();
+  for (const id of Object.keys(POR_IMPRESION)) {
+    const enSets = new Set(setsPor[id]);
+    for (const k of clavesPor[id]) {
+      const pc = pool.get(k); if (!pc) continue;
+      let e = cartas.get(k);
+      if (!e) { e = { k, n: pc.n, c: [], m: pc.m, v: [] }; cartas.set(k, e); soloImpresion.add(k); }
+      if (!e.c.includes(id)) e.c.push(id);
+      if (soloImpresion.has(k)) for (const v of pc.v) if (enSets.has(v[2]) && !e.v.includes(v)) e.v.push(v);
+    }
   }
   Object.assign(d, { cartas: cartas.size, versiones: [...cartas.values()].reduce((a, c) => a + c.v.length, 0), clasificadasPorCodigo: porCodigo, clasificadasPorNombre: porNombre, clasificadasPorTcgcsv: porExt, sinClasificar, muestraSinClasificar: muestraSin });
   d.porColeccion = Object.fromEntries(COLECCIONES_YGO.map(x => [x.id, [...cartas.values()].filter(c => c.c.includes(x.id)).length]));
@@ -212,7 +225,7 @@ async function construirYugioh() {
   }
   d.muestraMeta = [...cartas.values()].slice(0, 3).map(c => c.m);
   d.poolCartas = pool.size;
-  return { pool: [...pool.values()], tcg: "yugioh", nombre: "Yu-Gi-Oh!", emoji: "🃏", agrupar: "nombre", imgTpl: plantillaImagen(sets), colecciones: COLECCIONES_YGO.map(x => (x.id === "hobbyleague" ? { ...x, sets: setsHL } : x)), filtros: FILTROS_YGO, sets: nombresSets, setFechas, setIds, cartas: [...cartas.values()].sort((a, b) => a.n.localeCompare(b.n)) };
+  return { pool: [...pool.values()], tcg: "yugioh", nombre: "Yu-Gi-Oh!", emoji: "🃏", agrupar: "nombre", imgTpl: plantillaImagen(sets), colecciones: COLECCIONES_YGO.map(x => (setsPor[x.id] ? { ...x, sets: setsPor[x.id] } : x)), filtros: FILTROS_YGO, sets: nombresSets, setFechas, setIds, cartas: [...cartas.values()].sort((a, b) => a.n.localeCompare(b.n)) };
 }
 
 // ── Digimon: el catálogo sale de tcgcsv (cada arte es un producto distinto) ─────────────────────────────────────────

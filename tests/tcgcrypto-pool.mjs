@@ -41,7 +41,7 @@ const leer = (f) => JSON.parse(readFileSync(join(dir, f), "utf-8"));
 const pool = join(dir, "tcgcrypto-pool");
 t("Dark ya no es colección; Zombie sí, y solo con lo que cumple el criterio", () => {
   const c = leer("tcgcrypto-yugioh.json");
-  assert.deepEqual(c.colecciones.map(x => x.id), ["zombie", "eldlich", "hobbyleague"]);
+  assert.deepEqual(c.colecciones.map(x => x.id), ["zombie", "eldlich", "hobbyleague", "championpack", "tournamentpack", "turbopack", "battlepack"]);
   assert.ok(!c.cartas.some(x => x.k === "dark magician")); assert.ok(c.cartas.some(x => x.k === "zombie master"));
   assert.ok(c.cartas.every(x => !("x" in x) && !("i" in x)), "el catálogo de colecciones no carga texto ni pasaportes");
 });
@@ -60,7 +60,7 @@ t("Hobby League: colección por impresión: declara sus sets, suma la marca a un
   const zm = c.cartas.find(x => x.k === "zombie master"), lamp = c.cartas.find(x => x.k === "lord of the lamp");
   assert.deepEqual(zm.c.sort(), ["hobbyleague", "zombie"]);                                   // sigue en Zombie y ahora también en HL
   assert.deepEqual(lamp.c, ["hobbyleague"]);
-  assert.ok(zm.v.some(v => v[3] === "LOB-006") && zm.v.some(v => v[3] === "HL2-EN001"), "la carta conserva TODAS sus versiones; la pantalla filtra por sets");
+  assert.ok(zm.v.some(v => v[3] === "LOB-006") && zm.v.some(v => v[3] === "HL2-EN001"), "una carta que ya estaba por atributos (Zombie) conserva TODAS sus versiones; la pantalla filtra por sets");
   assert.ok(lamp.v.every(v => col.sets.includes(v[2])));
   assert.deepEqual(c.cartas.filter(x => x.c.includes("hobbyleague")).map(x => x.k).sort(), ["lord of the lamp", "zombie master"]);
   assert.equal(leer("tcgcrypto-diag.json").juegos.yugioh.porColeccion.hobbyleague, 2);

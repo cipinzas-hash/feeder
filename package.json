@@ -34,7 +34,8 @@
     "test:pokecripto-unificacion": "node tests/pokecripto-fechas-sets.mjs && node tests/pokecripto-variantes-franja.mjs && node tests/pokecripto-imprimir.mjs && node tests/pokecripto-alta-catalogo.mjs && node tests/pokecripto-efecto-meta.mjs && node tests/pokecripto-digimon-grupos.mjs && node tests/pokecripto-digimon-migracion.mjs && node tests/pokecripto-historial-colecciones-juegos.mjs",
     "test:pokecripto-fuente": "node tests/pokecripto-fuente.mjs",
     "test:pokecripto-costos": "node tests/pokecripto-costos.mjs",
-    "test:pokecripto-anios-sets": "node tests/pokecripto-anios-sets.mjs"
+    "test:pokecripto-anios-sets": "node tests/pokecripto-anios-sets.mjs",
+    "test:pokecripto-colecciones-impresion": "node tests/pokecripto-colecciones-impresion.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.1"
