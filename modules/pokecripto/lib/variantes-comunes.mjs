@@ -24,6 +24,7 @@ const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u030
 // Se reconocen por el texto entre paréntesis del producto o por el nombre del grupo/set. El orden importa: el primero que calza gana.
 const SELLOS = [
   [/regional|national|world|championship|campeonato|top (4|8|16|32)|finalist|winner/, "campeonato", "Campeonato", "🏆"],
+  [/30th (celebration|anniversary)/, "aniv30", "30 años", "🎂"],
   [/league|liga|gym challenge|challenge/, "liga", "Liga", "🏅"],
   [/pre-?release/, "prerelease", "Prerelease", "🎟️"],
   [/staff/, "staff", "Staff", "🛡️"],
@@ -88,7 +89,12 @@ export function aceptaDeOtroGrupo({ sufijo = "", grupo = "" } = {}) {
   const d = describirVariante({ juego: "pokemon", sufijo, grupo, fueraDeSet: true });
   return d.tipo === "sello" || d.tipo === "patron";
 }
+// Variantes que TCGplayer no rotula pero que se sabe cuáles son (el nombre del producto no trae el sello). Clave: productId.
+const ETIQUETAS_MANUALES = {
+  729902: "30th Celebration",   // Toxel 067/094 reverse con el logo de los 30 años (mazo Umbreon ex 30th Celebration Battle Deck; TCGplayer: Deck Exclusives)
+};
 export function describirVariante({ juego = "pokemon", sub = "", rareza = "", sufijo = "", grupo = "", market = null, low = null, high = null, pid = null, fueraDeSet = false } = {}) {
+  if (pid != null && ETIQUETAS_MANUALES[pid]) sufijo = [ETIQUETAS_MANUALES[pid], sufijo].filter(Boolean).join(" · ");
   const partes = [];                       // piezas de la etiqueta, de más a menos informativa
   const txt = norm(`${sufijo} ${grupo}`);
   let tipo = "base", clave = "base", icono = "○";

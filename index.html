@@ -4848,6 +4848,7 @@ ${linea}`, url: ev.url };
   var norm2 = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
   var SELLOS = [
     [/regional|national|world|championship|campeonato|top (4|8|16|32)|finalist|winner/, "campeonato", "Campeonato", "\u{1F3C6}"],
+    [/30th (celebration|anniversary)/, "aniv30", "30 a\xF1os", "\u{1F382}"],
     [/league|liga|gym challenge|challenge/, "liga", "Liga", "\u{1F3C5}"],
     [/pre-?release/, "prerelease", "Prerelease", "\u{1F39F}\uFE0F"],
     [/staff/, "staff", "Staff", "\u{1F6E1}\uFE0F"],
@@ -4928,7 +4929,12 @@ ${linea}`, url: ev.url };
     return null;
   };
   var grupoCorto = (g) => String(g || "").replace(/\s*(cards?\s*&\s*products?|series\s+cards?|cards?)\s*$/i, (m, x) => /series/i.test(x) ? " Series" : "").replace(/\s+/g, " ").trim();
+  var ETIQUETAS_MANUALES = {
+    729902: "30th Celebration"
+    // Toxel 067/094 reverse con el logo de los 30 años (mazo Umbreon ex 30th Celebration Battle Deck; TCGplayer: Deck Exclusives)
+  };
   function describirVariante({ juego = "pokemon", sub: sub2 = "", rareza = "", sufijo = "", grupo = "", market = null, low = null, high = null, pid = null, fueraDeSet = false } = {}) {
+    if (pid != null && ETIQUETAS_MANUALES[pid]) sufijo = [ETIQUETAS_MANUALES[pid], sufijo].filter(Boolean).join(" \xB7 ");
     const partes3 = [];
     const txt = norm2(`${sufijo} ${grupo}`);
     let tipo = "base", clave = "base", icono = "\u25CB";
