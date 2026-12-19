@@ -136,7 +136,8 @@ export function describirVariante({ juego = "pokemon", sub = "", rareza = "", su
   // Sellos de evento: se muestra el nombre real del sello («Prismatic Evolutions Stamp», «Prize Pack Series 6», «Pokeween 2026»).
   if (juego === "pokemon") {
     const ge = busca(GRUPOS_ESPECIALES, norm(grupo));
-    const txtSello = sufijo && /stamp|prize pack|pokeween|trick or trade|halloween|stamped/.test(norm(sufijo)) ? String(sufijo).trim().replace(/pokeween/i, "Pokéween") : "";
+    const segSello = String(sufijo || "").split(" · ").find(x => /stamp|prize pack|pokeween|trick or trade|halloween|stamped/.test(norm(x)));   // «Prize Pack Series 8 · Cosmos Holo»: solo el tramo del sello
+    const txtSello = segSello ? segSello.trim().replace(/pokeween/i, "Pokéween") : "";
     const yaSello = tipo === "sello";
     if ((ge && !yaSello) || txtSello) {
       const nombreSello = txtSello || (ge ? ge.largo : "");

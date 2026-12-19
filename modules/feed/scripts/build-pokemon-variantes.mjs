@@ -59,6 +59,12 @@ const CAT = cat.categoryId;
 const grupos = (await getJson(`${TCGCSV}/${CAT}/groups`)).results || [];
 const nombreGrupo = new Map(grupos.map(g => [g.groupId, g.name]));
 const productos = [];                // {pid, nombre, base, numero, num (normalizado), grupo, rareza, sufijo}
+// Prize Pack: TCGplayer junta todas las series en un grupo y casi nunca dice cuál; se cruza con las listas oficiales (data/prize-pack-series.json).
+const seriesPP = (() => {
+  const t = JSON.parse(fs.readFileSync(path.join(SALIDA, "..", "prize-pack-series.json"), "utf8")), m = new Map();
+  for (const [serie, lista] of Object.entries(t)) { if (serie.startsWith("_")) continue; for (const x of lista) { const r = /^(\d+) (.*)$/.exec(x); if (!r) continue; const k = `${normNum(r[1])}|${normName(r[2])}`; m.set(k, [...(m.get(k) || []), Number(serie)]); } }
+  return m;
+})();
 const precios = new Map();           // pid -> [{sub, market, low, high}]
 const { fallos } = await enLote(grupos, async g => {
   const [prods, prs] = await Promise.all([getJson(`${TCGCSV}/${CAT}/${g.groupId}/products`), getJson(`${TCGCSV}/${CAT}/${g.groupId}/prices`)]);
@@ -70,6 +76,12 @@ const { fallos } = await enLote(grupos, async g => {
 });
 console.log(`Categoría ${CAT}: ${grupos.length} sets, ${productos.length} productos de carta, ${precios.size} con precio, ${fallos} sets fallidos`);
 if (productos.length < Number(process.env.VARIANTES_MIN_PRODUCTOS || 1000) || fallos > grupos.length * 0.1) throw new Error(`datos insuficientes (${productos.length} productos, ${fallos} fallos): no se sobrescribe el catálogo`);
+const grupoPP = (grupos.find(g => /prize pack series/i.test(g.name)) || {}).groupId;
+for (const p of productos) {   // número de serie de Prize Pack, solo si el nombre del producto no lo trae
+  if (p.grupo !== grupoPP || /prize pack|series \d/i.test(p.sufijo)) continue;
+  const series = seriesPP.get(`${p.num}|${p.base}`);
+  if (series) p.sufijo = [`Prize Pack Series ${[...new Set(series)].sort((x, y) => x - y).join(", ")}`, p.sufijo].filter(Boolean).join(" · ");
+}
 
 // Índices
 const porGrupoNumNombre = new Map();     // `${grupo}|${num}|${base}` -> [productos]  (mismo set, mismo número, mismo nombre base)

@@ -5010,7 +5010,8 @@ ${linea}`, url: ev.url };
     }
     if (juego === "pokemon") {
       const ge = busca(GRUPOS_ESPECIALES, norm2(grupo));
-      const txtSello = sufijo && /stamp|prize pack|pokeween|trick or trade|halloween|stamped/.test(norm2(sufijo)) ? String(sufijo).trim().replace(/pokeween/i, "Pok\xE9ween") : "";
+      const segSello = String(sufijo || "").split(" \xB7 ").find((x) => /stamp|prize pack|pokeween|trick or trade|halloween|stamped/.test(norm2(x)));
+      const txtSello = segSello ? segSello.trim().replace(/pokeween/i, "Pok\xE9ween") : "";
       const yaSello = tipo === "sello";
       if (ge && !yaSello || txtSello) {
         const nombreSello = txtSello || (ge ? ge.largo : "");
