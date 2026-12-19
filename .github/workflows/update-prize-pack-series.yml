@@ -1,0 +1,36 @@
+name: Actualizar series de Prize Pack
+on:
+  schedule:
+    - cron: "30 14 * * 1"   # lunes 14:30 UTC (una serie nueva sale cada ~6 meses; se revisa cada semana)
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  actions: write
+concurrency:
+  group: prize-pack-series
+  cancel-in-progress: false
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Leer series de Prize Pack
+        run: node modules/feed/scripts/update-prize-pack-series.mjs
+      - name: Guardar y regenerar el catálogo si cambió la tabla
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [ -n "$(git status --porcelain modules/feed/data/prize-pack-series.json)" ]; then
+            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add modules/feed/data/prize-pack-series.json
+            git commit -m "Prize Pack: series actualizadas desde tcgcollector"
+            git pull --rebase -q && git push
+            gh workflow run update-pokemon-variantes.yml
+          fi
+      - name: Avisar si falló
+        if: failure()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh issue create --title "Prize Pack: no pude leer las series nuevas" --label "" --body "El bot semanal falló (ver ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Probablemente tcgcollector cambió su formato o bloqueó al bot. La tabla modules/feed/data/prize-pack-series.json se puede completar a mano." || gh issue create --title "Prize Pack: no pude leer las series nuevas" --body "El bot semanal falló: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
