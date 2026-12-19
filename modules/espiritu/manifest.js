@@ -1,9 +1,8 @@
 export default {
   id: "espiritu",
   tabLabel: "Espíritu",
-  // Sin campos propios: lee dayData/calMarks de Semana (core) y kidsHealth
-  // del módulo salud, todo vía props. updateDay también viene de Semana —
-  // esta integración la declara Espíritu (el módulo que integra), como
-  // corresponde.
-  state: {},
+  // Lee dayData/calMarks de Semana (core) y kidsHealth del módulo salud, todo vía props. updateDay
+  // también viene de Semana. Única clave propia (issue #54): entregaEstado = pendientes persistentes
+  // (en curso / no olvidar), listas configurables de toma/consumo/efectos y "hoy no" por noche.
+  state: { entregaEstado: { default: {} } },
 };

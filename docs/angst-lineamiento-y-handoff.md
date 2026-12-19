@@ -65,18 +65,18 @@ Los módulos usan **React global** (`const { useState } = React;`), no imports d
 
 ### 2.2 Pestañas del shell (`core/App.jsx`)
 
-El id de página es el índice en `TABS`; el orden visual lo define `ORDER=[0,11,1,2,3,4,5,6,7,8,9,12,10,13]` (Rutinas se muestra después de Semana y Música después de Feed, **sin renumerar** ids).
+El id de página es el índice en `TABS`; el orden visual lo define `ORDER=[0,11,1,3,4,7,8,9,12,14,10,13]` (Rutinas se muestra después de Semana y Música después de Feed, **sin renumerar** ids). **Archivados (ocultos, claves de datos intactas, 19-dic-2026, #54): 2 Emprendimientos, 5 Fadiman, 6 Nutrición** — quitarlos de `ORDER` los oculta sin tocar export/import; reactivar = volver a agregar el id.
 
 | id | Pestaña | Componente | Notas |
 |---|---|---|---|
 | 0 | 📅 Semana | inline en `App.jsx` (~360 líneas) | calendario semanal, tareas, reflexión |
 | 11 | 🌱 rutinas | `RoutinesPage` | antes subpestaña "prácticas" de Semana |
 | 1 | 💵 Presupuesto | `BudgetPage` | |
-| 2 | 📒 Emprendimientos | `NutriaPage` | |
-| 3 | 🧠 mindfulness | `EspritPage` | ~864 líneas |
+| 2 | 📒 Emprendimientos | `NutriaPage` | 📦 archivado (oculto) desde el 19-dic-2026 |
+| 3 | 🧠 mindfulness | `EspritPage` | ✅ sobre `.app-fit` (19-dic-2026, #54): franja + filas expandibles **entrega** (flujo nocturno de 5 pantallas, `EntregaFlujo.jsx`) y **wrapped**; ver `docs/entrega-turno.md` |
 | 4 | 🩺 salud | `SaludPage` | |
-| 5 | 🍄 fadiman | `FadimanPage` | ✅ rediseñado bajo el lineamiento (31-oct-2026): protocolo + diario de seguimiento, ver `docs/fadiman-diario.md` |
-| 6 | 🥗 nutrición | `NutricionPage` | ~1.300 líneas |
+| 5 | 🍄 fadiman | `FadimanPage` | 📦 archivado (oculto) desde el 19-dic-2026 · antes ✅ rediseñado bajo el lineamiento (31-oct-2026): protocolo + diario de seguimiento, ver `docs/fadiman-diario.md` |
+| 6 | 🥗 nutrición | `NutricionPage` | 📦 archivado (oculto) desde el 19-dic-2026; sale "🍽️ Ingesta" del menú ➕ y `kcalHoy` del dashboard |
 | 7 | 🏋️ ejercicio | `EjercicioPage` | ~1.340 líneas |
 | 8 | 🃏 pokécripto | `PokecriptoPage` | ~2.780 líneas, el más grande |
 | 9 | 📰 feed | `FeedPage` | solo noticias |
@@ -184,9 +184,9 @@ Siguen con scroll interno hasta su rediseño, y no cuentan como cumplimiento: **
 
 ## 5. Plan por fases (🟡 propuesto, sin Go)
 
-**Estado al 1-nov-2026:** ya cumplen el marco `.app-fit` Semana (0), Presupuesto (1), Salud (4), Fadiman (5), Música (12) y Vitrina (10, carrusel y detalle; sus listas siguen con scroll interno, 4.7). **Pokécripto (8) pasó al marco el 12-nov-2026** (commit de esta entrada): las seis vistas son `MarcoPoke` (scroll interno), el detalle de carta es un panel dentro del módulo con la barra superior fija (← volver, contador y ×) y los popups de formulario/confirmación (precio de compra, agregar carta, venta, impresión) tienen × propio. **Sin medir todavía** el alto de la pantalla principal colapsada en el dispositivo (480/560/640/720 px): `useDesborde` avisa por consola si desborda; hasta medirlo no cuenta como cumplimiento completo de N3. Las hojas oscuras de Pokécripto siguen locales (a unificar con `Hoja` de Fadiman). El aviso de desborde compartido (`useDesborde`, `modules/shared/ui.jsx`) lo usan Presupuesto y Vitrina; Salud y Fadiman conservan su copia local, a unificar cuando se trabaje en ellos (N1/N4). `useAltoLibre` y `MarcoAngst` solo los usa ya Feed. La antigua "Fase 0" (contrato con `MODULOS_MIGRADOS`) queda **reemplazada por N1**: el marco CSS ya existe; falta pasar los demás módulos y eliminar `useAltoLibre`/`MarcoAngst`.
+**Estado al 1-nov-2026:** ya cumplen el marco `.app-fit` Semana (0), Presupuesto (1), Espíritu (3, 19-dic-2026), Salud (4), Fadiman (5), Música (12) y Vitrina (10, carrusel y detalle; sus listas siguen con scroll interno, 4.7). **Pokécripto (8) pasó al marco el 12-nov-2026** (commit de esta entrada): las seis vistas son `MarcoPoke` (scroll interno), el detalle de carta es un panel dentro del módulo con la barra superior fija (← volver, contador y ×) y los popups de formulario/confirmación (precio de compra, agregar carta, venta, impresión) tienen × propio. **Sin medir todavía** el alto de la pantalla principal colapsada en el dispositivo (480/560/640/720 px): `useDesborde` avisa por consola si desborda; hasta medirlo no cuenta como cumplimiento completo de N3. Las hojas oscuras de Pokécripto siguen locales (a unificar con `Hoja` de Fadiman). El aviso de desborde compartido (`useDesborde`, `modules/shared/ui.jsx`) lo usan Presupuesto y Vitrina; Salud y Fadiman conservan su copia local, a unificar cuando se trabaje en ellos (N1/N4). `useAltoLibre` y `MarcoAngst` solo los usa ya Feed. La antigua "Fase 0" (contrato con `MODULOS_MIGRADOS`) queda **reemplazada por N1**: el marco CSS ya existe; falta pasar los demás módulos y eliminar `useAltoLibre`/`MarcoAngst`.
 
-**Pendientes, de a uno** (propuesta del agente → aprobación → implementación → publicación → captura del usuario → ajustes): Rutinas, Emprendimientos, mindfulness, Nutrición, Ejercicio, Pokécripto y Feed. El usuario decide el orden; el agente no se adelanta a módulos no aprobados, salvo la obligación de 4.6 cuando trabaja en uno.
+**Pendientes, de a uno** (propuesta del agente → aprobación → implementación → publicación → captura del usuario → ajustes): Rutinas, Ejercicio, Pokécripto y Feed (Emprendimientos y Nutrición quedaron archivados; mindfulness ya está en el marco). El usuario decide el orden; el agente no se adelanta a módulos no aprobados, salvo la obligación de 4.6 cuando trabaja en uno.
 
 ### 5.1 Decisiones del lineamiento
 

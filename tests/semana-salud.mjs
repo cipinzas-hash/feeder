@@ -19,7 +19,7 @@ const kh = { family: [{ id: "luna", name: "Luna" }], events: [
 const weekKeys = ["2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-14"];
 const dayData = { "2026-11-12": { tasks: [{ id: "t", text: "pagar", urgent: true, done: false, deadline: { h: 9, m: 0 } }] },
   "2026-11-07": { tasks: [{ id: "p", text: "atrasada", urgent: true, done: false }] } };
-const base = { todayKey: "2026-11-08", ahoraMin: 600, weekKeys, dayData, calMarks: {}, eventos: [], stressFor: () => 0, conNinosEn: () => false, ejercicioHoy: false, kcalHoy: 0 };
+const base = { todayKey: "2026-11-08", ahoraMin: 600, weekKeys, dayData, calMarks: {}, eventos: [], stressFor: () => 0, conNinosEn: () => false, ejercicioHoy: false };
 
 const r = buildResumen({ ...base, saludDe: k => saludDelDia(kh, k) });
 assert.deepEqual(r.semana.map(c => c.balizas), [0, 1, 2, 1, 1, 0, 0], "cuenta citas y tratamientos como balizas, junto a las tareas con 🚨");

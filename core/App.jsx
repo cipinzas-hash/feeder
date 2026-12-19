@@ -41,6 +41,8 @@ import PanoramasPage from "../modules/panoramas/PanoramasPage.jsx";
 import GameEnhancedPage from "../modules/gameenhanced/GameEnhancedPage.jsx";
 import TcgCryptoPage from "../modules/tcgcrypto/TcgCryptoPage.jsx";
 import SemanaDashboard from "./SemanaDashboard.jsx";
+import { Ventana, VentanaCabecera } from "../modules/shared/ui.jsx";
+import { debePedir, diaEntrega, marcarHoyNo, agregarPendiente, cerrarPendiente, reabrirPendiente, quitarPendiente } from "../modules/espiritu/entregaModel.js";
 
 const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
@@ -112,6 +114,14 @@ function AngstApp() {
   const [nutria, setNutria] = useState(makeDefaultNutria());
   const [fadimanData, setFadimanData] = useState({});
   const fadimanDataRef = useRef({});
+  // Entrega de turno (issue #54): pendientes persistentes, listas configurables y "hoy no" por noche.
+  const [entregaEstado, setEntregaEstado] = useState({});
+  const entregaEstadoRef = useRef({});
+  const [cargado, setCargado] = useState(false);       // el estado guardado ya se leyó
+  const [gateOpen, setGateOpen] = useState(false);     // aviso de las 21:30
+  const gateRef = useRef(false);
+  const despuesRef = useRef(0);                        // último "Después" de esta sesión (ms)
+  const [abrirEntrega, setAbrirEntrega] = useState(0); // contador: abre la entrega en Espíritu
   const [nutriLog, setNutriLog] = useState({});
   const [ejercicioLog, setEjercicioLog] = useState({});
   const nutriLogRef = useRef({});
@@ -985,6 +995,7 @@ function AngstApp() {
           if(d.aseoOpts){ const merged=[...d.aseoOpts];DEFAULT_ASEO_OPTS.forEach(o=>{if(!merged.includes(o))merged.splice(merged.length-1,0,o);});setAseoOpts(merged); }
           if(d.custody) setCustody(d.custody);
           if(d.fadimanData){ setFadimanData(d.fadimanData); fadimanDataRef.current=d.fadimanData; }
+          if(d.entregaEstado){ setEntregaEstado(d.entregaEstado); entregaEstadoRef.current=d.entregaEstado; }
           if(d.routines){ setRoutines(d.routines); routinesRef.current=d.routines; }
           if(d.routines){ setRoutines(d.routines); routinesRef.current=d.routines; }
           if(d.routines){ setRoutines(d.routines); routinesRef.current=d.routines; }
@@ -1073,7 +1084,7 @@ function AngstApp() {
       }
       setMinimized(initMin);
     }
-    load();
+    load().then(()=>setCargado(true), ()=>setCargado(true));
   },[]);
 
   // Save to storage
@@ -1093,6 +1104,7 @@ function AngstApp() {
       kidsHealth:   overrides.kidsHealth   ?? kidsHealthRef.current,
       custody:      overrides.custody      ?? custody,
       fadimanData:  overrides.fadimanData  ?? fadimanDataRef.current,
+      entregaEstado: overrides.entregaEstado ?? entregaEstadoRef.current,
       nutriLog:     overrides.nutriLog     ?? nutriLogRef.current,
       ejercicioLog: overrides.ejercicioLog ?? ejercicioLogRef.current,
       ejercicioDecks: overrides.ejercicioDecks ?? ejercicioDecksRef.current,
@@ -1141,6 +1153,34 @@ function AngstApp() {
       return next;
     });
   }
+
+  // ── Entrega de turno ──
+  function saveEntregaEstado(next) {
+    setEntregaEstado(next); entregaEstadoRef.current = next;
+    saveToStorage({ entregaEstado: next });
+  }
+  // Dashboard de Semana: agregar / cerrar / reabrir / quitar un "no olvidar" o "en curso".
+  function onPendiente(accion, tipo, valor) {
+    const est = entregaEstadoRef.current, hoy = fmtFull(new Date());
+    saveEntregaEstado(
+      accion === "agregar" ? agregarPendiente(est, tipo, valor, hoy)
+      : accion === "cerrar" ? cerrarPendiente(est, tipo, valor, hoy)
+      : accion === "reabrir" ? reabrirPendiente(est, tipo, valor)
+      : quitarPendiente(est, tipo, valor));
+  }
+  // Pasadas las 21:30 (hasta las 04:00), al abrir Angst o volver a ella: ofrece la entrega hasta que se haga o se descarte.
+  useEffect(() => {
+    if (!cargado) return;
+    const chequear = () => {
+      if (gateRef.current) return;
+      if (debePedir({ now: new Date(), dayData: dayDataRef.current, estado: entregaEstadoRef.current, despuesTs: despuesRef.current })) { gateRef.current = true; setGateOpen(true); }
+    };
+    chequear();
+    const onVis = () => { if (document.visibilityState === "visible") chequear(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [cargado]);
+  function cerrarGate(despues) { if (despues) despuesRef.current = Date.now(); gateRef.current = false; setGateOpen(false); }
 
   function sortTasks(tasks){
     return [...tasks].sort((a,b)=>{
@@ -1499,6 +1539,7 @@ function AngstApp() {
       kidsHealth: clone(kidsHealthRef.current),
       custody: clone(custody),
       fadimanData: clone(fadimanDataRef.current),
+      entregaEstado: clone(entregaEstadoRef.current),
       nutriLog: clone(nutriLogRef.current),
       ejercicioLog: clone(ejercicioLogRef.current),
       ejercicioDecks: clone(ejercicioDecksRef.current),
@@ -1549,6 +1590,7 @@ function AngstApp() {
     if(d.kidsHealth){ const khm=migrateKidsHealth(d.kidsHealth); setKidsHealth(khm); kidsHealthRef.current=khm; }
     if(d.custody !== undefined){ setCustody(d.custody); }
     if(d.fadimanData){ setFadimanData(d.fadimanData); fadimanDataRef.current=d.fadimanData; }
+    if(d.entregaEstado){ setEntregaEstado(d.entregaEstado); entregaEstadoRef.current=d.entregaEstado; }
     if(d.nutriLog){ setNutriLog(d.nutriLog); nutriLogRef.current=d.nutriLog; }
     if(d.ejercicioLog){ setEjercicioLog(d.ejercicioLog); ejercicioLogRef.current=d.ejercicioLog; }
     if(d.ejercicioDecks){ setEjercicioDecks(d.ejercicioDecks); ejercicioDecksRef.current=d.ejercicioDecks; }
@@ -1911,6 +1953,10 @@ function AngstApp() {
         .app-fit{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
         .app-fit>.hdr,.app-fit>.tabs,.app-fit>.ftr{flex:none;}
         .app-fit>.ftr{margin-top:0;}
+        .espiritu{flex:1 1 0;min-height:0;display:flex;flex-direction:column;}
+        .espiritu-body{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+        .espiritu-body[data-expandido="true"]{overflow-y:auto;}
+        .espiritu-body[data-expandido="true"]>*{flex:none;}
         .musica{flex:1 1 0;min-height:0;display:flex;flex-direction:column;}
         .musica-body{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
         .musica-body[data-expandido="true"]{overflow-y:auto;}
@@ -1950,6 +1996,7 @@ function AngstApp() {
         .dp-lineas{flex:1;min-width:0;}
         .dp-l1,.dp-l2{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
         .dp-l2{color:#999;}
+        .dp-l3{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ddd;margin-top:2px;}
         .dash-det{display:flex;flex-direction:column;gap:14px;padding-top:6px;}
         .dash-sec{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#777;font-weight:700;margin-bottom:6px;}
         .dash-sec::after{content:"";flex:1;height:1px;background:rgba(255,255,255,0.1);}
@@ -2006,7 +2053,7 @@ function AngstApp() {
       {familiaOpen&&<FamiliaInboxModal items={familiaPend} onImport={familiaPasar} onIgnore={familiaIgnorar} onImportAll={familiaPasarTodos} onIgnoreAll={familiaIgnorarTodos} onRefresh={()=>cargarFamilia(true)} onClose={()=>setFamiliaOpen(false)} cargando={familiaBusy} mensaje={familiaMsg} generadoEn={familiaData?.generatedAt}/>}
       {calOpen&&<CalendarModal weekStart={weekStart} marks={calMarksView} onMark={handleMark} dayData={dayData} calMarks={calMarksView} kidsHealth={kidsHealth} onWeekSelect={date=>{const dow=date.getDay();const mon=addDays(date,-(dow===0?6:dow-1));const diff=Math.round((mon-BASE_DATE)/(7*86400000));updateWeekOffset(diff);}} onClose={()=>setCalOpen(false)}/>}
 
-      <div className={"app"+((page===0||page===1||page===4||page===5||page===8||page===10||page===12||page===13||page===14||page===15)?" app-fit":"")}>
+      <div className={"app"+((page===0||page===1||page===3||page===4||page===5||page===8||page===10||page===12||page===13||page===14||page===15)?" app-fit":"")}>
         <div className="hdr">
           <div className="hdr-title" style={{whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>angstapp</div>
           <div style={{display:"flex",alignItems:"center",gap:8,flexShrink:0}}>
@@ -2044,7 +2091,6 @@ function AngstApp() {
                       <button style={itemMenu} onClick={()=>{cerrarMenus();setRegistroTipo("nota");}}>📝 Nota rápida</button>
                       <button style={itemMenu} onClick={()=>{cerrarMenus();setRegistroTipo("tarea");}}>✅ Tarea</button>
                       <button style={itemMenu} onClick={()=>{cerrarMenus();setRegistroTipo("compra");}}>🛒 Compra</button>
-                      <button style={itemMenu} onClick={()=>{cerrarMenus();setIngestaOpen(true);}}>🍽️ Ingesta</button>
                       <button style={itemMenu} onClick={()=>{cerrarMenus();setGastoOpen(true);}}>💸 Gasto</button>
                       <button style={itemMenu} onClick={()=>{cerrarMenus();setCartaOpen(true);}}>🃏 Cartas</button>
                       <button style={{...itemMenu,borderBottom:"none"}} onClick={()=>{cerrarMenus();setSaludReg({});}}>🩺 Salud</button>
@@ -2108,7 +2154,7 @@ function AngstApp() {
         {(()=>{
           const TABS=[{label:"📅 Semana",emoji:"📅"},{label:"💵 Presupuesto",emoji:"💵"},{label:"📒 Emprendimientos",emoji:"📒"},{label:"🧠 mindfulness",emoji:"🧠"},{label:"🩺 salud",emoji:"🩺"},{label:"🍄 fadiman",emoji:"🍄"},{label:"🥗 nutrición",emoji:"🥗"},{label:"🏋️ ejercicio",emoji:"🏋️"},{label:"🃏 pokécripto",emoji:"🃏"},{label:"📰 feed",emoji:"📰"},{label:"🎬 vitrina",emoji:"🎬"},{label:"🌱 rutinas",emoji:"🌱"},{label:"🎧 música",emoji:"🎧"},{label:"🎮 game enhanced",emoji:"🎮"},{label:"🗓️ panoramas",emoji:"🗓️"},{label:"🎴 tcgcrypto",emoji:"🎴"}];
           // Orden visual: Rutinas va justo después de Semana, Música (id 12) justo después de Feed y Game enhanced (id 13) al final. Los ids de página (índice en TABS) no se renumeran.
-          const ORDER=[0,11,1,2,3,4,5,6,7,8,9,12,14,10,13];   // tcgcrypto (id 15) ya no tiene pestaña: sus juegos viven dentro de Pokécripto (unificación 22-nov-2026)
+          const ORDER=[0,11,1,3,4,7,8,9,12,14,10,13];   // archivados (ocultos, datos intactos): 2 Emprendimientos, 5 Fadiman, 6 Nutrición (issue #54)   // tcgcrypto (id 15) ya no tiene pestaña: sus juegos viven dentro de Pokécripto (unificación 22-nov-2026)
           return (
             <div className="tabs" ref={tabsRef} data-edge={tabsEdge} style={{userSelect:"none"}}>
               {ORDER.map(ti=>{
@@ -2150,7 +2196,7 @@ function AngstApp() {
                   panoramasDe={k=>avisosPanoramas(selPanoramas, k, fmtFull(new Date()))}
                   conNinosEn={k=>isWithKids(k, custody)}
       ejercicioHoy={Object.values(ejercicioLog[fmtFull(new Date())]||{}).some(v=>v===true||!!(v&&v.done))}
-      kcalHoy={(nutriLog[fmtFull(new Date())]||[]).reduce((t,e)=>t+(e.kcal||0)*(e.qty||0),0)}
+      estadoEntrega={entregaEstado} onPendiente={onPendiente}
                 />
               <div className="grid semana-days">
 
@@ -2487,6 +2533,24 @@ function AngstApp() {
           </div>
         )}
 
+        {gateOpen&&(
+          <Ventana onClose={()=>cerrarGate(true)} ancho={380} z={1200}>
+            <VentanaCabecera titulo="🌙 entrega de turno" sub="21:30" onClose={()=>cerrarGate(true)} grande/>
+            <div style={{padding:"16px 18px 18px"}}>
+              <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:13,color:"#555",lineHeight:1.5,marginBottom:14}}>
+                Cerrar el día toma unos 40 segundos. Lo que respondas se guarda aunque lo dejes a medias.
+              </div>
+              <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                <button onClick={()=>{cerrarGate(false);setPage(3);setAbrirEntrega(n=>n+1);}}
+                  style={{background:"#111",color:"#fff",border:"none",borderRadius:10,padding:"12px",fontFamily:"'DM Sans',sans-serif",fontSize:14,cursor:"pointer"}}>Hacer ahora</button>
+                <button onClick={()=>cerrarGate(true)}
+                  style={{background:"transparent",color:"#111",border:"1px dashed #999",borderRadius:10,padding:"11px",fontFamily:"'DM Sans',sans-serif",fontSize:13,cursor:"pointer"}}>Después</button>
+                <button onClick={()=>{saveEntregaEstado(marcarHoyNo(entregaEstadoRef.current,diaEntrega(new Date())));cerrarGate(false);}}
+                  style={{background:"transparent",color:"#888",border:"none",padding:"8px",fontFamily:"'DM Sans',sans-serif",fontSize:12,cursor:"pointer"}}>Hoy no</button>
+              </div>
+            </div>
+          </Ventana>
+        )}
         {page===1&&<BudgetPage budgets={budgets} onSaveBudget={updateBudgetForMonth}/>}
         {carritoOpen&&<CarritoModal dayData={dayData} hoy={fmtFull(new Date())} budgets={budgets} api={comprasApi} onItem={updateComprasItem} onAdd={agregarCompraEn} onDelete={quitarCompraEn} onClose={()=>setCarritoOpen(false)}/>}
         {gastoOpen&&<GastoModal arriba permanecer budgets={budgets} onSaveBudget={(...a)=>{updateBudgetForMonth(...a);avisarRegistro("Gasto registrado ✓");}} onClose={()=>setGastoOpen(false)}/>}
@@ -2500,7 +2564,7 @@ function AngstApp() {
           saveInventario={guardarInventario} permanecer onClose={()=>setCartaOpen(false)} onGuardado={avisarRegistro}
           onIrJuego={j=>{setCartaOpen(false);setPokeIr({juego:j,n:Date.now()});setPage(8);}}/>}
         {page===2&&<NutriaPage data={nutria} saveData={updateNutria} budgets={budgets} onSaveBudget={updateBudgetForMonth}/>}
-        {page===3&&<EspritPage dayData={dayData} calMarks={calMarks} updateDay={updateDay} kidsHealth={kidsHealth}/>}
+        {page===3&&<EspritPage dayData={dayData} calMarks={calMarks} updateDay={updateDay} kidsHealth={kidsHealth} entregaEstado={entregaEstado} saveEntregaEstado={saveEntregaEstado} ejercicioLog={ejercicioLog} abrirEntrega={abrirEntrega}/>}
         {page===4&&<SaludPage kidsHealth={kidsHealth} saveKidsHealth={saveKidsHealth} dayData={dayData} updateDay={updateDay} calMarks={calMarks} saveCalMarks={(nm)=>{setCalMarks(nm);calMarksRef.current=nm;saveToStorage({calMarks:nm});}}/>}
         {page===5&&<FadimanPage data={fadimanData} saveData={d=>{setFadimanData(d);fadimanDataRef.current=d;saveToStorage({fadimanData:d});}}
           cruzFor={dk=>{

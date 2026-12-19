@@ -1,7 +1,8 @@
 // Dashboard de Semana (prueba del lineamiento "módulo colapsado, sin scroll").
 // Todo se DERIVA de datos que ya existen (dayData, calMarks, custody, eventos
 // externos, ejercicioLog, nutriLog): no escribe nada ni agrega claves de
-// almacenamiento (R8).
+// almacenamiento (R8). Única excepción (issue #54): "no olvidar" y "en curso" (core/PendientesVivos.jsx),
+// que persisten en la clave entregaEstado.
 //
 // "Baliza" = tarea con 🚨 (campo `urgent`) y sin hacer. Igual que el 🚨 de la
 // cabecera de cada día, NO cuenta las tareas recurrentes marcadas urgentes.
@@ -12,6 +13,8 @@
 // (`panoramasDe`, solo la última semana antes del evento) entran igual con el ícono ⭐;
 // cuentan en la próxima baliza, en el total de la semana y en la agenda.
 import { fmtFull, getHoliday } from "./dates.js";
+import PendientesVivos from "./PendientesVivos.jsx";
+import { pendientesDe, abiertos } from "../modules/espiritu/entregaModel.js";
 
 const DIA_CORTO = ["D", "L", "M", "M", "J", "V", "S"];
 const DIA_LARGO = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
@@ -41,7 +44,7 @@ function colorCarga(score) { return score <= 5 ? "#4caf50" : score <= 7 ? "#ff98
 
 // Función pura (exportada para poder probarla sin React).
 function hMin(s) { const [h, m] = String(s).split(":").map(Number); return h * 60 + m; }
-function buildResumen({ todayKey, ahoraMin, weekKeys, dayData, calMarks, eventos, stressFor, conNinosEn, ejercicioHoy, kcalHoy, saludDe, panoramasDe }) {
+function buildResumen({ todayKey, ahoraMin, weekKeys, dayData, calMarks, eventos, stressFor, conNinosEn, ejercicioHoy, saludDe, panoramasDe }) {
   const marcasDe = k => {
     const v = calMarks[k];
     const arr = Array.isArray(v) ? v : (v ? [v] : []);
@@ -118,7 +121,6 @@ function buildResumen({ todayKey, ahoraMin, weekKeys, dayData, calMarks, eventos
       total: ts.length, hechas: ts.length - pend.length,
       proxima: prox ? { hora: hhmm(prox.deadline), texto: prox.text } : null,
       ejercicio: !!ejercicioHoy,
-      kcal: kcalHoy > 0 ? Math.round(kcalHoy) : 0,
     };
   }
 
@@ -162,16 +164,18 @@ function HoyLinea({ hoy }) {
       {hoy.total === 0 ? "sin tareas" : hoy.proxima ? `${hoy.proxima.hora} ${hoy.proxima.texto}` : "sin horas pendientes"}
       {hoy.total > 0 && <span className="dash-dim"> · {hoy.hechas}/{hoy.total} ✓</span>}
       {hoy.ejercicio && <span className="dash-dim"> · 🏋️ ✓</span>}
-      {hoy.kcal > 0 && <span className="dash-dim"> · {hoy.kcal.toLocaleString("es-CL")} kcal</span>}
     </>
   );
 }
 
 // Panel único: selector de semana (`navegacion`) + fechas con anillo de estrés e íconos
 // de marcas + una línea de lo importante. Ocupa el espacio que dejan los días colapsados.
-function SemanaDashboard({ abierto, onToggle, onAbrirDia, navegacion, ...args }) {
+function SemanaDashboard({ abierto, onToggle, onAbrirDia, navegacion, estadoEntrega, onPendiente, ...args }) {
   const abrir = k => { if (onAbrirDia) onAbrirDia(k); };
   const r = buildResumen(args);
+  // Línea "📌": el primer "no olvidar" abierto (+ cuántos más) y cuántos "en curso". Siempre visible; tocarla abre el panel.
+  const pv = pendientesDe(estadoEntrega);
+  const noOlv = abiertos(pv.noOlvidar), enCur = abiertos(pv.enCurso);
   return (
     <div className={"dashpanel" + (abierto ? " abierto" : "")}>
       <div className="dp-nav">{navegacion}</div>
@@ -196,6 +200,13 @@ function SemanaDashboard({ abierto, onToggle, onAbrirDia, navegacion, ...args })
               : r.hoy ? <HoyLinea hoy={r.hoy} /> : <span className="dash-dim">sin balizas</span>}
           </div>
           {r.proxima && r.hoy && <div className="dp-l2"><HoyLinea hoy={r.hoy} /></div>}
+          {onPendiente && (
+            <div className="dp-l3" onClick={e => { e.stopPropagation(); onToggle(); }} style={{ cursor: "pointer" }}>
+              📌 {noOlv.length ? noOlv[0].t : <span className="dash-dim">nada que no olvidar</span>}
+              {noOlv.length > 1 && <span className="dash-dim"> +{noOlv.length - 1}</span>}
+              {enCur.length > 0 && <span className="dash-dim"> · 🔄 {enCur.length}</span>}
+            </div>
+          )}
         </div>
         <button className="min-btn" onClick={e => { e.stopPropagation(); onToggle(); }} aria-label={abierto ? "cerrar resumen" : "abrir resumen"}>{abierto ? "▴" : "▾"}</button>
       </div>
@@ -203,6 +214,7 @@ function SemanaDashboard({ abierto, onToggle, onAbrirDia, navegacion, ...args })
       {abierto && (
         <div className="dash-det">
           {r.hoy && <div className="dash-hoy"><HoyLinea hoy={r.hoy} /></div>}
+          {onPendiente && <PendientesVivos estado={estadoEntrega} onPendiente={onPendiente} />}
           <div>
             <div className="dash-sec">balizas{r.balizasSemana > 0 ? ` · ${r.balizasSemana} esta semana` : ""}</div>
             {r.agenda.length === 0

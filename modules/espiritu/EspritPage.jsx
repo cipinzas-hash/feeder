@@ -1,11 +1,20 @@
 import { computeStressScore, DEFAULT_HUMORS } from "../../core/stress.js";
+import { citasOnDay } from "../salud/saludModel.js";
+import { FilaSeccion } from "../fadiman/fadimanUi.jsx";
+import EntregaFlujo from "./EntregaFlujo.jsx";
+import { diaEntrega, entregaHecha, hizoEjercicio, resumenConsulta, diasConEntrega } from "./entregaModel.js";
 
-function EspritPage({ dayData, calMarks, updateDay, kidsHealth }) {
+function EspritPage({ dayData, calMarks, updateDay, kidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega }) {
   const fmtKey = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const today = new Date();
   const todayKey = fmtKey(today);
-  const [selectedKey, setSelectedKey] = React.useState(todayKey);
-  const [view, setView]     = React.useState("registro");
+  const [selectedKey, setSelectedKey] = React.useState(()=>diaEntrega(new Date()));
+  const [abierto, setAbierto] = React.useState(null);          // "entrega" | "wrapped" | null (colapsado)
+  const view = abierto==="wrapped" ? "wrapped" : "registro";
+  const [consultaDias, setConsultaDias] = React.useState(28);
+  const [copiado, setCopiado] = React.useState(false);
+  // El aviso de las 21:30 (App.jsx) abre la entrega del día que corresponde.
+  React.useEffect(()=>{ if(abrirEntrega){ setSelectedKey(diaEntrega(new Date())); setAbierto("entrega"); } },[abrirEntrega]);
   const [cycleOff, setCycleOff] = React.useState(0);
   const [liteDay, setLiteDay]   = React.useState(null);
   const [showPend, setShowPend] = React.useState(false);
@@ -63,39 +72,12 @@ function EspritPage({ dayData, calMarks, updateDay, kidsHealth }) {
   const busiest  = [...withData].sort((a,b)=>b.stress-a.stress)[0];
   const calmest  = [...withData].sort((a,b)=>a.stress-b.stress)[0];
 
-  function RayScale({ value, onChange, icon }) {
-    return (
-      <div style={{display:"flex",gap:8}}>
-        {Array.from({length:5}).map((_,i)=>(
-          <span key={i} onClick={()=>onChange(i+1===value?0:i+1)}
-            style={{fontSize:28,cursor:"pointer",opacity:i<value?1:0.15,filter:i<value?"none":"grayscale(1)",transition:"all 0.15s",userSelect:"none"}}>
-            {icon}
-          </span>
-        ))}
-      </div>
-    );
-  }
-
-  const ALL_HUMORS = [...DEFAULT_HUMORS, ...(day.humorCustom||[])];
-  const curHumors  = Array.isArray(day.humors)&&day.humors.length>0?day.humors:(day.humor?[day.humor]:[]);
   const dayOptions = Array.from({length:31}).map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-i); return fmtKey(d); });
-  const score = stressScore(selectedKey);
   const SL = {fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"rgba(255,255,255,0.45)",letterSpacing:2,textTransform:"uppercase",marginBottom:10};
-  const SL_LIGHT = {fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#aaa",letterSpacing:2,textTransform:"uppercase",marginBottom:10};
   const CARD = {background:"#1a1a1a",borderRadius:12,padding:"16px",marginBottom:18,color:"#fff"};
 
   return (
-    <div style={{padding:"16px",maxWidth:480,margin:"0 auto"}}>
-      <div style={{display:"flex",gap:0,marginBottom:22,border:"1.5px solid #111",borderRadius:10,overflow:"hidden"}}>
-        {[["registro","✍️ registro"],["wrapped","✨ wrapped"]].map(([v,label])=>(
-          <button key={v} onClick={()=>setView(v)}
-            style={{flex:1,padding:"10px 0",background:view===v?"#111":"transparent",color:view===v?"#fff":"#999",
-              border:"none",cursor:"pointer",fontFamily:"'Caveat',cursive",fontSize:18,fontWeight:700}}>
-            {label}
-          </button>
-        ))}
-      </div>
-
+    <div className="espiritu"><div className="espiritu-body" data-expandido={abierto?"true":"false"} style={{padding:"12px 14px",maxWidth:480,width:"100%",margin:"0 auto",boxSizing:"border-box"}}>
       {/* ── Cuadro: cómo se viene el día — siempre visible ── */}
       {(()=>{
         const previewKey = view==="registro" ? selectedKey : fmtKey(new Date());
@@ -152,15 +134,26 @@ function EspritPage({ dayData, calMarks, updateDay, kidsHealth }) {
         );
       })()}
 
-      {view==="registro"&&<>
-        {/* Selector de día — abre calendario */}
-        <button onClick={()=>setCalPickOpen(true)}
-          style={{width:"100%",border:"none",borderBottom:"2px solid #111",padding:"6px 2px",fontSize:20,
-            fontFamily:"'Caveat',cursive",outline:"none",background:"transparent",cursor:"pointer",
-            marginBottom:26,textAlign:"left",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-          <span>{fmtShort(selectedKey)}{selectedKey===todayKey?" · hoy":""}</span>
-          <span style={{fontSize:14,color:"#aaa"}}>📅</span>
-        </button>
+      {(()=>{
+        const diaE = dayData[selectedKey]||{};
+        const citasAgenda = citasOnDay((kidsHealth&&kidsHealth.events)||[], selectedKey)
+          .map(e=>({id:e.id||e.title, texto:e.title||"cita", hora:e.startTime||"", icono:"🏥"}));
+        const esHoyE = selectedKey===diaEntrega(new Date());
+        const resumenE = entregaHecha(diaE) ? "hecha ✓ · "+fmtShort(selectedKey) : "pendiente · "+(esHoyE?"hoy":fmtShort(selectedKey));
+        return (<>
+          <FilaSeccion icon="🌙" label="entrega" summary={resumenE} open={abierto==="entrega"} onToggle={()=>setAbierto(abierto==="entrega"?null:"entrega")}/>
+          {abierto==="entrega"&&(
+            <div style={{background:"#fff",border:"1px dashed #ddd",borderRadius:10,padding:"10px 12px",marginBottom:8}}>
+              <EntregaFlujo key={selectedKey} dk={selectedKey} day={diaE} updateDay={updateDay}
+                estado={entregaEstado||{}} saveEstado={saveEntregaEstado}
+                humors={[...DEFAULT_HUMORS, ...(diaE.humorCustom||[])]}
+                citasAgenda={citasAgenda} ejercicioAuto={hizoEjercicio(selectedKey, calMarks, ejercicioLog)}
+                etiquetaDia={esHoyE?"hoy":fmtShort(selectedKey)} onCambiarDia={()=>setCalPickOpen(true)}
+                onListo={()=>setAbierto(null)}/>
+            </div>
+          )}
+        </>);
+      })()}
         {calPickOpen&&<div onClick={()=>setCalPickOpen(false)}
           style={{position:"fixed",inset:0,zIndex:1001,background:"rgba(0,0,0,0.55)",display:"flex",alignItems:"flex-end"}}>
           <div onClick={e=>e.stopPropagation()}
@@ -210,110 +203,8 @@ function EspritPage({ dayData, calMarks, updateDay, kidsHealth }) {
           </div>
         </div>}
 
-        <div style={{marginBottom:24}}>
-          <div style={SL_LIGHT}>humor</div>
-          <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
-            {ALL_HUMORS.map(h=>{
-              const on=curHumors.includes(h.id);
-              return (
-                <button key={h.id} onClick={()=>{
-                  const next=on?curHumors.filter(v=>v!==h.id):[...curHumors,h.id];
-                  updateDay(selectedKey,{humors:next});
-                }} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:3,padding:"8px 12px",
-                  borderRadius:10,border:`1.5px ${on?"solid":"dashed"} ${on?"#111":"#ddd"}`,
-                  background:on?"#111":"transparent",cursor:"pointer",transition:"all 0.15s"}}>
-                  <span style={{fontSize:24}}>{h.emoji}</span>
-                  <span style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:on?"#fff":"#aaa"}}>{h.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
-        <div style={{marginBottom:24}}>
-          <div style={SL_LIGHT}>energía del día</div>
-          <RayScale value={day.energy||0} icon="⚡" onChange={v=>updateDay(selectedKey,{energy:v})}/>
-        </div>
-
-        <div style={{marginBottom:24}}>
-          <div style={SL_LIGHT}>concentración</div>
-          <RayScale value={day.concentration||0} icon="🧠" onChange={v=>updateDay(selectedKey,{concentration:v})}/>
-        </div>
-
-        <div style={{marginBottom:24}}>
-          <div style={SL_LIGHT}>horas de sueño</div>
-          <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-            {[4,5,6,7,8,9,10].map(h=>{
-              const sel = (day.sleep||0)===h;
-              return (
-                <button key={h} onClick={()=>updateDay(selectedKey,{sleep: sel?0:h})}
-                  style={{fontFamily:"'Caveat',cursive",fontSize:19,fontWeight:700,
-                    padding:"5px 10px",borderRadius:8,border:"1.5px solid",cursor:"pointer",
-                    background:sel?"#111":"transparent",
-                    color:sel?"#fff":"#bbb",
-                    borderColor:sel?"#111":"#e0e0e0",transition:"all 0.15s"}}>
-                  {h}h
-                </button>
-              );
-            })}
-            {(day.sleep||0)>0&&<span style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#aaa",marginLeft:2}}>
-              {(day.sleep||0)<6?"😵 poco sueño":(day.sleep||0)>=8?"😌 bien descansado":"😐 regular"}
-            </span>}
-          </div>
-        </div>
-
-        <div style={{marginBottom:24}}>
-          <div style={SL_LIGHT}>intensidad del día</div>
-          <div style={{display:"flex",alignItems:"center",gap:14}}>
-            <input type="range" min={0} max={10} value={day.intensity||0}
-              onChange={e=>updateDay(selectedKey,{intensity:Number(e.target.value)})}
-              style={{flex:1,accentColor:"#111",cursor:"pointer"}}/>
-            <span style={{fontFamily:"'Caveat',cursive",fontSize:30,fontWeight:700,minWidth:32,textAlign:"right",color:"#111"}}>
-              {day.intensity||0}
-            </span>
-          </div>
-          <div style={{display:"flex",justifyContent:"space-between",marginTop:4}}>
-            <span style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#ccc"}}>calma total</span>
-            <span style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#ccc"}}>brutal</span>
-          </div>
-        </div>
-
-        <div style={{marginBottom:24}}>
-          <div style={SL_LIGHT}>cierre del día</div>
-          <textarea value={day.summary||""} onChange={e=>updateDay(selectedKey,{summary:e.target.value})}
-            placeholder="¿cómo fue el día? ¿qué te dejó?"
-            rows={4}
-            style={{width:"100%",border:"1.5px solid #e0e0e0",borderRadius:10,padding:"10px 12px",fontSize:17,
-              fontFamily:"'Caveat',cursive",outline:"none",background:"#fafafa",resize:"none",
-              color:"#111",lineHeight:1.7,boxSizing:"border-box",marginTop:2}}/>
-        </div>
-
-        <div style={CARD}>
-          <div style={SL}>carga calculada</div>
-          <div style={{display:"flex",gap:3,marginBottom:8}}>
-            {Array.from({length:10}).map((_,i)=>(
-              <div key={i} style={{flex:1,height:10,borderRadius:2,
-                background:i<score?"rgba(255,255,255,0.9)":"rgba(255,255,255,0.1)",transition:"background 0.2s"}}/>
-            ))}
-          </div>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-            <div style={{fontFamily:"'Caveat',cursive",fontSize:18,color:"rgba(255,255,255,0.8)"}}>
-              {score<=2?"día tranquilo":score<=5?"día moderado":score<=7?"día cargado":"día brutal"} · {score}/10
-            </div>
-            <div style={{display:"flex",gap:4,flexWrap:"wrap",justifyContent:"flex-end"}}>
-              {(()=>{
-                const marks2 = Array.isArray(calMarks[selectedKey])?calMarks[selectedKey]:(calMarks[selectedKey]?[calMarks[selectedKey]]:[]);
-                const mi2 = {work:"💼",social:"🟢",romantic:"🌸",colegio:"🎒",doctor:"🏥",gym:(<svg width="13" height="13" viewBox="0 0 24 24" style={{display:"inline-block",verticalAlign:"middle"}}><rect x="1" y="9" width="3" height="6" rx="1" fill="currentColor"/><rect x="4" y="7" width="2.5" height="10" rx="1" fill="currentColor"/><rect x="6.5" y="10.5" width="11" height="3" rx="1" fill="currentColor"/><rect x="17.5" y="7" width="2.5" height="10" rx="1" fill="currentColor"/><rect x="20" y="9" width="3" height="6" rx="1" fill="currentColor"/></svg>),
-                  melee:(<svg width="13" height="13" viewBox="0 0 24 24" style={{display:"inline-block",verticalAlign:"middle"}}><path fillRule="evenodd" fill="rgba(255,255,255,0.75)" d="M12,1 A11,11,0,1,0,12,23 A11,11,0,1,0,12,1Z M1,14.5 H23 V16.5 H1Z M7.5,1 V23 H9.5 V1Z M8.5,12.5 A3,3,0,1,0,8.5,18.5 A3,3,0,1,0,8.5,12.5Z"/></svg>),
-                  pokemon:(<svg width="13" height="13" viewBox="0 0 12 12" style={{display:"inline-block",verticalAlign:"middle"}}><circle cx="6" cy="6" r="5" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="1.2"/><line x1="1" y1="6" x2="11" y2="6" stroke="rgba(255,255,255,0.75)" strokeWidth="1.2"/><circle cx="6" cy="6" r="1.8" fill="rgba(255,255,255,0.75)"/></svg>),
-                };
-                return marks2.map(m=><span key={m} style={{fontSize:14,display:"inline-flex",alignItems:"center"}}>{mi2[m]||"📌"}</span>);
-              })()}
-            </div>
-          </div>
-        </div>
-      </>}
-
+      <FilaSeccion icon="✨" label="wrapped" summary={cycle.label} open={abierto==="wrapped"} onToggle={()=>setAbierto(abierto==="wrapped"?null:"wrapped")}/>
       {view==="wrapped"&&<>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:22}}>
           <button onClick={()=>setCycleOff(o=>o-1)}
@@ -693,32 +584,35 @@ function EspritPage({ dayData, calMarks, updateDay, kidsHealth }) {
           );
         })()}
 
-        {/* ── Streaks ── */}
+
+        {/* ── Para la consulta: resumen listo para copiar ── */}
         {(()=>{
-          // Racha de registro consecutivo
-          let curStreak=0, maxStreak=0, tmp=0;
-          const todayKey2=fmtKey(new Date());
-          [...cycle.days].reverse().forEach(dk=>{
-            if(dayData[dk]){ tmp++; if(dk<=todayKey2) curStreak=Math.max(curStreak,tmp); }
-            else tmp=0;
-          });
-          tmp=0;
-          cycle.days.forEach(dk=>{ if(dayData[dk]){tmp++;maxStreak=Math.max(maxStreak,tmp);}else tmp=0; });
-          // Racha gym
-          let gymStreak=0,tmpG=0;
-          cycle.days.forEach(dk=>{
-            const marks=Array.isArray(calMarks[dk])?calMarks[dk]:(calMarks[dk]?[calMarks[dk]]:[]);
-            if(marks.includes("gym")){tmpG++;gymStreak=Math.max(gymStreak,tmpG);}else tmpG=0;
-          });
+          const r = resumenConsulta(dayData, fmtKey(new Date()), consultaDias, (entregaEstado||{}).config);
           return (
             <div style={CARD}>
-              <div style={SL}>rachas</div>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}}>
+                <div style={SL}>para la consulta</div>
+                <div style={{display:"flex",gap:6}}>
+                  {[7,28].map(n=><button key={n} onClick={()=>setConsultaDias(n)} style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,padding:"4px 10px",borderRadius:8,cursor:"pointer",border:"1px solid rgba(255,255,255,0.25)",background:consultaDias===n?"#fff":"transparent",color:consultaDias===n?"#111":"#fff"}}>{n} d</button>)}
+                </div>
+              </div>
+              <pre style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"rgba(255,255,255,0.75)",whiteSpace:"pre-wrap",margin:"0 0 10px",lineHeight:1.5}}>{r.texto}</pre>
+              <button onClick={()=>{ try{ navigator.clipboard.writeText(r.texto); setCopiado(true); setTimeout(()=>setCopiado(false),1800); }catch(e){} }}
+                style={{fontFamily:"'DM Sans',sans-serif",fontSize:12,padding:"8px 14px",borderRadius:10,cursor:"pointer",border:"1px solid rgba(255,255,255,0.3)",background:"transparent",color:"#fff"}}>{copiado?"copiado ✓":"copiar resumen"}</button>
+            </div>
+          );
+        })()}
+
+        {/* ── Días con entrega (reemplaza las rachas: sin reinicio, un hueco no es deuda) ── */}
+        {(()=>{
+          const hechos = diasConEntrega(dayData, cycle.days);
+          const gym = cycle.days.filter(dk=>{ const m=Array.isArray(calMarks[dk])?calMarks[dk]:(calMarks[dk]?[calMarks[dk]]:[]); return m.includes("gym"); }).length;
+          return (
+            <div style={CARD}>
+              <div style={SL}>este ciclo</div>
               <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-                {[
-                  {icon:"📒",label:"racha actual",val:curStreak,unit:"días"},
-                  {icon:"🏆",label:"mejor racha",val:maxStreak,unit:"días"},
-                  ...(gymStreak>1?[{icon:"🏋",label:"gym consecutivo",val:gymStreak,unit:"días"}]:[]),
-                ].map(({icon,label,val,unit})=>(
+                {[{icon:"🌙",label:"días con entrega",val:hechos,unit:"de "+cycle.days.length},
+                  {icon:"🏋",label:"días de gym",val:gym,unit:""}].map(({icon,label,val})=>(
                   <div key={label} style={{flex:"1 1 0",minWidth:80,background:"rgba(255,255,255,0.05)",borderRadius:8,padding:"10px 12px"}}>
                     <div style={{fontSize:18,marginBottom:4}}>{icon}</div>
                     <div style={{fontFamily:"'Caveat',cursive",fontSize:28,fontWeight:700,color:"#fff",lineHeight:1}}>{val}</div>
@@ -856,7 +750,7 @@ function EspritPage({ dayData, calMarks, updateDay, kidsHealth }) {
           );
         })()}
       </>}
-    </div>
+    </div></div>
   );
 }
 

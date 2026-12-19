@@ -47,7 +47,7 @@ const dd = {
   "2026-11-10":{tasks:[{id:"b",text:"entrega",urgent:true,deadline:{h:16,m:0}}]},
 };
 const keys = ["2026-10-24","2026-10-25","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30"];
-const r = buildResumen({todayKey:"2026-10-28", ahoraMin:600, weekKeys:keys, dayData:dd, calMarks:{}, eventos:[], stressFor:k=>k==="2026-10-29"?7:0, conNinosEn:()=>false, ejercicioHoy:null, kcalHoy:null});
+const r = buildResumen({todayKey:"2026-10-28", ahoraMin:600, weekKeys:keys, dayData:dd, calMarks:{}, eventos:[], stressFor:k=>k==="2026-10-29"?7:0, conNinosEn:()=>false, ejercicioHoy:null});
 if (r.proxima) { assert.equal(r.proxima.dateKey, "2026-11-10"); assert.equal(r.proxima.dias, 13); }
 assert.equal(r.semana.length, 7);
 assert.equal(r.semana[5].score, 7, "el anillo del dashboard sigue mostrando estrés");
