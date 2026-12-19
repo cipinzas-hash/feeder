@@ -27,6 +27,14 @@ const SELLOS = [
   [/30th (celebration|anniversary)/, "aniv30", "30 años", "🎂"],
   [/league|liga|gym challenge|challenge/, "liga", "Liga", "🏅"],
   [/pre-?release/, "prerelease", "Prerelease", "🎟️"],
+  [/pokemon center/, "tienda", "Pokémon Center", "🏬"],
+  [/toys ?r ?us/, "tienda", "Toys R Us", "🏬"],
+  [/general mills/, "tienda", "General Mills", "🏬"],
+  [/gamestop/, "tienda", "GameStop", "🏬"],
+  [/eb games/, "tienda", "EB Games", "🏬"],
+  [/build-?a-?bear/, "tienda", "Build-A-Bear", "🏬"],
+  [/costco/, "tienda", "Costco", "🏬"],
+  [/black star/, "blackstar", "Black Star", "★"],
   [/staff/, "staff", "Staff", "🛡️"],
   [/pokeween|trick or trade/, "pokeween", "Pokéween", "🎃"],
   [/play! ?pokemon|play ?pokemon|tournament|torneo|participant|promo winner/, "torneo", "Torneo", "🎖️"],
@@ -42,6 +50,18 @@ const PATRONES = [
   [/cosmos/, "cosmos", "Cosmos Holo", "✺"],
   [/cracked ice/, "cracked", "Cracked Ice", "❄"],
   [/tinsel|mirror|galaxy|sunburst|crosshatch|swirl/, "patron", "Patrón", "◈"],
+];
+// Dibujos y tipos de carta de Pokémon que no son un patrón de reverse (solo se buscan en Pokémon)
+const PATRONES_POKE = [
+  [/alternate (full )?art|alt art/, "altart", "Arte alternativo", "🎨"],
+  [/full art/, "fullart", "Full Art", "▣"],
+  [/secret/, "secreta", "Secreta", "✧"],
+  [/shiny/, "shiny", "Shiny", "✨"],
+  [/delta species/, "delta", "Delta Species", "δ"],
+  [/team plasma/, "plasma", "Team Plasma", "⚙"],
+  [/love ball/, "loveball", "Love Ball", "♥"],
+  [/quick ball/, "quickball", "Quick Ball", "»"],
+  [/water web/, "waterweb", "Water Web", "≋"],
 ];
 const ACABADOS = [
   [/reverse/, "reverse", "Reverse Holo", "⟡"],
@@ -98,13 +118,17 @@ export function describirVariante({ juego = "pokemon", sub = "", rareza = "", su
   const partes = [];                       // piezas de la etiqueta, de más a menos informativa
   const txt = norm(`${sufijo} ${grupo}`);
   let tipo = "base", clave = "base", icono = "○";
-  const sello = busca(SELLOS, norm(sufijo) + " " + (/(league|championship|prerelease|staff|stamp|promo)/.test(norm(grupo)) ? norm(grupo) : ""));
-  const patron = busca(PATRONES, norm(sufijo));
+  const textoGrupo = /(league|championship|prerelease|staff|stamp|promo)/.test(norm(grupo)) ? norm(grupo) : "";
+  const sello = busca(SELLOS, norm(sufijo)) || (textoGrupo ? busca(SELLOS, textoGrupo) : null);   // «Pokemon League» es Liga aunque el grupo diga «Championship»
+  let patron = busca(PATRONES, norm(sufijo));
+  if (!patron && juego === "pokemon") { patron = busca(PATRONES_POKE, norm(sufijo)); if (patron && patron.id === "secreta" && /secret/.test(norm(rareza))) patron = null; }
+  const simbolo = !patron && juego === "pokemon" && /^([!?]|[a-z]|#\d+)$/i.test(String(sufijo).trim()) ? String(sufijo).trim().toUpperCase() : "";
   const acabado = busca(ACABADOS, norm(sub));
   const edicion = busca(EDICIONES, norm(sub));
   if (sello) { tipo = "sello"; clave = sello.id; icono = sello.ico; partes.push(sello.largo); }
   else if (fueraDeSet && grupo && !patron && !sufijo) { tipo = "sello"; clave = "grp-" + norm(grupo).replace(/\s+/g, "-").slice(0, 24); icono = "🎁"; partes.push(grupoCorto(grupo)); }   // producto de otro grupo sin etiqueta: el grupo es el sello
   if (patron) { if (tipo === "base") { tipo = "patron"; clave = patron.id; icono = patron.ico; } partes.push(patron.largo); }
+  if (simbolo) { if (tipo === "base") { tipo = "patron"; clave = "simbolo"; icono = "🔣"; } partes.push(`Símbolo ${simbolo}`); }
   // Digimon: el arte alternativo de una impresión (lib/digimon-grupos.mjs) llega como `sufijo` («Alternative Art», «Parallel»…): se muestra como patrón
   if (juego === "digimon" && sufijo && tipo === "base" && !partes.length) { tipo = "patron"; clave = "arte-" + norm(sufijo).replace(/\s+/g, "-").slice(0, 24); icono = "◈"; partes.push(sufijo); }
   if (acabado && !(acabado.id === "normal" && partes.length)) { if (tipo === "base") { tipo = acabado.id === "normal" ? "base" : "acabado"; clave = acabado.id; icono = acabado.ico; } partes.push(acabado.largo); }

@@ -4851,6 +4851,14 @@ ${linea}`, url: ev.url };
     [/30th (celebration|anniversary)/, "aniv30", "30 a\xF1os", "\u{1F382}"],
     [/league|liga|gym challenge|challenge/, "liga", "Liga", "\u{1F3C5}"],
     [/pre-?release/, "prerelease", "Prerelease", "\u{1F39F}\uFE0F"],
+    [/pokemon center/, "tienda", "Pok\xE9mon Center", "\u{1F3EC}"],
+    [/toys ?r ?us/, "tienda", "Toys R Us", "\u{1F3EC}"],
+    [/general mills/, "tienda", "General Mills", "\u{1F3EC}"],
+    [/gamestop/, "tienda", "GameStop", "\u{1F3EC}"],
+    [/eb games/, "tienda", "EB Games", "\u{1F3EC}"],
+    [/build-?a-?bear/, "tienda", "Build-A-Bear", "\u{1F3EC}"],
+    [/costco/, "tienda", "Costco", "\u{1F3EC}"],
+    [/black star/, "blackstar", "Black Star", "\u2605"],
     [/staff/, "staff", "Staff", "\u{1F6E1}\uFE0F"],
     [/pokeween|trick or trade/, "pokeween", "Pok\xE9ween", "\u{1F383}"],
     [/play! ?pokemon|play ?pokemon|tournament|torneo|participant|promo winner/, "torneo", "Torneo", "\u{1F396}\uFE0F"],
@@ -4865,6 +4873,17 @@ ${linea}`, url: ev.url };
     [/cosmos/, "cosmos", "Cosmos Holo", "\u273A"],
     [/cracked ice/, "cracked", "Cracked Ice", "\u2744"],
     [/tinsel|mirror|galaxy|sunburst|crosshatch|swirl/, "patron", "Patr\xF3n", "\u25C8"]
+  ];
+  var PATRONES_POKE = [
+    [/alternate (full )?art|alt art/, "altart", "Arte alternativo", "\u{1F3A8}"],
+    [/full art/, "fullart", "Full Art", "\u25A3"],
+    [/secret/, "secreta", "Secreta", "\u2727"],
+    [/shiny/, "shiny", "Shiny", "\u2728"],
+    [/delta species/, "delta", "Delta Species", "\u03B4"],
+    [/team plasma/, "plasma", "Team Plasma", "\u2699"],
+    [/love ball/, "loveball", "Love Ball", "\u2665"],
+    [/quick ball/, "quickball", "Quick Ball", "\xBB"],
+    [/water web/, "waterweb", "Water Web", "\u224B"]
   ];
   var ACABADOS = [
     [/reverse/, "reverse", "Reverse Holo", "\u27E1"],
@@ -4938,8 +4957,14 @@ ${linea}`, url: ev.url };
     const partes3 = [];
     const txt = norm2(`${sufijo} ${grupo}`);
     let tipo = "base", clave = "base", icono = "\u25CB";
-    const sello3 = busca(SELLOS, norm2(sufijo) + " " + (/(league|championship|prerelease|staff|stamp|promo)/.test(norm2(grupo)) ? norm2(grupo) : ""));
-    const patron = busca(PATRONES, norm2(sufijo));
+    const textoGrupo = /(league|championship|prerelease|staff|stamp|promo)/.test(norm2(grupo)) ? norm2(grupo) : "";
+    const sello3 = busca(SELLOS, norm2(sufijo)) || (textoGrupo ? busca(SELLOS, textoGrupo) : null);
+    let patron = busca(PATRONES, norm2(sufijo));
+    if (!patron && juego === "pokemon") {
+      patron = busca(PATRONES_POKE, norm2(sufijo));
+      if (patron && patron.id === "secreta" && /secret/.test(norm2(rareza))) patron = null;
+    }
+    const simbolo = !patron && juego === "pokemon" && /^([!?]|[a-z]|#\d+)$/i.test(String(sufijo).trim()) ? String(sufijo).trim().toUpperCase() : "";
     const acabado = busca(ACABADOS, norm2(sub2));
     const edicion = busca(EDICIONES, norm2(sub2));
     if (sello3) {
@@ -4960,6 +4985,14 @@ ${linea}`, url: ev.url };
         icono = patron.ico;
       }
       partes3.push(patron.largo);
+    }
+    if (simbolo) {
+      if (tipo === "base") {
+        tipo = "patron";
+        clave = "simbolo";
+        icono = "\u{1F523}";
+      }
+      partes3.push(`S\xEDmbolo ${simbolo}`);
     }
     if (juego === "digimon" && sufijo && tipo === "base" && !partes3.length) {
       tipo = "patron";
