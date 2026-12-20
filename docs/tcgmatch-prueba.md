@@ -1,5 +1,5 @@
 # Prueba 2 de lectura de TCGmatch
-Fecha: 2026-12-20T17:44:02.480Z
+Fecha: 2026-12-20T17:48:48.726Z
 
 
 ## https://tcgmatch.cl/cartas/pokemon/prize-pack-series-cards
