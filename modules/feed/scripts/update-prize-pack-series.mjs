@@ -26,7 +26,11 @@ for (const m of html.matchAll(/href="([^"]*\/sets\/(\d+)\/play-pokemon-prize-pac
   const n = PALABRAS.indexOf(m[3]) + 1;
   if (n > 0) series.set(n, m[1].startsWith("http") ? m[1] : BASE + m[1]);
 }
-if (!series.size) throw new Error("No encontré ninguna serie de Prize Pack en la lista de expansiones: el sitio cambió o bloqueó al bot.");
+if (!series.size) {
+  const enlaces = [...html.matchAll(/href="([^"]*\/sets\/[^"]*)"/g)].map(m => m[1]);
+  console.log(`DIAGNÓSTICO: ${html.length} caracteres; <title>: ${(/<title>([^<]*)/.exec(html) || [])[1]}; enlaces a /sets/: ${enlaces.length}; ejemplos: ${enlaces.slice(0, 4).join(" , ")}; menciones de "prize": ${(html.match(/prize/gi) || []).length}; inicio: ${html.slice(0, 160).replace(/\s+/g, " ")}`);
+  throw new Error("No encontré ninguna serie de Prize Pack en la lista de expansiones: el sitio cambió o bloqueó al bot.");
+}
 console.log(`Series vistas en tcgcollector: ${[...series.keys()].sort((a, b) => a - b).join(", ")}`);
 
 // 2) Tabla actual
