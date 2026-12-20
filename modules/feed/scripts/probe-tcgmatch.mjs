@@ -16,16 +16,21 @@ const nombres = t => [...t.matchAll(/<h3 class="whitespace-nowrap text-xs font-b
 try {
   const base = "https://tcgmatch.cl/cartas/pokemon/prize-pack-series-cards";
   const a = await datos(base);
-  if (a.j) {
-    const pp = a.j.props?.pageProps || a.j.props || {};
-    log("- forma de pageProps (recortada):\n```\n" + forma(pp).slice(0, 2600) + "\n```");
-    log(`- build: ${a.j.buildId}; query: ${JSON.stringify(a.j.query)}`);
-  }
-  log(`- cartas visibles en página 1: ${nombres(a.t).length}; primeras: ${nombres(a.t).slice(0, 6).join(" | ")}`);
-  for (const u of [`${base}?page=2`, `${base}?pagina=2`, "https://tcgmatch.cl/cartas/busqueda/set=pokemon-prize-pack-series-cards&type=single&page=2"]) {
+  const pp = a.j?.props?.pageProps || {};
+  const it = pp.singles?.items || [];
+  log(`- imagen completa del primer single: ${it[0]?.image}; nº ítems embebidos: ${it.length}; total: ${pp.singles?.total}; claves de pageProps: ${Object.keys(pp).join(", ")}`);
+  const prueba = async (u, etiqueta) => {
     await pausa(2500);
-    try { const b = await datos(u); const n = nombres(b.t); log(`- cartas: ${n.length}; primeras: ${n.slice(0, 6).join(" | ")}; distinta de la página 1: ${n.join() !== nombres(a.t).join()}`); } catch (e) { log(`- error: ${e.message}`); }
-  }
+    try {
+      const b = await datos(u); const q = b.j?.props?.pageProps || {};
+      const lista = q.results?.items || q.items || q.singles?.items || q.cards?.items || [];
+      const n = nombres(b.t);
+      log(`- ${etiqueta}: ${n.length} visibles; ${lista.length} en JSON; primeras: ${n.slice(0, 4).join(" | ")}; claves: ${Object.keys(q).slice(0, 12).join(", ")}; forma: ${forma(q).slice(0, 700)}`);
+    } catch (e) { log(`- ${etiqueta}: error ${e.message}`); }
+  };
+  await prueba("https://tcgmatch.cl/cartas/busqueda/set=pokemon-prize-pack-series-cards", "búsqueda por set");
+  await prueba("https://tcgmatch.cl/cartas/busqueda/set=pokemon-prize-pack-series-cards&page=2", "búsqueda por set, página 2");
+  await prueba("https://tcgmatch.cl/cartas/busqueda/tcg=pokemon&q=zubat", "búsqueda por nombre (zubat)");
 } catch (e) { log(`\nERROR: ${e.message}`); }
 fs.mkdirSync("docs", { recursive: true });
 fs.writeFileSync("docs/tcgmatch-prueba.md", out.join("\n") + "\n");
