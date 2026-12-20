@@ -22,7 +22,7 @@ async function bajar(url) {
 // 1) ¿Qué series existen? (la lista de expansiones de tcgcollector trae un enlace por serie)
 const html = await bajar(`${BASE}/expansions/`);
 const series = new Map();
-for (const m of html.matchAll(/href="([^"]*\/sets\/(\d+)\/play-pokemon-prize-pack-series-([a-z]+))"/g)) {
+for (const m of html.matchAll(/href="([^"?]*\/sets\/(\d+)\/play-pokemon-prize-pack-series-([a-z]+))[^"]*"/g)) {   // los enlaces traen ?setCardCountMode=…
   const n = PALABRAS.indexOf(m[3]) + 1;
   if (n > 0) series.set(n, m[1].startsWith("http") ? m[1] : BASE + m[1]);
 }
