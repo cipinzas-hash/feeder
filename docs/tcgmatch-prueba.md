@@ -1,80 +1,63 @@
-# Prueba 4 de lectura de TCGmatch (sitemap y productos)
-Fecha: 2026-12-20T17:50:09.508Z
+# Prueba 5 de lectura de TCGmatch (sets de Misceláneos)
+Fecha: 2026-12-20T17:52:18.777Z
 
+Sets Pokémon en el sitemap de TCGmatch: 222
 
-## https://tcgmatch.cl/sitemap.xml
-- estado 200; 7429 caracteres; tipo application/xml; charset=utf-8
-- entradas <loc>: 96; ejemplos: https://tcgmatch.cl/sitemap-static.xml , https://tcgmatch.cl/sitemap-blog.xml , https://tcgmatch.cl/sitemap-sets.xml , https://tcgmatch.cl/sitemap-sellers.xml , https://tcgmatch.cl/sitemap-products-1.xml , https://tcgmatch.cl/sitemap-products-2.xml , https://tcgmatch.cl/sitemap-products-3.xml , https://tcgmatch.cl/sitemap-products-4.xml
+## Sets encontrados
+McDonald's Promos 2026 → mcdonalds-promos-2026: nuestras 15 | TCGmatch singles 15 (con stock 15) sellado 0; ids singles embebidos 345603…345617 (15); ids sellado 
+First Partner Collection 2026 → first-partner-collection-2026: nuestras 3 | TCGmatch singles 9 (con stock 9) sellado 12; ids singles embebidos 309708…309716 (9); ids sellado 26581,26582,181954
+Player Placement Trainer Promos → player-placement-trainer-promos: nuestras 4 | TCGmatch singles 4 (con stock 0) sellado 0; ids singles embebidos 27342…27345 (4); ids sellado 
+ME: Mega Evolution Promo → me-mega-evolution-promo: nuestras 153 | TCGmatch singles 145 (con stock 132) sellado 0; ids singles embebidos 27503…27539 (24); ids sellado 
+McDonald's Promos 2024 → mcdonalds-promos-2024: nuestras 15 | TCGmatch singles 15 (con stock 14) sellado 1; ids singles embebidos 29006…29020 (15); ids sellado 29021
+Trick or Trade BOOster Bundle 2024 → trick-or-trade-booster-bundle-2024: nuestras 30 | TCGmatch singles 30 (con stock 30) sellado 5; ids singles embebidos 29923…29951 (24); ids sellado 29920,29921,29922
+Battle Academy 2024 → battle-academy-2024: nuestras 139 | TCGmatch singles 138 (con stock 93) sellado 2; ids singles embebidos 30117…30231 (24); ids sellado 30092,30093
+Trading Card Game Classic → trading-card-game-classic: nuestras 102 | TCGmatch singles 102 (con stock 73) sellado 1; ids singles embebidos 31047…31119 (24); ids sellado 31046
+My First Battle → my-first-battle: nuestras 48 | TCGmatch singles 48 (con stock 24) sellado 2; ids singles embebidos 31458…31505 (24); ids sellado 31456,31457
+McDonald's Promos 2023 → mcdonalds-promos-2023: nuestras 15 | TCGmatch singles 15 (con stock 15) sellado 1; ids singles embebidos 31753…31767 (15); ids sellado 31768
+Trick or Trade BOOster Bundle 2023 → trick-or-trade-booster-bundle-2023: nuestras 31 | TCGmatch singles 30 (con stock 30) sellado 4; ids singles embebidos 31772…31797 (24); ids sellado 31769,31770,31771
+Prize Pack Series Cards → prize-pack-series-cards: nuestras 973 | TCGmatch singles 874 (con stock 796) sellado 10; ids singles embebidos 33572…267537 (24); ids sellado 33535,33536,33682
+Trick or Trade BOOster Bundle → trick-or-trade-booster-bundle: nuestras 30 | TCGmatch singles 30 (con stock 30) sellado 3; ids singles embebidos 34613…34642 (24); ids sellado 34611,34612,34643
+McDonald's Promos 2022 → mcdonalds-promos-2022: nuestras 15 | TCGmatch singles 15 (con stock 15) sellado 1; ids singles embebidos 34644…34658 (15); ids sellado 34659
+Battle Academy 2022 → battle-academy-2022: nuestras 139 | TCGmatch singles 138 (con stock 100) sellado 3; ids singles embebidos 35090…35217 (24); ids sellado 35089,35227,181968
+McDonald's 25th Anniversary Promos → mcdonalds-25th-anniversary-promos: nuestras 50 | TCGmatch singles 25 (con stock 25) sellado 1; ids singles embebidos 36988…37012 (24); ids sellado 37013
+Battle Academy → battle-academy: nuestras 139 | TCGmatch singles 138 (con stock 28) sellado 2; ids singles embebidos 37615…37736 (24); ids sellado 37614,37752
+McDonald's Promos 2019 → mcdonalds-promos-2019: nuestras 12 | TCGmatch singles 12 (con stock 12) sellado 0; ids singles embebidos 38941…38952 (12); ids sellado 
+McDonald's Promos 2018 → mcdonalds-promos-2018: nuestras 12 | TCGmatch singles 12 (con stock 1) sellado 0; ids singles embebidos 40266…40277 (12); ids sellado 
+McDonald's Promos 2017 → mcdonalds-promos-2017: nuestras 12 | TCGmatch singles 12 (con stock 1) sellado 0; ids singles embebidos 44384…44395 (12); ids sellado 
+Alternate Art Promos → alternate-art-promos: nuestras 58 | TCGmatch singles 56 (con stock 42) sellado 1; ids singles embebidos 44872…44928 (24); ids sellado 44880
+SM Promos → sm-promos: nuestras 332 | TCGmatch singles 333 (con stock 236) sellado 0; ids singles embebidos 45442…45508 (24); ids sellado 
+Deck Exclusives → deck-exclusives: nuestras 559 | TCGmatch singles 550 (con stock 432) sellado 0; ids singles embebidos 45953…46391 (24); ids sellado 
+McDonald's Promos 2016 → mcdonalds-promos-2016: nuestras 12 | TCGmatch singles 12 (con stock 1) sellado 0; ids singles embebidos 46434…46445 (12); ids sellado 
+McDonald's Promos 2015 → mcdonalds-promos-2015: nuestras 12 | TCGmatch singles 12 (con stock 0) sellado 0; ids singles embebidos 47756…47767 (12); ids sellado 
+Jumbo Cards → jumbo-cards: nuestras 346 | TCGmatch singles 347 (con stock 112) sellado 0; ids singles embebidos 48366…307382 (24); ids sellado 
+McDonald's Promos 2014 → mcdonalds-promos-2014: nuestras 12 | TCGmatch singles 12 (con stock 1) sellado 0; ids singles embebidos 49272…49283 (12); ids sellado 
+XY Promos → xy-promos: nuestras 257 | TCGmatch singles 269 (con stock 180) sellado 0; ids singles embebidos 49690…49713 (24); ids sellado 
+Kalos Starter Set → kalos-starter-set: nuestras 53 | TCGmatch singles 44 (con stock 36) sellado 6; ids singles embebidos 49960…50002 (24); ids sellado 50003,50004,50005
+McDonald's Promos 2012 → mcdonalds-promos-2012: nuestras 12 | TCGmatch singles 12 (con stock 12) sellado 0; ids singles embebidos 50857…50868 (12); ids sellado 
+McDonald's Promos 2011 → mcdonalds-promos-2011: nuestras 12 | TCGmatch singles 12 (con stock 9) sellado 0; ids singles embebidos 51407…51418 (12); ids sellado 
+Black and White Promos → black-and-white-promos: nuestras 148 | TCGmatch singles 148 (con stock 59) sellado 0; ids singles embebidos 51554…51679 (24); ids sellado 
+HGSS Promos → hgss-promos: nuestras 38 | TCGmatch singles 38 (con stock 6) sellado 0; ids singles embebidos 52361…52393 (24); ids sellado 
+Rumble → rumble: nuestras 16 | TCGmatch singles 16 (con stock 1) sellado 0; ids singles embebidos 52399…52414 (16); ids sellado 
+Countdown Calendar Promos → countdown-calendar-promos: nuestras 24 | TCGmatch singles 24 (con stock 1) sellado 0; ids singles embebidos 53086…53109 (24); ids sellado 
+Burger King Promos → burger-king-promos: nuestras 24 | TCGmatch singles 24 (con stock 19) sellado 0; ids singles embebidos 52813…52836 (24); ids sellado 
+Diamond and Pearl Promos → diamond-and-pearl-promos: nuestras 66 | TCGmatch singles 66 (con stock 31) sellado 0; ids singles embebidos 53894…53945 (24); ids sellado 
+Professor Program Promos → professor-program-promos: nuestras 70 | TCGmatch singles 68 (con stock 13) sellado 0; ids singles embebidos 51814…334073 (24); ids sellado 
+Kids WB Promos → kids-wb-promos: nuestras 5 | TCGmatch singles 5 (con stock 0) sellado 1; ids singles embebidos 55260…55264 (5); ids sellado 55265
+Nintendo Promos → nintendo-promos: nuestras 97 | TCGmatch singles 95 (con stock 22) sellado 0; ids singles embebidos 57982…58056 (24); ids sellado 
+Best of Promos → best-of-promos: nuestras 15 | TCGmatch singles 15 (con stock 1) sellado 0; ids singles embebidos 56165…56179 (15); ids sellado 
+Pikachu World Collection Promos → pikachu-world-collection-promos: nuestras 19 | TCGmatch singles 18 (con stock 1) sellado 3; ids singles embebidos 52055…52074 (18); ids sellado 52063,52073,52075
+WoTC Promo → wotc-promo: nuestras 70 | TCGmatch singles 71 (con stock 45) sellado 1; ids singles embebidos 57440…57510 (24); ids sellado 57508
+POP Series 1 → pop-series-1: nuestras 24 | TCGmatch singles 19 (con stock 13) sellado 1; ids singles embebidos 58072…58090 (19); ids sellado 58091
+POP Series 2 → pop-series-2: nuestras 24 | TCGmatch singles 18 (con stock 15) sellado 1; ids singles embebidos 58092…58109 (18); ids sellado 58110
+POP Series 3 → pop-series-3: nuestras 24 | TCGmatch singles 18 (con stock 11) sellado 1; ids singles embebidos 58111…58128 (18); ids sellado 58129
+POP Series 4 → pop-series-4: nuestras 24 | TCGmatch singles 17 (con stock 6) sellado 1; ids singles embebidos 58130…58146 (17); ids sellado 58147
+POP Series 5 → pop-series-5: nuestras 23 | TCGmatch singles 17 (con stock 2) sellado 1; ids singles embebidos 58148…58164 (17); ids sellado 58165
+POP Series 6 → pop-series-6: nuestras 25 | TCGmatch singles 18 (con stock 8) sellado 1; ids singles embebidos 58166…58184 (18); ids sellado 58183
+POP Series 7 → pop-series-7: nuestras 23 | TCGmatch singles 17 (con stock 8) sellado 1; ids singles embebidos 58185…58201 (17); ids sellado 58202
+POP Series 8 → pop-series-8: nuestras 30 | TCGmatch singles 18 (con stock 10) sellado 1; ids singles embebidos 58203…58221 (18); ids sellado 58220
+POP Series 9 → pop-series-9: nuestras 23 | TCGmatch singles 18 (con stock 7) sellado 1; ids singles embebidos 58222…245038 (18); ids sellado 58239
+Blister Exclusives → blister-exclusives: nuestras 148 | TCGmatch singles 150 (con stock 47) sellado 0; ids singles embebidos 57803…346389 (24); ids sellado 
+First Partner Pack → first-partner-pack: nuestras 24 | TCGmatch singles 24 (con stock 7) sellado 9; ids singles embebidos 36725…36748 (24); ids sellado 36717,36718,36719
 
-## https://tcgmatch.cl/sitemap-static.xml
-- estado 200; 3508 caracteres; tipo application/xml; charset=utf-8
-- <loc>: 54; patrones: {"":1,"/…":16,"/cartas/…":25,"/ayuda/…":8,"/ayuda/ventas/…":1,"/ayuda/ventas/preparar-el-paquete/…":2,"/tiendas/…":1}; ejemplos: https://tcgmatch.cl , https://tcgmatch.cl/cartas , https://tcgmatch.cl/accesorios … https://tcgmatch.cl/cartas/weiss-schwarz
-
-## https://tcgmatch.cl/sitemap-blog.xml
-- estado 200; 3572 caracteres; tipo application/xml; charset=utf-8
-- <loc>: 25; patrones: {"/blog/…":25}; ejemplos: https://tcgmatch.cl/blog/riftbound-kennen-gana-en-las-vegas-y-diana-invicta-en-sao-paulo , https://tcgmatch.cl/blog/2-regionales-de-one-piece-tcg-en-paralelo-con-2-resultados-totalmente-distintos , https://tcgmatch.cl/blog/franky-de-op-18-logra-una-suuuuper-victoria-en-el-regional-de-one-piece-card-gam … https://tcgmatch.cl/blog/la-mejor-guia-de-inscripcion-al-regional-del-santiago-2025-la-ronda-zero
-
-## https://tcgmatch.cl/sitemap-sets.xml
-- estado 200; 245140 caracteres; tipo application/xml; charset=utf-8
-- <loc>: 2779; patrones: {"/cartas/digimon/…":111,"/cartas/dragon-ball-super-fusion-world/…":55,"/cartas/gundam/…":28,"/cartas/lorcana/…":21,"/cartas/magic/…":466,"/cartas/one-piece/…":92,"/cartas/pokemon/…":222,"/cartas/riftbound/…":16,"/cartas/star-wars-unlimited/…":37,"/cartas/union-arena/…":86,"/cartas/yugioh/…":662,"/cartas/flesh-and-blood/…":111,"/cartas/mitos-y-leyendas/…":202,"/cartas/hololive/…":26,"/cartas/drago; ejemplos: https://tcgmatch.cl/cartas/digimon/across-time , https://tcgmatch.cl/cartas/digimon/across-time-pre-release-cards , https://tcgmatch.cl/cartas/digimon/advanced-booster-digimon-generation … https://tcgmatch.cl/cartas/star-wars-unlimited/legacy-of-skywalker
-
-## https://tcgmatch.cl/sitemap-sellers.xml
-- estado 200; 826686 caracteres; tipo application/xml; charset=utf-8
-- <loc>: 10876; patrones: {"/perfil/…":10876}; ejemplos: https://tcgmatch.cl/perfil/64e172ce1dd0c21ac094ab9b , https://tcgmatch.cl/perfil/64e17b53a12aae3276013579 , https://tcgmatch.cl/perfil/64e17bf1a12aae327601357c … https://tcgmatch.cl/perfil/6b28072ebf2b4a6b5f600d3b
-
-## https://tcgmatch.cl/sitemap-products-1.xml
-- estado 200; 1210110 caracteres; tipo application/xml; charset=utf-8
-- <loc>: 10000; patrones: {"/producto/…":10000}; ejemplos: https://tcgmatch.cl/producto/64e17c14a12aae3276013582 , https://tcgmatch.cl/producto/64e182b588fe3c1ff48079ea , https://tcgmatch.cl/producto/64e186d6a12aae32760135c3 … https://tcgmatch.cl/producto/670a2e0e153549e6a5101962
-
-## https://tcgmatch.cl/sitemap-products-2.xml
-- estado 200; 1210110 caracteres; tipo application/xml; charset=utf-8
-- <loc>: 10000; patrones: {"/producto/…":10000}; ejemplos: https://tcgmatch.cl/producto/670a2e49153549e6a5101971 , https://tcgmatch.cl/producto/670a6b2975ee1e41deaf8844 , https://tcgmatch.cl/producto/670a6ba01b4d1e12e9ed769a … https://tcgmatch.cl/producto/67ab9ed7b7328c07e4605aac
-
-## https://tcgmatch.cl/sitemap-products-3.xml
-- estado 200; 1210110 caracteres; tipo application/xml; charset=utf-8
-- <loc>: 10000; patrones: {"/producto/…":10000}; ejemplos: https://tcgmatch.cl/producto/67ab9f05a50323ac47f343b3 , https://tcgmatch.cl/producto/67ab9f640e46151847cf470f , https://tcgmatch.cl/producto/67ab9faa8012e900458cc13e … https://tcgmatch.cl/producto/67f49ef3b07aa41d14d5e73b
-
-## https://tcgmatch.cl/sitemap-products-4.xml
-- estado 200; 1210110 caracteres; tipo application/xml; charset=utf-8
-- <loc>: 10000; patrones: {"/producto/…":10000}; ejemplos: https://tcgmatch.cl/producto/67f49ef5e21ecaa3dd0c77b4 , https://tcgmatch.cl/producto/67f49effe21ecaa3dd0c77d1 , https://tcgmatch.cl/producto/67f49f08e21ecaa3dd0c77e3 … https://tcgmatch.cl/producto/684651d4e6fabec8a83437b3
-
-## https://tcgmatch.cl/sitemap-products-5.xml
-- estado 200; 1210110 caracteres; tipo application/xml; charset=utf-8
-- <loc>: 10000; patrones: {"/producto/…":10000}; ejemplos: https://tcgmatch.cl/producto/684653bc8f2c71d61a13f23d , https://tcgmatch.cl/producto/684653bd8f2c71d61a13f29c , https://tcgmatch.cl/producto/684653be8f2c71d61a13f2e2 … https://tcgmatch.cl/producto/687ebb4ad15c936f2f9d3437
-
-## https://tcgmatch.cl/sitemap-products-6.xml
-- estado 200; 1210110 caracteres; tipo application/xml; charset=utf-8
-- <loc>: 10000; patrones: {"/producto/…":10000}; ejemplos: https://tcgmatch.cl/producto/687ebbe39a763fdef1410e7c , https://tcgmatch.cl/producto/687ebcc62efa15bb0c8679c1 , https://tcgmatch.cl/producto/687ebe8502004cdba1179fe7 … https://tcgmatch.cl/producto/68a78248685e013a6eddb23c
-
-## https://tcgmatch.cl/sitemap-products-7.xml
-- estado 200; 1210110 caracteres; tipo application/xml; charset=utf-8
-- <loc>: 10000; patrones: {"/producto/…":10000}; ejemplos: https://tcgmatch.cl/producto/68a7831e03651565d7ad01d1 , https://tcgmatch.cl/producto/68a7834a4712f5c66669c092 , https://tcgmatch.cl/producto/68a783e5bd80fcf0b998d92a … https://tcgmatch.cl/producto/68d06a44444ed0e3a28f4046
-
-## https://tcgmatch.cl/sitemap-products-8.xml
-- estado 200; 1210110 caracteres; tipo application/xml; charset=utf-8
-- <loc>: 10000; patrones: {"/producto/…":10000}; ejemplos: https://tcgmatch.cl/producto/68d06a65113d492809cb17b3 , https://tcgmatch.cl/producto/68d06a697b7b5ad16ed9dd59 , https://tcgmatch.cl/producto/68d06ac031c8b66f162d672a … https://tcgmatch.cl/producto/68f1acbe8c7a4f1d27024581
-- en el sitemap principal, enlaces a producto/catalogo: 0
-
-## https://tcgmatch.cl/producto/catalogo/33676
-- estado 200; 28327 caracteres; tipo text/html; charset=utf-8
-- JSON-LD: {"@context":"https://schema.org","@type":"Product","name":"Basic Grass Energy - 001 Common 001 — Prize Pack Series Cards · Pokémon TCG","description":"Basic Grass Energy - 001 — Prize Pack Series Cards · Common · 001. Compra y vende en TCGmatch, el marketplace de TCG en Chile.","image":"https://tcgplayer-cdn.tcgplayer.com/product/515640_in_1000x1000.jpg","sku":"33676","brand":{"@type":"Brand","name":"Pokémon"},"offers":{"@type":"AggregateOffer","priceCurrency":"CLP","lowPrice":990,"highPrice":1000,"offerCount":3,"availability":"https://schema.org/InStock","url":"https://tcgmatch.cl/producto/catalogo/33676"}} || {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://tcgmatch.cl"},{"@type":"ListItem","position":2,"name":"Cartas","item":"https://tcgmatch.cl/cartas"},{"@type":"ListItem","position":3,"name":"Pokémon","item":"https://tcgmatch.cl/cartas/pokemon"},{"@type":"ListItem","position":4,"name":"Prize Pack Series Cards","item":"https://tcgmatch.cl/cartas/pokemon/prize-pack-series-cards"},{"@type":"ListItem","position":5,"name":"Basic Grass Energy - 001"}]}
-- __NEXT_DATA__ forma:
-```
-{catalog: {_id: 33676, sourceId: "43676", source: "apitcg", __v: 0, cardInfo: {code: "001", rarity: "Common", attributes: {Number: "001", Rarity: "Common", Card Type: "Basic Energy"}}, createdAt: "2026-03-26T00:16:25.009Z", images: [1] "https://tcgplayer-cdn.tcgplayer.com/product/515640_in_1000x1000.jpg", isActive: true, lastSyncedAt: "2026-12-20T05:16:40.510Z", markets: {tcgplayer: {id: "515640", url: "https://www.tcgplayer.com/product/515640/pokemon-prize-pack-series-cards-basic-grass-energ", prices: {low: 0.01, mid: 0.2, high: 19.56, market: 0.17}, printing: "Normal", printings: [2] {subTypeName: "Normal", prices: {…}}}, tcgmatch: {prices: {low: 990, mid: 1000, high: 1000, market: 1000}, countSellers: 3, byLanguage: {spanish: {prices: {…}, countSellers: 3}}}}, name: "Basic Grass Energy - 001", set: {_id: "pokemon-prize-pack-series-cards", name: "Prize Pack Series Cards", slug: "prize-pack-series-cards", tcg: "pokemon", releaseDate: "2022-11-30T00:00:00.000Z"}, tags: [0] , tcg: {_id: "pokemon", name: "Pokémon", description: "Pokémon TCG"}, type: "card", updatedAt: "2026-12-20T06:31:31.621Z", alias: {en: "Grass Energy", es: "Energía Planta", fr: "Énergie Plante", it: "Energia Erba", de: "Pflanze-Energie", pt: "Energia de Grama"}, isPrerelease: false}}
-```
-
-## https://tcgmatch.cl/producto/catalogo/33535
-- estado 200; 28735 caracteres; tipo text/html; charset=utf-8
-- JSON-LD: {"@context":"https://schema.org","@type":"Product","name":"Code Card - Play! Pokemon Prize Pack Series One — Prize Pack Series Cards · Pokémon TCG","description":"Code Card - Play! Pokemon Prize Pack Series One — Prize Pack Series Cards. Compra y vende en TCGmatch, el marketplace de TCG en Chile.","image":"https://tcgplayer-cdn.tcgplayer.com/product/493105_in_1000x1000.jpg","sku":"33535","brand":{"@type":"Brand","name":"Pokémon"},"offers":{"@type":"Offer","priceCurrency":"CLP","price":243,"availability":"https://schema.org/OutOfStock","url":"https://tcgmatch.cl/producto/catalogo/33535"}} || {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://tcgmatch.cl"},{"@type":"ListItem","position":2,"name":"Cartas","item":"https://tcgmatch.cl/cartas"},{"@type":"ListItem","position":3,"name":"Pokémon","item":"https://tcgmatch.cl/cartas/pokemon"},{"@type":"ListItem","position":4,"name":"Prize Pack Series Cards","item":"https://tcgmatch.cl/cartas/pokemon/prize-pack-series-cards"},{"@type":"ListItem","position":5,"name":"Code Card - Play! Pokemon Prize Pack Series One"}]}
-- __NEXT_DATA__ forma:
-```
-{catalog: {_id: 33535, sourceId: "43535", source: "apitcg", __v: 0, createdAt: "2026-03-26T00:16:25.009Z", images: [1] "https://tcgplayer-cdn.tcgplayer.com/product/493105_in_1000x1000.jpg", isActive: true, lastSyncedAt: "2026-12-20T05:16:40.498Z", markets: {tcgplayer: {id: "493105", url: "https://www.tcgplayer.com/product/493105/pokemon-prize-pack-series-cards-code-card-play-po", prices: {low: 0.08, mid: 0.3, high: 19.56, market: 0.27}, printing: "Normal", printings: [1] {subTypeName: "Normal", prices: {…}}}, tcgmatch: {prices: {low: 72, mid: 270, high: null, market: 243}, countSellers: 0}}, name: "Code Card - Play! Pokemon Prize Pack Series One", set: {_id: "pokemon-prize-pack-series-cards", name: "Prize Pack Series Cards", slug: "prize-pack-series-cards", tcg: "pokemon", releaseDate: "2022-11-30T00:00:00.000Z"}, tags: [0] , tcg: {_id: "pokemon", name: "Pokémon", description: "Pokémon TCG"}, type: "sealed", updatedAt: "2026-12-20T06:31:31.430Z", description: "This listing is <strong>not</strong> a physical item. Please keep in mind that this <stron", isPrerelease: false}}
-```
-
-## https://tcgmatch.cl/producto/catalogo/267809
-- estado 200; 29128 caracteres; tipo text/html; charset=utf-8
-- JSON-LD: {"@context":"https://schema.org","@type":"Product","name":"Play! Pokemon Prize Pack Series Nine — Prize Pack Series Cards · Pokémon TCG","description":"Play! Pokemon Prize Pack Series Nine — Prize Pack Series Cards. Compra y vende en TCGmatch, el marketplace de TCG en Chile.","image":"https://tcgplayer-cdn.tcgplayer.com/product/704373_in_1000x1000.jpg","sku":"267809","brand":{"@type":"Brand","name":"Pokémon"},"offers":{"@type":"AggregateOffer","priceCurrency":"CLP","lowPrice":2400,"highPrice":3990,"offerCount":7,"availability":"https://schema.org/InStock","url":"https://tcgmatch.cl/producto/catalogo/267809"}} || {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://tcgmatch.cl"},{"@type":"ListItem","position":2,"name":"Cartas","item":"https://tcgmatch.cl/cartas"},{"@type":"ListItem","position":3,"name":"Pokémon","item":"https://tcgmatch.cl/cartas/pokemon"},{"@type":"ListItem","position":4,"name":"Prize Pack Series Cards","item":"https://tcgmatch.cl/cartas/pokemon/prize-pack-series-cards"},{"@type":"ListItem","position":5,"name":"Play! Pokemon Prize Pack Series Nine"}]}
-- __NEXT_DATA__ forma:
-```
-{catalog: {_id: 267809, source: "apitcg", sourceId: "267809", __v: 0, createdAt: "2026-07-04T16:10:51.074Z", images: [1] "https://tcgplayer-cdn.tcgplayer.com/product/704373_in_1000x1000.jpg", isActive: true, lastSyncedAt: "2026-12-20T05:26:11.189Z", markets: {tcgplayer: {id: "704373", url: "https://www.tcgplayer.com/product/704373/pokemon-prize-pack-series-cards-play-pokemon-priz", prices: {low: 6.01, mid: 8.37, high: 50, market: 6.75}, printing: "Normal", printings: [1] {subTypeName: "Normal", prices: {…}}}, tcgmatch: {prices: {low: 2400, mid: 3500, high: 3990, market: 3250}, countSellers: 7, sales: {count: 4, median: 3000}, byLanguage: {spanish: {prices: {…}, countSellers: 7, sales: {…}}}}}, name: "Play! Pokemon Prize Pack Series Nine", set: {_id: "pokemon-prize-pack-series-cards", name: "Prize Pack Series Cards", slug: "prize-pack-series-cards", tcg: "pokemon", releaseDate: "2022-11-30T00:00:00.000Z"}, tags: [0] , tcg: {_id: "pokemon", name: "Pokémon", description: "Pokémon TCG"}, type: "sealed", updatedAt: "2026-12-20T06:32:42.322Z", description: "EXCLUSIVE Prize Pack<br>\r\nThis pack contains a handful of awesome cards for your Pokémon T", isPrerelease: false}}
-```
+## Sin set equivalente en TCGmatch (por nombre)
+SV: Scarlet & Violet Promo Cards (280) | SWSH: Sword & Shield Promo Cards (343) | SM Trainer Kit: Alolan Sandslash & Alolan Ninetales (60) | SM Trainer Kit: Lycanroc & Alolan Raichu (61) | League & Championship Cards (631) | XY Trainer Kit: Pikachu Libre & Suicune (61) | XY Trainer Kit: Latias & Latios (61) | XY Trainer Kit: Bisharp & Wigglytuff (61) | XY Trainer Kit: Sylveon & Noivern (61) | BW Trainer Kit: Excadrill & Zoroark (60) | HGSS Trainer Kit: Gyarados & Raichu (60) | DP Trainer Kit: Manaphy & Lucario (23) | EX Trainer Kit 1: Latias & Latios (20) | EX Trainer Kit 2: Plusle & Minun (24) | Miscellaneous Cards & Products (878)
