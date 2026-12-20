@@ -18,7 +18,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: Leer series de Prize Pack
-        run: node modules/feed/scripts/update-prize-pack-series.mjs
+        run: |
+          set -o pipefail
+          node modules/feed/scripts/update-prize-pack-series.mjs 2>&1 | tee "$RUNNER_TEMP/bot.log"
       - name: Guardar y regenerar el catálogo si cambió la tabla
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
@@ -33,4 +35,9 @@ jobs:
         if: failure()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh issue create --title "Prize Pack: no pude leer las series nuevas" --label "" --body "El bot semanal falló (ver ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Probablemente tcgcollector cambió su formato o bloqueó al bot. La tabla modules/feed/data/prize-pack-series.json se puede completar a mano." || gh issue create --title "Prize Pack: no pude leer las series nuevas" --body "El bot semanal falló: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          {
+            echo "El bot semanal de Prize Pack falló: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo; echo "Probablemente tcgcollector cambió su formato o bloqueó al bot. La tabla modules/feed/data/prize-pack-series.json se puede completar a mano."
+            echo; echo '```'; tail -n 25 "$RUNNER_TEMP/bot.log" 2>/dev/null; echo '```'
+          } > "$RUNNER_TEMP/issue.md"
+          gh issue create --title "Prize Pack: no pude leer las series nuevas" --body-file "$RUNNER_TEMP/issue.md"
