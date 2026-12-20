@@ -1,18 +1,42 @@
 {
  "version": 1,
- "generatedAt": "2026-12-19T14:34:29.413Z",
+ "generatedAt": "2026-12-20T14:47:09.009Z",
  "portadas": {
-  "d-hero88go-melee-unlocked": {
+  "d-simon3sarkis-super-odyssey-pc-recomp": {
    "v": 1,
-   "imagen": "co21yv",
+   "imagen": "co1mxf",
    "fuente": "ficha",
-   "nombre": "Super Smash Bros. Melee"
+   "nombre": "Super Mario Odyssey"
   },
   "d-tmcleroy-soulcalibur2-recomp": {
    "v": 1,
    "imagen": "co61yo",
    "fuente": "ficha",
    "nombre": "SoulCalibur II"
+  },
+  "d-bhuiyah-ff9-recomp-android": {
+   "v": 1,
+   "imagen": "co9okj",
+   "fuente": "ficha",
+   "nombre": "Final Fantasy IX"
+  },
+  "d-hero88go-melee-unlocked": {
+   "v": 1,
+   "imagen": "co21yv",
+   "fuente": "ficha",
+   "nombre": "Super Smash Bros. Melee"
+  },
+  "d-mpolizel-dk1snesrecomp": {
+   "v": 1,
+   "imagen": "co3jhu",
+   "fuente": "ficha",
+   "nombre": "Donkey Kong Country"
+  },
+  "d-riviergrullon-kirby-epic-yarn-recomp": {
+   "v": 1,
+   "imagen": "cod9rh",
+   "fuente": "ficha",
+   "nombre": "Kirby’s Epic Yarn"
   },
   "d-elkiro1311-smrpg-recompiled": {
    "v": 1,
@@ -38,23 +62,11 @@
    "fuente": "ficha",
    "nombre": "Sonic Adventure"
   },
-  "d-simon3sarkis-super-odyssey-pc-recomp": {
-   "v": 1,
-   "imagen": "co1mxf",
-   "fuente": "ficha",
-   "nombre": "Super Mario Odyssey"
-  },
   "d-threetoucansinatrenchcoat-catherinefullbody": {
    "v": 1,
    "imagen": "co2e3g",
    "fuente": "ficha",
    "nombre": "Catherine: Full Body"
-  },
-  "d-bhuiyah-ff9-recomp-android": {
-   "v": 1,
-   "imagen": "co9okj",
-   "fuente": "ficha",
-   "nombre": "Final Fantasy IX"
   },
   "d-ctr-tools-ctr-native": {
    "v": 1,
@@ -79,18 +91,6 @@
    "imagen": "co779k",
    "fuente": "ficha",
    "nombre": "Super Mario World"
-  },
-  "d-riviergrullon-kirby-epic-yarn-recomp": {
-   "v": 1,
-   "imagen": "cod9rh",
-   "fuente": "ficha",
-   "nombre": "Kirby’s Epic Yarn"
-  },
-  "d-mpolizel-dk1snesrecomp": {
-   "v": 1,
-   "imagen": "co3jhu",
-   "fuente": "ficha",
-   "nombre": "Donkey Kong Country"
   },
   "d-mstan-zeldaalttpsnesrecomp": {
    "v": 1,
@@ -506,17 +506,25 @@
    "fuente": "ficha",
    "nombre": "Halo: Combat Evolved"
   },
+  "p-teclilla18-sonic-riders-recomp": {
+   "v": 1,
+   "imagen": "co5w7u",
+   "busqueda": "Sonic Riders",
+   "buscado": "2026-12-05T17:27:55.616Z",
+   "nombre": "Sonic Riders"
+  },
+  "p-zallaxdev-emerald-3ds": {
+   "v": 1,
+   "imagen": "coc8qz",
+   "busqueda": "Pokémon Emerald",
+   "buscado": "2026-11-21T22:03:31.566Z",
+   "nombre": "Pokemon Emerald Azure"
+  },
   "p-nathanialf-ico-pc": {
    "v": 1,
    "imagen": null,
    "busqueda": "Ico-PC",
    "buscado": "2026-12-14T00:04:51.380Z"
-  },
-  "p-underdecoded-gen2recomped": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "Pokemon Gold/Silver/Crystal",
-   "buscado": "2026-12-13T00:29:11.440Z"
   },
   "p-matt-pulsipher-gt3-revisited": {
    "v": 1,
@@ -524,6 +532,13 @@
    "busqueda": "Gran Turismo 3 A-Spec",
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Gran Turismo 3: A-Spec"
+  },
+  "p-gminustwo-mgs-snakes": {
+   "v": 1,
+   "imagen": "co1v8c",
+   "busqueda": "Metal Gear Solid: The Twin Snakes",
+   "buscado": "2026-12-08T20:48:35.019Z",
+   "nombre": "Metal Gear Solid: The Twin Snakes"
   },
   "p-matt-pulsipher-gt4-revisited": {
    "v": 1,
@@ -545,6 +560,13 @@
    "fuente": "ficha",
    "nombre": "Super Smash Bros. Melee"
   },
+  "p-gizcesi-opentricky": {
+   "v": 1,
+   "imagen": "coa2iu",
+   "busqueda": "SSX Tricky",
+   "buscado": "2026-12-19T14:34:29.413Z",
+   "nombre": "SSX Tricky"
+  },
   "p-mstan-supermetroidrecomp": {
    "v": 1,
    "imagen": "co5osy",
@@ -559,12 +581,26 @@
    "buscado": "2026-12-16T03:54:34.829Z",
    "nombre": "Pokémon XD: Gale of Darkness"
   },
-  "p-teclilla18-sonic-riders-recomp": {
+  "p-mikesemicolond-roguesquadron64recomp": {
    "v": 1,
-   "imagen": "co5w7u",
-   "busqueda": "Sonic Riders",
-   "buscado": "2026-12-05T17:27:55.616Z",
-   "nombre": "Sonic Riders"
+   "imagen": "co7k18",
+   "busqueda": "Star Wars: Rogue Squadron",
+   "buscado": "2026-12-11T01:57:38.032Z",
+   "nombre": "Star Wars: Rogue Squadron"
+  },
+  "p-lfarroco-ogre-battle-64-recomp": {
+   "v": 1,
+   "imagen": "co54xx",
+   "busqueda": "Ogre Battle 64: Person of Lordly Caliber",
+   "buscado": "2026-11-26T18:36:45.813Z",
+   "nombre": "Ogre Battle 64: Person of Lordly Caliber"
+  },
+  "p-verdite-project-verdite2": {
+   "v": 1,
+   "imagen": "co9p48",
+   "busqueda": "King's Field",
+   "buscado": "2026-12-15T05:35:39.013Z",
+   "nombre": "King's Field"
   },
   "p-thatguymcd-dkr-r": {
    "v": 1,
@@ -679,13 +715,6 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Teenage Mutant Ninja Turtles"
   },
-  "p-mikesemicolond-roguesquadron64recomp": {
-   "v": 1,
-   "imagen": "co7k18",
-   "busqueda": "Star Wars: Rogue Squadron",
-   "buscado": "2026-12-11T01:57:38.032Z",
-   "nombre": "Star Wars: Rogue Squadron"
-  },
   "p-snaity-core-pe2-pc-port": {
    "v": 1,
    "imagen": "co7txl",
@@ -699,13 +728,6 @@
    "busqueda": "Kingdom Hearts: Chain of Memories",
    "buscado": "2026-12-14T00:04:51.380Z",
    "nombre": "Kingdom Hearts: Chain of Memories"
-  },
-  "p-zallaxdev-emerald-3ds": {
-   "v": 1,
-   "imagen": "coc8qz",
-   "busqueda": "Pokémon Emerald",
-   "buscado": "2026-11-21T22:03:31.566Z",
-   "nombre": "Pokemon Emerald Azure"
   },
   "p-asobicodes-rac-rs": {
    "v": 1,
@@ -734,13 +756,6 @@
    "busqueda": "The Legend of Zelda: The Wind Waker",
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "The Legend of Zelda: The Wind Waker"
-  },
-  "p-gminustwo-mgs-snakes": {
-   "v": 1,
-   "imagen": "co1v8c",
-   "busqueda": "Metal Gear Solid: The Twin Snakes",
-   "buscado": "2026-12-08T20:48:35.019Z",
-   "nombre": "Metal Gear Solid: The Twin Snakes"
   },
   "p-koenhendriks-ssx3-recomp": {
    "v": 1,
@@ -904,13 +919,6 @@
    "buscado": "2026-12-07T22:05:47.321Z",
    "nombre": "Alien Resurrection"
   },
-  "p-verdite-project-verdite2": {
-   "v": 1,
-   "imagen": "co9p48",
-   "busqueda": "King's Field",
-   "buscado": "2026-12-15T05:35:39.013Z",
-   "nombre": "King's Field"
-  },
   "p-god-hand-rearmed-god-hand-rearmed": {
    "v": 1,
    "imagen": "co2kru",
@@ -924,13 +932,6 @@
    "busqueda": "Super Mario 64",
    "buscado": "2026-12-09T23:40:50.858Z",
    "nombre": "Super Mario 64"
-  },
-  "p-shipa-2-xerenge": {
-   "v": 1,
-   "imagen": "co2nhp",
-   "busqueda": "Burnout Revenge",
-   "buscado": "2026-11-29T17:08:23.680Z",
-   "nombre": "Burnout Revenge"
   },
   "p-mstan-megamanx4recomp": {
    "v": 1,
@@ -1022,13 +1023,6 @@
    "buscado": "2026-12-03T10:36:35.637Z",
    "nombre": "Burnout 3: Takedown"
   },
-  "p-lfarroco-ogre-battle-64-recomp": {
-   "v": 1,
-   "imagen": "co54xx",
-   "busqueda": "Ogre Battle 64: Person of Lordly Caliber",
-   "buscado": "2026-11-26T18:36:45.813Z",
-   "nombre": "Ogre Battle 64: Person of Lordly Caliber"
-  },
   "p-jorge262007-fftarecomp": {
    "v": 1,
    "imagen": "cob8fn",
@@ -1084,13 +1078,6 @@
    "busqueda": "Oddworld 1-2",
    "buscado": "2026-12-14T00:04:51.380Z"
   },
-  "p-jackpriceburns-foxhollow": {
-   "v": 1,
-   "imagen": "co1pek",
-   "busqueda": "Star Fox Adventures",
-   "buscado": "2026-11-29T17:08:23.680Z",
-   "nombre": "Star Fox Adventures"
-  },
   "p-sal063-ace-combat-5-static-recompilation": {
    "v": 1,
    "imagen": "co1osm",
@@ -1103,6 +1090,13 @@
    "imagen": null,
    "busqueda": "Ultima 7 Decomp",
    "buscado": "2026-12-14T00:04:51.380Z"
+  },
+  "p-jackpriceburns-foxhollow": {
+   "v": 1,
+   "imagen": "co1pek",
+   "busqueda": "Star Fox Adventures",
+   "buscado": "2026-11-29T17:08:23.680Z",
+   "nombre": "Star Fox Adventures"
   },
   "p-fliperama86-cvlod-recomp": {
    "v": 1,
@@ -1151,12 +1145,6 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Snowboard Kids 2"
   },
-  "p-riseio-twipe-00sheven": {
-   "v": 1,
-   "imagen": null,
-   "busqueda": "The World Is Not Enough",
-   "buscado": "2026-12-13T00:29:11.440Z"
-  },
   "p-vxpm-lazuli": {
    "v": 1,
    "imagen": null,
@@ -1177,6 +1165,12 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Crash Bandicoot 2: Cortex Strikes Back"
   },
+  "p-elyosh-opentie": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "OpenTIE",
+   "buscado": "2026-12-19T14:34:29.413Z"
+  },
   "p-andrebrumdev-gow2-recomp": {
    "v": 1,
    "imagen": null,
@@ -1196,6 +1190,12 @@
    "busqueda": "Quake",
    "buscado": "2026-12-14T00:04:51.380Z",
    "nombre": "Quake"
+  },
+  "p-elyosh-openxw": {
+   "v": 1,
+   "imagen": null,
+   "busqueda": "OpenXW",
+   "buscado": "2026-12-19T14:34:29.413Z"
   },
   "p-endprodukt-cannonball-dx": {
    "v": 1,
@@ -1225,31 +1225,38 @@
    "buscado": "2026-11-21T22:03:31.566Z",
    "nombre": "Harvest Moon 64"
   },
-  "p-unchiga-yugiohforbiddenmemoriesrecomp": {
-   "v": 1,
-   "imagen": "co1ui5",
-   "busqueda": "Yu-Gi-Oh! Forbidden Memories",
-   "buscado": "2026-11-21T22:03:31.566Z",
-   "nombre": "Yu-Gi-Oh! Forbidden Memories"
-  },
-  "p-gizcesi-opentricky": {
-   "v": 1,
-   "imagen": "coa2iu",
-   "busqueda": "SSX Tricky",
-   "buscado": "2026-12-19T14:34:29.413Z",
-   "nombre": "SSX Tricky"
-  },
-  "p-elyosh-opentie": {
+  "p-underdecoded-gen2recomped": {
    "v": 1,
    "imagen": null,
-   "busqueda": "OpenTIE",
-   "buscado": "2026-12-19T14:34:29.413Z"
+   "busqueda": "Pokemon Gold/Silver/Crystal",
+   "buscado": "2026-12-20T14:47:09.009Z"
   },
-  "p-elyosh-openxw": {
+  "p-tyscorp-openpete": {
+   "v": 1,
+   "imagen": "cob92j",
+   "busqueda": "Spyro the Dragon",
+   "buscado": "2026-12-20T14:47:09.009Z",
+   "nombre": "Spyro the Dragon"
+  },
+  "p-ptfpinho23-rule-of-rose-recomp": {
+   "v": 1,
+   "imagen": "co4eur",
+   "busqueda": "Rule of Rose",
+   "buscado": "2026-12-20T14:47:09.009Z",
+   "nombre": "Rule of Rose"
+  },
+  "p-oaleex-openshao": {
+   "v": 1,
+   "imagen": "co20ld",
+   "busqueda": "Mortal Kombat: Shaolin Monks",
+   "buscado": "2026-12-20T14:47:09.009Z",
+   "nombre": "Mortal Kombat: Shaolin Monks"
+  },
+  "p-riseio-twipe-00sheven": {
    "v": 1,
    "imagen": null,
-   "busqueda": "OpenXW",
-   "buscado": "2026-12-19T14:34:29.413Z"
+   "busqueda": "The World Is Not Enough",
+   "buscado": "2026-12-20T14:47:09.009Z"
   }
  }
 }

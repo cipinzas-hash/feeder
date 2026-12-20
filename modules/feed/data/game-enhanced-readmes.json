@@ -1,7 +1,266 @@
 {
  "version": 1,
- "generatedAt": "2026-12-19T14:34:29.413Z",
+ "generatedAt": "2026-12-20T14:47:09.009Z",
  "readmes": {
+  "d-simon3sarkis-super-odyssey-pc-recomp": {
+   "v": 2,
+   "repo": "Simon3Sarkis/super-odyssey-pc-recomp",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "p",
+     "Download · Install · Features · How it works · Performance · Known issues · Status · Engineering notes · Issues"
+    ],
+    [
+     "p",
+     "Super Odyssey PC Recomp is a native PC port of Super Mario Odyssey (Switch 1.0.0 and 1.4.1) for Windows, Linux and the Steam Deck - and an experimental Apple Silicon macOS build - built by static recompilation from your own copy of the game. No emulator runs while you play: the game's code is compiled into a native program and its Switch services and NVN graphics are reimplemented on Vulkan."
+    ],
+    [
+     "p",
+     "[!IMPORTANT] Bring your own game. Nothing from Nintendo ships here - no game files, code, assets or fonts. You need the extracted exefs and romfs folders of your own copy of Super Mario Odyssey (1.0.0, or 1.4.1 with the update's full romfs). Instructions for obtaining game files are not provided."
+    ],
+    [
+     "p",
+     "[!NOTE] AI-made, human-tested. AI agents write the code - mostly Claude (Anthropic), with fixes and features from OpenAI Codex, DeepSeek V4.1 Flash and human contributors. The maintainer directs the work, tests every build on a Windows PC and a Steam Deck, reproduces reports and runs releases. Prompt and rules: How this was made."
+    ],
+    [
+     "p",
+     "[!WARNING] Early preview. The whole game is playable, but some places still have trouble (Known issues). Above 60 FPS is less smooth than 60; if something breaks at a high frame rate, set Performance > Frame rate to 60 for that moment and report it."
+    ],
+    [
+     "h",
+     "Features"
+    ],
+    [
+     "li",
+     "The whole game, 1.0.0 and 1.4.1, from your own files, 1:1 with the Switch in picture, physics, timing, audio and behaviour; enhancements are optional and off unless they only add speed or resolution."
+    ],
+    [
+     "li",
+     "Fast everywhere: 60 FPS on a Steam Deck and integrated graphics (a Ryzen 9 9950X3D's Radeon went from 54-55 to 60 FPS in 1.4.12); caps 30-240 FPS plus Match display (frames above 60 are really drawn); up to 4x the Switch's resolution (4K and beyond); 16:9, 16:10, 21:9, 32:9, 4:3 or Fill window with more at the sides."
+    ],
+    [
+     "li",
+     "Image options: DLSS / DLAA, FSR 1 / 2 / 3.1 / 4 (FSR 4 on RX 9000 only), XeSS, FSR and DLSS frame generation (beta), Reflex; HUD at full resolution after upscaling; FXAA / SMAA; 2x / 4x shadows, shadow quality and distance; texture detail and 16x AF; bloom, motion blur, smooth gradients, ambient occlusion, native HDR with grading, field of view, sharper HUD, Snapshot Mode at full rate / Clean Snapshot Mode, Docked / Handheld mode, dynamic resolution."
+    ],
+    [
+     "li",
+     "Weak-PC ready: shaders prepared before first play and re-prepared automatically after updates; an unseen effect builds once and is kept. First start on integrated graphics or a discrete card with Button prompts. Gyro on PlayStation, Switch, Joy-Con, 8BitDo and Deck (also with Steam Input on) or DSU server; shake button, down throw, controller type; vibration, DualSense HD haptics via RenHDrum (Windows), Switch 2 controllers over Bluetooth (Windows, off by default)."
+    ],
+    [
+     "li",
+     "A settings UI drawn by the game: Options > PC Settings in the game's own menus has every setting with the game's own layout, cursor, sounds and prompts; the F1 / F8 menu adds tabs, presets, search (Ctrl+F), live picture, descriptions, recommendations and dark mode, by controller, mouse or keyboard."
+    ],
+    [
+     "li",
+     "Extras: built-in updates, RomFS mods, optional SMOO-Plus online multiplayer (1.0.0, off by default), 5.1 surround, performance overlay, Discord activity (off), readable crash reports with matching signatures, Action Guide in your browser, Brazilian Portuguese translation installer and RecompLauncher support. Captured in Super Odyssey PC Recomp at 3840 x 2160. More in docs/media ."
+    ],
+    [
+     "h",
+     "How it works"
+    ]
+   ]
+  },
+  "d-tmcleroy-soulcalibur2-recomp": {
+   "v": 2,
+   "repo": "tmcleroy/soulcalibur2-recomp",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "Soulcalibur II Recomp"
+    ],
+    [
+     "p",
+     "Join me on Discord"
+    ],
+    [
+     "p",
+     "All three console exclusives in one game: Spawn, Link and Heihachi. Soulcalibur II came out on the Xbox with Spawn, on the GameCube with Link and on the PlayStation 2 with Heihachi, and none of those releases had more than one of them. This port has all three on the same select screen, in every mode, against each other."
+    ],
+    [
+     "p",
+     "An unofficial native port of Soulcalibur II (Xbox) for macOS, Linux (Steam Deck and Steam Machine included), Windows and Android. It is a static recompilation of the Xbox game: its program is translated ahead of time into C and runs on a native runtime, with no emulator. It adds a training mode, online play with rollback, a free camera with a pause, widescreen, higher resolutions and shaders."
+    ],
+    [
+     "p",
+     "No game files are included. Your own Soulcalibur II Xbox disc image is the only one you need to play: the USA disc, or the European one (Europe, Australia), which plays in English, German, French, Spanish or Italian (the Language feature). Link and Heihachi are optional: give the launcher your own GameCube disc, PlayStation 2 disc, or both, to add them. This project cannot help you get any of them."
+    ],
+    [
+     "h",
+     "Spawn, Link and Heihachi together"
+    ],
+    [
+     "p",
+     "The Xbox game has Spawn. Link and Heihachi are converted on your machine from your GameCube and PlayStation 2 discs (models, moves, weapons, voices, select-screen art and endings) and stand beside him: in Arcade, VS, the Extra modes, Weapon Master, and the Museum's profiles, theaters and Art Gallery."
+    ],
+    [
+     "h",
+     "Training"
+    ],
+    [
+     "p",
+     "Hit boxes (the game's own collision shapes: where each fighter can be hit, and its weapon and limbs, red while an attack is live), frame data (startup, active, recovery, advantage on hit or guard) with a frame meter, an input display and a combo readout down each fighter's side, start over (the round as it began, one key), a dummy that records and replays what you show it (in Practice or VS Battle), health refill and infinite time; with save states, pause and frame advance, and slow motion from the in-game menu. See docs/PLAYING.md."
+    ],
+    [
+     "h",
+     "Online play"
+    ],
+    [
+     "p",
+     "Two players, each on their own machine. Host from the launcher or from the in-game menu while you play, and give the other player the match's code (or find each other in the lobby, or invite them from the launcher's waiting room); join with the code. Fights use rollback; the menus wait for both players. During a match: both players' names, the ping, and a chat (T). A dropped connection waits for the other player to come back with the same code. See docs/online.md."
+    ],
+    [
+     "h",
+     "Free camera and photo mode"
+    ],
+    [
+     "p",
+     "Switched on in the launcher: \\ (backquote) or a click of the right stick takes the game's camera and flies it, in fights and menus. P (or Start while flying) pauses the fight while the camera goes on flying; O or . (or White) steps a frame; H (or Black) hides the life bars and timer; F12 saves a screenshot."
+    ],
+    [
+     "h",
+     "And"
+    ],
+    [
+     "li",
+     "Widescreen (the game's own 16:9 mode) and resolutions up to 8x (5120x3840)."
+    ],
+    [
+     "li",
+     "HD textures: the GameCube version's HD texture pack for Dolphin, from your own download, matched to the Xbox's textures when you import it; or dump the game's textures and make your own."
+    ],
+    [
+     "li",
+     "Shaders: RetroArch's CRT and scanline shaders (CRT Royale, CRT Guest, CRT Lottes and more) at the Xbox's 480 lines, or your own preset."
+    ],
+    [
+     "li",
+     "A real CRT: a TV or arcade monitor of 15 kHz at the Xbox's own 640x480 interlaced, the mode made at 59.94 Hz on Windows (Switchres) and the game synced to it."
+    ],
+    [
+     "li",
+     "An endless battle: in any fight, the game plays both fighters for as long as you like (touch the controls to take one over)."
+    ],
+    [
+     "li",
+     "An in-game menu (Esc, F1, a gamepad's Guide or Back), in tabs, as the other ports': a row of save states, reset and quit on top, and Game, Display, Sound, Online, Training, Modes, Cheats (no damage, one-hit knockouts, everything unlocked) and Capture below."
+    ]
+   ]
+  },
+  "d-bhuiyah-ff9-recomp-android": {
+   "v": 2,
+   "repo": "bhuiyah/ff9-recomp-android",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "FF9Recomp"
+    ],
+    [
+     "p",
+     "FINAL FANTASY IX (the PC release) with Memoria and Moguri Mod, running natively on ARM64 Android without Unity. The game's own .NET assemblies run on .NET 8 Mono, on top of an engine written here (rendering, assets, audio, movies, input). It includes a mod launcher for Memoria's catalog. Built for the AYN Thor (dual screen), and meant to run on other Android handhelds and phones."
+    ],
+    [
+     "p",
+     "This repository and the APK contain no game code or data. You need your own copy of FINAL FANTASY IX for PC. The app imports your game files on your device (or downloads them from your Steam account); nothing from the game is ever published here. Not affiliated with or endorsed by Square Enix. FINAL FANTASY is a trademark of Square Enix."
+    ],
+    [
+     "h",
+     "Made with AI"
+    ],
+    [
+     "p",
+     "This project was built with AI, start to finish. I wanted a native way to play a modded FF9 on my AYN Thor, and I directed an AI coding agent (Anthropic's Claude, in Claude Code) to build it, the same way as FF7Recomp. The AI wrote essentially all of the code here: the engine underneath the game's assemblies, the Android host, the launcher and these docs. My part was deciding what to build, testing every step on the Thor, and saying what worked and what did not. Commits are credited to Claude for that reason."
+    ],
+    [
+     "p",
+     "I know AI-written code is a real point of contention, so here it is up front:"
+    ],
+    [
+     "li",
+     "It has not been reviewed line by line by an experienced human developer. It works on my Thor: the game boots, plays, and runs Moguri Mod and other Memoria mods, but expect rough edges and bugs."
+    ],
+    [
+     "li",
+     "The hard parts were built by people. Memoria, Moguri Mod, the mods in Memoria's catalog, .NET and Mono, FFmpeg and SoLoud are human work that this project stands on (see Credits). Please support those projects."
+    ],
+    [
+     "li",
+     "I am making it public to improve it, and so people can play it. Bug reports, testing on other devices, reviews and fixes are all welcome."
+    ],
+    [
+     "p",
+     "If AI-made software is not something you want to run or contribute to, that is a fair choice, and I would rather you know before you install it."
+    ],
+    [
+     "h",
+     "What you get"
+    ],
+    [
+     "li",
+     "The game running natively: no emulation, no Wine/FEX, no Unity. Memoria's own code runs as it does on PC, so its features and settings work here too."
+    ],
+    [
+     "li",
+     "60 FPS fields and battles (Memoria's frame interpolation), the original 30/15, or an experimental 120. 16:9 widescreen."
+    ],
+    [
+     "li",
+     "A launcher:"
+    ],
+    [
+     "li",
+     "import your game, or download it from Steam;"
+    ],
+    [
+     "li",
+     "browse and search Memoria's mod catalog, with install, update and a download queue;"
+    ],
+    [
+     "li",
+     "set mod order and turn mods on and off;"
+    ],
+    [
+     "li",
+     "settings, save states, achievements and Report a problem. Seven entries: Play, Mods, Saves, Settings, Controls, Game, Help; L1 / R1 switch a page's tabs. The window at the top says what the row under the cursor does. Settings is seven groups with a search, and Controls › Shortcuts lists every button shortcut in one place. Downloads, imports and moves go on with the app in the background, with Pause and Continue (in the launcher and in the notification). A job Android stopped goes on where it was. It plays FF9's own menu sounds, taken from your game files, and works with a controller."
+    ],
+    [
+     "li",
+     "Moguri Mod and the rest of Memoria's catalog. That includes the 2K and 4K video packs, which play at full resolution."
+    ],
+    [
+     "li",
+     "Controller support, analog walk and run, swap confirm and cancel. On-screen touch controls for devices with no controller, with a layout you can arrange, buttons you can hide, and a BOOST button for the boosters."
+    ],
+    [
+     "li",
+     "The game's boosters (High Speed with a choice of speed, Battle Assistance, No Encounters, 9999 damage) and fast dialogue."
+    ],
+    [
+     "li",
+     "A CRT filter (Settings → Display): scanlines and a phosphor mask."
+    ],
+    [
+     "li",
+     "On the AYN Thor's bottom screen, in FF9's grey window style:"
+    ],
+    [
+     "li",
+     "the party with portraits, HP/MP, ATB and Trance;"
+    ],
+    [
+     "li",
+     "the location, playtime and gil;"
+    ]
+   ]
+  },
   "d-hero88go-melee-unlocked": {
    "v": 2,
    "repo": "Hero88go/melee-unlocked",
@@ -83,88 +342,204 @@
     ]
    ]
   },
-  "d-tmcleroy-soulcalibur2-recomp": {
+  "d-mpolizel-dk1snesrecomp": {
    "v": 2,
-   "repo": "tmcleroy/soulcalibur2-recomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "repo": "mpolizel/DK1SNESRecomp",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "recortado": true,
+   "estado": {
+    "titulo": "Status",
+    "texto": "Boots through the Nintendo/Rare logos into the opening intro (Cranky's gramophone and DK's boombox scenes). Most code still runs through the snesrecomp interpreter; levels, saves and full play-through are not yet verified. See Porting from here."
+   },
+   "bloques": [
+    [
+     "h",
+     "Donkey Kong Country Recomp"
+    ],
+    [
+     "p",
+     "A native recompilation of Donkey Kong Country (USA), built on snesrecomp."
+    ],
+    [
+     "p",
+     "Run Donkey Kong Country natively on Windows."
+    ],
+    [
+     "p",
+     "You must legally own a copy of the game. No ROM data is distributed with this project, in the repository or in any release. The recompiled C is generated locally from your own copy and is never committed."
+    ],
+    [
+     "h",
+     "☕ Keep the ports coming"
+    ],
+    [
+     "p",
+     "This project is free and always will be. Every port in this series, Donkey Kong Country included, is built with many hours of AI-assisted reverse engineering, and that AI time is paid. If you enjoy playing it, a coffee at buymeacoffee.com/mpolizel keeps the AI running so more SNES games can be ported to native Recomp. Any amount helps, and thank you!"
+    ],
+    [
+     "h",
+     "Download (ready-to-run Windows build)"
+    ],
+    [
+     "p",
+     "Get the latest donkeykongcountry- -windows-x64.zip from the Releases page."
+    ],
+    [
+     "p",
+     "The zip is a setup pack: it contains the launcher, the recompiler and this source tree (with the framework patches already applied), but no game data. On first run:"
+    ],
+    [
+     "li",
+     "Unzip anywhere and start DonkeyKongCountrySNESRecomp.exe."
+    ],
+    [
+     "li",
+     "Let it download the portable build tools (one time per machine), or point it at a cmake-clang-v1 zip you already have."
+    ],
+    [
+     "li",
+     "Pick your own Donkey Kong Country (USA).sfc — USA v1.0, CRC32 c946dca0."
+    ],
+    [
+     "li",
+     "Press Generate & rebuild. The playable game is built into build/ and started; run it from there afterwards."
+    ],
+    [
+     "p",
+     "RecompLauncher can install it too: the release carries a recomplauncher.json, so the launcher asks for your ROM, builds the game on its own setup screen (no window of ours), and Play goes straight into the game. The window, renderer, shader, picture and sound settings are on the game's page, and Big Picture mode opens it full screen. RecompLauncher keeps the game up to date itself, so the game's own update check steps aside when the launcher starts it; started any other way, it checks as before."
+    ],
+    [
+     "p",
+     "In the launcher, Settings → Shader lists the scanline, CRT and upscaler presets; choosing one switches the renderer to OpenGL automatically. A fresh install starts with no shader (the plain picture), the lightest option for any graphics card; pick a CRT or upscaler preset there if yours has room. Your choice is saved in config.ini and kept. The upscalers include ScaleFX and the neural NNEDI3 presets."
+    ],
+    [
+     "p",
+     "During play, Ctrl+L (or Select+L3 on a controller) reopens the launcher: shader, window scale, volume and controls apply when you press Resume, without restarting the game. I cycles the audio interpolation between Gaussian (the console's own, the default), Cubic (crisper highs) and Sinc; it only changes what you hear, never the game, and the choice is saved in audio_interpolation.txt."
+    ],
+    [
+     "p",
+     "On laptops with two graphics cards (NVIDIA Optimus, AMD switchable graphics) the game asks the driver for the dedicated one. If it still runs slowly, set the game's executable to High performance in Windows Settings → System → Display → Graphics."
+    ],
+    [
+     "h",
+     "Updates"
+    ],
+    [
+     "p",
+     "With Check for updates on start ticked (the default; on the launcher's main screen, next to Skip launcher on boot), the game asks GitHub for the latest release when it starts and offers to install a newer one. Accepting closes the game, downloads the new setup pack, copies it over the install folder and reopens the setup window: press Generate & rebuild. Nothing is deleted; build\\ (the rebuilt game, saves\\, save states, config.ini, keybinds.ini) and rom.cfg are kept. Untick the box to turn the check off (saved in update.ini). Version 0.1.0 has no updater: update from it by hand once."
+    ],
+    [
+     "p",
+     "The prompt shows what changed in the new version (its release notes) and offers Update now, Skip this version and Later. A skipped version is not offered again (it is saved in update.ini); the next one is."
+    ]
+   ]
+  },
+  "d-riviergrullon-kirby-epic-yarn-recomp": {
+   "v": 2,
+   "repo": "RivierGrullon/kirby-epic-yarn-recomp",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
     [
      "h",
-     "Soulcalibur II Recomp"
+     "Kirby's Epic Yarn Recompiled"
     ],
     [
      "p",
-     "Join me on Discord"
+     "A native recompilation of Kirby's Epic Yarn for Windows, Linux and macOS, built with WiiCompiled and Aurora."
     ],
     [
      "p",
-     "All three console exclusives in one game: Spawn, Link and Heihachi. Soulcalibur II came out on the Xbox with Spawn, on the GameCube with Link and on the PlayStation 2 with Heihachi, and none of those releases had more than one of them. This port has all three on the same select screen, in every mode, against each other."
+     "Play Kirby's Epic Yarn natively on PC with stable gameplay, configurable graphics, keyboard and controller support, and a dedicated launcher for settings and saves."
     ],
     [
      "p",
-     "An unofficial native port of Soulcalibur II (Xbox) for macOS, Linux (Steam Deck and Steam Machine included), Windows and Android. It is a static recompilation of the Xbox game: its program is translated ahead of time into C and runs on a native runtime, with no emulator. It adds a training mode, online play with rollback, a free camera with a pause, widescreen, higher resolutions and shaders."
+     "The C++ Qt Widgets launcher defaults to English. Open Basic settings for language, fullscreen and volume. Choose English, 简体中文 or Español from the language selector. Advanced settings contains graphics, custom input and diagnostics. Hover over a control or a question-mark button for help. The launcher saves your language choice in local/user/launcher-language.txt. To change Kirby’s language, choose Game language in Basic settings or in RecompLauncher’s game settings. The USA disc supports English, Français and Español. The choice takes effect on the next game launch."
     ],
     [
      "p",
-     "No game files are included. Your own Soulcalibur II Xbox disc image is the only one you need to play: the USA disc, or the European one (Europe, Australia), which plays in English, German, French, Spanish or Italian (the Language feature; on macOS, Windows and Linux, not yet Android). Link and Heihachi are optional: give the launcher your own GameCube disc, PlayStation 2 disc, or both, to add them. This project cannot help you get any of them."
+     "Kirby Setup starts in English. Its own language selector switches between English, 简体中文 and Español, including during installation, and remembers your choice separately from the launcher."
+    ],
+    [
+     "p",
+     "The Wii executable is translated from PowerPC to C++ and compiled for the host. The native runtime uses Aurora for graphics (Vulkan on Linux). Dolphin extracts your disc and serves as a behavior reference; it does not run the native game."
+    ],
+    [
+     "p",
+     "Kirby's Epic Yarn running natively on Linux."
+    ],
+    [
+     "p",
+     "[!IMPORTANT] Get started. The Linux AppImage opens a dedicated installer, downloads its build tools once, and builds the game from your own supported copy. Windows uses an automatic native build script that creates a playable ZIP. On Mac, open Kirby Setup.app and select your game copy. After installation, drag Kirby.app to the Dock. Mac setup and requirements You need your own USA disc, RK5E01 revision 0. Game files, generated game code, saves and shader caches are not included. Other revisions are rejected."
+    ],
+    [
+     "p",
+     "Build from source · Features · Gameplay validation history · Performance · Contributing · Changelog"
+    ],
+    [
+     "p",
+     "Third-party launchers: see Quiver, RecompLauncher and Decomp Buddy for supported platforms, setup requirements and the release integration checklist."
+    ],
+    [
+     "p",
+     "Choose the setup instructions for your platform."
     ],
     [
      "h",
-     "Spawn, Link and Heihachi together"
+     "Requirements"
+    ],
+    [
+     "li",
+     "Windows x86-64, Linux x86-64 or macOS 13+ with a desktop session and working graphics drivers."
+    ],
+    [
+     "li",
+     "Mac: Metal-capable GPU, Apple Command Line Tools and internet access for first installation."
+    ],
+    [
+     "li",
+     "Your own complete RK5E01 Rev 0 dump, including the extracted files/ tree."
+    ],
+    [
+     "li",
+     "Linux AppImage: glibc 2.39 or newer, Vulkan graphics drivers, internet access for first-installation downloads, and space for extraction and compilation."
+    ],
+    [
+     "li",
+     "Linux source builds: Git, Python 3.11+ and Docker or Podman for the build environment."
+    ],
+    [
+     "li",
+     "Source builds with a launcher window need the matching Setup package's prebuilt Qt frontend or a desktop Qt build."
+    ],
+    [
+     "li",
+     "Windows: tools/windows/build-windows.ps1 automatically downloads LLVM-MinGW, Python, .NET 8, CMake, Ninja and Windows SDK headers."
+    ],
+    [
+     "li",
+     "Source builds: Dolphin's dolphin-tool / DolphinTool.exe for image extraction; 7-Zip only for .7z inputs. Neither is required for an already extracted DATA folder."
+    ],
+    [
+     "li",
+     "Several GB of storage and enough memory to compile the generated C++."
     ],
     [
      "p",
-     "The Xbox game has Spawn. Link and Heihachi are converted on your machine from your GameCube and PlayStation 2 discs (models, moves, weapons, voices, select-screen art and endings) and stand beside him: in Arcade, VS, the Extra modes, Weapon Master, and the Museum's profiles, theaters and Art Gallery."
-    ],
-    [
-     "h",
-     "Training"
+     "Expected sys/main.dol SHA-1: f4280a2b0709bfde4132be22e9f7fa8ecfa2a130."
     ],
     [
      "p",
-     "Hit boxes (the game's own collision shapes: where each fighter can be hit, and its weapon and limbs, red while an attack is live), frame data (startup, active, recovery, advantage on hit or guard) with a frame meter, an input display and a combo readout down each fighter's side, start over (the round as it began, one key), a dummy that records and replays what you show it (in Practice or VS Battle), health refill and infinite time; with save states, pause and frame advance, and slow motion from the in-game menu. See docs/PLAYING.md."
+     "Development hardware includes an Acer Nitro AN515-55 with an RTX 3050 Laptop GPU on Linux and a Ryzen 5 9600X with an RTX 3060 for celeron633's Windows port. See the performance guide for recorded measurements and hardware details."
     ],
     [
      "h",
-     "Online play"
+     "Linux AppImage"
     ],
     [
      "p",
-     "Two players, each on their own machine. Host from the launcher or from the in-game menu while you play, and give the other player the match's code (or find each other in the lobby, or invite them from the launcher's waiting room); join with the code. Fights use rollback; the menus wait for both players. During a match: both players' names, the ping, and a chat (T). A dropped connection waits for the other player to come back with the same code. See docs/online.md."
-    ],
-    [
-     "h",
-     "Free camera and photo mode"
-    ],
-    [
-     "p",
-     "Switched on in the launcher: \\ (backquote) or a click of the right stick takes the game's camera and flies it, in fights and menus. P (or Start while flying) pauses the fight while the camera goes on flying; O or . (or White) steps a frame; H (or Black) hides the life bars and timer; F12 saves a screenshot."
-    ],
-    [
-     "h",
-     "And"
-    ],
-    [
-     "li",
-     "Widescreen (the game's own 16:9 mode) and resolutions up to 8x (5120x3840)."
-    ],
-    [
-     "li",
-     "HD textures: the GameCube version's HD texture pack for Dolphin, from your own download, matched to the Xbox's textures when you import it; or dump the game's textures and make your own."
-    ],
-    [
-     "li",
-     "Shaders: RetroArch's CRT and scanline shaders (CRT Royale, CRT Guest, CRT Lottes and more) at the Xbox's 480 lines, or your own preset."
-    ],
-    [
-     "li",
-     "A real CRT: a TV or arcade monitor of 15 kHz at the Xbox's own 640x480 interlaced, the mode made at 59.94 Hz on Windows (Switchres) and the game synced to it."
-    ],
-    [
-     "li",
-     "An endless battle: in any fight, the game plays both fighters for as long as you like (touch the controls to take one over)."
+     "Download Kirby-Setup-linux-x86_64.AppImage (about 58 MB) and its matching .sha256 file from the release page. Make it executable in your file manager and open it, or run these commands in the download directory:"
     ]
    ]
   },
@@ -251,7 +626,7 @@
   "d-jackpoison-prog-ringout": {
    "v": 2,
    "repo": "jackpoison-prog/RingOut",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": {
     "titulo": "Status",
@@ -351,7 +726,7 @@
   "d-metroidret-mzm": {
    "v": 2,
    "repo": "metroidret/mzm",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -548,13 +923,13 @@
   "d-reshaped-sonic-adventure": {
    "v": 2,
    "repo": "reshaped/sonic-adventure",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
     [
      "p",
-     "sonic-adventure"
+     "sonic adventure"
     ],
     [
      "p",
@@ -643,94 +1018,6 @@
     [
      "p",
      "The builds need a C compiler (cc by default, or set CC), sha256sum and cmp. The matching build also needs timeout; its first run downloads wibo and the releases of Hitachi's SHC that the region's build uses. The Dreamcast port builds its GCC toolchain on first use and needs c++. Downloads need curl and tar, with gzip or xz where tar uses them. The first make lint or make format installs pinned clang-format and clang-tidy wheels into a Python venv, requiring curl, Python's ensurepip (python3-venv on Debian and Ubuntu) and pip 20.3 or later. The wheels support x86-64 Linux and macOS. Downloads…"
-    ]
-   ]
-  },
-  "d-simon3sarkis-super-odyssey-pc-recomp": {
-   "v": 2,
-   "repo": "Simon3Sarkis/super-odyssey-pc-recomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Status",
-    "texto": "Every part, what it means, what holds it back and how the average is calculated: Status."
-   },
-   "bloques": [
-    [
-     "p",
-     "Download · Get started · Status · Known issues · Engineering notes · Issues"
-    ],
-    [
-     "p",
-     "Super Odyssey PC Recomp is a native PC port of Super Mario Odyssey (Nintendo Switch, versions 1.0.0 and 1.4.1) for Windows, Linux and the Steam Deck, made by static recompilation and built on your PC from your own copy of the game."
-    ],
-    [
-     "p",
-     "Screenshots taken in Super Odyssey PC Recomp at 3840 x 2160 (click for full size). The game is © Nintendo; you need your own copy to run it."
-    ],
-    [
-     "p",
-     "[!IMPORTANT] You must bring your own game. This project contains no game files, no game code and no assets - only the installer and the source code. To play, you need the exefs and romfs folders of your own copy of Super Mario Odyssey, already extracted. Instructions for getting game files are not provided, and requests for game files will be closed."
-    ],
-    [
-     "p",
-     "[!NOTE] This is an AI-made project. The code of this port was written by AI: almost all of it by Claude (Anthropic's AI model, through Claude Code), with some fixes and features from OpenAI's Codex. The maintainer doesn't write the code; they direct the work, test every build on Windows and a Steam Deck, and run the releases. See Who made this."
-    ],
-    [
-     "p",
-     "[!WARNING] This is an early preview. The whole game can be played, but there are known issues (see Known issues) and things that still need fixing. If something breaks at a high frame rate, set Performance > Frame rate to 60 for that moment, and please report what you find."
-    ],
-    [
-     "h",
-     "Features"
-    ],
-    [
-     "li",
-     "The whole game from your own copy, versions 1.0.0 and 1.4.1 - no emulator runs while you play"
-    ],
-    [
-     "li",
-     "60 FPS on a Steam Deck, and at 60 FPS on integrated graphics such as the Radeon graphics built into a Ryzen 9 9950X3D"
-    ],
-    [
-     "li",
-     "Frame rates from 60 to 240 FPS, with Match display picking the smoothest rate for your screen (above 60 is less smooth than 60 for now: see Known issues)"
-    ],
-    [
-     "li",
-     "Resolutions up to 4K and beyond (up to 4x the Switch's), and any screen shape: Fill window takes the window's own shape - wider than 16:9 shows more at the sides, and with Narrow picture view > Full width narrower screens (16:10, 4:3) show more above and below - or a fixed 16:9, 16:10, 21:9, 32:9 or 4:3 with bars"
-    ],
-    [
-     "li",
-     "Upscaling with NVIDIA DLSS / DLAA, AMD FSR 1 / 2 / 3.1 / 4 and Intel XeSS, the HUD drawn at full resolution over the upscaled picture, plus frame generation (AMD FSR, NVIDIA DLSS beta) and NVIDIA Reflex"
-    ],
-    [
-     "li",
-     "Shaders prepared before you play, and again by themselves after a driver update or an update of the port, so they are not compiled while you play (a rare effect nobody has recorded yet can still hitch once)"
-    ],
-    [
-     "li",
-     "Native code where it counts: some of the game's heaviest work runs as native PC code instead of recompiled Switch code - unpacking the game's files when a kingdom loads takes much less CPU, with fewer drops right after"
-    ],
-    [
-     "li",
-     "Much lower memory use than the first versions, and a Low memory option for PCs with less RAM"
-    ],
-    [
-     "li",
-     "Sharper than the Switch when you want it: FXAA or SMAA, 2x / 4x shadow maps, texture detail, bloom, draw distance, 16x anisotropic filtering, smooth colour gradients, a sharper HUD on large screens - and the Switch's own look by default"
-    ],
-    [
-     "li",
-     "Any controller, with button icons that match it (Xbox, PlayStation, Switch), a Joy-Con pair and vibration; keyboard and mouse with a real mouse camera, and the mouse in the game's own menus"
-    ],
-    [
-     "li",
-     "Gyro / motion controls with DualSense, DualShock 4, Switch Pro, Joy-Con, 8BitDo and the Steam Deck's own gyro (also with Steam Input on): shake to throw Cappy, motion aiming, binoculars; sensitivity, inversion, calibration and a shake button"
-    ],
-    [
-     "li",
-     "A settings menu with a live picture: tabs along the top, every option saying what it does and what is recommended, and the game itself shown while you change graphics settings - made for controller, mouse and keyboard, in English, Korean and Brazilian Portuguese"
     ]
    ]
   },
@@ -863,127 +1150,10 @@
     ]
    ]
   },
-  "d-bhuiyah-ff9-recomp-android": {
-   "v": 2,
-   "repo": "bhuiyah/ff9-recomp-android",
-   "actualizado": "2026-12-14T00:04:51.380Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "FF9Recomp"
-    ],
-    [
-     "p",
-     "FINAL FANTASY IX (the PC release) with Memoria and Moguri Mod, running natively on ARM64 Android without Unity. The game's own .NET assemblies run on .NET 8 Mono, on top of an engine written here (rendering, assets, audio, movies, input). It includes a mod launcher for Memoria's catalog. Built for the AYN Thor (dual screen), and meant to run on other Android handhelds and phones."
-    ],
-    [
-     "p",
-     "This repository and the APK contain no game code or data. You need your own copy of FINAL FANTASY IX for PC. The app imports your game files on your device (or downloads them from your Steam account); nothing from the game is ever published here. Not affiliated with or endorsed by Square Enix. FINAL FANTASY is a trademark of Square Enix."
-    ],
-    [
-     "h",
-     "Made with AI"
-    ],
-    [
-     "p",
-     "This project was built with AI, start to finish. I wanted a native way to play a modded FF9 on my AYN Thor, and I directed an AI coding agent (Anthropic's Claude, in Claude Code) to build it, the same way as FF7Recomp. The AI wrote essentially all of the code here: the engine underneath the game's assemblies, the Android host, the launcher and these docs. My part was deciding what to build, testing every step on the Thor, and saying what worked and what did not. Commits are credited to Claude for that reason."
-    ],
-    [
-     "p",
-     "I know AI-written code is a real point of contention, so here it is up front:"
-    ],
-    [
-     "li",
-     "It has not been reviewed line by line by an experienced human developer. It works on my Thor: the game boots, plays, and runs Moguri Mod and other Memoria mods, but expect rough edges and bugs."
-    ],
-    [
-     "li",
-     "The hard parts were built by people. Memoria, Moguri Mod, the mods in Memoria's catalog, .NET and Mono, FFmpeg and SoLoud are human work that this project stands on (see Credits). Please support those projects."
-    ],
-    [
-     "li",
-     "I am making it public to improve it, and so people can play it. Bug reports, testing on other devices, reviews and fixes are all welcome."
-    ],
-    [
-     "p",
-     "If AI-made software is not something you want to run or contribute to, that is a fair choice, and I would rather you know before you install it."
-    ],
-    [
-     "h",
-     "What you get"
-    ],
-    [
-     "li",
-     "The game running natively: no emulation, no Wine/FEX, no Unity. Memoria's own code runs as it does on PC, so its features and settings work here too."
-    ],
-    [
-     "li",
-     "60 FPS fields and battles (Memoria's frame interpolation), the original 30/15, or an experimental 120. 16:9 widescreen."
-    ],
-    [
-     "li",
-     "A launcher:"
-    ],
-    [
-     "li",
-     "import your game, or download it from Steam;"
-    ],
-    [
-     "li",
-     "browse and search Memoria's mod catalog, with install, update and a download queue;"
-    ],
-    [
-     "li",
-     "set mod order and turn mods on and off;"
-    ],
-    [
-     "li",
-     "settings, save states, achievements and Report a problem. Downloads, imports and moves go on with the app in the background, with Pause and Continue (in the launcher and in the notification). A job Android stopped goes on where it was. It plays FF9's own menu sounds, taken from your game files, and works with a controller."
-    ],
-    [
-     "li",
-     "Moguri Mod and the rest of Memoria's catalog. That includes the 2K and 4K video packs, which play at full resolution."
-    ],
-    [
-     "li",
-     "Controller support, analog walk and run, swap confirm and cancel. On-screen touch controls for devices with no controller, with a layout you can arrange, buttons you can hide, and a BOOST button for the boosters."
-    ],
-    [
-     "li",
-     "The game's boosters (High Speed with a choice of speed, Battle Assistance, No Encounters, 9999 damage) and fast dialogue."
-    ],
-    [
-     "li",
-     "A CRT filter (Settings → Display): scanlines and a phosphor mask."
-    ],
-    [
-     "li",
-     "On the AYN Thor's bottom screen, in FF9's grey window style:"
-    ],
-    [
-     "li",
-     "the party with portraits, HP/MP, ATB and Trance;"
-    ],
-    [
-     "li",
-     "the location, playtime and gil;"
-    ],
-    [
-     "li",
-     "Auto, Abilities (AP towards each ability), Map, Items, Key items and Extras (boosters and counters such as steals, frogs, dragons, chocographs and cards);"
-    ],
-    [
-     "li",
-     "in battle, each enemy's level, HP, weaknesses, absorbs, immunities, halved elements, what's left to steal and drops;"
-    ]
-   ]
-  },
   "d-ctr-tools-ctr-native": {
    "v": 2,
    "repo": "CTR-tools/ctr-native",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": {
     "titulo": "Roadmap",
@@ -1335,7 +1505,7 @@
   "d-metroidret-mf": {
    "v": 2,
    "repo": "metroidret/mf",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -1349,11 +1519,11 @@
     ],
     [
      "p",
-     "3500/3607 functions decompiled (97.03%, 107 left)"
+     "3526/3607 functions decompiled (97.75%, 81 left)"
     ],
     [
      "p",
-     "0x6ed000/0x6f9d24 bytes of data not in blobs (99.28%, 0xcd24 left)"
+     "0x6f57fc/0x6f9d24 bytes of data not in blobs (99.76%, 0x4528 left)"
     ],
     [
      "p",
@@ -1544,7 +1714,7 @@
   "d-mstan-supermarioworldrecomp": {
    "v": 2,
    "repo": "mstan/SuperMarioWorldRecomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -1614,207 +1784,10 @@
     ]
    ]
   },
-  "d-riviergrullon-kirby-epic-yarn-recomp": {
-   "v": 2,
-   "repo": "RivierGrullon/kirby-epic-yarn-recomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Kirby's Epic Yarn Recompiled"
-    ],
-    [
-     "p",
-     "A native recompilation of Kirby's Epic Yarn for Windows and Linux (x86-64), built with WiiCompiled and Aurora."
-    ],
-    [
-     "p",
-     "Play Kirby's Epic Yarn natively on PC with stable gameplay, configurable graphics, keyboard and controller support, and a dedicated launcher for settings and saves."
-    ],
-    [
-     "p",
-     "The C++ Qt Widgets launcher defaults to English. Open Basic settings for language, fullscreen and volume. Choose English, 简体中文 or Español from the language selector. Advanced settings contains graphics, custom input and diagnostics. Hover over a control or a question-mark button for help. The launcher saves your language choice in local/user/launcher-language.txt. To change Kirby’s language, choose Game language in Basic settings or in RecompLauncher’s game settings. The USA disc supports English, Français and Español. The choice takes effect on the next game launch."
-    ],
-    [
-     "p",
-     "Kirby Setup starts in English. Its own language selector switches between English, 简体中文 and Español, including during installation, and remembers your choice separately from the launcher."
-    ],
-    [
-     "p",
-     "The Wii executable is translated from PowerPC to C++ and compiled for the host. The native runtime uses Aurora for graphics (Vulkan on Linux). Dolphin extracts your disc and serves as a behavior reference; it does not run the native game."
-    ],
-    [
-     "p",
-     "Kirby's Epic Yarn running natively on Linux."
-    ],
-    [
-     "p",
-     "[!IMPORTANT] Get started on Windows or Linux. The Linux AppImage opens a dedicated installer, downloads its build tools once, and builds the game from your own supported copy. Windows uses an automatic native build script that creates a playable ZIP. You need your own USA disc, RK5E01 revision 0. Game files, generated game code, saves and shader caches are not included. Other revisions are rejected."
-    ],
-    [
-     "p",
-     "Build from source · Features · Gameplay validation history · Performance · Contributing · Changelog"
-    ],
-    [
-     "p",
-     "Third-party launchers: see Quiver, RecompLauncher and Decomp Buddy for supported platforms, setup requirements and the release integration checklist."
-    ],
-    [
-     "p",
-     "The native game and launcher run on Windows and Linux. Choose the setup instructions for your platform:"
-    ],
-    [
-     "h",
-     "Requirements"
-    ],
-    [
-     "li",
-     "Windows x86-64 or Linux x86-64 with a desktop session and working graphics drivers."
-    ],
-    [
-     "li",
-     "Your own complete RK5E01 Rev 0 dump, including the extracted files/ tree."
-    ],
-    [
-     "li",
-     "Linux AppImage: glibc 2.39 or newer, Vulkan graphics drivers, internet access for first-installation downloads, and space for extraction and compilation."
-    ],
-    [
-     "li",
-     "Linux source builds: Git, Python 3.11+ and Docker or Podman for the build environment."
-    ],
-    [
-     "li",
-     "Source builds with a launcher window need the matching Setup package's prebuilt Qt frontend or a desktop Qt build."
-    ],
-    [
-     "li",
-     "Windows: tools/windows/build-windows.ps1 automatically downloads LLVM-MinGW, Python, .NET 8, CMake, Ninja and Windows SDK headers."
-    ],
-    [
-     "li",
-     "Source builds: Dolphin's dolphin-tool / DolphinTool.exe for image extraction; 7-Zip only for .7z inputs. Neither is required for an already extracted DATA folder."
-    ],
-    [
-     "li",
-     "Several GB of storage and enough memory to compile the generated C++."
-    ],
-    [
-     "p",
-     "Expected sys/main.dol SHA-1: f4280a2b0709bfde4132be22e9f7fa8ecfa2a130."
-    ],
-    [
-     "p",
-     "Development hardware includes an Acer Nitro AN515-55 with an RTX 3050 Laptop GPU on Linux and a Ryzen 5 9600X with an RTX 3060 for celeron633's Windows port. See the performance guide for recorded measurements and hardware details."
-    ],
-    [
-     "h",
-     "Linux AppImage"
-    ],
-    [
-     "p",
-     "Download Kirby-Setup-linux-x86_64.AppImage (about 58 MB) and its matching .sha256 file from the release page. Make it executable in your file manager and open it, or run these commands in the download directory:"
-    ]
-   ]
-  },
-  "d-mpolizel-dk1snesrecomp": {
-   "v": 2,
-   "repo": "mpolizel/DK1SNESRecomp",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Status",
-    "texto": "Boots through the Nintendo/Rare logos into the opening intro (Cranky's gramophone and DK's boombox scenes). Most code still runs through the snesrecomp interpreter; levels, saves and full play-through are not yet verified. See Porting from here."
-   },
-   "bloques": [
-    [
-     "h",
-     "Donkey Kong Country Recomp"
-    ],
-    [
-     "p",
-     "A native recompilation of Donkey Kong Country (USA), built on snesrecomp."
-    ],
-    [
-     "p",
-     "Run Donkey Kong Country natively on Windows."
-    ],
-    [
-     "p",
-     "You must legally own a copy of the game. No ROM data is distributed with this project, in the repository or in any release. The recompiled C is generated locally from your own copy and is never committed."
-    ],
-    [
-     "h",
-     "☕ Keep the ports coming"
-    ],
-    [
-     "p",
-     "This project is free and always will be. Every port in this series, Donkey Kong Country included, is built with many hours of AI-assisted reverse engineering, and that AI time is paid. If you enjoy playing it, a coffee at buymeacoffee.com/mpolizel keeps the AI running so more SNES games can be ported to native Recomp. Any amount helps, and thank you!"
-    ],
-    [
-     "h",
-     "Download (ready-to-run Windows build)"
-    ],
-    [
-     "p",
-     "Get the latest donkeykongcountry- -windows-x64.zip from the Releases page."
-    ],
-    [
-     "p",
-     "The zip is a setup pack: it contains the launcher, the recompiler and this source tree (with the framework patches already applied), but no game data. On first run:"
-    ],
-    [
-     "li",
-     "Unzip anywhere and start DonkeyKongCountrySNESRecomp.exe."
-    ],
-    [
-     "li",
-     "Let it download the portable build tools (one time per machine), or point it at a cmake-clang-v1 zip you already have."
-    ],
-    [
-     "li",
-     "Pick your own Donkey Kong Country (USA).sfc — USA v1.0, CRC32 c946dca0."
-    ],
-    [
-     "li",
-     "Press Generate & rebuild. The playable game is built into build/ and started; run it from there afterwards."
-    ],
-    [
-     "p",
-     "RecompLauncher can install it too: the release carries a recomplauncher.json, so the launcher asks for your ROM, builds the game on its own setup screen (no window of ours), and Play goes straight into the game. The window, renderer, shader, picture and sound settings are on the game's page, and Big Picture mode opens it full screen. RecompLauncher keeps the game up to date itself, so the game's own update check steps aside when the launcher starts it; started any other way, it checks as before."
-    ],
-    [
-     "p",
-     "In the launcher, Settings → Shader lists the scanline, CRT and upscaler presets; choosing one switches the renderer to OpenGL automatically. A fresh install starts with no shader (the plain picture), the lightest option for any graphics card; pick a CRT or upscaler preset there if yours has room. Your choice is saved in config.ini and kept. The upscalers include ScaleFX and the neural NNEDI3 presets."
-    ],
-    [
-     "p",
-     "During play, Ctrl+L (or Select+L3 on a controller) reopens the launcher: shader, window scale, volume and controls apply when you press Resume, without restarting the game. I cycles the audio interpolation between Gaussian (the console's own, the default), Cubic (crisper highs) and Sinc; it only changes what you hear, never the game, and the choice is saved in audio_interpolation.txt."
-    ],
-    [
-     "p",
-     "On laptops with two graphics cards (NVIDIA Optimus, AMD switchable graphics) the game asks the driver for the dedicated one. If it still runs slowly, set the game's executable to High performance in Windows Settings → System → Display → Graphics."
-    ],
-    [
-     "h",
-     "Updates"
-    ],
-    [
-     "p",
-     "With Check for updates on start ticked (the default; on the launcher's main screen, next to Skip launcher on boot), the game asks GitHub for the latest release when it starts and offers to install a newer one. Accepting closes the game, downloads the new setup pack, copies it over the install folder and reopens the setup window: press Generate & rebuild. Nothing is deleted; build\\ (the rebuilt game, saves\\, save states, config.ini, keybinds.ini) and rom.cfg are kept. Untick the box to turn the check off (saved in update.ini). Version 0.1.0 has no updater: update from it by hand once."
-    ],
-    [
-     "p",
-     "The prompt shows what changed in the new version (its release notes) and offers Update now, Skip this version and Later. A skipped version is not offered again (it is saved in update.ini); the next one is."
-    ]
-   ]
-  },
   "d-mstan-zeldaalttpsnesrecomp": {
    "v": 2,
    "repo": "mstan/ZeldaAlttPSNESRecomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -1963,7 +1936,7 @@
   "d-swiftshine-key": {
    "v": 2,
    "repo": "Swiftshine/key",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -2104,7 +2077,7 @@
   "d-fabiangreffrath-intenseflow": {
    "v": 2,
    "repo": "fabiangreffrath/intenseflow",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -2114,7 +2087,7 @@
     ],
     [
      "p",
-     "Intenseflow is an open-source source port of id Software's classic first-person shooters Wolfenstein 3D and Spear of Destiny to the cross-platform multimedia library Simple DirectMedia Layer (SDL2). It is meant to keep the original feel while taking advantage of some improvements mentioned in the list below."
+     "Intenseflow is an open-source source port of id Software's classic first-person shooters Wolfenstein 3D and Spear of Destiny to the cross-platform multimedia library Simple DirectMedia Layer (SDL3). It is meant to keep the original feel while taking advantage of some improvements mentioned in the list below."
     ],
     [
      "p",
@@ -2361,7 +2334,7 @@
   "d-maurizi-ff9-3ds": {
    "v": 2,
    "repo": "maurizi/ff9-3ds",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -2755,7 +2728,7 @@
   "d-mstan-supermarioland2recomp": {
    "v": 2,
    "repo": "mstan/SuperMarioLand2Recomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -3042,7 +3015,7 @@
   "d-maurizi-ff9-decomp": {
    "v": 2,
    "repo": "maurizi/ff9-decomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": {
     "titulo": "Progress",
@@ -3098,7 +3071,7 @@
   "d-snesrev-smw": {
    "v": 2,
    "repo": "snesrev/smw",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -3171,7 +3144,7 @@
   "d-spannerisms-jpdasm": {
    "v": 2,
    "repo": "spannerisms/jpdasm",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -3320,7 +3293,7 @@
   "d-ragnaroek-iron-wolf": {
    "v": 2,
    "repo": "Ragnaroek/iron-wolf",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -3586,7 +3559,7 @@
   "d-estebanpdn-zelda-alttp-3ds": {
    "v": 2,
    "repo": "EstebanPdN/zelda-alttp-3ds",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -3759,7 +3732,7 @@
   "d-yeoldpress-alttp-dx": {
    "v": 2,
    "repo": "YeOldPress/alttp-dx",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -3884,7 +3857,7 @@
   "d-deez-coder-smo-android-port": {
    "v": 2,
    "repo": "Deez-coder/SMO-android-port",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": {
     "titulo": "Status: beta 0.6",
@@ -3968,7 +3941,7 @@
   "d-patataofcourse-rhgold": {
    "v": 2,
    "repo": "patataofcourse/rhgold",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -4195,7 +4168,7 @@
   "d-alexbeavs-ps1-ports-final-fantasy-ix-recomp": {
    "v": 2,
    "repo": "alexbeavs-ps1-ports/final-fantasy-ix-recomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": {
     "titulo": "Status",
@@ -4291,7 +4264,7 @@
   "d-lamb2k-re4dc": {
    "v": 2,
    "repo": "lamb2k/re4dc",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -4420,7 +4393,7 @@
   "d-ecwolfengine-ecwolf": {
    "v": 2,
    "repo": "ECWolfEngine/ECWolf",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -4525,7 +4498,7 @@
   "d-palaceswitcher-smw-nes-disassembly": {
    "v": 2,
    "repo": "palaceswitcher/SMW-NES-Disassembly",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -5032,7 +5005,7 @@
   "d-rinnegatamante-crash-team-racing-high-octane": {
    "v": 2,
    "repo": "Rinnegatamante/Crash-Team-Racing-High-Octane",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -5362,7 +5335,7 @@
   "d-countallegrex-sa1-psp": {
    "v": 2,
    "repo": "countallegrex/sa1-psp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": {
     "titulo": "Status (paused 2026-10-28)",
@@ -5470,7 +5443,7 @@
   "d-coz-0-smo-recomp": {
    "v": 2,
    "repo": "Coz-0/smo-recomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": {
     "titulo": "Status",
@@ -5610,7 +5583,7 @@
   "d-rrika-cdcenginedxhr": {
    "v": 2,
    "repo": "rrika/cdcEngineDXHR",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -5856,7 +5829,7 @@
   "d-sonicfreak1337-sarecomp": {
    "v": 2,
    "repo": "sonicfreak1337/SARecomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -5993,7 +5966,7 @@
   "d-technicallycomputers-metal-slug-x-recomp": {
    "v": 2,
    "repo": "TechnicallyComputers/Metal-Slug-X-Recomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -6074,7 +6047,7 @@
   "d-adonis-singh-re4": {
    "v": 2,
    "repo": "adonis-singh/re4",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -6163,7 +6136,7 @@
   "d-snesrev-zelda3": {
    "v": 2,
    "repo": "snesrev/zelda3",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -6256,7 +6229,7 @@
   "d-monsterdruide1-odysseydecomp": {
    "v": 2,
    "repo": "MonsterDruide1/OdysseyDecomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -6425,7 +6398,7 @@
   "d-fishb0nes98-tekken3recompiled": {
    "v": 2,
    "repo": "FishB0nes98/Tekken3Recompiled",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -6510,7 +6483,7 @@
   "d-elliotttate-dkc1recomp": {
    "v": 2,
    "repo": "elliotttate/DKC1Recomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -6699,7 +6672,7 @@
   "d-sp00nznet-tokyojungle": {
    "v": 2,
    "repo": "sp00nznet/tokyojungle",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": {
     "titulo": "Status: Phase 8 — Boots to a Window, Audio Initialises, Geometry Not Yet Drawing",
@@ -6791,7 +6764,7 @@
   "d-isofrieze-smwdisx": {
    "v": 2,
    "repo": "IsoFrieze/SMWDisX",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": {
     "titulo": "Status",
@@ -6967,7 +6940,7 @@
   "d-nyperyuhgard-ctr-pc-port": {
    "v": 2,
    "repo": "NyperYuhgard/CTR-PC-Port",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": {
     "titulo": "Roadmap",
@@ -7211,7 +7184,7 @@
   "d-ctr-tools-ctr-modsdk": {
    "v": 2,
    "repo": "CTR-tools/CTR-ModSDK",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -7324,7 +7297,7 @@
   "d-entroper-ff1disassembly": {
    "v": 2,
    "repo": "Entroper/FF1Disassembly",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -7457,7 +7430,7 @@
   "d-luigi587-generationsdecomp": {
    "v": 2,
    "repo": "Luigi587/GenerationsDecomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -7486,7 +7459,7 @@
   "d-soulcalibur-ii-research-group-scii-re": {
    "v": 2,
    "repo": "Soulcalibur-II-Research-Group/scII_re",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -7503,7 +7476,7 @@
   "d-doldecomp-sadx": {
    "v": 2,
    "repo": "doldecomp/sadx",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -7656,7 +7629,7 @@
   "d-waterdish-zelda3-android": {
    "v": 2,
    "repo": "Waterdish/zelda3-android",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -7745,7 +7718,7 @@
   "d-jmxamongusmodder-cuphead-decomp": {
    "v": 2,
    "repo": "jmxamongusmodder/cuphead-decomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -7786,7 +7759,7 @@
   "d-stephini-smas-launcher": {
    "v": 2,
    "repo": "stephini/SMAS_Launcher",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -8096,7 +8069,7 @@
   "d-everything8215-ff2": {
    "v": 2,
    "repo": "everything8215/ff2",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -8113,7 +8086,7 @@
   "d-yoshifanatic1-donkey-kong-country-1-disassembly": {
    "v": 2,
    "repo": "Yoshifanatic1/Donkey-Kong-Country-1-Disassembly",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -8146,7 +8119,7 @@
   "d-daniele-rapagnani-alephone-android": {
    "v": 2,
    "repo": "daniele-rapagnani/alephone-android",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -8255,7 +8228,7 @@
   "d-galaxyhaxz-smw-src": {
    "v": 2,
    "repo": "galaxyhaxz/smw-src",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -8416,7 +8389,7 @@
   "d-huderlem-kirbydreamland": {
    "v": 2,
    "repo": "huderlem/kirbydreamland",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -8445,7 +8418,7 @@
   "d-benwenger-finalfantasydisassembly": {
    "v": 2,
    "repo": "BenWenger/FinalFantasyDisassembly",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -8462,7 +8435,7 @@
   "d-gnaghi-smwdisc": {
    "v": 2,
    "repo": "gnaghi/SMWDisC",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -8543,7 +8516,7 @@
   "d-sonicretro-sad-disasm": {
    "v": 2,
    "repo": "sonicretro/sad_disasm",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -8554,6 +8527,227 @@
     [
      "p",
      "Putting these here in case anybody wants to look at them. I disassembled these primarily to locate the LandTable data for SA1LVL. I don't plan on learning SH-4 ASM, but if anybody else wants to try, go ahead. -MainMemory"
+    ]
+   ]
+  },
+  "p-teclilla18-sonic-riders-recomp": {
+   "v": 2,
+   "repo": "teclilla18/sonic-riders-recomp",
+   "actualizado": "2026-12-18T15:15:59.180Z",
+   "recortado": true,
+   "estado": {
+    "titulo": "Status",
+    "texto": "What v1.0 means, what each bar still needs, and performance per platform"
+   },
+   "bloques": [
+    [
+     "p",
+     "NEW HUMAN MADE LOGO :D"
+    ],
+    [
+     "p",
+     "💬 Join the public Race Room chat Looking for someone to race? Say hello, choose Looking for a race , and meet in an open room in-game. Download v0.14.4 · Look Around New in v0.14.2 and v0.14.4: right-stick camera online, about half the online delay, an easier Chaos Emerald, save import and new ring rules. Still in: Sonic's Shoes, Shadow's Shoes and Super Shadow online, the new menu and your own music."
+    ],
+    [
+     "p",
+     "Sonic Riders, running natively. No emulator. Race with up to three friends on Windows, Linux / Steam Deck, Android, Switch and Switch 2 (experimental)."
+    ],
+    [
+     "p",
+     "On Windows PC, Nintendo Switch, Android, Linux / Steam Deck, iPhone / iPad, and Switch 2 via homebrew (experimental alpha)."
+    ],
+    [
+     "p",
+     "🌐 Play online · 💬 Public Race Room chat · 🎮 Play on Switch 2 (Alpha) · ⬇️ Download v0.14.4 · 📖 Install guides"
+    ],
+    [
+     "p",
+     "Riders Rebuilt website · Discord server · Facebook"
+    ],
+    [
+     "h",
+     "Online crossplay"
+    ],
+    [
+     "li",
+     "Quick race matches you with other players. To pick a lobby yourself, select Join under Open rooms."
+    ],
+    [
+     "li",
+     "Playing with friends? Choose Private room and send them the room code. Everyone should use v0.14.4, each on their own device."
+    ],
+    [
+     "li",
+     "Two to four players can race together. Everyone gets a full-screen view and votes for the track. Eight-player rooms are a longer-term goal."
+    ],
+    [
+     "li",
+     "Switch 2 online is experimental. Start its separate Online app from the Homebrew Menu. Switch 2 guide"
+    ],
+    [
+     "p",
+     "Racing with a friend waiting to join? They can request an open seat. After the race, the host can use Online → Return to lobby together to reopen the same room. Use Room chat to talk to the players already inside. Double-tap Back on PC or Minus on Switch to open Game Chat."
+    ],
+    [
+     "p",
+     "Join the public Race Room chat · How to play online · Release notes"
+    ],
+    [
+     "h",
+     "Riders Rebuilt: break the limits"
+    ],
+    [
+     "p",
+     "Riders Rebuilt is our own take on the game's racing, built in and on by default. Same tracks, characters and gear; the limits are what change. Turn it off any time in Settings > Gameplay > Riders Rebuilt for the original rules."
+    ],
+    [
+     "p",
+     "LEVEL UP!! to Lv. 5, then 298 km/h with 402 rings. All shots: a real race on PC, 21:9"
+    ],
+    [
+     "p",
+     "How Lv. 4 and Lv. 5 work, with charts"
+    ],
+    [
+     "p",
+     "Collect 140 rings for Lv. 4 and 200 for Lv. 5. Balanced Super Sonic reaches Lv. 4 at 120 and Lv. 5 at 180. The optional Limit Break preset uses 200 and 300. Each level-up triggers the game's sparkle, sound and air refill, and the HUD shows \"Lv. 4\" or \"Lv. 5\" in the game's own digits. Each gear keeps its own Lv. 1-3 stats and builds on its Lv. 3 numbers. Sonic's Blue Star goes from 180 / 250 km/h (top speed / boost) at Lv. 3 to 200 / 275 at Lv. 4 and 215 / 300 at Lv. 5."
+    ],
+    [
+     "p",
+     "Next up: extra character slots for mod characters, custom music (#17) and a right-stick camera. Share your ideas."
+    ],
+    [
+     "h",
+     "Get it"
+    ],
+    [
+     "p",
+     "First time on a console? Follow a picture booklet: small steps, real installer pictures, a checkpoint on every page. Updating? Stable versions update with one press of UPDATE NOW in the app (the Switch 2 alpha updates by hand)."
+    ],
+    [
+     "p",
+     "Easy-read guides for every platform: first install · updating · HD texture packs, every device, with pictures · 🎵 your own music, every device."
+    ],
+    [
+     "p",
+     "In short: extract the zip, double-click Install Sonic Riders, pick your disc image, and wait 10-30 minutes the first time. You need your own Sonic Riders (USA) disc image (GXEE8P, a full .iso or Dolphin's .rvz) and a Windows 10/11 PC (Linux builds on the Linux machine, iPhone / iPad on a Mac). This project contains no game files. All requirements"
+    ],
+    [
+     "h",
+     "Playing"
+    ],
+    [
+     "p",
+     "Android: touch controls (top-left button = settings menu) or any controller. Up to 4 players on Switch and PC, 2 on one phone in local multiplayer. Full controls, settings and multiplayer"
+    ],
+    [
+     "p",
+     "HD texture packs (every device)"
+    ],
+    [
+     "p",
+     "Step by step with pictures for PC, Switch, Switch 2, Android, iPhone and Linux: docs/TEXTURE-PACKS.md."
+    ]
+   ]
+  },
+  "p-zallaxdev-emerald-3ds": {
+   "v": 2,
+   "repo": "ZallaxDev/emerald-3ds",
+   "actualizado": "2026-12-15T05:35:39.013Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "p",
+     "Emerald 3DS"
+    ],
+    [
+     "p",
+     "Rediscover Hoenn. Two screens. A new perspective. A native Nintendo 3DS port with a touch interface and an optional voxel overworld."
+    ],
+    [
+     "h",
+     "Get the latest version — directly in your browser"
+    ],
+    [
+     "p",
+     "Visit emerald-3ds.com to generate and download the latest version from your own supported ROM. No desktop builder or source code download is required."
+    ],
+    [
+     "p",
+     "The website includes the complete installation and update instructions, sound setup and frequently asked questions. Start there whether you are installing for the first time, updating or troubleshooting."
+    ],
+    [
+     "p",
+     "Need help? Please read the instructions and FAQ on emerald-3ds.com before opening an issue or asking on Discord. If your question is still unanswered, include your console or emulator, game version and the exact error message when asking for help."
+    ],
+    [
+     "p",
+     "Screenshots · Features · Web builder, instructions & FAQ · Documentation · Community · Support the project"
+    ],
+    [
+     "p",
+     "Emerald 3DS brings the adventure to Nintendo 3DS as native homebrew. The game runs on the top screen, while a dedicated touch interface on the bottom screen replaces the START menu. Enable the optional voxel overworld to explore supported areas from a new angle."
+    ],
+    [
+     "h",
+     "Screenshots"
+    ],
+    [
+     "p",
+     "A look at the adventure across both screens."
+    ],
+    [
+     "p",
+     "View more screenshots · 9 more images"
+    ],
+    [
+     "h",
+     "A new perspective on Hoenn"
+    ],
+    [
+     "p",
+     "The voxel overworld is off by default. Open OPTIONS → 3D → CAMERA on the bottom screen and enable VOXEL 3D, then adjust 3D ANGLE and 3D ZOOM to set your camera. On a New 3DS, raise the 3D slider for a stereoscopic world; 3D STEREO and 3D DEPTH (OPTIONS → 3D → PICTURE) control it, and SHADOW QUALITY chooses between real-time and baked shadows."
+    ],
+    [
+     "p",
+     "3D mode is a work in progress. Most towns, routes, caves and interiors are now modelled, but there are still faults, flat elements and other problems, which are being fixed version by version. See the voxel status for each map's state."
+    ],
+    [
+     "h",
+     "Day and night"
+    ],
+    [
+     "p",
+     "In OPTIONS → WORLD → CLOCK, set DAY / NIGHT to AUTO to enable outdoor lighting inspired by HeartGold/SoulSilver. It is OFF by default; indoors, caves, underwater areas, menus and classic battles keep their original colours. Nights have a soft moonlit blue, and in the voxel world the moon casts its own shadows, fireflies drift over the grass and windows and street lamps glow warm."
+    ],
+    [
+     "p",
+     "CLOCK SPEED selects 1X, 6X, 12X, 24X, 60X or 120X. At 1X, lighting follows Emerald's own clock; higher speeds advance a separate clock (60X is a day in 24 real minutes) and berries grow with it. Daily events and the GBA save format stay original, and time with the console asleep or off runs at 1X. Back up emerald3ds.clock and emerald3ds.clock.bak together with emerald3ds.sav."
+    ],
+    [
+     "p",
+     "WILD POKEMON → TIMED changes some grass encounters by morning, day and night on routes 101–104, 110, 114, 116–117, 119–121 and 123, Mt. Pyre, Victory Road and the Sky Pillar, where it also brings back Ruby and Sapphire's Surskit, Zangoose, Meditite, Medicham and Dusclops (ORIGINAL, the default, keeps the original tables; who appears where and when). SHOW CLOCK SPEED → ON shows the clock's rate beside the time on the bottom screen. More in the day/night guide."
+    ],
+    [
+     "h",
+     "Follower Pokémon and local wireless"
+    ],
+    [
+     "p",
+     "OPTIONS → WORLD → FIELD → FOLLOWER makes your lead Pokémon walk behind you. Its sprites and messages come from HeartGold/SoulSilver: the builder downloads them while it builds (the only step that needs an Internet connection; without one, the game is built without them)."
+    ],
+    [
+     "p",
+     "Local wireless play is experimental: two to four consoles with the same version and language can meet in the Union Room and use the link features of Pokémon Centers, the Berry Blender, contests and the Battle Tower. Expect bugs, and back up your save before trying it."
+    ],
+    [
+     "h",
+     "Recommended: use the website"
+    ],
+    [
+     "li",
+     "Open emerald-3ds.com and follow the instructions for your console or emulator."
     ]
    ]
   },
@@ -8896,10 +9090,67 @@
     ]
    ]
   },
+  "p-gminustwo-mgs-snakes": {
+   "v": 2,
+   "repo": "gminustwo/mgs-snakes",
+   "actualizado": "2026-12-15T05:35:39.013Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "Twin Snakes Recomp"
+    ],
+    [
+     "p",
+     "A static recompilation of Metal Gear Solid: The Twin Snakes (GameCube) for PC."
+    ],
+    [
+     "p",
+     "The game's own PowerPC code (main.dol and the game module mgso.rel it links at start) is translated to C++ ahead of time and runs on a native runtime that stands in for the console's hardware. No game data is included: you need your own disc images of the game, discs 1 and 2 of the same release - USA (GGSEA4), Europe (GGSPA4) or Japan (GGSJA4), revision 0; RVZ, ISO/GCM (NKit ISOs too), WIA or GCZ - for the downloads as for your own build. Each release's code is recompiled from its own discs, so all three run as they are, with their own saves. The European release runs at 50 frames a second…"
+    ],
+    [
+     "p",
+     "Downloads: Windows (zip), Linux / Steam Deck (AppImage), macOS (Apple Silicon, zip) and Android (APK, experimental) builds are on the Releases page. They contain the game's code in recompiled form, none of its data: start the program and choose your disc images on the launcher's disc page (type or paste a path, pick it in the file dialog, or find it in the built-in browser). Disc 2 next to disc 1 is found by itself. Or build it yourself (below): the build recompiles the game from your disc 1. The Windows zip is portable (everything of yours stays in its user folder) and brings the Visual C++…"
+    ],
+    [
+     "p",
+     "Status: playable on Windows, Linux (also as an AppImage for the Steam Deck) and macOS, with sound, widescreen and ultrawide, the port's menu, cheats, save states, texture packs, Discord Rich Presence and RetroAchievements; the Android build is experimental (see below). Played through disc 1 and into disc 2 (the change of discs works in play); disc 2 has had less testing."
+    ],
+    [
+     "h",
+     "What's in it"
+    ],
+    [
+     "p",
+     "The port's menu opens with F1, or Back + Start on a controller in play (Back alone elsewhere). In play the game holds still while it is open (GAME > \"Pause in this menu\"), and its first rows are the quick ones: resume, the save state slot, save and load."
+    ],
+    [
+     "li",
+     "Both discs. The game changes to disc 2 by itself when the story gets there: no swapping, no menus. GAME > \"Disc at start\" boots straight from disc 2."
+    ],
+    [
+     "li",
+     "Languages. GAME > \"Language\" shows the game's text and subtitles in English, French, German, Italian, Spanish or Japanese on any release (the discs all carry them; the USA release hides its others). The voices are English."
+    ],
+    [
+     "li",
+     "Widescreen and ultrawide. 16:9, 16:10, 21:9, 32:9 and 48:9 (three screens side by side), with the game's view widened (not stretched; 16:10 shows what 16:9 does across and more above and below, as native widescreen games do) and the HUD moved to the screen edges: life and O2 bars, radar, item and weapon windows, the pause screen's map. The PSG1 scope and the Stinger's sight keep their shape. The cutscene letterbox can be kept, removed, or filled: in widescreen the picture between the bars zoomed to the screen's height, opening up at the sides."
+    ],
+    [
+     "li",
+     "CRT gamma. The picture's gamma and colors moved toward how the game looked on a CRT TV (the filter MGSHDFix uses for the Master Collection), at full strength by default: DISPLAY > \"CRT gamma correction\" sets it from 0% (off) to 200%."
+    ],
+    [
+     "li",
+     "HDR. With the display in HDR mode, DISPLAY > HDR lets lights and glows go above the picture's white: on Windows (Use HDR in Windows' display settings), the Steam Deck (an OLED Deck or an HDR TV, with HDR on in Steam's display settings) and Linux desktops that offer HDR to games. Highlights and paper white are set in nits (the defaults come from the display, with a reset button); the menus, the title and the codec stay at paper white. macOS stays SDR for now."
+    ]
+   ]
+  },
   "p-matt-pulsipher-gt4-revisited": {
    "v": 2,
    "repo": "matt-pulsipher/GT4-revisited",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -8910,6 +9161,10 @@
     [
      "p",
      "A reimplementation of Gran Turismo 4 for modern platforms, built on GT3 Revisited's engine. It contains no game code, data or assets: everything is read at runtime from your own disc image."
+    ],
+    [
+     "p",
+     "Join the official GT Revisited Discord · Discussions"
     ],
     [
      "p",
@@ -8973,7 +9228,7 @@
     ],
     [
      "li",
-     "Linux (x86_64): gt4r-linux-x86_64.tar.gz. Extract it and run bin/gt4r. 3D needs a Vulkan driver (Mesa's mesa-vulkan-drivers on AMD and Intel, or your GPU maker's), or on older GPUs OpenGL ES 3.0."
+     "Linux (x86_64): gt4r-linux-x86_64.tar.gz. Extract it and run bin/gt4r. Or gt4r-linux-x86_64.AppImage: make it executable (chmod +x gt4r-linux-x86_64.AppImage) and run it. 3D needs a Vulkan driver (Mesa's mesa-vulkan-drivers on AMD and Intel, or your GPU maker's), or on older GPUs OpenGL ES 3.0."
     ],
     [
      "li",
@@ -9171,6 +9426,115 @@
     ]
    ]
   },
+  "p-gizcesi-opentricky": {
+   "v": 2,
+   "repo": "GiZcesi/OpenTricky",
+   "actualizado": "2026-12-19T14:34:29.413Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "p",
+     "OpenTricky"
+    ],
+    [
+     "p",
+     "The PC port SSX Tricky never got. Built from the original game, with its features restored, and everything a modern PC release would have: current controllers, new visual options, ultrawide, high frame rates and a real launcher."
+    ],
+    [
+     "p",
+     "[!IMPORTANT] You need your own game. No disc image, music or video from the game is distributed: you need a disc image (.iso or .xiso) of SSX Tricky for the original Xbox, USA release."
+    ],
+    [
+     "h",
+     "What is this?"
+    ],
+    [
+     "p",
+     "OpenTricky runs SSX Tricky (2001) natively on Windows. It is not an emulator: the game's own Xbox code is translated to C with xboxrecomp and compiled into an ordinary Windows program, and the Xbox's graphics, sound and input chips are reimplemented on Direct3D 11, XAudio2 and XInput. OpenTricky continues SSX Tricky PC by MatiasRiveraC."
+    ],
+    [
+     "li",
+     "Feature complete: built from the original game, with all its features restored (fog, lens flares, colours, 5.1 sound)."
+    ],
+    [
+     "li",
+     "A modern PC release: Xbox and PlayStation controllers, the original PS2 controls, Xbox, PlayStation and PS2 button styles, full remapping, any resolution, ultrawide and high frame rates, all set up in one launcher."
+    ],
+    [
+     "li",
+     "New options on top: smoother edges, soft shadows, longer draw distance, HD HUD. The Original Xbox preset turns them all off at once."
+    ],
+    [
+     "h",
+     "Latest: 0.1.8"
+    ],
+    [
+     "li",
+     "A round of fixes for online play: the other riders no longer flip back and forth after a hit, their trick counter stops when they land, and a reset brings you back near where you left the track."
+    ],
+    [
+     "li",
+     "Rooms: after the results, the room comes back by itself, and the host can remove a player."
+    ],
+    [
+     "li",
+     "Needed to play online: 0.1.7 can no longer join. The offline game doesn't change."
+    ],
+    [
+     "li",
+     "New in 0.1.7: online play in public beta (see Online (public beta)), and the Workshop, where you choose each rider's outfit, board and colours, or wear your own designs."
+    ],
+    [
+     "h",
+     "Install and play"
+    ],
+    [
+     "p",
+     "You need Windows 10 or 11 (64-bit), or Linux / Steam Deck with Proton, a Direct3D 11 graphics card, and a disc image of your own SSX Tricky Xbox disc, USA release (the PS2, GameCube, PAL and Japanese versions won't work)."
+    ],
+    [
+     "li",
+     "Download OpenTricky- -win64.zip from Releases and extract it into a new, empty folder."
+    ],
+    [
+     "li",
+     "Start OpenTricky.exe, the launcher, and choose your disc image."
+    ],
+    [
+     "li",
+     "Pick a preset or your own settings, then press PLAY."
+    ],
+    [
+     "p",
+     "Updating: the launcher installs new versions for you, only if you say so, and keeps your saves, settings and disc image. Coming from 0.1.1, or no update showing up: see the install guide."
+    ],
+    [
+     "p",
+     "[!NOTE] Windows SmartScreen may warn you because the program isn't code-signed. If you trust the download, choose More info → Run anyway."
+    ],
+    [
+     "h",
+     "Online (public beta)"
+    ],
+    [
+     "p",
+     "Online play is in public beta: the launcher's Online switch carries a Beta label, so expect rough edges."
+    ],
+    [
+     "li",
+     "You need Windows 10 or 11, your own disc image, an internet connection and the latest version of OpenTricky: only the latest version is accepted, and a room opened by another version can't be joined. A Discord account signs you in, or a friend's room code lets you join as a guest, with no account."
+    ],
+    [
+     "li",
+     "To get in, switch the launcher from Offline to Online, then choose Continue with Discord (your browser opens, then you come back to the launcher) or enter a room code and a name. You stay signed in for 7 days. OpenTricky asks Discord only for your basic identity, never your e-mail, servers or friends."
+    ],
+    [
+     "li",
+     "What is there: a hub of public rooms with their ping, private rooms by code, up to 6 riders, World Circuit with elimination (or for fun), single races and Showoff, a track vote, watching without racing, results, podium and REMATCH vote in the launcher (then the room comes back by itself), a host who can remove a player, the Workshop (outfit, board and colours for each rider, and your own designs), Time Challenge and Showoff leaderboards for each track, friends and rivalries, and your Discord status with Ask to Join."
+    ]
+   ]
+  },
   "p-mstan-supermetroidrecomp": {
    "v": 2,
    "repo": "mstan/SuperMetroidRecomp",
@@ -9356,123 +9720,375 @@
     ]
    ]
   },
-  "p-teclilla18-sonic-riders-recomp": {
+  "p-mikesemicolond-roguesquadron64recomp": {
    "v": 2,
-   "repo": "teclilla18/sonic-riders-recomp",
-   "actualizado": "2026-12-18T15:15:59.180Z",
+   "repo": "MikeSemicolonD/RogueSquadron64Recomp",
+   "actualizado": "2026-12-17T15:20:10.155Z",
    "recortado": true,
    "estado": {
     "titulo": "Status",
-    "texto": "What v1.0 means, what each bar still needs, and performance per platform"
+    "texto": "[!NOTE] The game is completely playable from beginning to end."
+   },
+   "bloques": [
+    [
+     "h",
+     "Rogue Squadron 64 Recompiled"
+    ],
+    [
+     "p",
+     "A static recompilation of Star Wars: Rogue Squadron (USA v1.0) for the N64 built with N64Recomp and N64ModernRuntime, rendering through a forked RT64 that understands Factor 5's custom display-list format."
+    ],
+    [
+     "p",
+     "[!IMPORTANT] Heavily AI-assisted. Most of the debugging, architectural decisions, and code here were produced with Claude."
+    ],
+    [
+     "h",
+     "Minimum Requirements"
+    ],
+    [
+     "p",
+     "*macOS builds but hasn't been run on a Mac yet (see macOS)"
+    ],
+    [
+     "p",
+     "The 32-bit x86 Linux build has only been tested on a 64-bit PC with software Vulkan."
+    ],
+    [
+     "p",
+     "†A separate fork by n64hub/amazingalek"
+    ],
+    [
+     "p",
+     "Per-platform minimum requirements."
+    ],
+    [
+     "h",
+     "Graphics"
+    ],
+    [
+     "li",
+     "High resolutions: high resolution options, with optional MSAA, SSAA or FXAA anti-aliasing & HDR."
+    ],
+    [
+     "li",
+     "Widescreen: extends the screen (and camera FOV) beyond the old 4:3 aspect ratio."
+    ],
+    [
+     "li",
+     "Longer draw distance: see much farther away by up to 8x the original, set with the DRAW DISTANCE slider in Display Settings. Has some caveats."
+    ],
+    [
+     "li",
+     "Frame Interpolation: smooths the game's native ~30 fps to match your monitor's refresh rate."
+    ],
+    [
+     "li",
+     "Support for Texture packs: pick an RT64 texture-replacement pack in Game Settings or drag one onto the window (how to use or make one)."
+    ],
+    [
+     "li",
+     "Ray Tracing Support: reflections, shadows, dynamic lights from lasers and explosions, and light shafts through fog. Has some caveats."
+    ],
+    [
+     "li",
+     "60+ FPS: run the game beyond the original's near 30 FPS limitations and use Vulkan to take it even higher."
+    ],
+    [
+     "li",
+     "VR Support: completely immerse yourself in the game, viewing it like never before using OpenXR."
+    ],
+    [
+     "h",
+     "Input"
+    ],
+    [
+     "li",
+     "Keyboard and mouse: fly with the mouse and fire with the mouse buttons."
+    ],
+    [
+     "li",
+     "Menu navigation with the Mouse: ability to seamlessly select and control menu navigation exclusively with the mouse via cursor placement, LMB (Start) & RMB (Back)"
+    ],
+    [
+     "li",
+     "Gamepads: any SDL-supported controller works, with gamepad lightbar support."
+    ],
+    [
+     "li",
+     "Gyro aiming: turn on GYRO STEERING in Flight Settings to aim by moving the controller. Tested on a DualSense; Steam Deck and Switch Pro are untested."
+    ],
+    [
+     "li",
+     "Flight sticks and H.O.T.A.S.: use the throttle lever to set your speed, and twist or rudder roll."
+    ],
+    [
+     "li",
+     "Rumble: the game's own Rumble Pak effects play on gamepads and force-feedback joysticks. Fully adjustable in roguesq_input.json."
+    ],
+    [
+     "li",
+     "Full rebinding: press F6 in-game to rebind actions, change sensitivity, adjust deadzones, and rumble settings OR use the Controls Menu Mod. See Controls."
+    ],
+    [
+     "li",
+     "Touch controls on Android: tap menu and in-game buttons and fly with an on-screen stick. You can move and resize the buttons, and turn on 'gyro steering' to help fine-tune your aim."
+    ],
+    [
+     "h",
+     "Languages"
+    ],
+    [
+     "li",
+     "English (en), German (de) and French (fr): picked under OPTIONS > LANGUAGE. Affects menus, mission text and subtitles while voice acting remains in English."
+    ],
+    [
+     "h",
+     "Multiplayer (experimental)"
+    ],
+    [
+     "li",
+     "Online two-player co-op: host or join from a MULTIPLAYER page on the main menu. Your partner flies alongside you as a wingman, shares objectives, lives, and the mission result."
+    ],
+    [
+     "li",
+     "Multiplayer is shipped as a multiplayer-native mod. Uses miniupnp and a fork of ENet called ENet6."
+    ],
+    [
+     "li",
+     "See docs/guides/multiplayer.md for more details."
+    ],
+    [
+     "li",
+     "Ways to connect: there is no official server. See docs/guides/co-op-setup.md for more details."
+    ],
+    [
+     "li",
+     "Direct: works over LAN (with automatic discovery) and over the internet (with UPnP port forwarding)."
+    ],
+    [
+     "li",
+     "Wi-Fi Direct (Windows 10+, Linux, Android 10+): play with no router. When there's no shared network, a nearby player who picks JOIN GAME joins the host's own Wi-Fi network automatically. (Android will ask to allow it) Linux needs NetworkManager and only hosts when it isn't already on a Wi-Fi network. macOS doesn't support Wi-Fi Direct (macOS uses 'Network Sharing')."
+    ]
+   ]
+  },
+  "p-lfarroco-ogre-battle-64-recomp": {
+   "v": 2,
+   "repo": "lfarroco/ogre-battle-64-recomp",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "recortado": false,
+   "estado": {
+    "titulo": "Status",
+    "texto": "100% static recompilation (tools/recompcov.py):"
+   },
+   "bloques": [
+    [
+     "h",
+     "Ogre Battle 64: Person of Lordly Caliber (PC port)"
+    ],
+    [
+     "p",
+     "Static recompilation of the N64 game Ogre Battle 64: Person of Lordly Caliber (USA, Rev A) to a native PC executable, using the [N64Recomp] toolchain."
+    ],
+    [
+     "p",
+     "This repository contains no game data. You must supply your own ROM dump."
+    ],
+    [
+     "h",
+     "Web version"
+    ],
+    [
+     "p",
+     "An experimental browser build runs at https://lfarroco.github.io/ogre-battle-64-recomp/. It imports and exports saves from the native version. Mods are not supported yet. The renderer is documented in docs/guides/web-renderer.md."
+    ],
+    [
+     "h",
+     "Requirements"
+    ],
+    [
+     "p",
+     "The port needs an x86-64 CPU, or Apple Silicon on macOS. Its graphics requirements come from RT64, which renders through Direct3D 12 (Shader Model 6.0), Vulkan 1.2 or Metal. The OS must be Windows 10/11, macOS 11 or newer, or a glibc Linux with Vulkan 1.2. 2 GB of RAM and about 150 MB of disk are enough. A keyboard is enough to play. A gamepad and an audio device are optional."
+    ],
+    [
+     "p",
+     "In practice, players have needed only an up-to-date graphics driver. If the game crashes at startup, update the driver first."
+    ],
+    [
+     "p",
+     "Game data is a 40 MB Ogre Battle 64 (USA, Rev A) dump in .z64, .n64 or .v64."
+    ],
+    [
+     "h",
+     "AI disclosure"
+    ],
+    [
+     "p",
+     "The port is largely written by AI models, as an experiment in agent-driven recompilation."
+    ],
+    [
+     "h",
+     "Status"
+    ],
+    [
+     "p",
+     "100% static recompilation (tools/recompcov.py):"
+    ],
+    [
+     "li",
+     "MIPS code: 100.00% of the ROM code span (0x001000..0x2B8B70, excluding the 0x0DDF80..0x0E4910 data blob) is recompiled across 10 base sections and 45 streamed overlay records (35 bank units), totalling 5,038 registered function entries with 0 uncompiled code gaps and 0 ignored or stubbed functions."
+    ],
+    [
+     "li",
+     "RSP microcodes: audio (0x8009E050) and njpeg (0x8009ED80) microcodes are recompiled; F3DEX2 and S2DEX2 graphics lists are rendered by RT64 (native) and WebGL2 (browser)."
+    ],
+    [
+     "li",
+     "Playthrough verification: runtime testing of unexercised late-game scenes and endings is ongoing."
+    ],
+    [
+     "p",
+     "See PLAN.md and docs/BACKLOG.md for the full plan, current status and open work."
+    ],
+    [
+     "h",
+     "Developing"
+    ],
+    [
+     "p",
+     "Build from source: docs/DEVELOPING.md. Package a release: docs/DISTRIBUTION.md."
+    ],
+    [
+     "h",
+     "Legal"
+    ],
+    [
+     "p",
+     "Ogre Battle 64 © Quest / Nintendo. This project is for preservation and interoperability research. Do not distribute the ROM or its extracted assets."
+    ]
+   ]
+  },
+  "p-verdite-project-verdite2": {
+   "v": 2,
+   "repo": "verdite-project/verdite2",
+   "actualizado": "2026-12-15T05:35:39.013Z",
+   "recortado": false,
+   "estado": {
+    "titulo": "Status",
+    "texto": "Game is playable from start to finish."
    },
    "bloques": [
     [
      "p",
-     "NEW HUMAN MADE LOGO :D"
-    ],
-    [
-     "p",
-     "💬 Join the public Race Room chat Looking for someone to race? Say hello, choose Looking for a race , and meet in an open room in-game. Download v0.14.4 · Look Around New in v0.14.2 and v0.14.4: right-stick camera online, about half the online delay, an easier Chaos Emerald, save import and new ring rules. Still in: Sonic's Shoes, Shadow's Shoes and Super Shadow online, the new menu and your own music."
-    ],
-    [
-     "p",
-     "Sonic Riders, running natively. No emulator. Race with up to three friends on Windows, Linux / Steam Deck, Android, Switch and Switch 2 (experimental)."
-    ],
-    [
-     "p",
-     "On Windows PC, Nintendo Switch, Android, Linux / Steam Deck, iPhone / iPad, and Switch 2 via homebrew (experimental alpha)."
-    ],
-    [
-     "p",
-     "🌐 Play online · 💬 Public Race Room chat · 🎮 Play on Switch 2 (Alpha) · ⬇️ Download v0.14.4 · 📖 Install guides"
-    ],
-    [
-     "p",
-     "Riders Rebuilt website · Discord server · Facebook"
+     "Verdite2 is a PC port of King's Field (US) built atop of the RecompOne project."
     ],
     [
      "h",
-     "Online crossplay"
+     "Features"
     ],
     [
      "li",
-     "Quick race matches you with other players. To pick a lobby yourself, select Join under Open rooms."
+     "Widescreen support (16:9, 16:10, 21:9), with changed culling behavior"
     ],
     [
      "li",
-     "Playing with friends? Choose Private room and send them the room code. Everyone should use v0.14.4, each on their own device."
+     "Perspective-correct textures and corrected vertex wobbling"
     ],
     [
      "li",
-     "Two to four players can race together. Everyone gets a full-screen view and votes for the track. Eight-player rooms are a longer-term goal."
+     "Anisotropic filtering"
     ],
     [
      "li",
-     "Switch 2 online is experimental. Start its separate Online app from the Homebrew Menu. Switch 2 guide"
+     "Ambient occlusion"
     ],
     [
-     "p",
-     "Racing with a friend waiting to join? They can request an open seat. After the race, the host can use Online → Return to lobby together to reopen the same room. Use Room chat to talk to the players already inside. Double-tap Back on PC or Minus on Switch to open Game Chat."
+     "li",
+     "Z-buffer"
     ],
     [
-     "p",
-     "Join the public Race Room chat · How to play online · Release notes"
+     "li",
+     "24-bit colour"
+    ],
+    [
+     "li",
+     "60+ fps"
+    ],
+    [
+     "li",
+     "Consistent game speed"
+    ],
+    [
+     "li",
+     "Per-pixel lighting"
+    ],
+    [
+     "li",
+     "Fancy water"
+    ],
+    [
+     "li",
+     "Reflections"
+    ],
+    [
+     "li",
+     "Smooth fog"
+    ],
+    [
+     "li",
+     "Enhanced audio quality"
+    ],
+    [
+     "li",
+     "Automatic save reload after death"
+    ],
+    [
+     "li",
+     "Keyboard and mouse support"
+    ],
+    [
+     "li",
+     "Modern Twin-stick FPS controls"
+    ],
+    [
+     "li",
+     "Mod support"
     ],
     [
      "h",
-     "Riders Rebuilt: break the limits"
+     "Status"
     ],
     [
      "p",
-     "Riders Rebuilt is our own take on the game's racing, built in and on by default. Same tracks, characters and gear; the limits are what change. Turn it off any time in Settings > Gameplay > Riders Rebuilt for the original rules."
-    ],
-    [
-     "p",
-     "LEVEL UP!! to Lv. 5, then 298 km/h with 402 rings. All shots: a real race on PC, 21:9"
-    ],
-    [
-     "p",
-     "How Lv. 4 and Lv. 5 work, with charts"
-    ],
-    [
-     "p",
-     "Collect 140 rings for Lv. 4 and 200 for Lv. 5. Balanced Super Sonic reaches Lv. 4 at 120 and Lv. 5 at 180. The optional Limit Break preset uses 200 and 300. Each level-up triggers the game's sparkle, sound and air refill, and the HUD shows \"Lv. 4\" or \"Lv. 5\" in the game's own digits. Each gear keeps its own Lv. 1-3 stats and builds on its Lv. 3 numbers. Sonic's Blue Star goes from 180 / 250 km/h (top speed / boost) at Lv. 3 to 200 / 275 at Lv. 4 and 215 / 300 at Lv. 5."
-    ],
-    [
-     "p",
-     "Next up: extra character slots for mod characters, custom music (#17) and a right-stick camera. Share your ideas."
+     "Game is playable from start to finish."
     ],
     [
      "h",
-     "Get it"
+     "Requirements"
     ],
     [
      "p",
-     "First time on a console? Follow a picture booklet: small steps, real installer pictures, a checkpoint on every page. Updating? Stable versions update with one press of UPDATE NOW in the app (the Switch 2 alpha updates by hand)."
-    ],
-    [
-     "p",
-     "Easy-read guides for every platform: first install · updating · HD texture packs, every device, with pictures · 🎵 your own music, every device."
-    ],
-    [
-     "p",
-     "In short: extract the zip, double-click Install Sonic Riders, pick your disc image, and wait 10-30 minutes the first time. You need your own Sonic Riders (USA) disc image (GXEE8P, a full .iso or Dolphin's .rvz) and a Windows 10/11 PC (Linux builds on the Linux machine, iPhone / iPad on a Mac). This project contains no game files. All requirements"
+     "A dump of the North American PlayStation release (SLUS-00158) in .cue / .bin, or .chd format."
     ],
     [
      "h",
-     "Playing"
+     "Mods"
     ],
     [
      "p",
-     "Android: touch controls (top-left button = settings menu) or any controller. Up to 4 players on Switch and PC, 2 on one phone in local multiplayer. Full controls, settings and multiplayer"
+     "A collection of mods by @Acranon can be found in Acranon/verdite2-mods."
+    ],
+    [
+     "h",
+     "Credits"
     ],
     [
      "p",
-     "HD texture packs (every device)"
+     "Built on RecompOne (MIT). King's Field is the property of FromSoftware; this project ships no game data."
     ],
     [
      "p",
-     "Step by step with pictures for PC, Switch, Switch 2, Android, iPhone and Linux: docs/TEXTURE-PACKS.md."
+     "The gear comparison on the equip and buy prompts began as @Acranon's Gear Compare mod."
     ]
    ]
   },
@@ -10084,7 +10700,7 @@
   "p-enrique363-voldorium": {
    "v": 2,
    "repo": "enrique363/voldorium",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -10130,7 +10746,7 @@
     ],
     [
      "li",
-     "High-res pictures: the character select portraits and the menu and loading screen pictures enlarged in detail on your GPU by Anime4K, a small neural network (GRAPHICS menu, HI-RES PICTURES). Hi-res text and high-res pictures are meant for PCs with a dedicated graphics card. Each picture or font is enlarged once, when it appears; on integrated graphics (most laptops) and the Steam Deck that means a pause at menus and loading screens, so we recommend playing there with HI-RES PICTURES OFF and TEXT ORIGINAL. The first start picks this for you: off on the Steam Deck, on integrated graphics and on…"
+     "High-res pictures: the character select portraits and the menu and loading screen pictures enlarged in detail on your GPU by Anime4K, a small neural network (GRAPHICS menu, HI-RES PICTURES). Hi-res text and high-res pictures are meant for PCs with a dedicated graphics card. Each picture or font is enlarged once, when it appears; on integrated graphics (most laptops) and the Steam Deck that means a pause at menus and loading screens, so we recommend playing there with HI-RES PICTURES OFF and TEXT ORIGINAL. The first start picks this for you, along with ANTI-ALIASING: both off and 2X on…"
     ],
     [
      "li",
@@ -10139,6 +10755,10 @@
     [
      "li",
      "F12 takes a screenshot (PNG at the full drawing size)."
+    ],
+    [
+     "li",
+     "F10 shows an FPS counter in the top left corner ([video] fps remembers it)."
     ],
     [
      "p",
@@ -10202,23 +10822,15 @@
     ],
     [
      "li",
+     "Controller vibration (the Dreamcast Jump Pack): the controller rumbles in fights, offline and online; strength or off in [pad] rumble."
+    ],
+    [
+     "li",
      "GRAPHICS menu in the game (two pages) for every picture setting; everything else in a documented voldorium.ini."
     ],
     [
      "li",
      "Native Windows and Linux versions: no emulator. The game module is built once on your own PC from your own disc."
-    ],
-    [
-     "li",
-     "Safe quitting: EXIT GAME in the main menu, or Esc pressed twice."
-    ],
-    [
-     "p",
-     "What changed in each version: CHANGELOG.md."
-    ],
-    [
-     "h",
-     "You need your own copy of the game"
     ]
    ]
   },
@@ -10843,115 +11455,6 @@
     ]
    ]
   },
-  "p-gizcesi-opentricky": {
-   "v": 2,
-   "repo": "GiZcesi/OpenTricky",
-   "actualizado": "2026-12-19T14:34:29.413Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "p",
-     "OpenTricky"
-    ],
-    [
-     "p",
-     "The PC port SSX Tricky never got. Built from the original game, with its features restored, and everything a modern PC release would have: current controllers, new visual options, ultrawide, high frame rates and a real launcher."
-    ],
-    [
-     "p",
-     "[!IMPORTANT] You need your own game. No disc image, music or video from the game is distributed: you need a disc image (.iso or .xiso) of SSX Tricky for the original Xbox, USA release."
-    ],
-    [
-     "h",
-     "What is this?"
-    ],
-    [
-     "p",
-     "OpenTricky runs SSX Tricky (2001) natively on Windows. It is not an emulator: the game's own Xbox code is translated to C with xboxrecomp and compiled into an ordinary Windows program, and the Xbox's graphics, sound and input chips are reimplemented on Direct3D 11, XAudio2 and XInput. OpenTricky continues SSX Tricky PC by MatiasRiveraC."
-    ],
-    [
-     "li",
-     "Feature complete: built from the original game, with all its features restored (fog, lens flares, colours, 5.1 sound)."
-    ],
-    [
-     "li",
-     "A modern PC release: Xbox and PlayStation controllers, the original PS2 controls, Xbox, PlayStation and PS2 button styles, full remapping, any resolution, ultrawide and high frame rates, all set up in one launcher."
-    ],
-    [
-     "li",
-     "New options on top: smoother edges, soft shadows, longer draw distance, HD HUD. The Original Xbox preset turns them all off at once."
-    ],
-    [
-     "h",
-     "Latest: 0.1.8"
-    ],
-    [
-     "li",
-     "A round of fixes for online play: the other riders no longer flip back and forth after a hit, their trick counter stops when they land, and a reset brings you back near where you left the track."
-    ],
-    [
-     "li",
-     "Rooms: after the results, the room comes back by itself, and the host can remove a player."
-    ],
-    [
-     "li",
-     "Needed to play online: 0.1.7 can no longer join. The offline game doesn't change."
-    ],
-    [
-     "li",
-     "New in 0.1.7: online play in public beta (see Online (public beta)), and the Workshop, where you choose each rider's outfit, board and colours, or wear your own designs."
-    ],
-    [
-     "h",
-     "Install and play"
-    ],
-    [
-     "p",
-     "You need Windows 10 or 11 (64-bit), or Linux / Steam Deck with Proton, a Direct3D 11 graphics card, and a disc image of your own SSX Tricky Xbox disc, USA release (the PS2, GameCube, PAL and Japanese versions won't work)."
-    ],
-    [
-     "li",
-     "Download OpenTricky- -win64.zip from Releases and extract it into a new, empty folder."
-    ],
-    [
-     "li",
-     "Start OpenTricky.exe, the launcher, and choose your disc image."
-    ],
-    [
-     "li",
-     "Pick a preset or your own settings, then press PLAY."
-    ],
-    [
-     "p",
-     "Updating: the launcher installs new versions for you, only if you say so, and keeps your saves, settings and disc image. Coming from 0.1.1, or no update showing up: see the install guide."
-    ],
-    [
-     "p",
-     "[!NOTE] Windows SmartScreen may warn you because the program isn't code-signed. If you trust the download, choose More info → Run anyway."
-    ],
-    [
-     "h",
-     "Online (public beta)"
-    ],
-    [
-     "p",
-     "Online play is in public beta: the launcher's Online switch carries a Beta label, so expect rough edges."
-    ],
-    [
-     "li",
-     "You need Windows 10 or 11, your own disc image, an internet connection and the latest version of OpenTricky: only the latest version is accepted, and a room opened by another version can't be joined. A Discord account signs you in, or a friend's room code lets you join as a guest, with no account."
-    ],
-    [
-     "li",
-     "To get in, switch the launcher from Offline to Online, then choose Continue with Discord (your browser opens, then you come back to the launcher) or enter a room code and a name. You stay signed in for 7 days. OpenTricky asks Discord only for your basic identity, never your e-mail, servers or friends."
-    ],
-    [
-     "li",
-     "What is there: a hub of public rooms with their ping, private rooms by code, up to 6 riders, World Circuit with elimination (or for fun), single races and Showoff, a track vote, watching without racing, results, podium and REMATCH vote in the launcher (then the room comes back by itself), a host who can remove a player, the Workshop (outfit, board and colours for each rider, and your own designs), Time Challenge and Showoff leaderboards for each track, friends and rivalries, and your Discord status with Ask to Join."
-    ]
-   ]
-  },
   "p-dubrovskiy-yevhen-stakelogic-gt-2-pc": {
    "v": 2,
    "repo": "dubrovskiy-yevhen-stakelogic/gt-2-pc",
@@ -11460,158 +11963,6 @@
     ]
    ]
   },
-  "p-mikesemicolond-roguesquadron64recomp": {
-   "v": 2,
-   "repo": "MikeSemicolonD/RogueSquadron64Recomp",
-   "actualizado": "2026-12-17T15:20:10.155Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Status",
-    "texto": "[!NOTE] The game is completely playable from beginning to end."
-   },
-   "bloques": [
-    [
-     "h",
-     "Rogue Squadron 64 Recompiled"
-    ],
-    [
-     "p",
-     "A static recompilation of Star Wars: Rogue Squadron (USA v1.0) for the N64 built with N64Recomp and N64ModernRuntime, rendering through a forked RT64 that understands Factor 5's custom display-list format."
-    ],
-    [
-     "p",
-     "[!IMPORTANT] Heavily AI-assisted. Most of the debugging, architectural decisions, and code here were produced with Claude."
-    ],
-    [
-     "h",
-     "Minimum Requirements"
-    ],
-    [
-     "p",
-     "*macOS builds but hasn't been run on a Mac yet (see macOS)"
-    ],
-    [
-     "p",
-     "The 32-bit x86 Linux build has only been tested on a 64-bit PC with software Vulkan."
-    ],
-    [
-     "p",
-     "†A separate fork by n64hub/amazingalek"
-    ],
-    [
-     "p",
-     "Per-platform minimum requirements."
-    ],
-    [
-     "h",
-     "Graphics"
-    ],
-    [
-     "li",
-     "High resolutions: high resolution options, with optional MSAA, SSAA or FXAA anti-aliasing & HDR."
-    ],
-    [
-     "li",
-     "Widescreen: extends the screen (and camera FOV) beyond the old 4:3 aspect ratio."
-    ],
-    [
-     "li",
-     "Longer draw distance: see much farther away by up to 8x the original, set with the DRAW DISTANCE slider in Display Settings. Has some caveats."
-    ],
-    [
-     "li",
-     "Frame Interpolation: smooths the game's native ~30 fps to match your monitor's refresh rate."
-    ],
-    [
-     "li",
-     "Support for Texture packs: pick an RT64 texture-replacement pack in Game Settings or drag one onto the window (how to use or make one)."
-    ],
-    [
-     "li",
-     "Ray Tracing Support: reflections, shadows, dynamic lights from lasers and explosions, and light shafts through fog. Has some caveats."
-    ],
-    [
-     "li",
-     "60+ FPS: run the game beyond the original's near 30 FPS limitations and use Vulkan to take it even higher."
-    ],
-    [
-     "li",
-     "VR Support: completely immerse yourself in the game, viewing it like never before using OpenXR."
-    ],
-    [
-     "h",
-     "Input"
-    ],
-    [
-     "li",
-     "Keyboard and mouse: fly with the mouse and fire with the mouse buttons."
-    ],
-    [
-     "li",
-     "Menu navigation with the Mouse: ability to seamlessly select and control menu navigation exclusively with the mouse via cursor placement, LMB (Start) & RMB (Back)"
-    ],
-    [
-     "li",
-     "Gamepads: any SDL-supported controller works, with gamepad lightbar support."
-    ],
-    [
-     "li",
-     "Gyro aiming: turn on GYRO STEERING in Flight Settings to aim by moving the controller. Tested on a DualSense; Steam Deck and Switch Pro are untested."
-    ],
-    [
-     "li",
-     "Flight sticks and H.O.T.A.S.: use the throttle lever to set your speed, and twist or rudder roll."
-    ],
-    [
-     "li",
-     "Rumble: the game's own Rumble Pak effects play on gamepads and force-feedback joysticks. Fully adjustable in roguesq_input.json."
-    ],
-    [
-     "li",
-     "Full rebinding: press F6 in-game to rebind actions, change sensitivity, adjust deadzones, and rumble settings OR use the Controls Menu Mod. See Controls."
-    ],
-    [
-     "li",
-     "Touch controls on Android: tap menu and in-game buttons and fly with an on-screen stick. You can move and resize the buttons, and turn on 'gyro steering' to help fine-tune your aim."
-    ],
-    [
-     "h",
-     "Languages"
-    ],
-    [
-     "li",
-     "English (en), German (de) and French (fr): picked under OPTIONS > LANGUAGE. Affects menus, mission text and subtitles while voice acting remains in English."
-    ],
-    [
-     "h",
-     "Multiplayer (experimental)"
-    ],
-    [
-     "li",
-     "Online two-player co-op: host or join from a MULTIPLAYER page on the main menu. Your partner flies alongside you as a wingman, shares objectives, lives, and the mission result."
-    ],
-    [
-     "li",
-     "Multiplayer is shipped as a multiplayer-native mod. Uses miniupnp and a fork of ENet called ENet6."
-    ],
-    [
-     "li",
-     "See docs/guides/multiplayer.md for more details."
-    ],
-    [
-     "li",
-     "Ways to connect: there is no official server. See docs/guides/co-op-setup.md for more details."
-    ],
-    [
-     "li",
-     "Direct: works over LAN (with automatic discovery) and over the internet (with UPnP port forwarding)."
-    ],
-    [
-     "li",
-     "Wi-Fi Direct (Windows 10+, Linux, Android 10+): play with no router. When there's no shared network, a nearby player who picks JOIN GAME joins the host's own Wi-Fi network automatically. (Android will ask to allow it) Linux needs NetworkManager and only hosts when it isn't already on a Wi-Fi network. macOS doesn't support Wi-Fi Direct (macOS uses 'Network Sharing')."
-    ]
-   ]
-  },
   "p-snaity-core-pe2-pc-port": {
    "v": 2,
    "repo": "Snaity-CORE/pe2-pc-port",
@@ -11691,7 +12042,7 @@
   "p-matymeatboy-rekhcom": {
    "v": 2,
    "repo": "MatyMeatBoy/ReKHCoM",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -11797,104 +12148,76 @@
     ]
    ]
   },
-  "p-zallaxdev-emerald-3ds": {
+  "p-tyscorp-openpete": {
    "v": 2,
-   "repo": "ZallaxDev/emerald-3ds",
-   "actualizado": "2026-12-15T05:35:39.013Z",
-   "recortado": true,
+   "repo": "tyscorp/openpete",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": false,
    "estado": null,
    "bloques": [
     [
-     "p",
-     "Emerald 3DS"
+     "h",
+     "OpenPete"
     ],
     [
      "p",
-     "Rediscover Hoenn. Two screens. A new perspective. A native Nintendo 3DS port with a touch interface and an optional voxel overworld."
+     "Cross-platform PC port of the original PSX Spyro trilogy. The games' MIPS code is statically recompiled to C at build time, the PSYQ system library is replaced by a host re-implementation, and a native Vulkan renderer draws the scene from gameplay state."
     ],
     [
      "h",
-     "Get the latest version — directly in your browser"
+     "Documentation"
     ],
     [
      "p",
-     "Visit emerald-3ds.com to generate and download the latest version from your own supported ROM. No desktop builder or source code download is required."
-    ],
-    [
-     "p",
-     "The website includes the complete installation and update instructions, sound setup and frequently asked questions. Start there whether you are installing for the first time, updating or troubleshooting."
-    ],
-    [
-     "p",
-     "Need help? Please read the instructions and FAQ on emerald-3ds.com before opening an issue or asking on Discord. If your question is still unanswered, include your console or emulator, game version and the exact error message when asking for help."
-    ],
-    [
-     "p",
-     "Screenshots · Features · Web builder, instructions & FAQ · Documentation · Community · Support the project"
-    ],
-    [
-     "p",
-     "Emerald 3DS brings the adventure to Nintendo 3DS as native homebrew. The game runs on the top screen, while a dedicated touch interface on the bottom screen replaces the START menu. Enable the optional voxel overworld to explore supported areas from a new angle."
-    ],
-    [
-     "h",
-     "Screenshots"
-    ],
-    [
-     "p",
-     "A look at the adventure across both screens."
-    ],
-    [
-     "p",
-     "View more screenshots · 9 more images"
-    ],
-    [
-     "h",
-     "A new perspective on Hoenn"
-    ],
-    [
-     "p",
-     "The voxel overworld is off by default. Open OPTIONS → 3D → CAMERA on the bottom screen and enable VOXEL 3D, then adjust 3D ANGLE and 3D ZOOM to set your camera. On a New 3DS, raise the 3D slider for a stereoscopic world; 3D STEREO and 3D DEPTH (OPTIONS → 3D → PICTURE) control it, and SHADOW QUALITY chooses between real-time and baked shadows."
-    ],
-    [
-     "p",
-     "3D mode is a work in progress. Most towns, routes, caves and interiors are now modelled, but there are still faults, flat elements and other problems, which are being fixed version by version. See the voxel status for each map's state."
-    ],
-    [
-     "h",
-     "Day and night"
-    ],
-    [
-     "p",
-     "In OPTIONS → WORLD → CLOCK, set DAY / NIGHT to AUTO to enable outdoor lighting inspired by HeartGold/SoulSilver. It is OFF by default; indoors, caves, underwater areas, menus and classic battles keep their original colours. Nights have a soft moonlit blue, and in the voxel world the moon casts its own shadows, fireflies drift over the grass and windows and street lamps glow warm."
-    ],
-    [
-     "p",
-     "CLOCK SPEED selects 1X, 6X, 12X, 24X, 60X or 120X. At 1X, lighting follows Emerald's own clock; higher speeds advance a separate clock (60X is a day in 24 real minutes) and berries grow with it. Daily events and the GBA save format stay original, and time with the console asleep or off runs at 1X. Back up emerald3ds.clock and emerald3ds.clock.bak together with emerald3ds.sav."
-    ],
-    [
-     "p",
-     "WILD POKEMON → TIMED changes some grass encounters by morning, day and night on routes 101–104, 110, 114, 116–117, 119–121 and 123, Mt. Pyre, Victory Road and the Sky Pillar, where it also brings back Ruby and Sapphire's Surskit, Zangoose, Meditite, Medicham and Dusclops (ORIGINAL, the default, keeps the original tables; who appears where and when). SHOW CLOCK SPEED → ON shows the clock's rate beside the time on the bottom screen. More in the day/night guide."
-    ],
-    [
-     "h",
-     "Follower Pokémon and local wireless"
-    ],
-    [
-     "p",
-     "OPTIONS → WORLD → FIELD → FOLLOWER makes your lead Pokémon walk behind you. Its sprites and messages come from HeartGold/SoulSilver: the builder downloads them while it builds (the only step that needs an Internet connection; without one, the game is built without them)."
-    ],
-    [
-     "p",
-     "Local wireless play is experimental: two to four consoles with the same version and language can meet in the Union Room and use the link features of Pokémon Centers, the Berry Blender, contests and the Battle Tower. Expect bugs, and back up your save before trying it."
-    ],
-    [
-     "h",
-     "Recommended: use the website"
+     "The documentation source is under docs/src/, one directory per section. Build it with scripts/build-docs.sh; scripts/build-docs.sh --serve runs a live preview."
     ],
     [
      "li",
-     "Open emerald-3ds.com and follow the instructions for your console or emulator."
+     "User - installing, playing, settings, the config file, key bindings, texture, music and sound packs."
+    ],
+    [
+     "li",
+     "Modding - writing mods against the SDK, published at https://openpete.com/docs/modding/."
+    ],
+    [
+     "li",
+     "Developer - architecture, building, unattended runs, the oracle, and the recompiler and renderer notes."
+    ],
+    [
+     "h",
+     "Building"
+    ],
+    [
+     "p",
+     "The recommended build runs in containers (podman or docker) and needs no compiler on the host:"
+    ],
+    [
+     "p",
+     "The same commands build spyro-2 and spyro-3. Each game needs inputs the project does not distribute:"
+    ],
+    [
+     "p",
+     "The disc image is a raw dump of your own copy of the original disc, placed in games/ / /build/ under the name above (described under Disc image). Building lists where each input goes, the native build and its prerequisites, the presets and each gate's container form."
+    ],
+    [
+     "h",
+     "Contributing"
+    ],
+    [
+     "p",
+     "openpete is not accepting contributions at this time, and pull requests are turned off. The source is published to be read and learned from. See CONTRIBUTING.md for the terms that apply when contributions open."
+    ],
+    [
+     "h",
+     "License"
+    ],
+    [
+     "p",
+     "Source code is offered under the MIT License (LICENSE). The Spyro decompilation submodule, PsyCross, psxrecomp, and other vendored deps retain their respective upstream licenses; see NOTICE.md."
+    ],
+    [
+     "p",
+     "This project is not affiliated with or endorsed by Sony, Insomniac Games, or Activision."
     ]
    ]
   },
@@ -12325,63 +12648,6 @@
     ]
    ]
   },
-  "p-gminustwo-mgs-snakes": {
-   "v": 2,
-   "repo": "gminustwo/mgs-snakes",
-   "actualizado": "2026-12-15T05:35:39.013Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Twin Snakes Recomp"
-    ],
-    [
-     "p",
-     "A static recompilation of Metal Gear Solid: The Twin Snakes (GameCube) for PC."
-    ],
-    [
-     "p",
-     "The game's own PowerPC code (main.dol and the game module mgso.rel it links at start) is translated to C++ ahead of time and runs on a native runtime that stands in for the console's hardware. No game data is included: you need your own disc images of the game, discs 1 and 2 of the same release - USA (GGSEA4), Europe (GGSPA4) or Japan (GGSJA4), revision 0; RVZ, ISO/GCM (NKit ISOs too), WIA or GCZ - for the downloads as for your own build. Each release's code is recompiled from its own discs, so all three run as they are, with their own saves. The European release runs at 50 frames a second…"
-    ],
-    [
-     "p",
-     "Downloads: Windows (zip), Linux / Steam Deck (AppImage), macOS (Apple Silicon, zip) and Android (APK, experimental) builds are on the Releases page. They contain the game's code in recompiled form, none of its data: start the program and choose your disc images on the launcher's disc page (type or paste a path, pick it in the file dialog, or find it in the built-in browser). Disc 2 next to disc 1 is found by itself. Or build it yourself (below): the build recompiles the game from your disc 1. The Windows zip is portable (everything of yours stays in its user folder) and brings the Visual C++…"
-    ],
-    [
-     "p",
-     "Status: playable on Windows, Linux (also as an AppImage for the Steam Deck) and macOS, with sound, widescreen and ultrawide, the port's menu, cheats, save states, texture packs, Discord Rich Presence and RetroAchievements; the Android build is experimental (see below). Played through disc 1 and into disc 2 (the change of discs works in play); disc 2 has had less testing."
-    ],
-    [
-     "h",
-     "What's in it"
-    ],
-    [
-     "p",
-     "The port's menu opens with F1, or Back + Start on a controller in play (Back alone elsewhere). In play the game holds still while it is open (GAME > \"Pause in this menu\"), and its first rows are the quick ones: resume, the save state slot, save and load."
-    ],
-    [
-     "li",
-     "Both discs. The game changes to disc 2 by itself when the story gets there: no swapping, no menus. GAME > \"Disc at start\" boots straight from disc 2."
-    ],
-    [
-     "li",
-     "Languages. GAME > \"Language\" shows the game's text and subtitles in English, French, German, Italian, Spanish or Japanese on any release (the discs all carry them; the USA release hides its others). The voices are English."
-    ],
-    [
-     "li",
-     "Widescreen and ultrawide. 16:9, 16:10, 21:9, 32:9 and 48:9 (three screens side by side), with the game's view widened (not stretched; 16:10 shows what 16:9 does across and more above and below, as native widescreen games do) and the HUD moved to the screen edges: life and O2 bars, radar, item and weapon windows, the pause screen's map. The PSG1 scope and the Stinger's sight keep their shape. The cutscene letterbox can be kept, removed, or filled: in widescreen the picture between the bars zoomed to the screen's height, opening up at the sides."
-    ],
-    [
-     "li",
-     "CRT gamma. The picture's gamma and colors moved toward how the game looked on a CRT TV (the filter MGSHDFix uses for the Master Collection), at full strength by default: DISPLAY > \"CRT gamma correction\" sets it from 0% (off) to 200%."
-    ],
-    [
-     "li",
-     "HDR. With the display in HDR mode, DISPLAY > HDR lets lights and glows go above the picture's white: on Windows (Use HDR in Windows' display settings), the Steam Deck (an OLED Deck or an HDR TV, with HDR on in Steam's display settings) and Linux desktops that offer HDR to games. Highlights and paper white are set in nits (the defaults come from the display, with a reset button); the menus, the title and the codec stay at paper white. macOS stays SDR for now."
-    ]
-   ]
-  },
   "p-koenhendriks-ssx3-recomp": {
    "v": 2,
    "repo": "koenhendriks/SSX3-recomp",
@@ -12468,6 +12734,143 @@
     [
      "h",
      "Features"
+    ]
+   ]
+  },
+  "p-ptfpinho23-rule-of-rose-recomp": {
+   "v": 2,
+   "repo": "ptfpinho23/rule-of-rose-recomp",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "p",
+     "Rule of Rose (PlayStation 2) as a native Windows and Linux game, made on your PC from your own copy."
+    ],
+    [
+     "p",
+     "Download and play · Features · What's next · How to build · How it works · Credits · License"
+    ],
+    [
+     "p",
+     "A PC version of Rule of Rose. It works with the European disc (SLES-54218) and the North American disc (SLUS-21448). You download the launcher from this page, point it at your own copy of the game, and it does the rest: it prepares the game for your PC once, then you press PLAY. No emulator to set up and nothing else to install."
+    ],
+    [
+     "p",
+     "[!IMPORTANT] The game itself is not included, here or in the downloads. You need your own copy of the disc as an .iso or .chd image, and this project does not explain how to get one. What the launcher makes from your disc stays on your PC. Please do not share those files."
+    ],
+    [
+     "h",
+     "Download and play"
+    ],
+    [
+     "li",
+     "Download the latest package from the Releases page: the .zip for Windows 10/11, or the .tar.gz for Linux."
+    ],
+    [
+     "li",
+     "Unpack it anywhere and start RuleOfRose.exe (Windows) or ./RuleOfRose (Linux)."
+    ],
+    [
+     "li",
+     "Choose your disc image, an .iso or a .chd file. The launcher checks that it is the right game and tells you which disc it is, European or USA."
+    ],
+    [
+     "li",
+     "Press PREPARE GAME. This happens once per disc and takes a few minutes. You only see it again after updating to a new release."
+    ],
+    [
+     "li",
+     "Press PLAY."
+    ],
+    [
+     "p",
+     "That is all. You do not need to install anything else or build anything yourself."
+    ],
+    [
+     "p",
+     "Your saves are kept in the saves folder next to the launcher; each disc has its own memory card there, so the two never mix. The keyboard and gamepad layout is on the launcher's Controls screen and in docs/CONTROLS.md."
+    ],
+    [
+     "h",
+     "Features"
+    ],
+    [
+     "li",
+     "Sharper picture. Play at the original PS2 resolution or at up to 8 times that on your graphics card."
+    ],
+    [
+     "li",
+     "Smooth motion. The original shows 25 pictures a second (30 on the USA disc). The PC version can fill in the frames in between, up to your monitor's refresh rate."
+    ],
+    [
+     "li",
+     "Widescreen. 16:9, 21:9 and 32:9, showing more of the scene to the sides instead of stretching it."
+    ],
+    [
+     "li",
+     "Upscaling. AMD FSR 1.0, and on Windows FSR 3.1 and NVIDIA DLSS (you add NVIDIA's files yourself, see docs/OPTIONS.md)."
+    ],
+    [
+     "li",
+     "Picture settings. Brightness, contrast, gamma, saturation, bloom, and how strong the game's film grain is."
+    ],
+    [
+     "li",
+     "Controllers. Keyboard, Xbox pads, DualShock 4 and DualSense."
+    ],
+    [
+     "li",
+     "One launcher for all of it, in window or fullscreen."
+    ],
+    [
+     "h",
+     "What's next"
+    ],
+    [
+     "li",
+     "Playing further. Only the opening and the first area have been played; later areas, combat and saving at a save point come next."
+    ],
+    [
+     "li",
+     "Frame generation. FSR and DLSS frame generation on top of the upscalers."
+    ],
+    [
+     "li",
+     "More graphics cards. The high-resolution renderer has been tried on one card so far (RTX 3090); AMD and Intel cards and Linux Vulkan drivers are still to be checked."
+    ],
+    [
+     "li",
+     "Controllers. A DualSense has been played with; Xbox pads and the DualShock 4 still need trying on real hardware."
+    ],
+    [
+     "li",
+     "Sound. Reverb, and a comparison with a real console."
+    ],
+    [
+     "li",
+     "Widescreen beyond the first area."
+    ],
+    [
+     "p",
+     "What is missing or unverified today is listed in docs/STATUS.md. Issues and pull requests are welcome; please do not attach or link anything from the game itself."
+    ],
+    [
+     "h",
+     "How to build"
+    ],
+    [
+     "p",
+     "This section and the next are for people who want to work on the project. Players do not need any of it."
+    ],
+    [
+     "p",
+     "The project is a static recompilation. The game's MIPS R5900 machine code is translated ahead of time into C, compiled for x86-64 and linked against a runtime that stands in for the PS2. There is no interpreter or JIT in the result. Because that translation is made from the game's executable, it is never committed or published: the build makes it from your disc image, and the released launcher does the same on the player's machine (that is what PREPARE GAME runs)."
+    ],
+    [
+     "p",
+     "Builds run on Linux with a user-space toolchain, no root needed. The Windows build is cross-compiled from the same machine."
     ]
    ]
   },
@@ -13218,7 +13621,7 @@
   "p-wootbeer-snprecomp": {
    "v": 2,
    "repo": "wootbeer/snprecomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -13577,7 +13980,7 @@
   "p-mstan-zeldaalttpsnesrecomp": {
    "v": 2,
    "repo": "mstan/ZeldaAlttPSNESRecomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -15340,7 +15743,7 @@
   "p-diegodedios-alienrerecomp": {
    "v": 2,
    "repo": "DiegoDeDios/AlienReRecomp",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -15559,130 +15962,6 @@
     [
      "h",
      "Steady 60 FPS"
-    ]
-   ]
-  },
-  "p-verdite-project-verdite2": {
-   "v": 2,
-   "repo": "verdite-project/verdite2",
-   "actualizado": "2026-12-15T05:35:39.013Z",
-   "recortado": false,
-   "estado": {
-    "titulo": "Status",
-    "texto": "Game is playable from start to finish."
-   },
-   "bloques": [
-    [
-     "p",
-     "Verdite2 is a PC port of King's Field (US) built atop of the RecompOne project."
-    ],
-    [
-     "h",
-     "Features"
-    ],
-    [
-     "li",
-     "Widescreen support (16:9, 16:10, 21:9), with changed culling behavior"
-    ],
-    [
-     "li",
-     "Perspective-correct textures and corrected vertex wobbling"
-    ],
-    [
-     "li",
-     "Anisotropic filtering"
-    ],
-    [
-     "li",
-     "Ambient occlusion"
-    ],
-    [
-     "li",
-     "Z-buffer"
-    ],
-    [
-     "li",
-     "24-bit colour"
-    ],
-    [
-     "li",
-     "60+ fps"
-    ],
-    [
-     "li",
-     "Consistent game speed"
-    ],
-    [
-     "li",
-     "Per-pixel lighting"
-    ],
-    [
-     "li",
-     "Fancy water"
-    ],
-    [
-     "li",
-     "Reflections"
-    ],
-    [
-     "li",
-     "Smooth fog"
-    ],
-    [
-     "li",
-     "Enhanced audio quality"
-    ],
-    [
-     "li",
-     "Automatic save reload after death"
-    ],
-    [
-     "li",
-     "Keyboard and mouse support"
-    ],
-    [
-     "li",
-     "Modern Twin-stick FPS controls"
-    ],
-    [
-     "li",
-     "Mod support"
-    ],
-    [
-     "h",
-     "Status"
-    ],
-    [
-     "p",
-     "Game is playable from start to finish."
-    ],
-    [
-     "h",
-     "Requirements"
-    ],
-    [
-     "p",
-     "A dump of the North American PlayStation release (SLUS-00158) in .cue / .bin, or .chd format."
-    ],
-    [
-     "h",
-     "Mods"
-    ],
-    [
-     "p",
-     "A collection of mods by @Acranon can be found in Acranon/verdite2-mods."
-    ],
-    [
-     "h",
-     "Credits"
-    ],
-    [
-     "p",
-     "Built on RecompOne (MIT). King's Field is the property of FromSoftware; this project ships no game data."
-    ],
-    [
-     "p",
-     "The gear comparison on the equip and buy prompts began as @Acranon's Gear Compare mod."
     ]
    ]
   },
@@ -16004,87 +16283,6 @@
     ]
    ]
   },
-  "p-shipa-2-xerenge": {
-   "v": 2,
-   "repo": "shipa-2/Xerenge",
-   "actualizado": "2026-12-18T15:15:59.180Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Xerenge"
-    ],
-    [
-     "p",
-     "Bringing Burnout Revenge (Xbox 360, retail) up as a native binary: the game's PowerPC code is recompiled to C++ ahead of time and linked into an executable, with the console's hardware and operating system emulated around it. There is no CPU interpreter and no JIT."
-    ],
-    [
-     "p",
-     "Supported releases: Burnout Revenge (Europe) and, since 0.4.7, Burnout Revenge (USA) - both officially, tested end to end: menus, races, Crash mode, replays, widescreen and the logo skip. Other dumps (the beta, other regions) are not."
-    ],
-    [
-     "h",
-     "Getting it running"
-    ],
-    [
-     "p",
-     "You need a dump of the retail European or American release - the image hashing to 34c1bd4d549c2c53f29d814fa5e5d1c04c533c5ca0c39e57b6c2538f44ff59b4 (Europe) or 7abf689f52b70666ba92052bd157cfcae9ed6290dae298fbf639baa1d169f92b (USA) - and a machine with Vulkan. The two are not the same build (the territory is compiled into the code), so each gets a game generated from its own default.xex; SETUP.md has the detail."
-    ],
-    [
-     "p",
-     "With the installer. Burnout_Revenge_Installer-x86_64.AppImage asks for the disc image, the install directory and three settings (bloom, motion blur, and which renderer), then does everything else itself: fetches this repository and its dependencies from GitHub, checks and extracts the image, builds the SDK and the title, translates the shaders, and creates a desktop shortcut and an applications menu entry. Nothing from the game is downloaded - it is all made from your disc, on your machine. The settings land in xerenge.conf in the install directory and are read at every start, so they can be…"
-    ],
-    [
-     "p",
-     "By hand."
-    ],
-    [
-     "p",
-     "The same works on a Mac with Apple silicon, and there is an installer app for it too; SETUP.md has what it needs. Intel Macs are not supported."
-    ],
-    [
-     "p",
-     "That verifies the image, extracts it, builds the SDK and builds the title. SETUP.md covers the steps separately, what each one does, and what to do when something goes wrong. The scripts are:"
-    ],
-    [
-     "h",
-     "Shaders"
-    ],
-    [
-     "p",
-     "The title's shaders are its own code, so none are kept here: the build translates them from your copy of the game. Most are found by scanning the executable. The rest the title assembles while it runs - a shader from the executable, or from a graphics/*.obj file on the disc, with a few vertex-fetch instructions patched to match the vertex layout. Those are rebuilt from the disc by the recipe in rexglue/tools/runtime_shaders.recipe, which holds only hashes and patch masks, and each result is checked against its hash. So every shader is there from the first frame, without running the game once…"
-    ],
-    [
-     "h",
-     "Plume"
-    ],
-    [
-     "p",
-     "Burnout Revenge draws through plume, this project's own GPU plugin (rexglue/src/plume_renderer/, the default everywhere ./run.sh runs it), on top of ReXGlue through our fork rexglue-xerenge. The project itself - manifest, function boundaries, app skeleton, build glue - is in rexglue/, with the detail in rexglue/README.md."
-    ],
-    [
-     "p",
-     "Instead of emulating the Xenos command processor, plume takes the title's Direct3D calls directly and draws with them. That one difference is where most of what makes this build solid and fast comes from:"
-    ],
-    [
-     "li",
-     "No GPU state caches to keep correct. A command-processor emulator needs a texture cache for every Xenos format, an EDRAM render-target cache, and a shader cache kept in step with whatever the title binds. Drawing from the D3D calls directly needs none of that - the host GPU driver already does it."
-    ],
-    [
-     "li",
-     "Shaders are translated ahead of time, not recompiled at runtime, so there is no JIT warm-up and no stutter the first time the title hits a new one."
-    ],
-    [
-     "li",
-     "Render targets are real host textures, read back directly rather than reconstructed from an emulated EDRAM layout."
-    ],
-    [
-     "li",
-     "The frame's CPU work is spread out - texture checks, vertex unpacking - over up to eight worker threads, instead of one emulation thread carrying all of it."
-    ]
-   ]
-  },
   "p-mstan-megamanx4recomp": {
    "v": 2,
    "repo": "mstan/MegaManX4Recomp",
@@ -16307,6 +16505,167 @@
     [
      "li",
      "Quick Gadget Select, contributed by mthsk, recreates the later Ape Escape quick gadget switching flow for the face-button gadget menu."
+    ]
+   ]
+  },
+  "p-oaleex-openshao": {
+   "v": 2,
+   "repo": "OAleex/OpenShao",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "OpenShao"
+    ],
+    [
+     "p",
+     "OpenShao is a native PC port of Mortal Kombat: Shaolin Monks, made by statically recompiling the original Xbox game."
+    ],
+    [
+     "p",
+     "The goal is to fix bugs, improve the experience and restore cut content while preserving the game's identity, atmosphere and gameplay. Restorations use evidence from the original game and its development."
+    ],
+    [
+     "p",
+     "Contributing · AI usage policy · Release notes"
+    ],
+    [
+     "p",
+     "[!IMPORTANT] OpenShao does not include the game. You need your own USA/Europe Xbox copy."
+    ],
+    [
+     "h",
+     "Requirements"
+    ],
+    [
+     "li",
+     "Windows 10 1903 or later, or Linux with glibc 2.38 or later"
+    ],
+    [
+     "li",
+     "x64 CPU with SSE4.2 and POPCNT"
+    ],
+    [
+     "li",
+     "Direct3D 12 GPU, or Vulkan 1.2 with dynamic rendering and timeline semaphores"
+    ],
+    [
+     "li",
+     "Controller, or keyboard and mouse"
+    ],
+    [
+     "li",
+     "On Linux, the system libcurl for mod and update downloads"
+    ],
+    [
+     "h",
+     "Install"
+    ],
+    [
+     "li",
+     "Download the latest release for your system."
+    ],
+    [
+     "li",
+     "Extract it to a folder."
+    ],
+    [
+     "li",
+     "Open OpenShao."
+    ],
+    [
+     "li",
+     "Choose the launcher language. OpenShao selects your system language first."
+    ],
+    [
+     "li",
+     "Choose your game: an ISO, XISO, ZIP, extracted folder or default.xbe."
+    ],
+    [
+     "li",
+     "Select Play."
+    ],
+    [
+     "p",
+     "Keep the game image or folder where it is. OpenShao reads it in place."
+    ],
+    [
+     "h",
+     "Update"
+    ],
+    [
+     "p",
+     "The launcher checks for a new version when it opens. Select Update. The launcher installs the new version and restarts OpenShao. The update preserves saves, settings and mods. Select Release notes on the Play page to see what changed in the installed version."
+    ],
+    [
+     "p",
+     "To update manually, extract the new release to a new folder. OpenShao migrates recognized data and saves from earlier releases to the current folders."
+    ],
+    [
+     "h",
+     "Features"
+    ],
+    [
+     "li",
+     "Widescreen and ultrawide support, with the original 4:3 as default."
+    ],
+    [
+     "li",
+     "Adjustable render scale, anisotropic filtering and V-Sync, with Direct3D 12 or Vulkan on Windows and Vulkan on Linux."
+    ],
+    [
+     "li",
+     "Gameplay output up to 240 FPS, with simulation at 60 Hz and menus at 60 FPS."
+    ],
+    [
+     "li",
+     "Remappable controller, keyboard and mouse controls, including mouse camera support."
+    ],
+    [
+     "li",
+     "Local Ko-op with two controllers or keyboard and mouse plus one controller."
+    ],
+    [
+     "li",
+     "Eight-fighter campaign selection in single player and Ko-op, based on your unlocks."
+    ],
+    [
+     "li",
+     "Nine-level Survival Mode for single player or Ko-op, with the shared difficulty options."
+    ],
+    [
+     "li",
+     "In-game display, graphics, controls and audio settings through Konfigure Recompilation."
+    ],
+    [
+     "li",
+     "Mono, stereo and discrete PCM 5.1 audio on compatible devices."
+    ],
+    [
+     "li",
+     "Restored missing and unused dialogue using only the original recordings. Lines whose original trigger is lost are placed by their map, scene and script context; this is optional."
+    ],
+    [
+     "li",
+     "Photo Mode in the campaign and Survival Mode, with a free camera, filters and PNG photos."
+    ],
+    [
+     "li",
+     "Easy, Normal, Hard and Monk difficulties, optional cinematic bars, plus ten pages of save slots."
+    ],
+    [
+     "li",
+     "Separate text and voice languages, with an optional Brazilian Portuguese fan translation and dub as a language pack mod."
+    ],
+    [
+     "li",
+     "A launcher in English, French, German, Spanish, Italian and Brazilian Portuguese, with mods, automatic updates and optional Discord Rich Presence."
+    ],
+    [
+     "p",
+     "Dialogue restoration, cinematic bars and Enhanced Camera are in Enhancements in the main menu and directly below Konfigure Recompilation in the Select pause menu. Easy, Normal, Hard and Monk are always available when choosing a new campaign or Survival difficulty. Open Enhanced Camera to enable angle hold, set the camera speed or smooth the tracking view in solo play. Click the left stick (L3) or press the key below Esc to recenter. Change Recenter Camera under the controller or keyboard controls."
     ]
    ]
   },
@@ -17601,102 +17960,6 @@
     ]
    ]
   },
-  "p-lfarroco-ogre-battle-64-recomp": {
-   "v": 2,
-   "repo": "lfarroco/ogre-battle-64-recomp",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "recortado": false,
-   "estado": {
-    "titulo": "Status",
-    "texto": "100% static recompilation (tools/recompcov.py):"
-   },
-   "bloques": [
-    [
-     "h",
-     "Ogre Battle 64: Person of Lordly Caliber (PC port)"
-    ],
-    [
-     "p",
-     "Static recompilation of the N64 game Ogre Battle 64: Person of Lordly Caliber (USA, Rev A) to a native PC executable, using the [N64Recomp] toolchain."
-    ],
-    [
-     "p",
-     "This repository contains no game data. You must supply your own ROM dump."
-    ],
-    [
-     "h",
-     "Web version"
-    ],
-    [
-     "p",
-     "An experimental browser build runs at https://lfarroco.github.io/ogre-battle-64-recomp/. It imports and exports saves from the native version. Mods are not supported yet. The renderer is documented in docs/guides/web-renderer.md."
-    ],
-    [
-     "h",
-     "Requirements"
-    ],
-    [
-     "p",
-     "The port needs an x86-64 CPU, or Apple Silicon on macOS. Its graphics requirements come from RT64, which renders through Direct3D 12 (Shader Model 6.0), Vulkan 1.2 or Metal. The OS must be Windows 10/11, macOS 11 or newer, or a glibc Linux with Vulkan 1.2. 2 GB of RAM and about 150 MB of disk are enough. A keyboard is enough to play. A gamepad and an audio device are optional."
-    ],
-    [
-     "p",
-     "In practice, players have needed only an up-to-date graphics driver. If the game crashes at startup, update the driver first."
-    ],
-    [
-     "p",
-     "Game data is a 40 MB Ogre Battle 64 (USA, Rev A) dump in .z64, .n64 or .v64."
-    ],
-    [
-     "h",
-     "AI disclosure"
-    ],
-    [
-     "p",
-     "The port is largely written by AI models, as an experiment in agent-driven recompilation."
-    ],
-    [
-     "h",
-     "Status"
-    ],
-    [
-     "p",
-     "100% static recompilation (tools/recompcov.py):"
-    ],
-    [
-     "li",
-     "MIPS code: 100.00% of the ROM code span (0x001000..0x2B8B70, excluding the 0x0DDF80..0x0E4910 data blob) is recompiled across 10 base sections and 45 streamed overlay records (35 bank units), totalling 5,038 registered function entries with 0 uncompiled code gaps and 0 ignored or stubbed functions."
-    ],
-    [
-     "li",
-     "RSP microcodes: audio (0x8009E050) and njpeg (0x8009ED80) microcodes are recompiled; F3DEX2 and S2DEX2 graphics lists are rendered by RT64 (native) and WebGL2 (browser)."
-    ],
-    [
-     "li",
-     "Playthrough verification: runtime testing of unexercised late-game scenes and endings is ongoing."
-    ],
-    [
-     "p",
-     "See PLAN.md and docs/BACKLOG.md for the full plan, current status and open work."
-    ],
-    [
-     "h",
-     "Developing"
-    ],
-    [
-     "p",
-     "Build from source: docs/DEVELOPING.md. Package a release: docs/DISTRIBUTION.md."
-    ],
-    [
-     "h",
-     "Legal"
-    ],
-    [
-     "p",
-     "Ogre Battle 64 © Quest / Nintendo. This project is for preservation and interoperability research. Do not distribute the ROM or its extracted assets."
-    ]
-   ]
-  },
   "p-jorge262007-fftarecomp": {
    "v": 2,
    "repo": "Jorge262007/FFTARecomp",
@@ -17913,7 +18176,7 @@
   "p-jeschete-vs-nativeport": {
    "v": 2,
    "repo": "JEschete/VS-NativePort",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -18648,7 +18911,7 @@
   "p-aliveteam-alive-reversing": {
    "v": 2,
    "repo": "AliveTeam/alive_reversing",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -18775,123 +19038,6 @@
     [
      "li",
      "You can optionally install the package using make install or create a Debian-compatible package using cpack -G DEB."
-    ]
-   ]
-  },
-  "p-jackpriceburns-foxhollow": {
-   "v": 2,
-   "repo": "JackPriceBurns/foxhollow",
-   "actualizado": "2026-12-18T15:15:59.180Z",
-   "recortado": false,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Foxhollow"
-    ],
-    [
-     "p",
-     "Foxhollow is a fully native port of Star Fox Adventures for modern platforms, built on the SFA decompilation and Aurora."
-    ],
-    [
-     "p",
-     "This port attempts to stay as true to the original game as possible (bugs included). The port is built using Aurora which gives us support for Mac, Windows, Linux, iOS and Android. Foxhollow has been tested and is fully playable for Mac, Windows and Linux. There are currently no plans to release for iOS or Android."
-    ],
-    [
-     "p",
-     "You will need a genuine, legally obtained copy of Star Fox Adventures to run Foxhollow (any copy is fine). Foxhollow does not distribute any original game assets."
-    ],
-    [
-     "h",
-     "How to run"
-    ],
-    [
-     "p",
-     "If you're looking to play Foxhollow, please go to https://foxhollow.dev and download the official launcher to play. The launcher keeps your game up to date, allows you to manage your saves and also offers a mod library. The instructions below are for people who are improving contributing to the port or building mods."
-    ],
-    [
-     "h",
-     "Prerequisites"
-    ],
-    [
-     "li",
-     "CMake 3.25+"
-    ],
-    [
-     "li",
-     "Ninja"
-    ],
-    [
-     "li",
-     "C++20 compiler"
-    ],
-    [
-     "li",
-     "Check .github/workflows/publish.yml for platform specific prerequisites"
-    ],
-    [
-     "h",
-     "Commands"
-    ],
-    [
-     "p",
-     "Clone the repo:"
-    ],
-    [
-     "p",
-     "Build:"
-    ],
-    [
-     "p",
-     "Start:"
-    ],
-    [
-     "p",
-     "When building and launching Foxhollow in debug mode, there is no sound by default and some debug info on the screen. You can toggle sound by pressing m."
-    ],
-    [
-     "h",
-     "Modding"
-    ],
-    [
-     "p",
-     "Please check out https://foxhollow.dev/modding for a guide on how to build some simple mods. There is currently no easy way to introduce whole new game objects, models and animations, there's an open opportunity here for someone interested to build that functionality."
-    ],
-    [
-     "p",
-     "With modding you are able to fairly easily switch out assets from the disc, similar to how Dolphin texture packs work. You can also patch pretty much every function in the game so there should be a lot of freedom to be able to build what you like."
-    ],
-    [
-     "h",
-     "Contributing"
-    ],
-    [
-     "p",
-     "Anyone is allowed to contribute but make sure everything is thoroughly tested. Create a PR into main with your change and provide a descriptive PR description. AI is allowed, but any changes must be thoroughly tested and AI must not be used for writing PR descriptions, documentation, commit messages, code comments or anything that should be read by another human."
-    ],
-    [
-     "h",
-     "Credits"
-    ],
-    [
-     "li",
-     "SFA-Decomp the decompilation this port is built from"
-    ],
-    [
-     "li",
-     "encounter Aurora, Borealis and nod"
-    ],
-    [
-     "li",
-     "Dusklight (TwilitRealm) and Starship (Harbour Masters)"
-    ],
-    [
-     "h",
-     "Legal"
-    ],
-    [
-     "p",
-     "This project is not affiliated with, endorsed by, or sponsored by Nintendo or Rare. It does not contain or distribute any original game assets, executables, or copyrighted material. A retail copy of the game is required to use it."
     ]
    ]
   },
@@ -19090,6 +19236,123 @@
     [
      "p",
      "The ultima7-usecode folder is tools for decompiling and building and working with U7 usecode. They haven't really been tested on anything but a mac."
+    ]
+   ]
+  },
+  "p-jackpriceburns-foxhollow": {
+   "v": 2,
+   "repo": "JackPriceBurns/foxhollow",
+   "actualizado": "2026-12-18T15:15:59.180Z",
+   "recortado": false,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "Foxhollow"
+    ],
+    [
+     "p",
+     "Foxhollow is a fully native port of Star Fox Adventures for modern platforms, built on the SFA decompilation and Aurora."
+    ],
+    [
+     "p",
+     "This port attempts to stay as true to the original game as possible (bugs included). The port is built using Aurora which gives us support for Mac, Windows, Linux, iOS and Android. Foxhollow has been tested and is fully playable for Mac, Windows and Linux. There are currently no plans to release for iOS or Android."
+    ],
+    [
+     "p",
+     "You will need a genuine, legally obtained copy of Star Fox Adventures to run Foxhollow (any copy is fine). Foxhollow does not distribute any original game assets."
+    ],
+    [
+     "h",
+     "How to run"
+    ],
+    [
+     "p",
+     "If you're looking to play Foxhollow, please go to https://foxhollow.dev and download the official launcher to play. The launcher keeps your game up to date, allows you to manage your saves and also offers a mod library. The instructions below are for people who are improving contributing to the port or building mods."
+    ],
+    [
+     "h",
+     "Prerequisites"
+    ],
+    [
+     "li",
+     "CMake 3.25+"
+    ],
+    [
+     "li",
+     "Ninja"
+    ],
+    [
+     "li",
+     "C++20 compiler"
+    ],
+    [
+     "li",
+     "Check .github/workflows/publish.yml for platform specific prerequisites"
+    ],
+    [
+     "h",
+     "Commands"
+    ],
+    [
+     "p",
+     "Clone the repo:"
+    ],
+    [
+     "p",
+     "Build:"
+    ],
+    [
+     "p",
+     "Start:"
+    ],
+    [
+     "p",
+     "When building and launching Foxhollow in debug mode, there is no sound by default and some debug info on the screen. You can toggle sound by pressing m."
+    ],
+    [
+     "h",
+     "Modding"
+    ],
+    [
+     "p",
+     "Please check out https://foxhollow.dev/modding for a guide on how to build some simple mods. There is currently no easy way to introduce whole new game objects, models and animations, there's an open opportunity here for someone interested to build that functionality."
+    ],
+    [
+     "p",
+     "With modding you are able to fairly easily switch out assets from the disc, similar to how Dolphin texture packs work. You can also patch pretty much every function in the game so there should be a lot of freedom to be able to build what you like."
+    ],
+    [
+     "h",
+     "Contributing"
+    ],
+    [
+     "p",
+     "Anyone is allowed to contribute but make sure everything is thoroughly tested. Create a PR into main with your change and provide a descriptive PR description. AI is allowed, but any changes must be thoroughly tested and AI must not be used for writing PR descriptions, documentation, commit messages, code comments or anything that should be read by another human."
+    ],
+    [
+     "h",
+     "Credits"
+    ],
+    [
+     "li",
+     "SFA-Decomp the decompilation this port is built from"
+    ],
+    [
+     "li",
+     "encounter Aurora, Borealis and nod"
+    ],
+    [
+     "li",
+     "Dusklight (TwilitRealm) and Starship (Harbour Masters)"
+    ],
+    [
+     "h",
+     "Legal"
+    ],
+    [
+     "p",
+     "This project is not affiliated with, endorsed by, or sponsored by Nintendo or Rare. It does not contain or distribute any original game assets, executables, or copyrighted material. A retail copy of the game is required to use it."
     ]
    ]
   },
@@ -21196,7 +21459,7 @@
   "p-team-beef-studios-quakequest": {
    "v": 2,
    "repo": "Team-Beef-Studios/QuakeQuest",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "recortado": false,
    "estado": null,
    "bloques": [
@@ -22072,131 +22335,6 @@
     [
      "h",
      "Instant Load Times"
-    ]
-   ]
-  },
-  "p-unchiga-yugiohforbiddenmemoriesrecomp": {
-   "v": 2,
-   "repo": "Unchiga/YuGiOhForbiddenMemoriesRecomp",
-   "actualizado": "2026-12-15T05:35:39.013Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Yu-Gi-Oh! Forbidden Memories Recompiled"
-    ],
-    [
-     "p",
-     "[!IMPORTANT] This project has moved. Development continues in Yu-Gi-Oh! Forbidden Memories Recompiled, a native port built from the game's decompilation instead of a static recompilation of its MIPS code. Get new releases, mods and fixes there, and join the Discord to follow development, ask questions and report issues. This repository and its releases (up to v0.6.2) stay up for reference but are no longer updated."
-    ],
-    [
-     "p",
-     "A static recompilation of Yu-Gi-Oh! Forbidden Memories (USA, SLUS-01411). The game's MIPS code is translated to C ahead of time and built as a native executable instead of being interpreted by an emulator."
-    ],
-    [
-     "p",
-     "Built on PSXRecomp."
-    ],
-    [
-     "p",
-     "Bring your own disc. Neither this repository nor its downloads contain the game's code or data. Your copy is verified and recompiled locally on the first run."
-    ],
-    [
-     "h",
-     "Version 0.6.0"
-    ],
-    [
-     "p",
-     "The FM Editor + netplay update. Existing saves, save states and settings carry over when you extract it over an existing install."
-    ],
-    [
-     "li",
-     "One resizable FM Editor for Cards, Drop Tables, Fusions, Dialogue and CPU duelists"
-    ],
-    [
-     "li",
-     "Card Shop selling, bulk controls, card viewing and protected buy/sell prices"
-    ],
-    [
-     "li",
-     "More accurate netplay privacy and working player-two fusion hints"
-    ],
-    [
-     "li",
-     "Complete monster-effect queues and fixes for attached Dark Hole and Dragon Capture Jar effects"
-    ],
-    [
-     "li",
-     "Lighter 2x-4x play at high resolutions with native-rate rendering"
-    ],
-    [
-     "p",
-     "See the full 0.6.0 release notes for every change and fix."
-    ],
-    [
-     "h",
-     "FM Editor (F10 → VIEW → FM EDITOR)"
-    ],
-    [
-     "p",
-     "The five persistent tabs cover the whole modding workflow in one resizable window:"
-    ],
-    [
-     "p",
-     "Edits are applied live and stored beside your saves; your disc and save data are not patched. Card descriptions support the game's full eight-line, 21-character layout without overflowing adjacent data."
-    ],
-    [
-     "h",
-     "Card Shop and passwords (F10 → MODS → CARD SHOP)"
-    ],
-    [
-     "p",
-     "Passwords appear on full card-detail views. The expanded shop supports direct password purchases, four types of card packs and selling cards from your collection."
-    ],
-    [
-     "p",
-     "TRIANGLE opens Sell. Left/Right changes quantity, L1/R1 moves ten cards, Square selects all copies, Start or R2 selects the trunk, L2 clears the selection, and Triangle views a card. A review screen prevents accidental sales, and deck cards are never sold."
-    ],
-    [
-     "p",
-     "Direct-card and pack resale values are capped so no purchase can be resold for a profit. The FM Editor shows both authored sell prices and their effective shop caps."
-    ],
-    [
-     "h",
-     "Netplay"
-    ],
-    [
-     "p",
-     "Open Netplay in the pre-game launcher to host or join through the online lobby, LAN or a direct address. Each player supplies a matching game disc."
-    ],
-    [
-     "p",
-     "Opponent hands are covered from the first draw frame, and private full-card views remain hidden through their closing animation. Public card views stay visible. The fusion assistant follows the local seat, including player two, and never exposes the other player's hand."
-    ],
-    [
-     "p",
-     "Save-changing mods and the FM Editor are unavailable during stock netplay so both peers remain deterministic. Offline choices remain saved."
-    ],
-    [
-     "h",
-     "Gameplay additions"
-    ],
-    [
-     "p",
-     "Everything below is available from the F10 menu and takes effect without patching the disc or restarting:"
-    ],
-    [
-     "p",
-     "The runtime also provides save states (F7), rewind (F8), turbo, speed control and fast loading. Native-rate rendering keeps presentation at 59.94 FPS while simulation and audio run at the selected accelerated speed, making 2x-4x play much lighter at high resolutions."
-    ],
-    [
-     "h",
-     "MOD packages"
-    ],
-    [
-     "p",
-     "MODS → EXPORT MOD PACKAGE… saves the complete authored mod as one shareable .ygomods file: cards and images, effects, fusions, dialogue, drops, StarChip rules, CPU data, portraits, Card Shop data and mod settings. Import validates the whole package before replacing the current layer. Revert to Stock restores every manager and setting after a two-step confirmation."
     ]
    ]
   }

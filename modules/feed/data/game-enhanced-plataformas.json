@@ -1,10 +1,10 @@
 {
  "version": 1,
- "generatedAt": "2026-12-19T14:34:29.413Z",
+ "generatedAt": "2026-12-20T14:47:09.009Z",
  "plataformas": {
-  "Hero88go/melee-unlocked": {
+  "Simon3Sarkis/super-odyssey-pc-recomp": {
    "v": 2,
-   "original": "GameCube",
+   "original": "Switch",
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
@@ -34,6 +34,30 @@
      "pushed": null
     }
    ]
+  },
+  "bhuiyah/ff9-recomp-android": {
+   "v": 2,
+   "original": "Mobile",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "sugerencias": []
+  },
+  "Hero88go/melee-unlocked": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "mpolizel/DK1SNESRecomp": {
+   "v": 2,
+   "original": "SNES",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "RivierGrullon/kirby-epic-yarn-recomp": {
+   "v": 2,
+   "original": "Wii",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "sugerencias": []
   },
   "ElKiro1311/smrpg-recompiled": {
    "v": 2,
@@ -103,12 +127,6 @@
     }
    ]
   },
-  "Simon3Sarkis/super-odyssey-pc-recomp": {
-   "v": 2,
-   "original": "Switch",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
   "ThreeToucansInATrenchcoat/catherinefullbody": {
    "v": 2,
    "original": "Switch",
@@ -125,12 +143,6 @@
      "pushed": "2026-12-02"
     }
    ]
-  },
-  "bhuiyah/ff9-recomp-android": {
-   "v": 2,
-   "original": "Mobile",
-   "actualizado": "2026-12-14T00:04:51.380Z",
-   "sugerencias": []
   },
   "CTR-tools/ctr-native": {
    "v": 2,
@@ -172,18 +184,6 @@
    "sugerencias": []
   },
   "mstan/SuperMarioWorldRecomp": {
-   "v": 2,
-   "original": "SNES",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
-  "RivierGrullon/kirby-epic-yarn-recomp": {
-   "v": 2,
-   "original": "Wii",
-   "actualizado": "2026-12-14T00:04:51.380Z",
-   "sugerencias": []
-  },
-  "mpolizel/DK1SNESRecomp": {
    "v": 2,
    "original": "SNES",
    "actualizado": "2026-12-16T03:54:34.829Z",
@@ -263,7 +263,7 @@
   "maurizi/ff9-decomp": {
    "v": 2,
    "original": "PS1",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "sugerencias": []
   },
   "snesrev/smw": {
@@ -755,111 +755,6 @@
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
-  "nathanialf/ico-pc": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "bystritskiy/ico-ps5",
-     "url": "https://github.com/bystritskiy/ico-ps5",
-     "plataformas": [
-      "PS5"
-     ],
-     "estrellas": 4,
-     "pushed": "2026-11-26"
-    }
-   ]
-  },
-  "UNDERdecoded/Gen2Recomped": {
-   "v": 2,
-   "original": "Game Boy Color",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
-  "matt-pulsipher/GT3-revisited": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "tomplayer07/GT3-revisited-switch",
-     "url": "https://github.com/tomplayer07/GT3-revisited-switch",
-     "plataformas": [
-      "Switch"
-     ],
-     "estrellas": 39,
-     "pushed": "2026-11-11"
-    }
-   ]
-  },
-  "matt-pulsipher/GT4-revisited": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-12-14T00:04:51.380Z",
-   "sugerencias": [
-    {
-     "tipo": "rama",
-     "nombre": "claude/android-file-dialog-e52bf5",
-     "url": "https://github.com/matt-pulsipher/GT4-revisited/tree/claude/android-file-dialog-e52bf5",
-     "plataformas": [
-      "Android"
-     ],
-     "estrellas": 0,
-     "pushed": null
-    },
-    {
-     "tipo": "rama",
-     "nombre": "claude/android-save-folder",
-     "url": "https://github.com/matt-pulsipher/GT4-revisited/tree/claude/android-save-folder",
-     "plataformas": [
-      "Android"
-     ],
-     "estrellas": 0,
-     "pushed": null
-    },
-    {
-     "tipo": "fork",
-     "nombre": "MicleaChristian/GT4-revisited",
-     "url": "https://github.com/MicleaChristian/GT4-revisited",
-     "plataformas": [
-      "Switch"
-     ],
-     "estrellas": 29,
-     "pushed": "2026-12-13"
-    },
-    {
-     "tipo": "fork",
-     "nombre": "ArakiW/GT4-revisited-Switch",
-     "url": "https://github.com/ArakiW/GT4-revisited-Switch",
-     "plataformas": [
-      "Switch"
-     ],
-     "estrellas": 3,
-     "pushed": "2026-12-13"
-    }
-   ]
-  },
-  "mstan/MegaManXSNESRecomp": {
-   "v": 2,
-   "original": "SNES",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
-  "mstan/SuperMetroidRecomp": {
-   "v": 2,
-   "original": "SNES",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
-  "imyourhuckleberryponcho/Pokemon-XD-PC-Port": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-12-15T05:35:39.013Z",
-   "sugerencias": []
-  },
   "teclilla18/sonic-riders-recomp": {
    "v": 2,
    "original": "GameCube",
@@ -906,6 +801,201 @@
      "pushed": null
     }
    ]
+  },
+  "ZallaxDev/emerald-3ds": {
+   "v": 2,
+   "original": "GBA",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "Cer0-D/emerald-android",
+     "url": "https://github.com/Cer0-D/emerald-android",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 33,
+     "pushed": "2026-11-29"
+    },
+    {
+     "tipo": "fork",
+     "nombre": "eonlynx/emerald-nx",
+     "url": "https://github.com/eonlynx/emerald-nx",
+     "plataformas": [
+      "3DS",
+      "Switch",
+      "Android"
+     ],
+     "estrellas": 30,
+     "pushed": "2026-11-30"
+    },
+    {
+     "tipo": "fork",
+     "nombre": "darkmattericecoffee/pokeemerald-3Ds-dualscreen",
+     "url": "https://github.com/darkmattericecoffee/pokeemerald-3Ds-dualscreen",
+     "plataformas": [
+      "3DS"
+     ],
+     "estrellas": 17,
+     "pushed": "2026-12-10"
+    },
+    {
+     "tipo": "fork",
+     "nombre": "jmurth1234/pokeemerald-expansion-3Ds-dualscreen",
+     "url": "https://github.com/jmurth1234/pokeemerald-expansion-3Ds-dualscreen",
+     "plataformas": [
+      "3DS"
+     ],
+     "estrellas": 3,
+     "pushed": "2026-10-19"
+    }
+   ]
+  },
+  "nathanialf/ico-pc": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "bystritskiy/ico-ps5",
+     "url": "https://github.com/bystritskiy/ico-ps5",
+     "plataformas": [
+      "PS5"
+     ],
+     "estrellas": 4,
+     "pushed": "2026-11-26"
+    }
+   ]
+  },
+  "UNDERdecoded/Gen2Recomped": {
+   "v": 2,
+   "original": "Game Boy Color",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "matt-pulsipher/GT3-revisited": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "tomplayer07/GT3-revisited-switch",
+     "url": "https://github.com/tomplayer07/GT3-revisited-switch",
+     "plataformas": [
+      "Switch"
+     ],
+     "estrellas": 39,
+     "pushed": "2026-11-11"
+    }
+   ]
+  },
+  "gminustwo/mgs-snakes": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-12-15T05:35:39.013Z",
+   "sugerencias": []
+  },
+  "matt-pulsipher/GT4-revisited": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "sugerencias": [
+    {
+     "tipo": "rama",
+     "nombre": "claude/android-file-dialog-e52bf5",
+     "url": "https://github.com/matt-pulsipher/GT4-revisited/tree/claude/android-file-dialog-e52bf5",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 0,
+     "pushed": null
+    },
+    {
+     "tipo": "rama",
+     "nombre": "claude/android-save-folder",
+     "url": "https://github.com/matt-pulsipher/GT4-revisited/tree/claude/android-save-folder",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 0,
+     "pushed": null
+    },
+    {
+     "tipo": "fork",
+     "nombre": "MicleaChristian/GT4-revisited",
+     "url": "https://github.com/MicleaChristian/GT4-revisited",
+     "plataformas": [
+      "Switch"
+     ],
+     "estrellas": 39,
+     "pushed": "2026-12-13"
+    },
+    {
+     "tipo": "fork",
+     "nombre": "ArakiW/GT4-revisited-Switch",
+     "url": "https://github.com/ArakiW/GT4-revisited-Switch",
+     "plataformas": [
+      "Switch"
+     ],
+     "estrellas": 4,
+     "pushed": "2026-12-19"
+    }
+   ]
+  },
+  "mstan/MegaManXSNESRecomp": {
+   "v": 2,
+   "original": "SNES",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "GiZcesi/OpenTricky": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-19T14:34:29.413Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "DevCrashDay/OpenTrickyNX",
+     "url": "https://github.com/DevCrashDay/OpenTrickyNX",
+     "plataformas": [
+      "Switch"
+     ],
+     "estrellas": 17,
+     "pushed": "2026-10-22"
+    }
+   ]
+  },
+  "mstan/SuperMetroidRecomp": {
+   "v": 2,
+   "original": "SNES",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "imyourhuckleberryponcho/Pokemon-XD-PC-Port": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-12-15T05:35:39.013Z",
+   "sugerencias": []
+  },
+  "MikeSemicolonD/RogueSquadron64Recomp": {
+   "v": 2,
+   "original": "N64",
+   "actualizado": "2026-12-17T15:20:10.155Z",
+   "sugerencias": []
+  },
+  "lfarroco/ogre-battle-64-recomp": {
+   "v": 2,
+   "original": "N64",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "verdite-project/verdite2": {
+   "v": 2,
+   "original": "PS1",
+   "actualizado": "2026-12-15T05:35:39.013Z",
+   "sugerencias": []
   },
   "ThatGuyMcd/DKR-R": {
    "v": 2,
@@ -1069,23 +1159,6 @@
    "actualizado": "2026-12-18T15:15:59.180Z",
    "sugerencias": []
   },
-  "GiZcesi/OpenTricky": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-12-19T14:34:29.413Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "DevCrashDay/OpenTrickyNX",
-     "url": "https://github.com/DevCrashDay/OpenTrickyNX",
-     "plataformas": [
-      "Switch"
-     ],
-     "estrellas": 17,
-     "pushed": "2026-10-22"
-    }
-   ]
-  },
   "dubrovskiy-yevhen-stakelogic/gt-2-pc": {
    "v": 2,
    "original": "PS1",
@@ -1110,12 +1183,6 @@
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
-  "MikeSemicolonD/RogueSquadron64Recomp": {
-   "v": 2,
-   "original": "N64",
-   "actualizado": "2026-12-17T15:20:10.155Z",
-   "sugerencias": []
-  },
   "Snaity-CORE/pe2-pc-port": {
    "v": 2,
    "original": "PS1",
@@ -1125,7 +1192,7 @@
   "MatyMeatBoy/ReKHCoM": {
    "v": 2,
    "original": "GBA",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "sugerencias": [
     {
      "tipo": "rama",
@@ -1136,57 +1203,34 @@
      ],
      "estrellas": 0,
      "pushed": null
+    },
+    {
+     "tipo": "rama",
+     "nombre": "codex/rekhcom-android-sim-config-647",
+     "url": "https://github.com/MatyMeatBoy/ReKHCoM/tree/codex/rekhcom-android-sim-config-647",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 0,
+     "pushed": null
+    },
+    {
+     "tipo": "rama",
+     "nombre": "codex/rekhcom-android-touch-710",
+     "url": "https://github.com/MatyMeatBoy/ReKHCoM/tree/codex/rekhcom-android-touch-710",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 0,
+     "pushed": null
     }
    ]
   },
-  "ZallaxDev/emerald-3ds": {
+  "tyscorp/openpete": {
    "v": 2,
-   "original": "GBA",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "Cer0-D/emerald-android",
-     "url": "https://github.com/Cer0-D/emerald-android",
-     "plataformas": [
-      "Android"
-     ],
-     "estrellas": 33,
-     "pushed": "2026-11-29"
-    },
-    {
-     "tipo": "fork",
-     "nombre": "eonlynx/emerald-nx",
-     "url": "https://github.com/eonlynx/emerald-nx",
-     "plataformas": [
-      "3DS",
-      "Switch",
-      "Android"
-     ],
-     "estrellas": 30,
-     "pushed": "2026-11-30"
-    },
-    {
-     "tipo": "fork",
-     "nombre": "darkmattericecoffee/pokeemerald-3Ds-dualscreen",
-     "url": "https://github.com/darkmattericecoffee/pokeemerald-3Ds-dualscreen",
-     "plataformas": [
-      "3DS"
-     ],
-     "estrellas": 17,
-     "pushed": "2026-12-10"
-    },
-    {
-     "tipo": "fork",
-     "nombre": "jmurth1234/pokeemerald-expansion-3Ds-dualscreen",
-     "url": "https://github.com/jmurth1234/pokeemerald-expansion-3Ds-dualscreen",
-     "plataformas": [
-      "3DS"
-     ],
-     "estrellas": 3,
-     "pushed": "2026-10-19"
-    }
-   ]
+   "original": "PS1",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "sugerencias": []
   },
   "AsobiCodes/rac-rs": {
    "v": 2,
@@ -1243,12 +1287,6 @@
     }
    ]
   },
-  "gminustwo/mgs-snakes": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-12-15T05:35:39.013Z",
-   "sugerencias": []
-  },
   "koenhendriks/SSX3-recomp": {
    "v": 2,
    "original": "PS2",
@@ -1266,6 +1304,12 @@
      "pushed": "2026-12-17"
     }
    ]
+  },
+  "ptfpinho23/rule-of-rose-recomp": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "sugerencias": []
   },
   "chasem-dev/orre-launcher": {
    "v": 2,
@@ -1315,7 +1359,7 @@
   "wootbeer/snprecomp": {
    "v": 2,
    "original": "N64",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "sugerencias": [
     {
      "tipo": "rama",
@@ -1448,13 +1492,7 @@
   "DiegoDeDios/AlienReRecomp": {
    "v": 2,
    "original": "PS1",
-   "actualizado": "2026-12-14T00:04:51.380Z",
-   "sugerencias": []
-  },
-  "verdite-project/verdite2": {
-   "v": 2,
-   "original": "PS1",
-   "actualizado": "2026-12-15T05:35:39.013Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "sugerencias": []
   },
   "God-Hand-Rearmed/God-Hand-Rearmed": {
@@ -1469,24 +1507,6 @@
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
-  "shipa-2/Xerenge": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-12-18T15:15:59.180Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "bystritskiy/xerenge-ps5",
-     "url": "https://github.com/bystritskiy/xerenge-ps5",
-     "plataformas": [
-      "PS5",
-      "Xbox 360"
-     ],
-     "estrellas": 4,
-     "pushed": "2026-11-06"
-    }
-   ]
-  },
   "mstan/MegaManX4Recomp": {
    "v": 2,
    "original": "PS1",
@@ -1498,6 +1518,23 @@
    "original": "PS1",
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
+  },
+  "OAleex/OpenShao": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "HexAbyss/OpenShao",
+     "url": "https://github.com/HexAbyss/OpenShao",
+     "plataformas": [
+      "Xbox"
+     ],
+     "estrellas": 3,
+     "pushed": "2026-11-21"
+    }
+   ]
   },
   "sciaschi/CBFD-Recompiled": {
    "v": 2,
@@ -1623,12 +1660,6 @@
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
-  "lfarroco/ogre-battle-64-recomp": {
-   "v": 2,
-   "original": "N64",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
   "Jorge262007/FFTARecomp": {
    "v": 2,
    "original": "GBA",
@@ -1638,7 +1669,7 @@
   "JEschete/VS-NativePort": {
    "v": 2,
    "original": "PS1",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "sugerencias": []
   },
   "eandis/SDOJ-Recomp": {
@@ -1685,13 +1716,7 @@
   "AliveTeam/alive_reversing": {
    "v": 2,
    "original": "PS1",
-   "actualizado": "2026-12-14T00:04:51.380Z",
-   "sugerencias": []
-  },
-  "JackPriceBurns/foxhollow": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-12-18T15:15:59.180Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "sugerencias": []
   },
   "sal063/Ace-Combat-5-Static-recompilation": {
@@ -1704,6 +1729,12 @@
    "v": 2,
    "original": "DOS",
    "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "JackPriceBurns/foxhollow": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-12-18T15:15:59.180Z",
    "sugerencias": []
   },
   "fliperama86/cvlod_recomp": {
@@ -1885,7 +1916,7 @@
   "Team-Beef-Studios/QuakeQuest": {
    "v": 2,
    "original": "DOS",
-   "actualizado": "2026-12-14T00:04:51.380Z",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "sugerencias": []
   },
   "elyosh/OpenXW": {
@@ -1954,12 +1985,6 @@
      "pushed": "2026-08-07"
     }
    ]
-  },
-  "Unchiga/YuGiOhForbiddenMemoriesRecomp": {
-   "v": 2,
-   "original": "PS1",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
   }
  }
 }
