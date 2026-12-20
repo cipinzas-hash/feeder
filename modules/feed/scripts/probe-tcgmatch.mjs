@@ -1,34 +1,31 @@
 #!/usr/bin/env node
-// Prueba 4 de lectura de TCGmatch (20-dic-2026): sitemap y páginas de producto. No guarda datos.
+// Prueba 5 de lectura de TCGmatch (20-dic-2026): ¿qué sets de Misceláneos existen allá y cómo son sus ids de catálogo? No guarda datos.
 import fs from "node:fs";
 const UA = { "User-Agent": "angst-feeder-probe/1.0 (prueba de lectura para uso personal)", "Accept-Language": "es-CL,es;q=0.9" };
 const pausa = ms => new Promise(r => setTimeout(r, ms));
-const out = ["# Prueba 4 de lectura de TCGmatch (sitemap y productos)", `Fecha: ${new Date().toISOString()}`, ""];
+const out = ["# Prueba 5 de lectura de TCGmatch (sets de Misceláneos)", `Fecha: ${new Date().toISOString()}`, ""];
 const log = s => { console.log(s); out.push(s); };
-const forma = (v, prof = 0) => v === null ? "null" : Array.isArray(v) ? `[${v.length}] ${v.length ? forma(v[0], prof + 1) : ""}` : typeof v === "object" ? (prof > 5 ? "{…}" : "{" + Object.entries(v).slice(0, 30).map(([k, x]) => `${k}: ${forma(x, prof + 1)}`).join(", ") + "}") : typeof v === "string" ? JSON.stringify(v.slice(0, 90)) : String(v);
-async function pedir(url) { const r = await fetch(url, { headers: UA }); const t = await r.text(); log(`\n## ${url}\n- estado ${r.status}; ${t.length} caracteres; tipo ${r.headers.get("content-type")}`); return { r, t }; }
 const NEXT = new RegExp('<script id="__NEXT_DATA__"[^>]*>([\\s\\S]*?)</script>');
-const LD = new RegExp('<script type="application/ld\\+json">([\\s\\S]*?)</script>', "g");
+const norm = s => String(s).toLowerCase().replace(/&/g, " and ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+async function pedir(url) { const r = await fetch(url, { headers: UA }); return { r, t: await r.text() }; }
 try {
-  const s = await pedir("https://tcgmatch.cl/sitemap.xml");
-  const locs = [...s.t.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  log(`- entradas <loc>: ${locs.length}; ejemplos: ${locs.slice(0, 8).join(" , ")}`);
-  const subs = locs.filter(u => /sitemap/i.test(u) && u !== "https://tcgmatch.cl/sitemap.xml").slice(0, 12);
-  for (const u of subs) {
-    await pausa(2000);
-    const x = await pedir(u); const l = [...x.t.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-    const patrones = {}; for (const e of l) { const k = e.replace(/https?:\/\/[^/]+/, "").replace(/[0-9a-f]{24}|\d+/g, "#").replace(/\/[^/]*$/, "/…"); patrones[k] = (patrones[k] || 0) + 1; }
-    log(`- <loc>: ${l.length}; patrones: ${JSON.stringify(patrones).slice(0, 400)}; ejemplos: ${l.slice(0, 3).join(" , ")} … ${l.slice(-1)}`);
+  const misc = JSON.parse(fs.readFileSync("modules/feed/data/pokemon-variantes/miscelaneos.json", "utf8")).grupos;
+  const sm = await pedir("https://tcgmatch.cl/sitemap-sets.xml");
+  const slugs = new Set([...sm.t.matchAll(/<loc>https:\/\/tcgmatch\.cl\/cartas\/pokemon\/([^<]+)<\/loc>/g)].map(m => m[1]));
+  log(`Sets Pokémon en el sitemap de TCGmatch: ${slugs.size}`);
+  const filas = []; let sin = [];
+  for (const g of misc) {
+    const slug = [...slugs].find(s => s === norm(g.nombre)) || [...slugs].find(s => s.replace(/-/g, "") === norm(g.nombre).replace(/-/g, ""));
+    if (!slug) { sin.push(`${g.nombre} (${g.cartas.length})`); continue; }
+    await pausa(2200);
+    const { r, t } = await pedir(`https://tcgmatch.cl/cartas/pokemon/${slug}`);
+    const m = NEXT.exec(t); if (!m) { filas.push(`${g.nombre}: sin datos (${r.status})`); continue; }
+    const pp = JSON.parse(m[1]).props.pageProps, s = pp.singles || {}, ids = (s.items || []).map(x => x.id).sort((a, b) => a - b);
+    const sel = (pp.sealed?.items || []).map(x => x.id).sort((a, b) => a - b);
+    filas.push(`${g.nombre} → ${slug}: nuestras ${g.cartas.length} | TCGmatch singles ${s.total} (con stock ${s.inStock}) sellado ${pp.sealed?.total}; ids singles embebidos ${ids.length ? ids[0] + "…" + ids[ids.length - 1] : "-"} (${ids.length}); ids sellado ${sel.slice(0, 3).join(",")}`);
   }
-  log(`- en el sitemap principal, enlaces a producto/catalogo: ${locs.filter(u => /\/producto\/catalogo\//.test(u)).length}`);
-  for (const id of [33676, 33535, 267809]) {
-    await pausa(2500);
-    const p = await pedir(`https://tcgmatch.cl/producto/catalogo/${id}`);
-    const m = NEXT.exec(p.t);
-    const ld = [...p.t.matchAll(LD)].map(x => x[1].slice(0, 700));
-    log(`- JSON-LD: ${ld.join(" || ")}`);
-    if (m) log("- __NEXT_DATA__ forma:\n```\n" + forma(JSON.parse(m[1]).props?.pageProps).slice(0, 2200) + "\n```");
-  }
+  log("\n## Sets encontrados\n" + filas.join("\n"));
+  log("\n## Sin set equivalente en TCGmatch (por nombre)\n" + (sin.join(" | ") || "ninguno"));
 } catch (e) { log(`\nERROR: ${e.message}`); }
 fs.mkdirSync("docs", { recursive: true });
 fs.writeFileSync("docs/tcgmatch-prueba.md", out.join("\n") + "\n");
