@@ -22,6 +22,7 @@ export const GAME_ENHANCED_READMES_URL = "https://raw.githubusercontent.com/cipi
 // Módulo tcgcrypto (nov-2026, issue #42): un archivo por juego (tcgcrypto-yugioh.json, tcgcrypto-digimon.json), lo escribe build-tcgcrypto.mjs.
 export const tcgcryptoJsonUrl = tcg => `https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/tcgcrypto-${tcg}.json`;
 export const pokemonVariantesUrl = archivo => `https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/pokemon-variantes/${archivo}.json`;
+export const tcgmatchUrl = archivo => `https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/tcgmatch/${archivo}.json`;
 export const PANORAMAS_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/panoramas.json";
 
 // Destacados (vitrina audiovisual) — 3 categorías separadas, cada una su

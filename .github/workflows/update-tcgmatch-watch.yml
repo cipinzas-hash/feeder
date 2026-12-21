@@ -1,0 +1,31 @@
+name: Precios locales de Price Watch (TCGmatch)
+on:
+  schedule:
+    - cron: "30 23 * * *"   # diario, después del bot de precios (22:15 UTC)
+  workflow_dispatch: {}
+permissions: { contents: write }
+concurrency: { group: tcgmatch-watch, cancel-in-progress: false }
+jobs:
+  precios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: feeder }
+      - uses: actions/checkout@v4
+        with: { repository: cipinzas-hash/Angst-data, token: "${{ secrets.WORKER_GITHUB_PAT }}", path: angst-data }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Leer TCGmatch para las cartas de Price Watch
+        working-directory: feeder
+        env: { POKECRIPTO_INVENTARIO_PATH: "${{ github.workspace }}/angst-data/pokecripto-inventario.json" }
+        run: |
+          set -o pipefail
+          node modules/feed/scripts/build-tcgmatch-watch.mjs 2>&1 | tee modules/feed/data/tcgmatch/ultimo-registro.txt
+      - name: Guardar
+        if: always()
+        working-directory: feeder
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modules/feed/data/tcgmatch
+          git diff --cached --quiet || { git commit -m "Precios de TCGmatch para Price Watch"; for i in 1 2 3; do git pull --rebase -q && git push && break || sleep 5; done; }

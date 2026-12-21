@@ -3,6 +3,7 @@
 // diverjan en matching/normalización (issue #9).
 import { POKE_BASE, fetchPoke, getPrimaryPrice, normNum, normName, fetchTCGPrice, fetchTCGCandidatos, addSnapshot, refreshPrecio as refreshPrecioCompartido, fuenteCompatible } from "./lib/pricing.mjs";
 import { marcarCortes, ultimoSegmento, esMercadoDelgado, serieSuave, extrasSnapshot, historialConMensual, mezclarHistMes } from "./lib/historial.mjs";
+import { tcgmatchUrl, fetchJsonSafe } from "../shared/constants.js";
 import { Miscelaneos, historialDePrint, FAMILIAS } from "./Miscelaneos.jsx";
 import { PanelVariantesPokemon, InsigniasPokemon, SelectorVariantePoke, useVariantesPokemon, useSellosPokemon, varianteBase, marcarConPreguntas } from "./VariantesPokemon.jsx";
 import { aplicarVariantePoke, parcheVariante, hermanasDe, esFilaVariante, nuevaConVariante, claveInicial, filaDeVariante, cardIdRaiz } from "./lib/variantes-filas.mjs";
@@ -702,6 +703,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   const [dkModo,          setDkModo]          = React.useState("todas"); // todas | faltan | tengo
   const [dkSello,         setDkSello]         = React.useState(false);   // 🏅 solo cartas con alguna variante de sello
   const [autocolCarpeta, setAutocolCarpeta] = React.useState(null);
+  const [tcgmatch,setTcgmatch]=React.useState(null);   // precios locales (TCGmatch) de las cartas de Price Watch
+  React.useEffect(()=>{ let v=true; fetchJsonSafe(tcgmatchUrl("watch")).then(d=>{ if(v&&d&&d.items) setTcgmatch(d); }); return ()=>{v=false;}; },[]);
   const [dkFamilia,setDkFamilia]=React.useState(null);   // filtro por familia en Misceláneos
   const [miscLimite,setMiscLimite]=React.useState({});   // cuántas cartas se dibujan por set en Misceláneos
   const [dkTextoIn,setDkTextoIn]=React.useState("");   // lo que se escribe; el filtro real espera una pausa
@@ -2190,6 +2193,11 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                   {carta&&marcaViejo(carta,10)}
                   {dd.codigo&&<div data-t="codigo" style={{...f,fontSize:10,fontWeight:700,letterSpacing:1,color:"#aaa"}}>{dd.codigo}</div>}
                   {(lowV||highV)&&<div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:1}}>rango {lowV?fmtUSD(lowV):"—"} – {highV?fmtUSD(highV):"—"}</div>}
+              {esWatch&&(()=>{ const pidW=String(detalle.tcgcsvPid||(detalle.tcgcsvKey?String(detalle.tcgcsvKey).split("|")[0]:"")); const tm=tcgmatch&&tcgmatch.items&&tcgmatch.items[pidW];
+                if(!tm) return null;
+                if(tm.clpMercado==null) return <div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:3}}>🇨🇱 TCGmatch: sin precio aún</div>;
+                const dias=diasDesde(tm.actualizado), clp=n=>n==null?"—":"$"+Math.round(n).toLocaleString("es-CL");
+                return <div data-t="tcgmatch" style={{...f,fontSize:11,color:tm.vendedores>0?"#e8b86d":"#8a7a5c",marginTop:4}}>🇨🇱 TCGmatch {clp(tm.clpMercado)} · desde {clp(tm.clpMin)} · {tm.vendedores} {tm.vendedores===1?"vendedor":"vendedores"}{tm.vendedores===0?" (precio de referencia, nadie lo vende hoy)":""}{tm.viejo||(dias!=null&&dias>3)?" · ⏳ desactualizado":""}</div>; })()}
                 </div>
                 <div style={{...f,fontSize:11,color:"#aaa",display:"flex",gap:8,flexWrap:"wrap"}}>
                   {esWatch&&objetivo&&<span style={{color:objAlcanzado?"#4caf80":"#ddd"}}>🎯 {fmtUSD(objetivo)}{objAlcanzado?" · alcanzado":""}</span>}
