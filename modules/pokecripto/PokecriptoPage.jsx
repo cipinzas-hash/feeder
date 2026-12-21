@@ -2193,7 +2193,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
                   {carta&&marcaViejo(carta,10)}
                   {dd.codigo&&<div data-t="codigo" style={{...f,fontSize:10,fontWeight:700,letterSpacing:1,color:"#aaa"}}>{dd.codigo}</div>}
                   {(lowV||highV)&&<div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:1}}>rango {lowV?fmtUSD(lowV):"—"} – {highV?fmtUSD(highV):"—"}</div>}
-              {esWatch&&(()=>{ const pidW=String(detalle.tcgcsvPid||(detalle.tcgcsvKey?String(detalle.tcgcsvKey).split("|")[0]:"")); const tm=tcgmatch&&tcgmatch.items&&tcgmatch.items[pidW];
+              {esWatch&&(()=>{ const pidW=String(detalle.tcgcsvPid||String(detalle.tcgcsvKey||detalle.precioProd||"").split("|")[0]); const tm=tcgmatch&&tcgmatch.items&&tcgmatch.items[pidW];
                 if(!tm) return null;
                 if(tm.clpMercado==null) return <div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:3}}>🇨🇱 TCGmatch: sin precio aún</div>;
                 const dias=diasDesde(tm.actualizado), clp=n=>n==null?"—":"$"+Math.round(n).toLocaleString("es-CL");

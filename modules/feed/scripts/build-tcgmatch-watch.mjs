@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolverProducto } from "../../pokecripto/lib/fuente.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const INV = process.env.POKECRIPTO_INVENTARIO_PATH;
@@ -31,11 +32,15 @@ const catalogo = async id => (await pagina(`https://tcgmatch.cl/producto/catalog
 // 1) Qué cartas están en Price Watch
 if (!INV || !fs.existsSync(INV)) throw new Error("falta POKECRIPTO_INVENTARIO_PATH");
 const inv = JSON.parse(fs.readFileSync(INV, "utf8"));
+const cargar = async r => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ, "modules", "feed", "data", r), "utf8")); } catch { return null; } };
 const vigiladas = new Map();   // pid → { grupo }
 for (const c of Array.isArray(inv) ? inv : inv.inventario || []) {
-  if (c.carpeta !== "Price Watch" || c.estado === "vendida") continue;
-  const pid = String(c.tcgcsvPid || (c.tcgcsvKey ? String(c.tcgcsvKey).split("|")[0] : ""));
-  if (/^\d+$/.test(pid)) vigiladas.set(pid, { grupo: String(c.tcgcsvGrupo || "") });
+  if (c.carpeta !== "Price Watch" || c.estado === "vendida" || (c.juego && c.juego !== "pokemon")) continue;
+  let pid = "", grupo = String(c.tcgcsvGrupo || "");
+  const k = c.tcgcsvKey || c.precioProd || "", m = /^(\d+)\|/.exec(k);
+  if (m) pid = m[1];
+  if (!pid || !grupo) { const r = await resolverProducto(c, cargar).catch(() => null); if (r) { pid = String(r.pid); grupo = String(r.grupoId); } }   // filas sin producto: se resuelven por set y número
+  if (/^\d+$/.test(pid)) vigiladas.set(pid, { grupo });
 }
 console.log(`Cartas de Price Watch con producto de TCGplayer: ${vigiladas.size}`);
 
@@ -58,8 +63,10 @@ if (faltan.length) {
   const mapa = await (await fetch("https://tcgmatch.cl/sitemap-sets.xml", { headers: UA })).text();
   const slugs = new Set([...mapa.matchAll(/<loc>https:\/\/tcgmatch\.cl\/cartas\/pokemon\/([^<]+)<\/loc>/g)].map(m => m[1]));
   const porSet = new Map();
-  for (const [pid, { grupo }] of faltan) { const nombre = grupos.get(grupo) || ""; const sinEra = nombre.replace(/^[A-Za-z]{1,5}\d*\s*[:-]\s*/, "");
-    const slug = ALIAS_SLUG[nombre] || [norm(nombre), norm(sinEra)].find(x => slugs.has(x)) || [...slugs].find(x => x === `sv-${norm(sinEra)}` || x.endsWith(`-${norm(sinEra)}`)) || null;
+  for (const [pid, { grupo }] of faltan) { const nombre = grupos.get(grupo) || ""; const sinEra = nombre.replace(/^[A-Za-z]{1,5}[\d.]*\s*[:-]\s*/, "");
+    const variantes = n => [...new Set([norm(n), norm(n.replace(/\./g, "-")), norm(n).replace(/-and-/g, "-"), norm(n.replace(/\./g, "-")).replace(/-and-/g, "-")])];
+    const claves = [...variantes(nombre), ...variantes(sinEra)];
+    const slug = ALIAS_SLUG[nombre] || [...slugs].find(x => claves.includes(x) || claves.includes(x.replace(/-and-/g, "-"))) || [...slugs].find(x => claves.some(c => x.endsWith(`-${c}`))) || null;
     if (!slug) {
       const toks = norm(sinEra).split("-").filter(t => t.length > 2), cand = [...slugs].map(x => [toks.filter(t => x.includes(t)).length, x]).sort((p, q) => q[0] - p[0]).slice(0, 4).map(x => x[1]);
       console.log(`Sin set equivalente en TCGmatch: «${nombre || "grupo " + grupo}» (pid ${pid}); candidatos: ${cand.join(", ")}`); continue;
