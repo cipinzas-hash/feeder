@@ -13,7 +13,7 @@ const base = await resolverProducto(flareon, cargar);
 assert.equal(base.pid, 610369); assert.equal(base.codigo, "PRE-014");
 const filaPP = { ...flareon, tcgcsvKey: "648637|Holofoil", tcgcsvGrupo: 22880, tcgcsvPid: 648637, tcgcsvSub: "Holofoil" };
 const pp = await resolverProducto(filaPP, cargar);
-assert.equal(pp.codigo, "PRE-014-PP");
+assert.match(pp.codigo, /^PRE-014-PP(S\d[\d,]*)?$/);   // con el número de serie de Prize Pack (PPS7) desde el bot de series
 const precios = [{ productId: 648637, subTypeName: "Holofoil", marketPrice: 18, lowPrice: 12, highPrice: 400 }];
 const r = await aplicarFuente(filaPP, pp, precios, cargar, hoy);
 assert.equal(r.tcgMarket, 18);
