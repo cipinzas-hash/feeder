@@ -51,10 +51,19 @@ const registrar = cat => { const pid = cat?.markets?.tcgplayer?.id; if (pid) cac
 const faltan = [...vigiladas].filter(([pid]) => !cache.pid[pid]);
 if (faltan.length) {
   const grupos = new Map(JSON.parse(fs.readFileSync(INDICE, "utf8")).grupos.map(g => [String(g.id), g.nombre]));
+  try {   // nombres de TODOS los sets de TCGplayer (el índice de variantes no trae los antiguos)
+    const gs = (await (await fetch("https://tcgcsv.com/tcgplayer/3/groups", { headers: UA })).json()).results || [];
+    for (const g of gs) if (!grupos.has(String(g.groupId))) grupos.set(String(g.groupId), g.name);
+  } catch (e) { console.log(`(no pude leer los nombres de sets de tcgcsv: ${e.message})`); }
   const mapa = await (await fetch("https://tcgmatch.cl/sitemap-sets.xml", { headers: UA })).text();
   const slugs = new Set([...mapa.matchAll(/<loc>https:\/\/tcgmatch\.cl\/cartas\/pokemon\/([^<]+)<\/loc>/g)].map(m => m[1]));
   const porSet = new Map();
-  for (const [pid, { grupo }] of faltan) { const nombre = grupos.get(grupo) || ""; const slug = ALIAS_SLUG[nombre] || (slugs.has(norm(nombre)) ? norm(nombre) : null); if (!slug) { console.log(`Sin set equivalente en TCGmatch: «${nombre || "grupo " + grupo}» (pid ${pid})`); continue; } (porSet.get(slug) || porSet.set(slug, new Set()).get(slug)).add(pid); }
+  for (const [pid, { grupo }] of faltan) { const nombre = grupos.get(grupo) || ""; const sinEra = nombre.replace(/^[A-Za-z]{1,5}\d*\s*[:-]\s*/, "");
+    const slug = ALIAS_SLUG[nombre] || [norm(nombre), norm(sinEra)].find(x => slugs.has(x)) || [...slugs].find(x => x === `sv-${norm(sinEra)}` || x.endsWith(`-${norm(sinEra)}`)) || null;
+    if (!slug) {
+      const toks = norm(sinEra).split("-").filter(t => t.length > 2), cand = [...slugs].map(x => [toks.filter(t => x.includes(t)).length, x]).sort((p, q) => q[0] - p[0]).slice(0, 4).map(x => x[1]);
+      console.log(`Sin set equivalente en TCGmatch: «${nombre || "grupo " + grupo}» (pid ${pid}); candidatos: ${cand.join(", ")}`); continue;
+    } (porSet.get(slug) || porSet.set(slug, new Set()).get(slug)).add(pid); }
   for (const [slug, pids] of porSet) {
     try {
       const sp = await pagina(`https://tcgmatch.cl/cartas/pokemon/${slug}`);
