@@ -21,6 +21,7 @@ jobs:
         env: { POKECRIPTO_INVENTARIO_PATH: "${{ github.workspace }}/angst-data/pokecripto-inventario.json" }
         run: |
           set -o pipefail
+          mkdir -p modules/feed/data/tcgmatch
           node modules/feed/scripts/build-tcgmatch-watch.mjs 2>&1 | tee modules/feed/data/tcgmatch/ultimo-registro.txt
       - name: Guardar
         if: always()
