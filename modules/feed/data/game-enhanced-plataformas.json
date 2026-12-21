@@ -1,7 +1,91 @@
 {
  "version": 1,
- "generatedAt": "2026-12-20T14:47:09.009Z",
+ "generatedAt": "2026-12-21T18:10:14.325Z",
  "plataformas": {
+  "CTR-tools/ctr-native": {
+   "v": 2,
+   "original": "PS1",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "Rinnegatamante/Crash-Team-Racing-High-Octane",
+     "url": "https://github.com/Rinnegatamante/Crash-Team-Racing-High-Octane",
+     "plataformas": [
+      "PS Vita"
+     ],
+     "estrellas": 233,
+     "pushed": "2026-10-31"
+    },
+    {
+     "tipo": "fork",
+     "nombre": "Simon358/ctr-native-android",
+     "url": "https://github.com/Simon358/ctr-native-android",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 63,
+     "pushed": "2026-07-26"
+    }
+   ]
+  },
+  "ElKiro1311/smrpg-recompiled": {
+   "v": 2,
+   "original": "Switch",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "sugerencias": []
+  },
+  "reshaped/sonic-adventure": {
+   "v": 2,
+   "original": "Dreamcast",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "falconnor4/sonic-adventure-3ds",
+     "url": "https://github.com/falconnor4/sonic-adventure-3ds",
+     "plataformas": [
+      "3DS"
+     ],
+     "estrellas": 8,
+     "pushed": "2026-12-16"
+    },
+    {
+     "tipo": "fork",
+     "nombre": "FlavioOSilvaDias/sonic-adventure-xbox",
+     "url": "https://github.com/FlavioOSilvaDias/sonic-adventure-xbox",
+     "plataformas": [
+      "Xbox"
+     ],
+     "estrellas": 4,
+     "pushed": "2026-12-06"
+    }
+   ]
+  },
+  "alexbeavs-ps1-ports/dino-crisis-recomp": {
+   "v": 2,
+   "original": "PS1",
+   "actualizado": "2026-12-18T15:15:59.180Z",
+   "sugerencias": []
+  },
+  "alexbeavs-ps1-ports/final-fantasy-ix-recomp": {
+   "v": 2,
+   "original": "PS1",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "bhuiyah/ff9-recomp-android": {
+   "v": 2,
+   "original": "Mobile",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "sugerencias": []
+  },
+  "Hero88go/melee-unlocked": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
   "Simon3Sarkis/super-odyssey-pc-recomp": {
    "v": 2,
    "original": "Switch",
@@ -35,18 +119,6 @@
     }
    ]
   },
-  "bhuiyah/ff9-recomp-android": {
-   "v": 2,
-   "original": "Mobile",
-   "actualizado": "2026-12-20T14:47:09.009Z",
-   "sugerencias": []
-  },
-  "Hero88go/melee-unlocked": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
   "mpolizel/DK1SNESRecomp": {
    "v": 2,
    "original": "SNES",
@@ -57,12 +129,6 @@
    "v": 2,
    "original": "Wii",
    "actualizado": "2026-12-20T14:47:09.009Z",
-   "sugerencias": []
-  },
-  "ElKiro1311/smrpg-recompiled": {
-   "v": 2,
-   "original": "Switch",
-   "actualizado": "2026-12-15T05:35:39.013Z",
    "sugerencias": []
   },
   "jackpoison-prog/RingOut": {
@@ -100,37 +166,10 @@
     }
    ]
   },
-  "reshaped/sonic-adventure": {
-   "v": 2,
-   "original": "Dreamcast",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "falconnor4/sonic-adventure-3ds",
-     "url": "https://github.com/falconnor4/sonic-adventure-3ds",
-     "plataformas": [
-      "3DS"
-     ],
-     "estrellas": 8,
-     "pushed": "2026-12-16"
-    },
-    {
-     "tipo": "fork",
-     "nombre": "FlavioOSilvaDias/sonic-adventure-xbox",
-     "url": "https://github.com/FlavioOSilvaDias/sonic-adventure-xbox",
-     "plataformas": [
-      "Xbox"
-     ],
-     "estrellas": 4,
-     "pushed": "2026-12-06"
-    }
-   ]
-  },
   "ThreeToucansInATrenchcoat/catherinefullbody": {
    "v": 2,
    "original": "Switch",
-   "actualizado": "2026-12-15T05:35:39.013Z",
+   "actualizado": "2026-12-21T18:10:14.325Z",
    "sugerencias": [
     {
      "tipo": "fork",
@@ -139,42 +178,15 @@
      "plataformas": [
       "Android"
      ],
-     "estrellas": 5,
-     "pushed": "2026-12-02"
-    }
-   ]
-  },
-  "CTR-tools/ctr-native": {
-   "v": 2,
-   "original": "PS1",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "Rinnegatamante/Crash-Team-Racing-High-Octane",
-     "url": "https://github.com/Rinnegatamante/Crash-Team-Racing-High-Octane",
-     "plataformas": [
-      "PS Vita"
-     ],
-     "estrellas": 233,
-     "pushed": "2026-10-31"
-    },
-    {
-     "tipo": "fork",
-     "nombre": "Simon358/ctr-native-android",
-     "url": "https://github.com/Simon358/ctr-native-android",
-     "plataformas": [
-      "Android"
-     ],
-     "estrellas": 63,
-     "pushed": "2026-07-26"
+     "estrellas": 6,
+     "pushed": "2026-12-20"
     }
    ]
   },
   "ElKiro1311/smrpg-recompiled-android": {
    "v": 2,
    "original": "Switch",
-   "actualizado": "2026-12-15T05:35:39.013Z",
+   "actualizado": "2026-12-21T18:10:14.325Z",
    "sugerencias": []
   },
   "metroidret/mf": {
@@ -210,13 +222,13 @@
   "fabiangreffrath/intenseflow": {
    "v": 2,
    "original": "PC",
-   "actualizado": "2026-12-15T05:35:39.013Z",
+   "actualizado": "2026-12-21T18:10:14.325Z",
    "sugerencias": []
   },
   "adanft/TekkenTagDecomp": {
    "v": 2,
    "original": "Arcade",
-   "actualizado": "2026-12-15T05:35:39.013Z",
+   "actualizado": "2026-12-21T18:10:14.325Z",
    "sugerencias": []
   },
   "maurizi/ff9-3ds": {
@@ -369,7 +381,7 @@
   "Okxmir/kirby-triple-deluxe-recompiled": {
    "v": 2,
    "original": "3DS",
-   "actualizado": "2026-12-15T05:35:39.013Z",
+   "actualizado": "2026-12-21T18:10:14.325Z",
    "sugerencias": []
   },
   "punpckhdq/halo": {
@@ -378,27 +390,15 @@
    "actualizado": "2026-12-18T15:15:59.180Z",
    "sugerencias": []
   },
-  "alexbeavs-ps1-ports/dino-crisis-recomp": {
+  "ECWolfEngine/ECWolf": {
    "v": 2,
-   "original": "PS1",
-   "actualizado": "2026-12-18T15:15:59.180Z",
-   "sugerencias": []
-  },
-  "alexbeavs-ps1-ports/final-fantasy-ix-recomp": {
-   "v": 2,
-   "original": "PS1",
+   "original": "PC",
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
   "lamb2k/re4dc": {
    "v": 2,
    "original": "Dreamcast",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
-  "ECWolfEngine/ECWolf": {
-   "v": 2,
-   "original": "PC",
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
@@ -755,6 +755,65 @@
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
+  "Destinity13/TimeSplitters-2-Native-Recomp-Windows-Linux-SteamDeck": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "sugerencias": []
+  },
+  "UNDERdecoded/Gen2Recomped": {
+   "v": 2,
+   "original": "Game Boy Color",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "faligame/Parasite-Eve-2-HD-Remaster": {
+   "v": 2,
+   "original": "PS1",
+   "actualizado": "2026-12-18T15:15:59.180Z",
+   "sugerencias": []
+  },
+  "dubrovskiy-yevhen-stakelogic/gt-2-pc": {
+   "v": 2,
+   "original": "PS1",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "NauTaro/DBZ-BT4-Tag-Team-Decomp": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-17T15:20:10.155Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "manumastro/DBZ-BT4-Tag-Team-Decomp-Vita",
+     "url": "https://github.com/manumastro/DBZ-BT4-Tag-Team-Decomp-Vita",
+     "plataformas": [
+      "PS Vita"
+     ],
+     "estrellas": 14,
+     "pushed": "2026-11-23"
+    }
+   ]
+  },
+  "imyourhuckleberryponcho/Pokemon-XD-PC-Port": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "sugerencias": []
+  },
+  "mr-finster/vf3-recomp": {
+   "v": 2,
+   "original": "Arcade",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "mr-finster/vf2-recomp": {
+   "v": 2,
+   "original": "Arcade",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
   "teclilla18/sonic-riders-recomp": {
    "v": 2,
    "original": "GameCube",
@@ -799,6 +858,23 @@
      ],
      "estrellas": 0,
      "pushed": null
+    }
+   ]
+  },
+  "mr-finster/vf1-recomp": {
+   "v": 2,
+   "original": "Arcade",
+   "actualizado": "2026-12-19T14:34:29.413Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "svera/model1-recomps",
+     "url": "https://github.com/svera/model1-recomps",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 16,
+     "pushed": "2026-12-16"
     }
    ]
   },
@@ -868,10 +944,51 @@
     }
    ]
   },
-  "UNDERdecoded/Gen2Recomped": {
+  "gminustwo/mgs-snakes": {
    "v": 2,
-   "original": "Game Boy Color",
+   "original": "GameCube",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "sugerencias": []
+  },
+  "mstan/MegaManXSNESRecomp": {
+   "v": 2,
+   "original": "SNES",
    "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "GiZcesi/OpenTricky": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-19T14:34:29.413Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "DevCrashDay/OpenTrickyNX",
+     "url": "https://github.com/DevCrashDay/OpenTrickyNX",
+     "plataformas": [
+      "Switch"
+     ],
+     "estrellas": 17,
+     "pushed": "2026-10-22"
+    }
+   ]
+  },
+  "MikeSemicolonD/RogueSquadron64Recomp": {
+   "v": 2,
+   "original": "N64",
+   "actualizado": "2026-12-17T15:20:10.155Z",
+   "sugerencias": []
+  },
+  "lfarroco/ogre-battle-64-recomp": {
+   "v": 2,
+   "original": "N64",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "verdite-project/verdite2": {
+   "v": 2,
+   "original": "PS1",
+   "actualizado": "2026-12-21T18:10:14.325Z",
    "sugerencias": []
   },
   "matt-pulsipher/GT3-revisited": {
@@ -890,12 +1007,6 @@
      "pushed": "2026-11-11"
     }
    ]
-  },
-  "gminustwo/mgs-snakes": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-12-15T05:35:39.013Z",
-   "sugerencias": []
   },
   "matt-pulsipher/GT4-revisited": {
    "v": 2,
@@ -944,59 +1055,6 @@
     }
    ]
   },
-  "mstan/MegaManXSNESRecomp": {
-   "v": 2,
-   "original": "SNES",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
-  "GiZcesi/OpenTricky": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-12-19T14:34:29.413Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "DevCrashDay/OpenTrickyNX",
-     "url": "https://github.com/DevCrashDay/OpenTrickyNX",
-     "plataformas": [
-      "Switch"
-     ],
-     "estrellas": 17,
-     "pushed": "2026-10-22"
-    }
-   ]
-  },
-  "mstan/SuperMetroidRecomp": {
-   "v": 2,
-   "original": "SNES",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
-  "imyourhuckleberryponcho/Pokemon-XD-PC-Port": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-12-15T05:35:39.013Z",
-   "sugerencias": []
-  },
-  "MikeSemicolonD/RogueSquadron64Recomp": {
-   "v": 2,
-   "original": "N64",
-   "actualizado": "2026-12-17T15:20:10.155Z",
-   "sugerencias": []
-  },
-  "lfarroco/ogre-battle-64-recomp": {
-   "v": 2,
-   "original": "N64",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
-  "verdite-project/verdite2": {
-   "v": 2,
-   "original": "PS1",
-   "actualizado": "2026-12-15T05:35:39.013Z",
-   "sugerencias": []
-  },
   "ThatGuyMcd/DKR-R": {
    "v": 2,
    "original": "N64",
@@ -1020,28 +1078,17 @@
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
+  "mstan/SuperMetroidRecomp": {
+   "v": 2,
+   "original": "SNES",
+   "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
   "ZloiKILLER/nfshp2-port-win": {
    "v": 2,
    "original": "PS2",
-   "actualizado": "2026-12-15T05:35:39.013Z",
+   "actualizado": "2026-12-21T18:10:14.325Z",
    "sugerencias": []
-  },
-  "NauTaro/DBZ-BT4-Tag-Team-Decomp": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-12-17T15:20:10.155Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "manumastro/DBZ-BT4-Tag-Team-Decomp-Vita",
-     "url": "https://github.com/manumastro/DBZ-BT4-Tag-Team-Decomp-Vita",
-     "plataformas": [
-      "PS Vita"
-     ],
-     "estrellas": 14,
-     "pushed": "2026-11-23"
-    }
-   ]
   },
   "enrique363/voldorium": {
    "v": 2,
@@ -1153,22 +1200,10 @@
     }
    ]
   },
-  "faligame/Parasite-Eve-2-HD-Remaster": {
-   "v": 2,
-   "original": "PS1",
-   "actualizado": "2026-12-18T15:15:59.180Z",
-   "sugerencias": []
-  },
-  "dubrovskiy-yevhen-stakelogic/gt-2-pc": {
-   "v": 2,
-   "original": "PS1",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
   "vornoff/neogeo-launcher": {
    "v": 2,
    "original": "Arcade",
-   "actualizado": "2026-12-15T05:35:39.013Z",
+   "actualizado": "2026-12-21T18:10:14.325Z",
    "sugerencias": []
   },
   "Novum/vkQuake": {
@@ -1250,6 +1285,30 @@
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
+  "koenhendriks/SSX3-recomp": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-18T15:15:59.180Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "DouglasHalse/SSX3RecompAndroid",
+     "url": "https://github.com/DouglasHalse/SSX3RecompAndroid",
+     "plataformas": [
+      "Xbox",
+      "Android"
+     ],
+     "estrellas": 18,
+     "pushed": "2026-12-17"
+    }
+   ]
+  },
+  "ptfpinho23/rule-of-rose-recomp": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "sugerencias": []
+  },
   "chrissotraidis/bluewake": {
    "v": 2,
    "original": "GameCube",
@@ -1287,30 +1346,6 @@
     }
    ]
   },
-  "koenhendriks/SSX3-recomp": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-12-18T15:15:59.180Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "DouglasHalse/SSX3RecompAndroid",
-     "url": "https://github.com/DouglasHalse/SSX3RecompAndroid",
-     "plataformas": [
-      "Xbox",
-      "Android"
-     ],
-     "estrellas": 18,
-     "pushed": "2026-12-17"
-    }
-   ]
-  },
-  "ptfpinho23/rule-of-rose-recomp": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-12-20T14:47:09.009Z",
-   "sugerencias": []
-  },
   "chasem-dev/orre-launcher": {
    "v": 2,
    "original": "GameCube",
@@ -1344,12 +1379,6 @@
    "actualizado": "2026-12-18T15:15:59.180Z",
    "sugerencias": []
   },
-  "u0rhs/burnout3-native": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-12-18T15:15:59.180Z",
-   "sugerencias": []
-  },
   "abedegno/underworld-exhumed": {
    "v": 2,
    "original": "DOS",
@@ -1373,21 +1402,15 @@
     }
    ]
   },
-  "Destinity13/TimeSplitters-2-Native-Recomp-Windows-Linux-SteamDeck": {
+  "u0rhs/burnout3-native": {
    "v": 2,
    "original": "PS2",
-   "actualizado": "2026-12-15T05:35:39.013Z",
+   "actualizado": "2026-12-18T15:15:59.180Z",
    "sugerencias": []
   },
   "Sinan-Karakaya/DQ8-Recompiled": {
    "v": 2,
    "original": "PS2",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
-  "mr-finster/vf2-recomp": {
-   "v": 2,
-   "original": "Arcade",
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
@@ -1448,29 +1471,6 @@
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
-  "mr-finster/vf3-recomp": {
-   "v": 2,
-   "original": "Arcade",
-   "actualizado": "2026-12-16T03:54:34.829Z",
-   "sugerencias": []
-  },
-  "mr-finster/vf1-recomp": {
-   "v": 2,
-   "original": "Arcade",
-   "actualizado": "2026-12-19T14:34:29.413Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "svera/model1-recomps",
-     "url": "https://github.com/svera/model1-recomps",
-     "plataformas": [
-      "Android"
-     ],
-     "estrellas": 16,
-     "pushed": "2026-12-16"
-    }
-   ]
-  },
   "jkdansereau/goldeneye-pc-port": {
    "v": 2,
    "original": "N64",
@@ -1506,6 +1506,24 @@
    "original": "N64",
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
+  },
+  "shipa-2/Xerenge": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "bystritskiy/xerenge-ps5",
+     "url": "https://github.com/bystritskiy/xerenge-ps5",
+     "plataformas": [
+      "PS5",
+      "Xbox 360"
+     ],
+     "estrellas": 4,
+     "pushed": "2026-12-21"
+    }
+   ]
   },
   "mstan/MegaManX4Recomp": {
    "v": 2,
@@ -1567,6 +1585,12 @@
    "v": 2,
    "original": "PS1",
    "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "thefixinhixon/UltraCombo": {
+   "v": 2,
+   "original": "Arcade",
+   "actualizado": "2026-12-21T18:10:14.325Z",
    "sugerencias": []
   },
   "RAC-Native/rac1-native-game": {
@@ -1666,16 +1690,16 @@
    "actualizado": "2026-12-16T03:54:34.829Z",
    "sugerencias": []
   },
+  "eandis/SDOJ-Recomp": {
+   "v": 2,
+   "original": "Arcade",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "sugerencias": []
+  },
   "JEschete/VS-NativePort": {
    "v": 2,
    "original": "PS1",
    "actualizado": "2026-12-20T14:47:09.009Z",
-   "sugerencias": []
-  },
-  "eandis/SDOJ-Recomp": {
-   "v": 2,
-   "original": "Arcade",
-   "actualizado": "2026-12-15T05:35:39.013Z",
    "sugerencias": []
   },
   "Brawmario/libsm64-godot": {
@@ -1855,16 +1879,16 @@
    "actualizado": "2026-12-18T15:15:59.180Z",
    "sugerencias": []
   },
-  "vxpm/lazuli": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-12-18T15:15:59.180Z",
-   "sugerencias": []
-  },
   "krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled": {
    "v": 2,
    "original": "PS1",
    "actualizado": "2026-12-16T03:54:34.829Z",
+   "sugerencias": []
+  },
+  "vxpm/lazuli": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-12-18T15:15:59.180Z",
    "sugerencias": []
   },
   "Zumbo06/Crash2Recomp": {
@@ -1913,16 +1937,16 @@
     }
    ]
   },
-  "Team-Beef-Studios/QuakeQuest": {
-   "v": 2,
-   "original": "DOS",
-   "actualizado": "2026-12-20T14:47:09.009Z",
-   "sugerencias": []
-  },
   "elyosh/OpenXW": {
    "v": 2,
    "original": "DOS",
    "actualizado": "2026-12-19T14:34:29.413Z",
+   "sugerencias": []
+  },
+  "Team-Beef-Studios/QuakeQuest": {
+   "v": 2,
+   "original": "DOS",
+   "actualizado": "2026-12-20T14:47:09.009Z",
    "sugerencias": []
   },
   "Endprodukt/cannonball-dx": {
