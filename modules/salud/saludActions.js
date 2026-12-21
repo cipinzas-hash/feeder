@@ -18,12 +18,14 @@ export function makeSaludActions({kh, persist, dayData, updateDay, calMarks, sav
   // Devuelve {suggest}: si un episodio nuevo nace en WARNING/CRITICAL, sugiere agendar cita.
   function save({type,personId,f,editing}){
     let suggest = null;
+    // "me lo reportó": id de quien lo dijo ("yo" = lo observé yo) + texto listo para mostrar y buscar
+    const reportadoNombre = !f.reportadoPor ? null : (f.reportadoPor==="yo" ? "lo observé yo" : "me lo dijo "+nameOf(family,f.reportadoPor));
     if(type==="sintoma"){
       if(editing){
         const temps = f.temps.filter(t=>!isNaN(parseFloat(t.v))).map(t=>({t:t.t||null,v:parseFloat(t.v)}));
-        persist(upsertEvent(kh,{...editing,start:f.date,startTime:f.time||null,sintomas:f.sintomas,temps,hazardLevel:calcHazard(f.sintomas,temps),note:f.note}));
+        persist(upsertEvent(kh,{...editing,start:f.date,startTime:f.time||null,sintomas:f.sintomas,temps,hazardLevel:calcHazard(f.sintomas,temps),note:f.note,reportadoPor:f.reportadoPor||null,reportadoNombre}));
       } else {
-        const r = addSymptomEntry(kh,{personId,date:f.date,time:f.time,sintomas:f.sintomas,temps:f.temps,note:f.note},{illness:nid("ep_"),entry:nid("sx_")});
+        const r = addSymptomEntry(kh,{personId,date:f.date,time:f.time,sintomas:f.sintomas,temps:f.temps,note:f.note,reportadoPor:f.reportadoPor||null,reportadoNombre},{illness:nid("ep_"),entry:nid("sx_")});
         persist(r.kh);
         if(r.doctorMarkDate) suggest = {personId, date:r.doctorMarkDate};
       }

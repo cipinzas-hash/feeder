@@ -248,6 +248,22 @@ var __angst = (() => {
     if (ev.parentId && ev.type === "sintoma") next = recomputeIllness(next, ev.parentId);
     return { ...kh, events: next };
   }
+  function medicamentosActivos(events, personId, dk) {
+    return (events || []).filter((e) => e.type === "medicamento" && e.personId === personId && e.start && e.start <= dk && (!e.end || dk <= e.end)).sort(byStartAsc);
+  }
+  function tomaDeDia(ev, dk) {
+    const v = (ev && ev.tomas || {})[dk];
+    return v === void 0 ? null : v;
+  }
+  function marcarToma(kh, eventId, dk, valor) {
+    return { ...kh, events: (kh.events || []).map((e) => {
+      if (e.id !== eventId) return e;
+      const t2 = { ...e.tomas || {} };
+      if (valor === null || valor === void 0) delete t2[dk];
+      else t2[dk] = valor;
+      return { ...e, tomas: t2 };
+    }) };
+  }
   function closeIllness(kh, id, endDate) {
     return { ...kh, events: (kh.events || []).map((e) => e.id === id ? { ...e, end: endDate } : e) };
   }
@@ -285,7 +301,9 @@ var __angst = (() => {
       sintomas: form.sintomas || [],
       temps,
       hazardLevel: hazard,
-      note: form.note || ""
+      note: form.note || "",
+      reportadoPor: form.reportadoPor || null,
+      reportadoNombre: form.reportadoNombre || null
     };
     next = [...next, log];
     next = recomputeIllness(next, ill.id);
@@ -495,7 +513,7 @@ var __angst = (() => {
   }
   function eventLine(ev) {
     const bits = { enfermedad: "enfermedad", sintoma: "s\xEDntomas", diagnostico: "diagn\xF3stico", medicamento: "medicamento", tratamiento: "tratamiento", cita: "cita" };
-    return `${bits[ev.type] || ev.type}${ev.title ? " " + ev.title : ""} \xB7 ${ev.start || ""}`;
+    return `${bits[ev.type] || ev.type}${ev.title ? " " + ev.title : ""} \xB7 ${ev.start || ""}${ev.reportadoNombre ? " \xB7 " + ev.reportadoNombre : ""}`;
   }
   function eventMatches(ev, q) {
     const hay2 = [
@@ -505,6 +523,7 @@ var __angst = (() => {
       ev.dosis,
       ev.freq,
       ev.hazardLevel,
+      ev.reportadoNombre,
       ...(ev.sintomas || []).map(symptomLabel),
       ...(ev.temps || []).map((t2) => String(t2.v))
     ];
@@ -1840,7 +1859,7 @@ var __angst = (() => {
     const tx = useRef(0);
     const ty = useRef(0);
     const total = grupos.reduce((t2, g) => t2 + g.items.length, 0);
-    function alternar2(g, it) {
+    function alternar(g, it) {
       if (held !== null) return;
       setMsg("");
       if (it.done) {
@@ -1933,7 +1952,7 @@ var __angst = (() => {
       const k = `${g.key}|${item.id}`;
       const sostenido = held === `${g.key}|${idx}`;
       const objetivo = dragTarget === idx && held !== null && held.startsWith(g.key + "|") && !sostenido;
-      return /* @__PURE__ */ React.createElement("div", { key: item.id }, objetivo && /* @__PURE__ */ React.createElement("div", { style: { height: 2, background: "#111", borderRadius: 1, margin: "2px 0" } }), /* @__PURE__ */ React.createElement("div", { ...toquesDe(g, idx, item), style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: `1px solid ${sostenido ? "#111" : "#f5f5f5"}`, background: sostenido ? "#111" : "transparent", borderRadius: sostenido ? 6 : 0, userSelect: "none", ...ordenable ? { touchAction: "pan-x" } : {} } }, ordenable && /* @__PURE__ */ React.createElement("span", { style: { color: sostenido ? "#fff" : "#ccc", fontSize: 12, padding: "0 2px" } }, "\u283F"), casilla(!!item.done, () => alternar2(g, item), sostenido), /* @__PURE__ */ React.createElement("div", { onClick: () => {
+      return /* @__PURE__ */ React.createElement("div", { key: item.id }, objetivo && /* @__PURE__ */ React.createElement("div", { style: { height: 2, background: "#111", borderRadius: 1, margin: "2px 0" } }), /* @__PURE__ */ React.createElement("div", { ...toquesDe(g, idx, item), style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: `1px solid ${sostenido ? "#111" : "#f5f5f5"}`, background: sostenido ? "#111" : "transparent", borderRadius: sostenido ? 6 : 0, userSelect: "none", ...ordenable ? { touchAction: "pan-x" } : {} } }, ordenable && /* @__PURE__ */ React.createElement("span", { style: { color: sostenido ? "#fff" : "#ccc", fontSize: 12, padding: "0 2px" } }, "\u283F"), casilla(!!item.done, () => alternar(g, item), sostenido), /* @__PURE__ */ React.createElement("div", { onClick: () => {
         if (!item.done) setEditId(editId === k ? null : k);
       }, style: { flex: 1, minWidth: 0, cursor: item.done ? "default" : "pointer" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F2, fontSize: 14, color: item.done ? "#bbb" : "#333", textDecoration: item.done ? "line-through" : "none" } }, item.text), /* @__PURE__ */ React.createElement(ChipCompra, { item })), /* @__PURE__ */ React.createElement(
         "button",
@@ -5774,7 +5793,7 @@ ${msg.replace(/^Escribe solo[^\n]*\n\n/, "")}`;
       const fl = filaDeVariante(hs, key);
       return !!fl && filaTiene(fl);
     };
-    const alternar2 = (v) => {
+    const alternar = (v) => {
       if (onMarcar) marcarConPreguntas(hs, v, onMarcar);
     };
     return /* @__PURE__ */ React.createElement("div", { "data-t": "variantes-poke", style: { flex: "none", marginTop: 4 } }, /* @__PURE__ */ React.createElement(
@@ -5784,7 +5803,7 @@ ${msg.replace(/^Escribe solo[^\n]*\n\n/, "")}`;
         selKey,
         onSel,
         tiene,
-        onToggle: alternar2,
+        onToggle: alternar,
         nota: `${onMarcar ? "cada variante que marcas es su propio ejemplar, con costo, historial y gr\xE1fico propios \xB7 " : ""}precio inicial del cat\xE1logo semanal de tcgcsv; el bot lo actualiza cada d\xEDa`
       }
     ));
@@ -6639,7 +6658,7 @@ ${msg.replace(/^Escribe solo[^\n]*\n\n/, "")}`;
       raf = requestAnimationFrame(paso);
       return () => cancelAnimationFrame(raf);
     }, [derecha]);
-    const alternar2 = () => onChange(derecha ? izq.id : der.id);
+    const alternar = () => onChange(derecha ? izq.id : der.id);
     return /* @__PURE__ */ React.createElement(
       "svg",
       {
@@ -6650,11 +6669,11 @@ ${msg.replace(/^Escribe solo[^\n]*\n\n/, "")}`;
         "aria-checked": derecha,
         "aria-label": etiqueta || `Alternar entre ${izq.label} y ${der.label}`,
         tabIndex: 0,
-        onClick: alternar2,
+        onClick: alternar,
         onKeyDown: (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            alternar2();
+            alternar();
           }
         },
         style: { cursor: "pointer", flexShrink: 0, outline: "none" }
@@ -9734,7 +9753,7 @@ ${item.link}`);
     const totalItems = gruposVis.reduce((n, g) => n + g.vis.length, 0);
     const abiertoPorDefecto2 = abiertoPorDefecto(totalItems);
     const abierto = (g) => abiertoPorDefecto2 !== invertidos.has(g.setIdx);
-    const alternar2 = (idx) => setInvertidos((prev) => {
+    const alternar = (idx) => setInvertidos((prev) => {
       const n = new Set(prev);
       if (n.has(idx)) n.delete(idx);
       else n.add(idx);
@@ -9792,7 +9811,7 @@ ${item.link}`);
       setFiltroVar("");
     }, style: { background: "transparent", border: "none", color: "#e57373", ...f4, fontSize: 11, cursor: "pointer", padding: 0 } }, "limpiar")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, marginBottom: 10, alignItems: "center", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 9, color: "#555" } }, "caras"), TAMANOS.map(([v, l]) => /* @__PURE__ */ React.createElement("button", { key: v, "data-view": v, onClick: () => setView(v), title: `caras ${l}`, style: { padding: "5px 9px", background: view === v ? "#fff" : "transparent", color: view === v ? "#111" : "#555", border: "1px solid", borderColor: view === v ? "#fff" : "#333", borderRadius: 8, cursor: "pointer", ...f4, fontSize: 11, fontWeight: 600 } }, l)), /* @__PURE__ */ React.createElement("button", { "data-view": "lista", onClick: () => setView("lista"), title: "lista", style: { padding: "5px 9px", background: view === "lista" ? "#fff" : "transparent", color: view === "lista" ? "#111" : "#555", border: "1px solid", borderColor: view === "lista" ? "#fff" : "#333", borderRadius: 8, cursor: "pointer", fontSize: 13 } }, "\u2261"), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "auto", ...f4, fontSize: 10, color: "#444" } }, kVis.size, " carta(s) \xB7 ", gruposVis.length, " set(s)")), gruposVis.map((g) => {
       const rs = resumenSet(g), open = abierto(g);
-      return /* @__PURE__ */ React.createElement("div", { key: g.setIdx, "data-t": "set", style: { marginBottom: open ? 20 : 10 } }, /* @__PURE__ */ React.createElement("div", { "data-t": "set-cab", onClick: () => alternar2(g.setIdx), style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, gap: 6, cursor: "pointer" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 17, fontWeight: 700, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, /* @__PURE__ */ React.createElement("span", { style: { ...f4, color: "#555", fontSize: 11 } }, open ? "\u25BE" : "\u25B8"), " ", g.setName, " ", /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 9, color: "#555" } }, "(", g.vis.length, ")")), /* @__PURE__ */ React.createElement("div", { "data-t": "set-fecha", style: { ...f4, fontSize: 9, color: "#666", marginLeft: 15 } }, fmtFechaSet(datos.setFechas && datos.setFechas[g.setIdx]))), /* @__PURE__ */ React.createElement("div", { style: { textAlign: "right", flexShrink: 0 } }, rs.total > 0 && rs.conseg === rs.total && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 11, fontWeight: 700, color: "#d4af37" } }, "\xA1completada!"), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 9, color: "#666", marginTop: 1 } }, rs.conseg, "/", rs.total, rs.vTot > 0 ? ` \xB7 ${fmtUSD3(rs.vCons)} / ${fmtUSD3(rs.vTot)}` : ""))), /* @__PURE__ */ React.createElement(BarraSet, { conseguidas: rs.conseg, total: rs.total }), open && (view === "lista" ? /* @__PURE__ */ React.createElement("div", null, g.vis.map((it) => /* @__PURE__ */ React.createElement(TarjetaMem, { key: it.c.k + "|" + it.num, it, datos, own: ownDe(it), view, abrirRef }))) : /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: gridCols, gap } }, g.vis.map((it) => /* @__PURE__ */ React.createElement(TarjetaMem, { key: it.c.k + "|" + it.num, it, datos, own: ownDe(it), view, abrirRef })))));
+      return /* @__PURE__ */ React.createElement("div", { key: g.setIdx, "data-t": "set", style: { marginBottom: open ? 20 : 10 } }, /* @__PURE__ */ React.createElement("div", { "data-t": "set-cab", onClick: () => alternar(g.setIdx), style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, gap: 6, cursor: "pointer" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 17, fontWeight: 700, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, /* @__PURE__ */ React.createElement("span", { style: { ...f4, color: "#555", fontSize: 11 } }, open ? "\u25BE" : "\u25B8"), " ", g.setName, " ", /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 9, color: "#555" } }, "(", g.vis.length, ")")), /* @__PURE__ */ React.createElement("div", { "data-t": "set-fecha", style: { ...f4, fontSize: 9, color: "#666", marginLeft: 15 } }, fmtFechaSet(datos.setFechas && datos.setFechas[g.setIdx]))), /* @__PURE__ */ React.createElement("div", { style: { textAlign: "right", flexShrink: 0 } }, rs.total > 0 && rs.conseg === rs.total && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 11, fontWeight: 700, color: "#d4af37" } }, "\xA1completada!"), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 9, color: "#666", marginTop: 1 } }, rs.conseg, "/", rs.total, rs.vTot > 0 ? ` \xB7 ${fmtUSD3(rs.vCons)} / ${fmtUSD3(rs.vTot)}` : ""))), /* @__PURE__ */ React.createElement(BarraSet, { conseguidas: rs.conseg, total: rs.total }), open && (view === "lista" ? /* @__PURE__ */ React.createElement("div", null, g.vis.map((it) => /* @__PURE__ */ React.createElement(TarjetaMem, { key: it.c.k + "|" + it.num, it, datos, own: ownDe(it), view, abrirRef }))) : /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: gridCols, gap } }, g.vis.map((it) => /* @__PURE__ */ React.createElement(TarjetaMem, { key: it.c.k + "|" + it.num, it, datos, own: ownDe(it), view, abrirRef })))));
     }), gruposVis.length === 0 && /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center", padding: "32px 0", ...cv3, fontSize: 16, color: "#333" } }, "no hay cartas con ese filtro"), /* @__PURE__ */ React.createElement("div", { style: { height: 40 } }));
   }, sameFilas);
   function PokecriptoJuego({ juego, inventario, saveInventario, onSalir }) {
@@ -10368,12 +10387,13 @@ ${item.link}`);
     }
     function save({ type, personId, f: f9, editing }) {
       let suggest = null;
+      const reportadoNombre = !f9.reportadoPor ? null : f9.reportadoPor === "yo" ? "lo observ\xE9 yo" : "me lo dijo " + nameOf(family, f9.reportadoPor);
       if (type === "sintoma") {
         if (editing) {
           const temps = f9.temps.filter((t2) => !isNaN(parseFloat(t2.v))).map((t2) => ({ t: t2.t || null, v: parseFloat(t2.v) }));
-          persist(upsertEvent(kh, { ...editing, start: f9.date, startTime: f9.time || null, sintomas: f9.sintomas, temps, hazardLevel: calcHazard(f9.sintomas, temps), note: f9.note }));
+          persist(upsertEvent(kh, { ...editing, start: f9.date, startTime: f9.time || null, sintomas: f9.sintomas, temps, hazardLevel: calcHazard(f9.sintomas, temps), note: f9.note, reportadoPor: f9.reportadoPor || null, reportadoNombre }));
         } else {
-          const r = addSymptomEntry(kh, { personId, date: f9.date, time: f9.time, sintomas: f9.sintomas, temps: f9.temps, note: f9.note }, { illness: nid("ep_"), entry: nid("sx_") });
+          const r = addSymptomEntry(kh, { personId, date: f9.date, time: f9.time, sintomas: f9.sintomas, temps: f9.temps, note: f9.note, reportadoPor: f9.reportadoPor || null, reportadoNombre }, { illness: nid("ep_"), entry: nid("sx_") });
           persist(r.kh);
           if (r.doctorMarkDate) suggest = { personId, date: r.doctorMarkDate };
         }
@@ -10498,6 +10518,7 @@ ${item.link}`);
       const mt = maxTemp(ev.temps);
       if (mt !== null) parts.push(mt + " \xB0C");
       if (ev.note) parts.push(ev.note);
+      if (ev.reportadoNombre) parts.push(ev.reportadoNombre);
       text = parts.join(" \xB7 ") || "registro";
     } else if (ev.type === "diagnostico") {
       text = `${ev.title}${ev.medico ? " \u2014 " + ev.medico : ""}`;
@@ -10540,10 +10561,10 @@ ${item.link}`);
     const now = localTimeKey();
     const ev = init.ev;
     const day = init.date || today;
-    const base = { date: today, time: now, sintomas: [], temps: [{ t: now, v: "" }], note: "", title: "", dosis: "", freq: "", start: day, startTime: init.type === "cita" ? "09:00" : now, end: "", medico: "", repeatMonths: 0, missedDays: 0 };
+    const base = { date: today, time: now, sintomas: [], temps: [{ t: now, v: "" }], note: "", reportadoPor: null, title: "", dosis: "", freq: "", start: day, startTime: init.type === "cita" ? "09:00" : now, end: "", medico: "", repeatMonths: 0, missedDays: 0 };
     if (!ev) return base;
     if (ev.type === "diagnostico") return { ...base, title: ev.title || "", medico: ev.medico || "", start: ev.start, note: ev.note || "" };
-    if (ev.type === "sintoma") return { ...base, date: ev.start, time: ev.startTime || "", sintomas: ev.sintomas || [], temps: (ev.temps || []).map((t2) => ({ t: t2.t || "", v: String(t2.v) })), note: ev.note || "" };
+    if (ev.type === "sintoma") return { ...base, reportadoPor: ev.reportadoPor || null, date: ev.start, time: ev.startTime || "", sintomas: ev.sintomas || [], temps: (ev.temps || []).map((t2) => ({ t: t2.t || "", v: String(t2.v) })), note: ev.note || "" };
     if (ev.type === "enfermedad") return { ...base, title: ev.title || "", start: ev.start, end: ev.end || "", note: ev.note || "", missedDays: ev.missedDays || 0 };
     if (ev.type === "cita") return { ...base, title: ev.title || "", medico: ev.medico || "", start: ev.start, startTime: ev.startTime || "09:00", repeatMonths: ev.repeatMonths || 0 };
     return { ...base, title: ev.title || "", dosis: ev.dosis || "", freq: ev.freq || "", start: ev.start, startTime: ev.startTime || "", end: ev.end || "", note: ev.note || "" };
@@ -10618,7 +10639,10 @@ ${item.link}`);
           /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F_SANS, fontSize: 13, color: sel ? "#fff" : "rgba(255,255,255,0.6)" } }, s.label, crit && " \u26AB CR\xCDTICO", warn && " \u{1F534} ALERTA")
         );
       }));
-    })), /* @__PURE__ */ React.createElement(Field, { label: "nota" }, /* @__PURE__ */ React.createElement("textarea", { value: f9.note, rows: 3, onChange: (e) => set("note", e.target.value), placeholder: "observaciones, contexto, evoluci\xF3n...", style: { ...INP_DARK, resize: "none" } }))), (type === "medicamento" || type === "tratamiento") && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Field, { label: type === "medicamento" ? "medicamento" : "tratamiento" }, /* @__PURE__ */ React.createElement("input", { value: f9.title, onChange: (e) => set("title", e.target.value), placeholder: type === "medicamento" ? "ej: ibuprofeno" : "ej: nebulizaciones, kinesiolog\xEDa", style: INP_DARK })), alergia && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS, fontSize: 12, color: "#ff6b6b", background: "rgba(255,100,100,0.1)", borderRadius: 8, padding: "8px 10px", marginBottom: 14 } }, "\u26A0\uFE0F Coincide con una alergia registrada: ", alergia), /* @__PURE__ */ React.createElement(Field, { label: "dosis" }, /* @__PURE__ */ React.createElement("input", { value: f9.dosis, onChange: (e) => set("dosis", e.target.value), placeholder: "ej: 5 ml", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "frecuencia" }, /* @__PURE__ */ React.createElement("input", { value: f9.freq, onChange: (e) => set("freq", e.target.value), placeholder: "ej: cada 8 h", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "inicio" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("input", { type: "date", value: f9.start, onChange: (e) => set("start", e.target.value), style: INP_DARK }), /* @__PURE__ */ React.createElement("input", { type: "time", value: f9.startTime, onChange: (e) => set("startTime", e.target.value), style: { ...INP_DARK, width: 120 } }))), /* @__PURE__ */ React.createElement(Field, { label: "fin (si es un curso)" }, /* @__PURE__ */ React.createElement("input", { type: "date", value: f9.end, min: f9.start, onChange: (e) => set("end", e.target.value), style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "nota" }, /* @__PURE__ */ React.createElement("input", { value: f9.note, onChange: (e) => set("note", e.target.value), style: INP_DARK }))), type === "cita" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Field, { label: "especialidad" }, /* @__PURE__ */ React.createElement("input", { value: f9.title, onChange: (e) => set("title", e.target.value), placeholder: "ej: pediatr\xEDa", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "m\xE9dico (opcional)" }, /* @__PURE__ */ React.createElement("input", { value: f9.medico, onChange: (e) => set("medico", e.target.value), placeholder: "ej: Dra. Rojas", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "fecha y hora" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("input", { type: "date", value: f9.start, onChange: (e) => set("start", e.target.value), style: INP_DARK }), /* @__PURE__ */ React.createElement("input", { type: "time", value: f9.startTime, onChange: (e) => set("startTime", e.target.value), style: { ...INP_DARK, width: 120 } }))), /* @__PURE__ */ React.createElement(Field, { label: "repetir" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" } }, REPEAT_OPTS.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.v, onClick: () => set("repeatMonths", o.v), style: { fontFamily: F_SANS, fontSize: 11, padding: "5px 10px", borderRadius: 8, cursor: "pointer", border: "1px dashed rgba(255,255,255,0.2)", background: f9.repeatMonths === o.v ? "#fff" : "transparent", color: f9.repeatMonths === o.v ? "#111" : "rgba(255,255,255,0.6)" } }, o.l)))), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS, fontSize: 11, color: "rgba(255,255,255,0.4)", lineHeight: 1.5, marginBottom: 14 } }, "Se agrega al planner el d\xEDa de la cita (paciente, especialidad y hora), se marca \u{1F3E5} en el calendario y se crea una tarea de preparaci\xF3n el d\xEDa anterior a las 21:30", f9.repeatMonths ? " (pr\xF3ximas 4 ocurrencias)" : "", ". Si editas o eliminas la cita, todo eso se actualiza.", editing && editing.legacy && " Esta cita viene de la versi\xF3n anterior: sus tareas ya agendadas no est\xE1n ligadas; al guardar se crean nuevas.")), type === "diagnostico" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Field, { label: "diagn\xF3stico" }, /* @__PURE__ */ React.createElement("input", { value: f9.title, onChange: (e) => set("title", e.target.value), placeholder: "ej: bronquitis aguda", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "qui\xE9n lo dio (m\xE9dico / especialidad)" }, /* @__PURE__ */ React.createElement("input", { value: f9.medico, onChange: (e) => set("medico", e.target.value), placeholder: "ej: Dra. Rojas, pediatr\xEDa", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "fecha" }, /* @__PURE__ */ React.createElement("input", { type: "date", value: f9.start, max: today, onChange: (e) => set("start", e.target.value), style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "nota" }, /* @__PURE__ */ React.createElement("textarea", { value: f9.note, rows: 3, onChange: (e) => set("note", e.target.value), placeholder: "indicaciones, tratamiento indicado...", style: { ...INP_DARK, resize: "none" } }))), type === "enfermedad" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Field, { label: "nombre del episodio (opcional)" }, /* @__PURE__ */ React.createElement("input", { value: f9.title, onChange: (e) => set("title", e.target.value), placeholder: "ej: bronquitis", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "inicio / fin" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("input", { type: "date", value: f9.start, onChange: (e) => set("start", e.target.value), style: INP_DARK }), /* @__PURE__ */ React.createElement("input", { type: "date", value: f9.end, min: f9.start, onChange: (e) => set("end", e.target.value), style: INP_DARK }))), /* @__PURE__ */ React.createElement(Field, { label: "nota" }, /* @__PURE__ */ React.createElement("textarea", { value: f9.note, rows: 3, onChange: (e) => set("note", e.target.value), style: { ...INP_DARK, resize: "none" } })))), type && /* @__PURE__ */ React.createElement("div", { style: { padding: "12px 20px 28px", borderTop: "1px solid rgba(255,255,255,0.08)", flexShrink: 0, display: "flex", gap: 8 } }, editing && type !== "enfermedad" && /* @__PURE__ */ React.createElement("button", { onClick: () => {
+    })), /* @__PURE__ */ React.createElement(Field, { label: "me lo report\xF3 (opcional)" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8 } }, [...family.map((p) => ({ id: p.id, label: p.name })), { id: "yo", label: "lo observ\xE9 yo" }].map((o) => {
+      const sel = f9.reportadoPor === o.id;
+      return /* @__PURE__ */ React.createElement("button", { key: o.id, onClick: () => set("reportadoPor", sel ? null : o.id), style: { fontFamily: F_SANS, fontSize: 12, padding: "7px 12px", borderRadius: 14, cursor: "pointer", background: sel ? "#fff" : "transparent", color: sel ? "#111" : "rgba(255,255,255,0.6)", border: sel ? "1px solid #fff" : "1px dashed rgba(255,255,255,0.3)" } }, o.label);
+    }))), /* @__PURE__ */ React.createElement(Field, { label: "nota" }, /* @__PURE__ */ React.createElement("textarea", { value: f9.note, rows: 3, onChange: (e) => set("note", e.target.value), placeholder: "observaciones, contexto, evoluci\xF3n...", style: { ...INP_DARK, resize: "none" } }))), (type === "medicamento" || type === "tratamiento") && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Field, { label: type === "medicamento" ? "medicamento" : "tratamiento" }, /* @__PURE__ */ React.createElement("input", { value: f9.title, onChange: (e) => set("title", e.target.value), placeholder: type === "medicamento" ? "ej: ibuprofeno" : "ej: nebulizaciones, kinesiolog\xEDa", style: INP_DARK })), alergia && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS, fontSize: 12, color: "#ff6b6b", background: "rgba(255,100,100,0.1)", borderRadius: 8, padding: "8px 10px", marginBottom: 14 } }, "\u26A0\uFE0F Coincide con una alergia registrada: ", alergia), /* @__PURE__ */ React.createElement(Field, { label: "dosis" }, /* @__PURE__ */ React.createElement("input", { value: f9.dosis, onChange: (e) => set("dosis", e.target.value), placeholder: "ej: 5 ml", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "frecuencia" }, /* @__PURE__ */ React.createElement("input", { value: f9.freq, onChange: (e) => set("freq", e.target.value), placeholder: "ej: cada 8 h", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "inicio" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("input", { type: "date", value: f9.start, onChange: (e) => set("start", e.target.value), style: INP_DARK }), /* @__PURE__ */ React.createElement("input", { type: "time", value: f9.startTime, onChange: (e) => set("startTime", e.target.value), style: { ...INP_DARK, width: 120 } }))), /* @__PURE__ */ React.createElement(Field, { label: "fin (si es un curso)" }, /* @__PURE__ */ React.createElement("input", { type: "date", value: f9.end, min: f9.start, onChange: (e) => set("end", e.target.value), style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "nota" }, /* @__PURE__ */ React.createElement("input", { value: f9.note, onChange: (e) => set("note", e.target.value), style: INP_DARK }))), type === "cita" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Field, { label: "especialidad" }, /* @__PURE__ */ React.createElement("input", { value: f9.title, onChange: (e) => set("title", e.target.value), placeholder: "ej: pediatr\xEDa", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "m\xE9dico (opcional)" }, /* @__PURE__ */ React.createElement("input", { value: f9.medico, onChange: (e) => set("medico", e.target.value), placeholder: "ej: Dra. Rojas", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "fecha y hora" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("input", { type: "date", value: f9.start, onChange: (e) => set("start", e.target.value), style: INP_DARK }), /* @__PURE__ */ React.createElement("input", { type: "time", value: f9.startTime, onChange: (e) => set("startTime", e.target.value), style: { ...INP_DARK, width: 120 } }))), /* @__PURE__ */ React.createElement(Field, { label: "repetir" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" } }, REPEAT_OPTS.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.v, onClick: () => set("repeatMonths", o.v), style: { fontFamily: F_SANS, fontSize: 11, padding: "5px 10px", borderRadius: 8, cursor: "pointer", border: "1px dashed rgba(255,255,255,0.2)", background: f9.repeatMonths === o.v ? "#fff" : "transparent", color: f9.repeatMonths === o.v ? "#111" : "rgba(255,255,255,0.6)" } }, o.l)))), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS, fontSize: 11, color: "rgba(255,255,255,0.4)", lineHeight: 1.5, marginBottom: 14 } }, "Se agrega al planner el d\xEDa de la cita (paciente, especialidad y hora), se marca \u{1F3E5} en el calendario y se crea una tarea de preparaci\xF3n el d\xEDa anterior a las 21:30", f9.repeatMonths ? " (pr\xF3ximas 4 ocurrencias)" : "", ". Si editas o eliminas la cita, todo eso se actualiza.", editing && editing.legacy && " Esta cita viene de la versi\xF3n anterior: sus tareas ya agendadas no est\xE1n ligadas; al guardar se crean nuevas.")), type === "diagnostico" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Field, { label: "diagn\xF3stico" }, /* @__PURE__ */ React.createElement("input", { value: f9.title, onChange: (e) => set("title", e.target.value), placeholder: "ej: bronquitis aguda", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "qui\xE9n lo dio (m\xE9dico / especialidad)" }, /* @__PURE__ */ React.createElement("input", { value: f9.medico, onChange: (e) => set("medico", e.target.value), placeholder: "ej: Dra. Rojas, pediatr\xEDa", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "fecha" }, /* @__PURE__ */ React.createElement("input", { type: "date", value: f9.start, max: today, onChange: (e) => set("start", e.target.value), style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "nota" }, /* @__PURE__ */ React.createElement("textarea", { value: f9.note, rows: 3, onChange: (e) => set("note", e.target.value), placeholder: "indicaciones, tratamiento indicado...", style: { ...INP_DARK, resize: "none" } }))), type === "enfermedad" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Field, { label: "nombre del episodio (opcional)" }, /* @__PURE__ */ React.createElement("input", { value: f9.title, onChange: (e) => set("title", e.target.value), placeholder: "ej: bronquitis", style: INP_DARK })), /* @__PURE__ */ React.createElement(Field, { label: "inicio / fin" }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("input", { type: "date", value: f9.start, onChange: (e) => set("start", e.target.value), style: INP_DARK }), /* @__PURE__ */ React.createElement("input", { type: "date", value: f9.end, min: f9.start, onChange: (e) => set("end", e.target.value), style: INP_DARK }))), /* @__PURE__ */ React.createElement(Field, { label: "nota" }, /* @__PURE__ */ React.createElement("textarea", { value: f9.note, rows: 3, onChange: (e) => set("note", e.target.value), style: { ...INP_DARK, resize: "none" } })))), type && /* @__PURE__ */ React.createElement("div", { style: { padding: "12px 20px 28px", borderTop: "1px solid rgba(255,255,255,0.08)", flexShrink: 0, display: "flex", gap: 8 } }, editing && type !== "enfermedad" && /* @__PURE__ */ React.createElement("button", { onClick: () => {
       if (window.confirm("\xBFEliminar este registro?")) onDelete(editing);
     }, style: { background: "transparent", border: "1px dashed rgba(255,255,255,0.2)", borderRadius: 10, padding: "12px 16px", fontFamily: F_SANS, fontSize: 12, color: "rgba(255,255,255,0.5)", cursor: "pointer" } }, "eliminar"), /* @__PURE__ */ React.createElement(
       "button",
@@ -11255,8 +11279,8 @@ ${item.link}`);
 
   // modules/fadiman/DiarioSecciones.jsx
   var col = { display: "flex", flexDirection: "column", gap: 14, padding: "6px 2px 12px" };
-  function SeccionManana({ T, e, esProtocolo, set, setNum, marcarToma }) {
-    return /* @__PURE__ */ React.createElement("div", { style: col }, esProtocolo && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 11, color: T.acc } }, "\u{1F344} d\xEDa de dosis Fadiman"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, background: T.panel, border: `1px solid ${e.tomo ? T.selBg : T.line}`, borderRadius: 8, padding: "10px 12px" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, fontFamily: F_SANS2, fontSize: 13, color: T.txt } }, "toma del d\xEDa"), /* @__PURE__ */ React.createElement("button", { onClick: marcarToma, style: chip(T, !!e.tomo) }, e.tomo ? "\u2713 tomada" : "marcar")), e.tomo && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: lbl3(T) }, "hora"), /* @__PURE__ */ React.createElement("input", { type: "time", value: e.hora || "", onChange: (ev) => set("hora", ev.target.value), style: { ...inp(T), width: 110 } })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: lbl3(T) }, "mg"), /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "decimal", value: e.mg ?? "", onChange: (ev) => setNum("mg", ev.target.value), style: { ...inp(T), width: 70 } })), /* @__PURE__ */ React.createElement("button", { onClick: () => set("comida", !e.comida), style: { ...chip(T, !!e.comida), height: 36 } }, e.comida ? "con comida" : "en ayunas")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: lbl3(T) }, "sue\xF1o de anoche"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 8 } }, /* @__PURE__ */ React.createElement("input", { type: "time", "aria-label": "hora de dormir", value: e.suenoHora || "", onChange: (ev) => set("suenoHora", ev.target.value), style: { ...inp(T), width: 110 } }), /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "decimal", step: "0.5", placeholder: "horas", value: e.suenoHoras ?? "", onChange: (ev) => setNum("suenoHoras", ev.target.value), style: { ...inp(T), width: 80 } })), /* @__PURE__ */ React.createElement(Fila5, { T, valor: e.suenoCal, onPick: (n) => set("suenoCal", n) })));
+  function SeccionManana({ T, e, esProtocolo, set, setNum, marcarToma: marcarToma2 }) {
+    return /* @__PURE__ */ React.createElement("div", { style: col }, esProtocolo && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 11, color: T.acc } }, "\u{1F344} d\xEDa de dosis Fadiman"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10, background: T.panel, border: `1px solid ${e.tomo ? T.selBg : T.line}`, borderRadius: 8, padding: "10px 12px" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, fontFamily: F_SANS2, fontSize: 13, color: T.txt } }, "toma del d\xEDa"), /* @__PURE__ */ React.createElement("button", { onClick: marcarToma2, style: chip(T, !!e.tomo) }, e.tomo ? "\u2713 tomada" : "marcar")), e.tomo && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: lbl3(T) }, "hora"), /* @__PURE__ */ React.createElement("input", { type: "time", value: e.hora || "", onChange: (ev) => set("hora", ev.target.value), style: { ...inp(T), width: 110 } })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: lbl3(T) }, "mg"), /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "decimal", value: e.mg ?? "", onChange: (ev) => setNum("mg", ev.target.value), style: { ...inp(T), width: 70 } })), /* @__PURE__ */ React.createElement("button", { onClick: () => set("comida", !e.comida), style: { ...chip(T, !!e.comida), height: 36 } }, e.comida ? "con comida" : "en ayunas")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: lbl3(T) }, "sue\xF1o de anoche"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 8 } }, /* @__PURE__ */ React.createElement("input", { type: "time", "aria-label": "hora de dormir", value: e.suenoHora || "", onChange: (ev) => set("suenoHora", ev.target.value), style: { ...inp(T), width: 110 } }), /* @__PURE__ */ React.createElement("input", { type: "number", inputMode: "decimal", step: "0.5", placeholder: "horas", value: e.suenoHoras ?? "", onChange: (ev) => setNum("suenoHoras", ev.target.value), style: { ...inp(T), width: 80 } })), /* @__PURE__ */ React.createElement(Fila5, { T, valor: e.suenoCal, onPick: (n) => set("suenoCal", n) })));
   }
   function SeccionCierre({ T, e, fecha: fecha2, cruz, set, setNum }) {
     return /* @__PURE__ */ React.createElement("div", { style: col }, cruz && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 11, color: T.dim, lineHeight: 1.6 } }, etiquetaDia(fecha2), " en Angst:", cruz.tareasTotal > 0 ? ` tareas ${cruz.tareasHechas}/${cruz.tareasTotal}` : " sin tareas", typeof cruz.estres === "number" ? ` \xB7 estr\xE9s ${cruz.estres}` : "", cruz.ejercicio != null ? ` \xB7 ejercicio ${cruz.ejercicio ? "\u2713" : "\u2014"}` : ""), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("div", { style: lbl3(T) }, "se nota desde"), /* @__PURE__ */ React.createElement("input", { type: "time", value: e.efIni || "", onChange: (ev) => set("efIni", ev.target.value), style: { ...inp(T), width: "100%" } })), /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement("div", { style: lbl3(T) }, "se va hacia"), /* @__PURE__ */ React.createElement("input", { type: "time", value: e.efFin || "", onChange: (ev) => set("efFin", ev.target.value), style: { ...inp(T), width: "100%" } }))), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 10, color: T.faint } }, "escalas: 1 = nada \xB7 5 = mucho"), ESCALAS.map(({ k, label }) => /* @__PURE__ */ React.createElement("div", { key: k }, /* @__PURE__ */ React.createElement("div", { style: lbl3(T) }, label), /* @__PURE__ */ React.createElement(Fila5, { T, valor: e[k], onPick: (n) => set(k, n) }))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: lbl3(T) }, "rebote vespertino"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4 } }, REBOTE.map((t2, i) => /* @__PURE__ */ React.createElement("button", { key: t2, onClick: () => set("rebote", e.rebote === i ? null : i), style: { ...chip(T, e.rebote === i), flex: 1, padding: "8px 2px", borderRadius: 8 } }, t2)))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: lbl3(T) }, "efectos adversos"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 } }, EFECTOS.map(({ k, label }) => {
@@ -11389,7 +11413,7 @@ ${item.link}`);
     const setNum = (campo9, txt) => set(campo9, txt === "" ? null : parseFloat(txt));
     const setBase = (campo9, valor) => guardar6(conBase(diario, campo9, valor));
     const setMg = (txt) => guardar6({ ...diario, cfg: { ...diario.cfg, mg: txt === "" ? 10 : parseFloat(txt) } });
-    function marcarToma() {
+    function marcarToma2() {
       if (e.tomo) {
         set("tomo", false);
         return;
@@ -11440,7 +11464,7 @@ ${item.link}`);
     return /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 0", minHeight: 0, display: "flex", flexDirection: "column", overflow: "hidden", padding: "10px 12px 8px", maxWidth: 520, width: "100%", margin: "0 auto", boxSizing: "border-box" } }, /* @__PURE__ */ React.createElement("div", { style: { background: "#1a1a1a", borderRadius: 12, padding: "8px 12px", marginBottom: 6, flex: "none", display: "flex", gap: 8, alignItems: "flex-start" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 12, lineHeight: "18px", color: tHoy === "dose" ? "#aac756" : "rgba(255,255,255,0.8)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, "\u{1F344} ", lineaProt), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 12, lineHeight: "18px", color: "rgba(255,255,255,0.7)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, "\u{1F4D3} ", lineaDiario), alerta && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_SANS2, fontSize: 11, lineHeight: "16px", color: "#ffb74d" } }, "\u26A0\uFE0F palpitaciones o dolor de pecho hoy: si son fuertes, consulta")), /* @__PURE__ */ React.createElement("button", { onClick: () => {
       setSetupDate(hoy);
       setHoja("inicio");
-    }, style: { flex: "none", background: "rgba(255,255,255,0.1)", border: "none", borderRadius: 6, padding: "3px 8px", fontFamily: F_SANS2, fontSize: 11, color: "rgba(255,255,255,0.8)", cursor: "pointer" } }, cfg ? "\u21BB reiniciar" : "\u25B6 iniciar")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6, marginBottom: 6, flex: "none" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setFecha(sumarDias3(fecha2, -1)), "aria-label": "d\xEDa anterior", style: chip(T, false) }, "\u25C0"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, textAlign: "center", fontFamily: F_SANS2, fontSize: 12, color: "#111" } }, etiquetaDia(fecha2, true), fecha2 === hoy ? " \xB7 hoy" : ""), fecha2 !== hoy && /* @__PURE__ */ React.createElement("button", { onClick: () => setFecha(hoy), style: chip(T, false) }, "hoy"), /* @__PURE__ */ React.createElement("button", { onClick: () => setFecha(sumarDias3(fecha2, 1)), "aria-label": "d\xEDa siguiente", style: chip(T, false) }, "\u25B6")), /* @__PURE__ */ React.createElement("div", { ref: bodyRef, "data-expandido": open ? "true" : "false", style: { flex: "1 1 0", minHeight: 0, display: "flex", flexDirection: "column", overflowY: open || desborda ? "auto" : "hidden", overflowX: "hidden" } }, SECCIONES3.map((sc) => /* @__PURE__ */ React.createElement("div", { key: sc.id, style: { flex: "none" } }, /* @__PURE__ */ React.createElement(FilaSeccion, { icon: sc.icon, label: sc.label, summary: summaries[sc.id], open: open === sc.id, onToggle: () => toggle(sc.id) }), open === sc.id && sc.id === "manana" && /* @__PURE__ */ React.createElement(SeccionManana, { T, e, esProtocolo, set, setNum, marcarToma }), open === sc.id && sc.id === "cierre" && /* @__PURE__ */ React.createElement(SeccionCierre, { T, e, fecha: fecha2, cruz, set, setNum }), open === sc.id && sc.id === "protocolo" && /* @__PURE__ */ React.createElement(SeccionProtocolo, { cfg, logs, hoy, abrirLog: (d) => {
+    }, style: { flex: "none", background: "rgba(255,255,255,0.1)", border: "none", borderRadius: 6, padding: "3px 8px", fontFamily: F_SANS2, fontSize: 11, color: "rgba(255,255,255,0.8)", cursor: "pointer" } }, cfg ? "\u21BB reiniciar" : "\u25B6 iniciar")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6, marginBottom: 6, flex: "none" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setFecha(sumarDias3(fecha2, -1)), "aria-label": "d\xEDa anterior", style: chip(T, false) }, "\u25C0"), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, textAlign: "center", fontFamily: F_SANS2, fontSize: 12, color: "#111" } }, etiquetaDia(fecha2, true), fecha2 === hoy ? " \xB7 hoy" : ""), fecha2 !== hoy && /* @__PURE__ */ React.createElement("button", { onClick: () => setFecha(hoy), style: chip(T, false) }, "hoy"), /* @__PURE__ */ React.createElement("button", { onClick: () => setFecha(sumarDias3(fecha2, 1)), "aria-label": "d\xEDa siguiente", style: chip(T, false) }, "\u25B6")), /* @__PURE__ */ React.createElement("div", { ref: bodyRef, "data-expandido": open ? "true" : "false", style: { flex: "1 1 0", minHeight: 0, display: "flex", flexDirection: "column", overflowY: open || desborda ? "auto" : "hidden", overflowX: "hidden" } }, SECCIONES3.map((sc) => /* @__PURE__ */ React.createElement("div", { key: sc.id, style: { flex: "none" } }, /* @__PURE__ */ React.createElement(FilaSeccion, { icon: sc.icon, label: sc.label, summary: summaries[sc.id], open: open === sc.id, onToggle: () => toggle(sc.id) }), open === sc.id && sc.id === "manana" && /* @__PURE__ */ React.createElement(SeccionManana, { T, e, esProtocolo, set, setNum, marcarToma: marcarToma2 }), open === sc.id && sc.id === "cierre" && /* @__PURE__ */ React.createElement(SeccionCierre, { T, e, fecha: fecha2, cruz, set, setNum }), open === sc.id && sc.id === "protocolo" && /* @__PURE__ */ React.createElement(SeccionProtocolo, { cfg, logs, hoy, abrirLog: (d) => {
       setLogDate(d);
       setHoja("log");
     }, abrirInicio: () => {
@@ -16582,17 +16606,22 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   var HORA_ENTREGA = "21:30";
   var FIN_VENTANA_H = 4;
   var DESPUES_MIN = 15;
-  var PASOS = ["cuerpo", "comida", "toma", "hoy", "bitacora"];
+  var PASOS = ["cuerpo", "comida", "toma", "salud", "hoy", "bitacora"];
   var ESCALAS2 = [
     { id: "animo", label: "\xE1nimo", icon: "\u{1F642}", de: "muy mal", a: "muy bien" },
     { id: "energy", label: "energ\xEDa", icon: "\u26A1", de: "en cero", a: "a tope" },
-    { id: "concentration", label: "concentraci\xF3n", icon: "\u{1F9E0}", de: "disperso", a: "enfocado" },
-    { id: "carga", label: "carga del d\xEDa", icon: "\u{1F3D4}\uFE0F", de: "liviano", a: "al l\xEDmite" }
+    { id: "concentration", label: "concentraci\xF3n", icon: "\u{1F9E0}", de: "disperso", a: "enfocado" }
   ];
   var SUENO_HORAS = [4, 5, 6, 7, 8, 9, 10];
+  var CARGA = [{ k: "relajado", icon: "\u{1F60C}" }, { k: "normal", icon: "\u{1F610}" }, { k: "duro", icon: "\u{1F624}" }, { k: "libre", icon: "\u{1F3D6}\uFE0F" }];
   var COMIDA = [{ id: "poco", label: "poco" }, { id: "bien", label: "bien" }, { id: "demas", label: "de m\xE1s" }];
   var AGUA = [{ id: "poco", label: "poco" }, { id: "bien", label: "bien" }, { id: "harto", label: "harto" }];
-  var HORA_TOMA = [{ id: "manana", label: "ma\xF1ana" }, { id: "mediodia", label: "mediod\xEDa" }, { id: "tarde", label: "tarde" }];
+  var FRANJAS = [
+    { id: "manana", label: "ma\xF1ana" },
+    { id: "mediodia", label: "mediod\xEDa" },
+    { id: "tarde", label: "tarde" },
+    { id: "noche", label: "noche" }
+  ];
   var NIVELES_CONSUMO = [{ id: 1, label: "1" }, { id: 2, label: "m\xE1s de 1" }];
   var TIPOS_IMPULSO = [
     { id: "compra", label: "compra" },
@@ -16612,12 +16641,21 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     { id: "apatia", label: "apat\xEDa" },
     { id: "bajon", label: "baj\xF3n al irse el efecto" }
   ];
+  var MARCAS_HOY = [
+    { id: "social", label: "vi amigos", icon: "\u{1F7E2}" },
+    { id: "gym", label: "ejercicio", icon: "\u{1F3CB}\uFE0F" },
+    { id: "romantic", label: "rom\xE1ntico", icon: "\u{1F338}" },
+    { id: "compras", label: "compras", icon: "\u{1F6D2}" },
+    { id: "melee", label: "melee", icon: "\u{1F3AE}" },
+    { id: "pokemon", label: "pok\xE9mon", icon: "\u{1F0CF}" }
+  ];
   var pad4 = (n) => String(n).padStart(2, "0");
   var fmtKey = (d) => d.getFullYear() + "-" + pad4(d.getMonth() + 1) + "-" + pad4(d.getDate());
   var minDeHora = (h) => {
     const [a, b] = String(h).split(":").map(Number);
     return a * 60 + (b || 0);
   };
+  var normMarks = (m) => Array.isArray(m) ? m : m ? [m] : [];
   function diaEntrega(now = /* @__PURE__ */ new Date()) {
     const d = new Date(now);
     if (d.getHours() < FIN_VENTANA_H) d.setDate(d.getDate() - 1);
@@ -16649,12 +16687,6 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   function cerrarEntrega(entrega, now = /* @__PURE__ */ new Date()) {
     return { ...entrega || {}, hecha: now.toISOString() };
   }
-  function alternar(obj2, id, valor = true) {
-    const o = { ...obj2 || {} };
-    if (o[id]) delete o[id];
-    else o[id] = valor;
-    return o;
-  }
   function cicloConsumo(obj2, id) {
     const o = { ...obj2 || {} };
     const n = o[id] || 0;
@@ -16666,9 +16698,17 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     const a = arr || [];
     return a.includes(id) ? a.filter((x) => x !== id) : [...a, id];
   }
+  function conMarcaAlternada(calMarks, dk, marca) {
+    const cur = normMarks((calMarks || {})[dk]);
+    const next = cur.includes(marca) ? cur.filter((m) => m !== marca) : [...cur, marca];
+    const out = { ...calMarks || {} };
+    if (next.length) out[dk] = next;
+    else delete out[dk];
+    return out;
+  }
   function configDe(estado2) {
     const c = estado2 && estado2.config || {};
-    return { toma: c.toma || [], consumo: c.consumo || [], efectos: c.efectos || EFECTOS_DEFAULT };
+    return { consumo: c.consumo || [], efectos: c.efectos || EFECTOS_DEFAULT };
   }
   var slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x";
   function agregarItemConfig(estado2, lista, label) {
@@ -16684,6 +16724,11 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   function quitarItemConfig(estado2, lista, id) {
     const cfg = configDe(estado2);
     return { ...estado2 || {}, config: { ...(estado2 || {}).config || {}, [lista]: cfg[lista].filter((i) => i.id !== id) } };
+  }
+  function yoDe(estado2, family) {
+    const fam = family || [];
+    const id = estado2 && estado2.yoId;
+    return (fam.find((p) => p.id === id) || fam[0] || {}).id || null;
   }
   var TIPOS_PENDIENTE = ["enCurso", "noOlvidar"];
   function pendientesDe(estado2) {
@@ -16715,11 +16760,113 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     return { ...estado2 || {}, pendientes: { ...p, [tipo]: p[tipo].filter((x) => x.id !== id) } };
   }
   function hizoEjercicio(dk, calMarks, ejercicioLog) {
-    const v = (calMarks || {})[dk];
-    const marks = Array.isArray(v) ? v : v ? [v] : [];
-    if (marks.includes("gym")) return true;
+    if (normMarks((calMarks || {})[dk]).includes("gym")) return true;
     const log = (ejercicioLog || {})[dk];
     return !!(log && typeof log === "object" && Object.keys(log).length > 0);
+  }
+  function migrarEntregaV1(parts, hoyKey) {
+    const estado2 = parts && parts.entregaEstado || {};
+    if (estado2.migradoV1) return { ...parts, changed: false };
+    const dayData = { ...parts && parts.dayData || {} };
+    const keys = Object.keys(dayData).filter((k) => dayData[k] && (dayData[k].entrega || dayData[k].carga !== void 0)).sort();
+    const cfgToma = estado2.config && estado2.config.toma || [];
+    if (!keys.length && !cfgToma.length) return { ...parts, changed: false };
+    const calMarks = { ...parts && parts.calMarks || {} };
+    const kh = parts.kidsHealth || null;
+    const family = kh && kh.family || [];
+    const yoId = yoDe(estado2, family);
+    const events = [...kh && kh.events || []];
+    const nombreToma = (id) => (cfgToma.find((i) => i.id === id) || { label: id }).label;
+    let changed = false, tomaPendiente = false;
+    const medDe = (label, desde) => {
+      const k = String(label).trim().toLowerCase();
+      let i = events.findIndex((e) => e.type === "medicamento" && e.personId === yoId && String(e.title || "").trim().toLowerCase() === k);
+      if (i < 0) {
+        events.push({ id: "md_mig_" + slug(label), personId: yoId, type: "medicamento", title: String(label).trim(), dosis: "", freq: "", start: desde, startTime: null, end: null, note: "", tomas: {} });
+        i = events.length - 1;
+        changed = true;
+      }
+      return i;
+    };
+    keys.forEach((k) => {
+      const d = { ...dayData[k] };
+      const bak = {};
+      if (d.carga !== void 0) {
+        bak.carga = d.carga;
+        if (!d.workLevel) d.workLevel = d.carga <= 2 ? "relajado" : d.carga >= 4 ? "duro" : "normal";
+        delete d.carga;
+        changed = true;
+      }
+      if (d.entrega) {
+        const e = { ...d.entrega };
+        if (e.hoy) {
+          const h = { ...e.hoy };
+          if (h.amigos !== void 0 || h.ejercicio !== void 0) {
+            const m = new Set(normMarks(calMarks[k]));
+            if (h.amigos) m.add("social");
+            if (h.ejercicio) m.add("gym");
+            if (m.size) calMarks[k] = [...m];
+            bak.hoy = { amigos: h.amigos, ejercicio: h.ejercicio };
+            delete h.amigos;
+            delete h.ejercicio;
+            changed = true;
+          }
+          if (h.citas !== void 0 || h.citaOtra !== void 0) {
+            bak.citas = { citas: h.citas, citaOtra: h.citaOtra };
+            delete h.citas;
+            delete h.citaOtra;
+            changed = true;
+          }
+          e.hoy = h;
+        }
+        if (e.bitacora) {
+          bak.bitacora = e.bitacora;
+          const s = String(d.summary || "").trim();
+          d.summary = s ? s + "\n\n" + e.bitacora : e.bitacora;
+          delete e.bitacora;
+          changed = true;
+        }
+        if (e.raro !== void 0) {
+          e.efectos = e.raro;
+          delete e.raro;
+          changed = true;
+        }
+        if (e.raroTexto !== void 0) {
+          e.efectosTexto = e.raroTexto;
+          delete e.raroTexto;
+          changed = true;
+        }
+        delete e.raroAbierto;
+        if (e.toma || e.tomaHora) {
+          if (yoId) {
+            bak.toma = { toma: e.toma, tomaHora: e.tomaHora };
+            const franja = FRANJAS.some((f9) => f9.id === e.tomaHora) ? e.tomaHora : true;
+            Object.keys(e.toma || {}).forEach((id) => {
+              const i = medDe(nombreToma(id), k);
+              events[i] = { ...events[i], tomas: { ...events[i].tomas || {}, [k]: franja } };
+            });
+            delete e.toma;
+            delete e.tomaHora;
+            changed = true;
+          } else tomaPendiente = true;
+        }
+        if (Object.keys(bak).length) e.v1 = { ...e.v1 || {}, ...bak };
+        d.entrega = e;
+      } else if (Object.keys(bak).length) d.entrega = { v1: bak };
+      dayData[k] = d;
+    });
+    const est = { ...estado2 };
+    if (yoId && !est.yoId) est.yoId = yoId;
+    if (!tomaPendiente) {
+      if (est.config && est.config.toma) {
+        const { toma, ...rest } = est.config;
+        est.config = rest;
+        changed = true;
+      }
+      est.migradoV1 = true;
+      changed = true;
+    }
+    return { ...parts, dayData, calMarks, kidsHealth: kh ? { ...kh, events } : kh, entregaEstado: est, changed };
   }
   var prom2 = (a) => a.length ? Math.round(a.reduce((s, x) => s + x, 0) / a.length * 10) / 10 : null;
   var diaSig = (k) => {
@@ -16727,8 +16874,9 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     d.setDate(d.getDate() + 1);
     return fmtKey(d);
   };
-  function resumenConsulta(dayData, hastaKey, dias2, config) {
-    const cfg = configDe({ config });
+  function resumenConsulta(ctx, hastaKey, dias2) {
+    const { dayData = {}, calMarks = {}, kh = null, yoId = null } = ctx || {};
+    const cfg = configDe({ config: ctx && ctx.config });
     const keys = [];
     for (let i = dias2 - 1; i >= 0; i--) {
       const d = /* @__PURE__ */ new Date(hastaKey + "T12:00:00");
@@ -16746,37 +16894,49 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       }));
       return c;
     };
-    const tomaDias = contar((d) => Object.keys(d.entrega && d.entrega.toma || {}));
     const consumoDias = contar((d) => Object.keys(d.entrega && d.entrega.consumo || {}));
-    const rarosDias = contar((d) => d.entrega && d.entrega.raro || []);
-    const impulsivos = dd.filter((x) => x.d.entrega && x.d.entrega.hoy && x.d.entrega.hoy.impulsivo).length;
-    const amigos = dd.filter((x) => x.d.entrega && x.d.entrega.hoy && x.d.entrega.hoy.amigos).length;
-    const cruce = cfg.toma.map((it) => {
+    const efectosDias = contar((d) => d.entrega && d.entrega.efectos || []);
+    const impulsivos = dd.filter((x) => x.d.entrega && x.d.entrega.impulsivo).length;
+    const conMarca = (m) => keys.filter((k) => normMarks(calMarks[k]).includes(m)).length;
+    const duros = dd.filter((x) => x.d.workLevel === "duro").length;
+    const meds = (kh && kh.events || []).filter((e) => e.type === "medicamento" && e.personId === yoId);
+    const reportes = (kh && kh.events || []).filter((e) => e.type === "sintoma" && e.personId === yoId && keys.includes(e.start)).length;
+    const f9 = (v) => v == null ? "\u2014" : String(v);
+    const conteoTxt = (c, lista) => Object.keys(c).sort((a, b) => c[b] - c[a]).map((id) => `${nombre(lista, id)} ${c[id]} d`).join(" \xB7 ") || "\u2014";
+    const cruce = meds.map((m) => {
+      const tomadas = keys.filter((k) => (m.tomas || {})[k] !== void 0);
       const con = [], sin = [];
-      conEntrega.forEach((x) => ((x.d.entrega.toma || {})[it.id] ? con : sin).push(x));
-      const m = (arr, campo9) => prom2(arr.map((x) => x.d[campo9]).filter((v) => v > 0));
-      const sig = (arr, f10) => prom2(arr.map((x) => f10(dayData[diaSig(x.k)] || {})).filter((v) => v > 0));
+      conEntrega.forEach((x) => ((m.tomas || {})[x.k] !== void 0 ? con : sin).push(x));
+      const med = (arr, campo9) => prom2(arr.map((x) => x.d[campo9]).filter((v) => v > 0));
+      const sig = (arr) => prom2(arr.map((x) => (dayData[diaSig(x.k)] || {}).sleep).filter((v) => v > 0));
+      const franjas = FRANJAS.map((fr) => {
+        const ds = tomadas.filter((k) => m.tomas[k] === fr.id).map((k) => ({ k, d: dayData[k] || {} }));
+        return { id: fr.id, label: fr.label, dias: ds.length, suenoSig: sig(ds) };
+      }).filter((x) => x.dias > 0);
       return {
-        id: it.id,
-        label: it.label,
+        id: m.id,
+        label: m.title,
+        diasTomados: tomadas.length,
         diasCon: con.length,
         diasSin: sin.length,
-        con: { energia: m(con, "energy"), concentracion: m(con, "concentration"), animo: m(con, "animo"), carga: m(con, "carga"), suenoSig: sig(con, (d) => d.sleep) },
-        sin: { energia: m(sin, "energy"), concentracion: m(sin, "concentration"), animo: m(sin, "animo"), carga: m(sin, "carga"), suenoSig: sig(sin, (d) => d.sleep) }
+        franjas,
+        con: { energia: med(con, "energy"), concentracion: med(con, "concentration"), animo: med(con, "animo"), suenoSig: sig(con) },
+        sin: { energia: med(sin, "energy"), concentracion: med(sin, "concentration"), animo: med(sin, "animo"), suenoSig: sig(sin) }
       };
     });
-    const lineaConteo = (c, lista) => Object.keys(c).sort((a, b) => c[b] - c[a]).map((id) => `${nombre(lista, id)} ${c[id]} d`).join(" \xB7 ") || "\u2014";
-    const f9 = (v) => v == null ? "\u2014" : String(v);
     const L = [];
     L.push(`Resumen ${keys[0]} \u2192 ${hastaKey} (${dias2} d\xEDas)`);
     L.push(`Entregas hechas: ${conEntrega.length} de ${dias2}`);
-    L.push(`Promedios: \xE1nimo ${f9(serie2("animo"))} \xB7 energ\xEDa ${f9(serie2("energy"))} \xB7 concentraci\xF3n ${f9(serie2("concentration"))} \xB7 carga ${f9(serie2("carga"))} \xB7 sue\xF1o ${f9(serie2("sleep"))} h`);
-    L.push(`Tratamiento (d\xEDas con toma): ${lineaConteo(tomaDias, cfg.toma)}`);
-    L.push(`Consumo (d\xEDas): ${lineaConteo(consumoDias, cfg.consumo)}`);
-    L.push(`Algo raro (d\xEDas): ${lineaConteo(rarosDias, cfg.efectos)}`);
-    L.push(`D\xEDas con algo impulsivo: ${impulsivos} \xB7 d\xEDas con amigos: ${amigos}`);
+    L.push(`Promedios: \xE1nimo ${f9(serie2("animo"))} \xB7 energ\xEDa ${f9(serie2("energy"))} \xB7 concentraci\xF3n ${f9(serie2("concentration"))} \xB7 sue\xF1o ${f9(serie2("sleep"))} h \xB7 d\xEDas de trabajo duro ${duros}`);
+    L.push(`Tratamiento (d\xEDas con toma): ${cruce.filter((c) => c.diasTomados).map((c) => `${c.label} ${c.diasTomados} d`).join(" \xB7 ") || "\u2014"}`);
+    L.push(`Consumo (d\xEDas): ${conteoTxt(consumoDias, cfg.consumo)}`);
+    L.push(`Efectos (d\xEDas): ${conteoTxt(efectosDias, cfg.efectos)}`);
+    L.push(`S\xEDntomas registrados en Salud: ${reportes} \xB7 d\xEDas con algo impulsivo: ${impulsivos} \xB7 d\xEDas con amigos: ${conMarca("social")} \xB7 d\xEDas de ejercicio: ${conMarca("gym")}`);
     cruce.filter((c) => c.diasCon > 0 && c.diasSin > 0).forEach((c) => {
       L.push(`Con ${c.label} (${c.diasCon} d) vs sin (${c.diasSin} d): energ\xEDa ${f9(c.con.energia)}/${f9(c.sin.energia)} \xB7 concentraci\xF3n ${f9(c.con.concentracion)}/${f9(c.sin.concentracion)} \xB7 \xE1nimo ${f9(c.con.animo)}/${f9(c.sin.animo)} \xB7 sue\xF1o de esa noche ${f9(c.con.suenoSig)}/${f9(c.sin.suenoSig)} h`);
+    });
+    cruce.filter((c) => c.franjas.length > 1).forEach((c) => {
+      L.push(`${c.label} por franja: ` + c.franjas.map((x) => `${x.label} ${x.dias} d (sue\xF1o ${f9(x.suenoSig)} h)`).join(" \xB7 "));
     });
     return { texto: L.join("\n"), cruce, conEntrega: conEntrega.length, dias: dias2 };
   }
@@ -16785,7 +16945,6 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   }
 
   // modules/espiritu/EntregaFlujo.jsx
-  var { useState: useState39 } = React;
   var F12 = "'DM Sans',sans-serif";
   var C7 = "'Caveat',cursive";
   var chip5 = (on, extra) => ({
@@ -16804,16 +16963,17 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   var AYUDAS = {
     cuerpo: "Reserva (energ\xEDa, sue\xF1o) y exigencia (carga) por separado. Sin juicio: es una foto del d\xEDa.",
     comida: "Describe el d\xEDa, no lo califica.",
-    toma: "Marca solo lo que ocurri\xF3. Avanzar sin marcar = nada de esto; \xABsaltar\xBB = sin dato.",
-    hoy: "Lo que pas\xF3 hoy. Sirve para ubicar el d\xEDa cuando lo recuerdes despu\xE9s.",
-    bitacora: "Libre y opcional. Lo que quieras guardar del d\xEDa, tal cual sale."
+    toma: "La lista sale de Salud. Marca solo lo que ocurri\xF3: avanzar sin marcar = nada de esto; \xABsaltar\xBB = sin dato.",
+    salud: "T\xFA y tu familia, como en Salud. Anota lo que pas\xF3 o lo que te reportaron; avanzar sin anotar = nada hoy.",
+    hoy: "Lo que pas\xF3 hoy. Las marcas son las mismas del calendario.",
+    bitacora: "Libre y opcional: es el resumen del d\xEDa. Lo que quieras guardar, tal cual sale."
   };
-  var TITULOS2 = { cuerpo: "c\xF3mo estuvo el d\xEDa", comida: "comida y agua", toma: "toma y consumo", hoy: "hoy hubo", bitacora: "bit\xE1cora" };
+  var TITULOS2 = { cuerpo: "c\xF3mo estuvo el d\xEDa", comida: "comida y agua", toma: "toma y consumo", salud: "salud", hoy: "hoy hubo", bitacora: "bit\xE1cora" };
   function Fila2({ children, estilo }) {
     return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, ...estilo } }, children);
   }
   function ChipsLista({ items, editando, onQuitar, onAgregar, hijo, vacio }) {
-    const [nuevo, setNuevo] = useState39("");
+    const [nuevo, setNuevo] = React.useState("");
     const agregar = () => {
       if (nuevo.trim()) {
         onAgregar(nuevo);
@@ -16841,22 +17001,26 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       }
     ), /* @__PURE__ */ React.createElement("button", { onClick: agregar, style: chip5(false) }, "agregar")));
   }
-  function EntregaFlujo({ dk, day, updateDay, estado: estado2, saveEstado, humors, citasAgenda, ejercicioAuto, onListo, onCambiarDia, etiquetaDia: etiquetaDia3 }) {
-    const [i, setI] = useState39(0);
-    const [ent, setEnt] = useState39(() => day.entrega || {});
-    const [editando, setEditando] = useState39(false);
+  function EntregaFlujo({ dk, day, updateDay, estado: estado2, saveEstado, humors, kh, saveKh, yoId, calMarks, onMarca, citasDia, ejercicioAuto, abrir: abrir2, onListo, onCambiarDia, etiquetaDia: etiquetaDia3 }) {
+    const [i, setI] = React.useState(0);
+    const [ent, setEnt] = React.useState(() => day.entrega || {});
+    const [editando, setEditando] = React.useState(false);
     const cfg = configDe(estado2);
     const paso = PASOS[i];
+    const family = kh && kh.family || [];
+    const events = kh && kh.events || [];
+    const marcas = (() => {
+      const m = (calMarks || {})[dk];
+      return Array.isArray(m) ? m : m ? [m] : [];
+    })();
     const guardar6 = (e) => {
       setEnt(e);
       updateDay(dk, { entrega: e });
     };
     const patch = (p) => guardar6({ ...ent, ...p });
-    const hoy = ent.hoy || {};
-    const setHoy = (p) => patch({ hoy: { ...hoy, ...p } });
     const nivelEscala = (id, v) => updateDay(dk, { [id]: (day[id] || 0) === v ? 0 : v });
     const avanzar = (marcar) => {
-      const e = marcar ? conRespuesta(ent, paso, paso === "hoy" ? { hoy: { ...hoy, ejercicio: hoy.ejercicio ?? !!ejercicioAuto } } : {}) : ent;
+      const e = marcar ? conRespuesta(ent, paso) : ent;
       if (i === PASOS.length - 1) {
         guardar6(cerrarEntrega(e));
         onListo && onListo();
@@ -16865,6 +17029,9 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       if (e !== ent) guardar6(e);
       setI(i + 1);
     };
+    const meds = yoId ? medicamentosActivos(events, yoId, dk) : [];
+    const yoNombre = (family.find((p) => p.id === yoId) || {}).name || "";
+    const wl = day.workLevel || "normal";
     return /* @__PURE__ */ React.createElement("div", { style: { padding: "4px 2px 8px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: C7, fontSize: 24, fontWeight: 700, color: "#111" } }, TITULOS2[paso]), /* @__PURE__ */ React.createElement("button", { onClick: onCambiarDia, style: { fontFamily: F12, fontSize: 11, color: "#888", background: "transparent", border: "none", cursor: "pointer" } }, etiquetaDia3, " \u{1F4C5}")), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4, marginBottom: 6 } }, PASOS.map((p, k) => /* @__PURE__ */ React.createElement("span", { key: p, style: { flex: 1, height: 3, borderRadius: 2, background: k <= i ? "#111" : "#e5e5e5" } }))), /* @__PURE__ */ React.createElement("div", { style: ayuda }, AYUDAS[paso]), paso === "cuerpo" && /* @__PURE__ */ React.createElement("div", null, ESCALAS2.map((s) => /* @__PURE__ */ React.createElement("div", { key: s.id, style: { marginBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F12, fontSize: 12, color: "#555", width: 104, flex: "none" } }, s.icon, " ", s.label), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flex: 1 } }, [1, 2, 3, 4, 5].map((v) => /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -16873,7 +17040,16 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
         style: { ...chip5((day[s.id] || 0) === v), flex: 1, padding: "9px 0", fontFamily: C7, fontSize: 20, fontWeight: 700 }
       },
       v
-    )))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontFamily: F12, fontSize: 10, color: "#bbb", margin: "2px 0 0 112px" } }, /* @__PURE__ */ React.createElement("span", null, s.de), /* @__PURE__ */ React.createElement("span", null, s.a)))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F12, fontSize: 12, color: "#555", width: 104, flex: "none" } }, "\u{1F634} sue\xF1o (h)"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 5, flex: 1 } }, SUENO_HORAS.map((h) => /* @__PURE__ */ React.createElement(
+    )))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontFamily: F12, fontSize: 10, color: "#bbb", margin: "2px 0 0 112px" } }, /* @__PURE__ */ React.createElement("span", null, s.de), /* @__PURE__ */ React.createElement("span", null, s.a)))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 12 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F12, fontSize: 12, color: "#555", width: 104, flex: "none" } }, "\u{1F3D4}\uFE0F carga"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flex: 1 } }, CARGA.map((c) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: c.k,
+        onClick: () => updateDay(dk, { workLevel: c.k === wl ? "normal" : c.k }),
+        "aria-label": c.k,
+        style: { ...chip5(wl === c.k), flex: 1, padding: "7px 0", fontSize: 20, opacity: wl === c.k ? 1 : 0.55 }
+      },
+      c.icon
+    )))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F12, fontSize: 12, color: "#555", width: 104, flex: "none" } }, "\u{1F634} sue\xF1o (h)"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 5, flex: 1 } }, SUENO_HORAS.map((h) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: h,
@@ -16884,17 +17060,13 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     )))), (day.animo || 0) > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 10 } }, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "qu\xE9 sentiste (opcional)"), /* @__PURE__ */ React.createElement(Fila2, null, humors.map((h) => {
       const act = (day.humors || []).includes(h.id);
       return /* @__PURE__ */ React.createElement("button", { key: h.id, onClick: () => updateDay(dk, { humors: alternarLista(day.humors, h.id) }), style: chip5(act, { padding: "6px 10px" }) }, h.emoji, " ", h.label);
-    })))), paso === "comida" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "comida"), /* @__PURE__ */ React.createElement(Fila2, { estilo: { marginBottom: 16 } }, COMIDA.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, onClick: () => patch({ comida: ent.comida === o.id ? null : o.id }), style: chip5(ent.comida === o.id, { flex: 1, padding: "14px 0", fontSize: 15 }) }, o.label))), /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "agua"), /* @__PURE__ */ React.createElement(Fila2, null, AGUA.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, onClick: () => patch({ agua: ent.agua === o.id ? null : o.id }), style: chip5(ent.agua === o.id, { flex: 1, padding: "14px 0", fontSize: 15 }) }, o.label)))), paso === "toma" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "tratamiento"), /* @__PURE__ */ React.createElement("button", { onClick: () => setEditando(!editando), style: { fontFamily: F12, fontSize: 11, color: "#888", background: "transparent", border: "none", cursor: "pointer" } }, editando ? "listo" : "\u270E editar listas")), /* @__PURE__ */ React.createElement(
-      ChipsLista,
-      {
-        items: cfg.toma,
-        editando,
-        vacio: "Arma tu lista una sola vez (queda solo en tu app).",
-        onQuitar: (id) => saveEstado(quitarItemConfig(estado2, "toma", id)),
-        onAgregar: (t2) => saveEstado(agregarItemConfig(estado2, "toma", t2)),
-        hijo: (it) => /* @__PURE__ */ React.createElement("button", { onClick: () => patch({ toma: alternar(ent.toma, it.id) }), style: chip5(!!(ent.toma || {})[it.id]) }, it.label)
-      }
-    ), Object.keys(ent.toma || {}).length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 10 } }, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "hora de la toma (opcional)"), /* @__PURE__ */ React.createElement(Fila2, null, HORA_TOMA.map((h) => /* @__PURE__ */ React.createElement("button", { key: h.id, onClick: () => patch({ tomaHora: ent.tomaHora === h.id ? null : h.id }), style: chip5(ent.tomaHora === h.id, { padding: "6px 12px" }) }, h.label)))), /* @__PURE__ */ React.createElement("div", { style: { ...rotulo6, marginTop: 16 } }, "consumo \xB7 toca: 1 \u2192 m\xE1s de 1 \u2192 nada"), /* @__PURE__ */ React.createElement(
+    })))), paso === "comida" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "comida"), /* @__PURE__ */ React.createElement(Fila2, { estilo: { marginBottom: 16 } }, COMIDA.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, onClick: () => patch({ comida: ent.comida === o.id ? null : o.id }), style: chip5(ent.comida === o.id, { flex: 1, padding: "14px 0", fontSize: 15 }) }, o.label))), /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "agua"), /* @__PURE__ */ React.createElement(Fila2, null, AGUA.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, onClick: () => patch({ agua: ent.agua === o.id ? null : o.id }), style: chip5(ent.agua === o.id, { flex: 1, padding: "14px 0", fontSize: 15 }) }, o.label)))), paso === "toma" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "tratamiento", yoNombre ? " \xB7 " + yoNombre : ""), !yoId && /* @__PURE__ */ React.createElement("div", { style: { ...ayuda, marginBottom: 0 } }, "Primero agrega a la familia desde la pesta\xF1a Salud."), yoId && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Fila2, null, meds.map((m) => {
+      const t2 = tomaDeDia(m, dk);
+      return /* @__PURE__ */ React.createElement("button", { key: m.id, onClick: () => saveKh(marcarToma(kh, m.id, dk, t2 === null ? true : null)), style: chip5(t2 !== null) }, m.title);
+    }), meds.length === 0 && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F12, fontSize: 12, color: "#bbb" } }, "No hay medicamentos activos en Salud para ti."), /* @__PURE__ */ React.createElement("button", { onClick: () => abrir2.salud({ type: "medicamento", personId: yoId, date: dk }), style: chip5(false, { color: "#888" }) }, "+ medicamento")), meds.filter((m) => tomaDeDia(m, dk) !== null).map((m) => {
+      const t2 = tomaDeDia(m, dk);
+      return /* @__PURE__ */ React.createElement("div", { key: m.id, style: { marginTop: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { ...rotulo6, marginBottom: 4 } }, m.title, " \xB7 hora (opcional)"), /* @__PURE__ */ React.createElement(Fila2, null, FRANJAS.map((fr) => /* @__PURE__ */ React.createElement("button", { key: fr.id, onClick: () => saveKh(marcarToma(kh, m.id, dk, t2 === fr.id ? true : fr.id)), style: chip5(t2 === fr.id, { padding: "6px 12px" }) }, fr.label))));
+    })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 16 } }, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "consumo \xB7 toca: 1 \u2192 m\xE1s de 1 \u2192 nada"), /* @__PURE__ */ React.createElement("button", { onClick: () => setEditando(!editando), style: { fontFamily: F12, fontSize: 11, color: "#888", background: "transparent", border: "none", cursor: "pointer" } }, editando ? "listo" : "\u270E editar listas")), /* @__PURE__ */ React.createElement(
       ChipsLista,
       {
         items: cfg.consumo,
@@ -16907,7 +17079,17 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
           return /* @__PURE__ */ React.createElement("button", { onClick: () => patch({ consumo: cicloConsumo(ent.consumo, it.id) }), style: chip5(n > 0) }, it.label, n > 0 ? " \xB7 " + NIVELES_CONSUMO.find((x) => x.id === n).label : "");
         }
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => patch({ raroAbierto: !ent.raroAbierto }), style: chip5(!!ent.raroAbierto || (ent.raro || []).length > 0) }, "algo raro", (ent.raro || []).length > 0 ? " \xB7 " + ent.raro.length : ""), (ent.raroAbierto || (ent.raro || []).length > 0) && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 8 } }, /* @__PURE__ */ React.createElement("div", { style: ayuda }, "Cualquier sensaci\xF3n fuera de lo habitual tras las dosis. Es un registro, no una alerta: si algo es fuerte o te preocupa, se consulta en el momento."), /* @__PURE__ */ React.createElement(
+    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 16, border: "1px solid #e5e5e5", borderRadius: 12, padding: "10px 12px" } }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        onClick: () => patch({ efectosAbierto: !ent.efectosAbierto }),
+        style: { width: "100%", textAlign: "left", background: "transparent", border: "none", cursor: "pointer", fontFamily: F12, fontSize: 13, color: "#111", padding: 0 }
+      },
+      "\u2728 efectos",
+      (ent.efectos || []).length > 0 ? " \xB7 " + ent.efectos.length : "",
+      " ",
+      ent.efectosAbierto || (ent.efectos || []).length > 0 ? "\u25B4" : "\u25BE"
+    ), (ent.efectosAbierto || (ent.efectos || []).length > 0) && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 8 } }, /* @__PURE__ */ React.createElement("div", { style: ayuda }, "Sensaciones fuera de lo habitual tras las dosis. Es un registro, no una alerta: si algo es fuerte o te preocupa, se consulta en el momento."), /* @__PURE__ */ React.createElement(
       ChipsLista,
       {
         items: cfg.efectos,
@@ -16915,31 +17097,39 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
         vacio: "",
         onQuitar: (id) => saveEstado(quitarItemConfig(estado2, "efectos", id)),
         onAgregar: (t2) => saveEstado(agregarItemConfig(estado2, "efectos", t2)),
-        hijo: (it) => /* @__PURE__ */ React.createElement("button", { onClick: () => patch({ raro: alternarLista(ent.raro, it.id) }), style: chip5((ent.raro || []).includes(it.id), { padding: "6px 10px" }) }, it.label)
+        hijo: (it) => /* @__PURE__ */ React.createElement("button", { onClick: () => patch({ efectos: alternarLista(ent.efectos, it.id) }), style: chip5((ent.efectos || []).includes(it.id), { padding: "6px 10px" }) }, it.label)
       }
     ), /* @__PURE__ */ React.createElement(
       "input",
       {
-        value: ent.raroTexto || "",
-        onChange: (e) => patch({ raroTexto: e.target.value }),
+        value: ent.efectosTexto || "",
+        onChange: (e) => patch({ efectosTexto: e.target.value }),
         placeholder: "otro (una l\xEDnea)",
         style: { width: "100%", boxSizing: "border-box", marginTop: 8, border: "none", borderBottom: "1.5px solid #ddd", background: "transparent", fontFamily: C7, fontSize: 17, outline: "none", padding: "4px 2px" }
       }
-    )))), paso === "hoy" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(Fila2, null, /* @__PURE__ */ React.createElement("button", { onClick: () => setHoy({ ejercicio: !(hoy.ejercicio ?? !!ejercicioAuto) }), style: chip5(hoy.ejercicio ?? !!ejercicioAuto) }, "\u{1F3CB}\uFE0F ejercicio"), /* @__PURE__ */ React.createElement("button", { onClick: () => setHoy({ cartas: !hoy.cartas }), style: chip5(!!hoy.cartas) }, "\u{1F0CF} compr\xE9 cartas"), /* @__PURE__ */ React.createElement("button", { onClick: () => setHoy({ amigos: !hoy.amigos }), style: chip5(!!hoy.amigos) }, "\u{1F465} vi amigos"), /* @__PURE__ */ React.createElement("button", { onClick: () => setHoy({ propio: !hoy.propio }), style: chip5(!!hoy.propio) }, "\u270D\uFE0F avanc\xE9 lo m\xEDo"), /* @__PURE__ */ React.createElement("button", { onClick: () => setHoy({ impulsivo: (hoy.impulsivo || 0) >= 2 ? 0 : (hoy.impulsivo || 0) + 1 }), style: chip5((hoy.impulsivo || 0) > 0) }, "\u26A1 algo impulsivo", hoy.impulsivo ? " \xB7 " + (hoy.impulsivo >= 2 ? "m\xE1s de 1" : "1") : "")), (hoy.impulsivo || 0) > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 10 } }, /* @__PURE__ */ React.createElement("div", { style: ayuda }, "Algo que hiciste sin planearlo y que, en fr\xEDo, no habr\xEDas hecho. Tipo (opcional):"), /* @__PURE__ */ React.createElement(Fila2, null, TIPOS_IMPULSO.map((t2) => /* @__PURE__ */ React.createElement("button", { key: t2.id, onClick: () => setHoy({ impulsivoTipo: alternarLista(hoy.impulsivoTipo, t2.id) }), style: chip5((hoy.impulsivoTipo || []).includes(t2.id), { padding: "6px 10px" }) }, t2.label)))), /* @__PURE__ */ React.createElement("div", { style: { ...rotulo6, marginTop: 16 } }, "citas"), /* @__PURE__ */ React.createElement(Fila2, null, citasAgenda.map((c) => /* @__PURE__ */ React.createElement("button", { key: c.id, onClick: () => setHoy({ citas: alternarLista(hoy.citas, c.id) }), style: chip5((hoy.citas || []).includes(c.id)) }, c.icono || "\u{1F4CC}", " ", c.hora ? c.hora + " " : "", c.texto, (hoy.citas || []).includes(c.id) ? " \xB7 se hizo" : "")), /* @__PURE__ */ React.createElement("button", { onClick: () => setHoy({ citaOtra: !hoy.citaOtra }), style: chip5(!!hoy.citaOtra) }, citasAgenda.length ? "+ otra cita" : "hubo cita"))), paso === "bitacora" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
+    )))), paso === "salud" && /* @__PURE__ */ React.createElement("div", null, family.length === 0 && /* @__PURE__ */ React.createElement("div", { style: ayuda }, "Primero agrega a la familia desde la pesta\xF1a Salud."), /* @__PURE__ */ React.createElement(Fila2, null, family.map((p) => {
+      const hoyRegs = events.filter((e) => e.personId === p.id && e.start === dk && (e.type === "sintoma" || e.type === "diagnostico"));
+      const ill = activeIllness(events, p.id);
+      return /* @__PURE__ */ React.createElement("button", { key: p.id, onClick: () => abrir2.salud({ type: "sintoma", personId: p.id, date: dk }), style: chip5(hoyRegs.length > 0, { padding: "10px 14px" }) }, ill ? "\u{1F912} " : "", p.name, hoyRegs.length ? " \xB7 " + hoyRegs.length + " \u2713" : "");
+    })), family.some((p) => events.some((e) => e.personId === p.id && e.start === dk && (e.type === "sintoma" || e.type === "diagnostico"))) && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 14 } }, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "anotado hoy"), family.flatMap((p) => events.filter((e) => e.personId === p.id && e.start === dk && (e.type === "sintoma" || e.type === "diagnostico")).map((e) => /* @__PURE__ */ React.createElement("div", { key: e.id, style: { fontFamily: F12, fontSize: 12, color: "#555", padding: "3px 0" } }, p.name, " \u2014 ", eventLine(e)))))), paso === "hoy" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(Fila2, null, MARCAS_HOY.map((m) => {
+      const on = marcas.includes(m.id);
+      const sug = m.id === "gym" && !on && ejercicioAuto;
+      return /* @__PURE__ */ React.createElement("button", { key: m.id, onClick: () => onMarca(dk, m.id), style: chip5(on, sug ? { borderStyle: "solid", borderColor: "#111", color: "#111" } : null) }, m.icon, " ", m.label, sug ? " \xB7 hay series" : "");
+    })), /* @__PURE__ */ React.createElement("div", { style: { ...rotulo6, marginTop: 14 } }, "registrar ahora (abre el formulario de siempre)"), /* @__PURE__ */ React.createElement(Fila2, null, /* @__PURE__ */ React.createElement("button", { onClick: () => abrir2.gasto(), style: chip5(false) }, "\u{1F4B8} gasto"), /* @__PURE__ */ React.createElement("button", { onClick: () => abrir2.cartas(), style: chip5(false) }, "\u{1F0CF} cartas")), citasDia.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 14 } }, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "citas de hoy (de Salud)"), citasDia.map((c, k) => /* @__PURE__ */ React.createElement("div", { key: k, style: { fontFamily: F12, fontSize: 12, color: "#555", padding: "3px 0" } }, c.icono, " ", c.hora ? c.hora + " " : "", c.texto))), /* @__PURE__ */ React.createElement("div", { style: { ...rotulo6, marginTop: 14 } }, "sin otra casa"), /* @__PURE__ */ React.createElement(Fila2, null, /* @__PURE__ */ React.createElement("button", { onClick: () => patch({ propio: !ent.propio }), style: chip5(!!ent.propio) }, "\u270D\uFE0F avanc\xE9 lo m\xEDo"), /* @__PURE__ */ React.createElement("button", { onClick: () => patch({ impulsivo: (ent.impulsivo || 0) >= 2 ? 0 : (ent.impulsivo || 0) + 1 }), style: chip5((ent.impulsivo || 0) > 0) }, "\u26A1 algo impulsivo", ent.impulsivo ? " \xB7 " + (ent.impulsivo >= 2 ? "m\xE1s de 1" : "1") : "")), (ent.impulsivo || 0) > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 10 } }, /* @__PURE__ */ React.createElement("div", { style: ayuda }, "Algo que hiciste sin planearlo y que, en fr\xEDo, no habr\xEDas hecho. Tipo (opcional):"), /* @__PURE__ */ React.createElement(Fila2, null, TIPOS_IMPULSO.map((t2) => /* @__PURE__ */ React.createElement("button", { key: t2.id, onClick: () => patch({ impulsivoTipo: alternarLista(ent.impulsivoTipo, t2.id) }), style: chip5((ent.impulsivoTipo || []).includes(t2.id), { padding: "6px 10px" }) }, t2.label))))), paso === "bitacora" && /* @__PURE__ */ React.createElement("div", null, day.randomNote && /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 10 } }, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "notas r\xE1pidas de hoy"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F12, fontSize: 12, color: "#777", whiteSpace: "pre-wrap", lineHeight: 1.45 } }, day.randomNote)), /* @__PURE__ */ React.createElement(
       "textarea",
       {
-        value: ent.bitacora || "",
-        onChange: (e) => patch({ bitacora: e.target.value }),
+        value: day.summary || "",
+        onChange: (e) => updateDay(dk, { summary: e.target.value }),
         rows: 7,
         placeholder: "\xBFqu\xE9 pas\xF3 hoy? lo dicho, d\xF3nde estabas, qu\xE9 sentiste\u2026",
         style: { width: "100%", boxSizing: "border-box", border: "1.5px solid #e0e0e0", borderRadius: 10, padding: "10px 12px", fontSize: 18, fontFamily: C7, outline: "none", background: "#fafafa", resize: "none", color: "#111", lineHeight: 1.6 }
       }
-    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 8 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => patch({ fragmento: !ent.fragmento }), style: chip5(!!ent.fragmento) }, "\u{1F4D6} posible fragmento"))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginTop: 18, alignItems: "center" } }, i > 0 && /* @__PURE__ */ React.createElement("button", { onClick: () => setI(i - 1), style: chip5(false, { padding: "10px 14px" }) }, "\u2039"), /* @__PURE__ */ React.createElement("button", { onClick: () => avanzar(false), style: { ...chip5(false), marginLeft: "auto" } }, "saltar"), /* @__PURE__ */ React.createElement("button", { onClick: () => avanzar(paso === "bitacora" ? !!(ent.bitacora || "").trim() : true), style: chip5(true, { padding: "10px 22px", fontSize: 14 }) }, i === PASOS.length - 1 ? "terminar \u2713" : "siguiente \u2192")));
+    ), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 8 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => patch({ fragmento: !ent.fragmento }), style: chip5(!!ent.fragmento) }, "\u{1F4D6} posible fragmento"))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginTop: 18, alignItems: "center" } }, i > 0 && /* @__PURE__ */ React.createElement("button", { onClick: () => setI(i - 1), style: chip5(false, { padding: "10px 14px" }) }, "\u2039"), /* @__PURE__ */ React.createElement("button", { onClick: () => avanzar(false), style: { ...chip5(false), marginLeft: "auto" } }, "saltar"), /* @__PURE__ */ React.createElement("button", { onClick: () => avanzar(paso === "bitacora" ? !!(day.summary || "").trim() : true), style: chip5(true, { padding: "10px 22px", fontSize: 14 }) }, i === PASOS.length - 1 ? "terminar \u2713" : "siguiente \u2192")));
   }
   var EntregaFlujo_default = EntregaFlujo;
 
   // modules/espiritu/EspritPage.jsx
-  function EspritPage({ dayData, calMarks, updateDay, kidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega }) {
+  function EspritPage({ dayData, calMarks, updateDay, kidsHealth, saveKidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega, onMarca, abrir: abrir2 }) {
     const fmtKey2 = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     const today = /* @__PURE__ */ new Date();
     const todayKey = fmtKey2(today);
@@ -17058,7 +17248,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       return /* @__PURE__ */ React.createElement("div", { style: { background: "#111", borderRadius: 12, padding: "14px 16px", marginBottom: 20 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.4)", letterSpacing: 2, textTransform: "uppercase" } }, view === "registro" ? fmtShort(previewKey) : "hoy"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#fff" } }, label)), /* @__PURE__ */ React.createElement("div", { style: { background: "rgba(255,255,255,0.08)", borderRadius: 99, height: 7, overflow: "hidden", marginBottom: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", width: `${previewScore / 10 * 100}%`, background: barColor, borderRadius: 99, transition: "width 0.3s" } })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, marginBottom: previewMarks.length > 0 ? 10 : 0 } }, pendientes2 > 0 && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.5)", background: "rgba(255,255,255,0.08)", borderRadius: 6, padding: "3px 8px" } }, pendientes2, " pendiente", pendientes2 !== 1 ? "s" : ""), bloques > 0 && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.5)", background: "rgba(255,255,255,0.08)", borderRadius: 6, padding: "3px 8px" } }, bloques, " bloque", bloques !== 1 ? "s" : ""), hasSocial && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.7)", background: "rgba(255,255,255,0.12)", borderRadius: 6, padding: "3px 8px", display: "flex", alignItems: "center", gap: 4 } }, "\u{1F465} exposici\xF3n social")), previewMarks.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" } }, previewMarks.map((m) => /* @__PURE__ */ React.createElement("span", { key: m, style: { fontSize: 13, background: "rgba(255,255,255,0.08)", borderRadius: 6, padding: "3px 7px", display: "flex", alignItems: "center", gap: 3 } }, MARK_ICONS_MAP[m] || "\u{1F4CC}", /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "rgba(255,255,255,0.45)" } }, m)))));
     })(), (() => {
       const diaE = dayData[selectedKey] || {};
-      const citasAgenda = citasOnDay(kidsHealth && kidsHealth.events || [], selectedKey).map((e) => ({ id: e.id || e.title, texto: e.title || "cita", hora: e.startTime || "", icono: "\u{1F3E5}" }));
+      const citasAgenda = citasOnDay(kidsHealth && kidsHealth.events || [], selectedKey).map((e) => ({ id: e.id || e.title, texto: [e.title || "cita", ((kidsHealth.family || []).find((f9) => f9.id === e.personId) || {}).name].filter(Boolean).join(" \xB7 "), hora: e.startTime || "", icono: "\u{1F3E5}" }));
       const esHoyE = selectedKey === diaEntrega(/* @__PURE__ */ new Date());
       const resumenE = entregaHecha(diaE) ? "hecha \u2713 \xB7 " + fmtShort(selectedKey) : "pendiente \xB7 " + (esHoyE ? "hoy" : fmtShort(selectedKey));
       return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(FilaSeccion, { icon: "\u{1F319}", label: "entrega", summary: resumenE, open: abierto === "entrega", onToggle: () => setAbierto(abierto === "entrega" ? null : "entrega") }), abierto === "entrega" && /* @__PURE__ */ React.createElement("div", { style: { background: "#fff", border: "1px dashed #ddd", borderRadius: 10, padding: "10px 12px", marginBottom: 8 } }, /* @__PURE__ */ React.createElement(
@@ -17071,8 +17261,14 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
           estado: entregaEstado || {},
           saveEstado: saveEntregaEstado,
           humors: [...DEFAULT_HUMORS, ...diaE.humorCustom || []],
-          citasAgenda,
+          kh: kidsHealth,
+          saveKh: saveKidsHealth,
+          yoId: yoDe(entregaEstado, kidsHealth && kidsHealth.family || []),
+          calMarks,
+          onMarca,
+          citasDia: citasAgenda,
           ejercicioAuto: hizoEjercicio(selectedKey, calMarks, ejercicioLog),
+          abrir: abrir2,
           etiquetaDia: esHoyE ? "hoy" : fmtShort(selectedKey),
           onCambiarDia: () => setCalPickOpen(true),
           onListo: () => setAbierto(null)
@@ -17341,7 +17537,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
         minHeight: 3
       } }), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 9, color: "rgba(255,255,255,0.35)", textTransform: "uppercase" } }, DOW2[i])))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", marginTop: 8 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "rgba(255,255,255,0.3)" } }, "m\xE1s tranquilo: ", /* @__PURE__ */ React.createElement("span", { style: { color: "rgba(255,255,255,0.6)" } }, DOW2[avgs.indexOf(minA)])), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "rgba(255,255,255,0.3)" } }, "m\xE1s cargado: ", /* @__PURE__ */ React.createElement("span", { style: { color: "rgba(255,255,255,0.6)" } }, DOW2[avgs.indexOf(maxA)]))));
     })(), (() => {
-      const r = resumenConsulta(dayData, fmtKey2(/* @__PURE__ */ new Date()), consultaDias, (entregaEstado || {}).config);
+      const r = resumenConsulta({ dayData, calMarks, kh: kidsHealth, yoId: yoDe(entregaEstado, kidsHealth && kidsHealth.family || []), config: (entregaEstado || {}).config }, fmtKey2(/* @__PURE__ */ new Date()), consultaDias);
       return /* @__PURE__ */ React.createElement("div", { style: CARD }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { style: SL }, "para la consulta"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, [7, 28].map((n) => /* @__PURE__ */ React.createElement("button", { key: n, onClick: () => setConsultaDias(n), style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, padding: "4px 10px", borderRadius: 8, cursor: "pointer", border: "1px solid rgba(255,255,255,0.25)", background: consultaDias === n ? "#fff" : "transparent", color: consultaDias === n ? "#111" : "#fff" } }, n, " d")))), /* @__PURE__ */ React.createElement("pre", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.75)", whiteSpace: "pre-wrap", margin: "0 0 10px", lineHeight: 1.5 } }, r.texto), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -17418,7 +17614,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   var EspritPage_default = EspritPage;
 
   // modules/vitrina/videoteca.jsx
-  var { useState: useState40, useEffect: useEffect24, useRef: useRef16 } = React;
+  var { useState: useState39, useEffect: useEffect24, useRef: useRef16 } = React;
   function loadArchivedVistos(storageKey) {
     try {
       const raw = localStorage.getItem(storageKey);
@@ -17438,7 +17634,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   var ARCHIVEDFEED_MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   function LazyEmbed({ videoId, title }) {
     const ref = useRef16(null);
-    const [visible, setVisible] = useState40(false);
+    const [visible, setVisible] = useState39(false);
     useEffect24(() => {
       if (visible || !ref.current) return;
       const obs = new IntersectionObserver((entries) => {
@@ -17511,11 +17707,11 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     } }, c)));
   }
   function ArchivedFeed({ items, storageKey }) {
-    const [vistos, setVistos] = useState40(() => loadArchivedVistos(storageKey));
+    const [vistos, setVistos] = useState39(() => loadArchivedVistos(storageKey));
     const noInteresaKey = storageKey + "-no-interesa";
-    const [noInteresa, setNoInteresa] = useState40(() => loadArchivedVistos(noInteresaKey));
-    const [canal, setCanal] = useState40("Todos");
-    const [openPeriods, setOpenPeriods] = useState40(() => /* @__PURE__ */ new Set());
+    const [noInteresa, setNoInteresa] = useState39(() => loadArchivedVistos(noInteresaKey));
+    const [canal, setCanal] = useState39("Todos");
+    const [openPeriods, setOpenPeriods] = useState39(() => /* @__PURE__ */ new Set());
     function toggleVisto(guid) {
       setVistos((prev) => {
         const next = new Set(prev);
@@ -17578,7 +17774,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   }
 
   // modules/vitrina/melee.jsx
-  var { useState: useState41, useEffect: useEffect25, useRef: useRef17 } = React;
+  var { useState: useState40, useEffect: useEffect25, useRef: useRef17 } = React;
   var CHARACTER_ICONS = {
     "Fox": { ab: "FOX", bg: "#8a8a8a" },
     "Falco": { ab: "FAL", bg: "#3f6fd1" },
@@ -17722,10 +17918,10 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 10 } }, /* @__PURE__ */ React.createElement(CharIcon, { pj: g.pj, juegosGanados: g.juegosGanados }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 13, fontWeight: 700, color: "#4caf7d" } }, stripSponsorTag(g.nombre), " ", /* @__PURE__ */ React.createElement("span", { style: { color: "#999", fontWeight: 400 } }, etiquetaJugador(g), g.pj ? ` \xB7 ${g.pj}` : "")), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, marginTop: 2 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#777" } }, "venci\xF3 a "), /* @__PURE__ */ React.createElement("span", { style: { color: "#e05a5a", fontWeight: 700 } }, stripSponsorTag(p.nombre)), /* @__PURE__ */ React.createElement("span", { style: { color: "#777" } }, " ", etiquetaJugador(p), p.pj ? ` \xB7 ${p.pj}` : ""), item.viaSSBMRank && /* @__PURE__ */ React.createElement("span", { style: { color: "#ff6600" } }, " \xB7 v\xEDa SSBMRank"))), /* @__PURE__ */ React.createElement(CharIcon, { pj: p.pj, size: 30, juegosGanados: p.juegosGanados }));
   }
   function MeleeFeed({ items }) {
-    const [openTournament, setOpenTournament] = useState41(null);
-    const [modo, setModo] = useState41("r");
-    const [vodVistos, setVodVistos] = useState41(() => loadMeleeVodVistos());
-    const [reabiertos, setReabiertos] = useState41(() => /* @__PURE__ */ new Set());
+    const [openTournament, setOpenTournament] = useState40(null);
+    const [modo, setModo] = useState40("r");
+    const [vodVistos, setVodVistos] = useState40(() => loadMeleeVodVistos());
+    const [reabiertos, setReabiertos] = useState40(() => /* @__PURE__ */ new Set());
     function toggleReabierto(guid) {
       setReabiertos((prev) => {
         const next = new Set(prev);
@@ -17734,7 +17930,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
         return next;
       });
     }
-    const [openSections, setOpenSections] = useState41(() => /* @__PURE__ */ new Set());
+    const [openSections, setOpenSections] = useState40(() => /* @__PURE__ */ new Set());
     function toggleSection(key) {
       setOpenSections((prev) => {
         const next = new Set(prev);
@@ -17935,11 +18131,11 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   }
 
   // modules/vitrina/series.jsx
-  var { useState: useState42, useEffect: useEffect26, useRef: useRef18 } = React;
+  var { useState: useState41, useEffect: useEffect26, useRef: useRef18 } = React;
   function SeriesProgreso({ item, progresoActual, onMarcar }) {
     const seasons = item.seasons;
-    const [temporada, setTemporada] = useState42(progresoActual?.temporada || seasons?.[0]?.numero || 1);
-    const [episodio, setEpisodio] = useState42(progresoActual?.episodio || 1);
+    const [temporada, setTemporada] = useState41(progresoActual?.temporada || seasons?.[0]?.numero || 1);
+    const [episodio, setEpisodio] = useState41(progresoActual?.episodio || 1);
     const seasonInfo = seasons?.find((s) => s.numero === temporada);
     const maxEp = seasonInfo?.episodios || 99;
     const diasProximoEp = diasHasta(item.nextEpisodeDate);
@@ -17986,14 +18182,14 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     const cineEstado = useCineEstadoMap();
     const estado2 = estadoEfectivo(cineEstado, item.guid);
     const inicial = vista.siguiente?.t ?? vista.temporadas[vista.temporadas.length - 1]?.n;
-    const [abiertas, setAbiertas] = useState42(() => new Set(inicial != null ? [inicial] : []));
+    const [abiertas, setAbiertas] = useState41(() => new Set(inicial != null ? [inicial] : []));
     const fuente = { fontFamily: "'DM Sans',sans-serif" };
     const diasProximo = vista.proximo?.fecha ? diasHasta(vista.proximo.fecha) : null;
     function actuar(fn) {
       if (estado2 === "sin_marca") setCineItemEstado(item.guid, { estado: "interesa", item });
       fn();
     }
-    function alternar2(n) {
+    function alternar(n) {
       setAbiertas((prev) => {
         const s = new Set(prev);
         s.has(n) ? s.delete(n) : s.add(n);
@@ -18013,7 +18209,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     return /* @__PURE__ */ React.createElement("div", { style: { padding: "8px 10px", background: "#111", borderTop: "1px solid #1c1c1c" } }, /* @__PURE__ */ React.createElement("div", { style: { ...fuente, fontSize: 12, color: "#ddd", marginBottom: 4 } }, "\u{1F4FA} ", vista.vistos, "/", vista.emitidos, " vistos", " \xB7 ", vista.pendientes > 0 ? /* @__PURE__ */ React.createElement("span", { style: { color: "#f5c518", fontWeight: 700 } }, vista.pendientes, " pendiente", vista.pendientes === 1 ? "" : "s") : /* @__PURE__ */ React.createElement("span", { style: { color: "#2ecc71", fontWeight: 700 } }, "al d\xEDa \u2713")), inferido && /* @__PURE__ */ React.createElement("div", { style: { ...fuente, fontSize: 10, color: "#888", fontStyle: "italic", marginBottom: 4 } }, "\u24D8 Simkl no entrega el detalle por episodio de esta serie: el avance se reconstruy\xF3 desde el \xFAltimo episodio visto."), vista.siguiente && /* @__PURE__ */ React.createElement("div", { style: { ...fuente, fontSize: 11, color: "#2ecc71", marginBottom: 4 } }, "\u25B6 siguiente: T", vista.siguiente.t, "\xB7E", vista.siguiente.e, vista.siguiente.nombre ? ` \u2014 ${vista.siguiente.nombre}` : ""), vista.proximo && /* @__PURE__ */ React.createElement("div", { style: { ...fuente, fontSize: 11, color: "#999", marginBottom: 4 } }, "\u{1F4C5} pr\xF3ximo: T", vista.proximo.t, "\xB7E", vista.proximo.e, vista.proximo.nombre ? ` \u2014 ${vista.proximo.nombre}` : "", diasProximo != null ? diasProximo <= 0 ? " (hoy)" : ` (en ${diasProximo} d\xEDa${diasProximo === 1 ? "" : "s"})` : ""), /* @__PURE__ */ React.createElement("div", { style: { maxHeight: 240, overflowY: "auto", marginTop: 6, border: "1px solid #1c1c1c", borderRadius: 8 } }, vista.temporadas.map((t2) => {
       const abierta = abiertas.has(t2.n);
       const completa = t2.vistos === t2.total;
-      return /* @__PURE__ */ React.createElement("div", { key: t2.n }, /* @__PURE__ */ React.createElement("div", { onClick: () => alternar2(t2.n), style: { display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", background: "#161616", cursor: "pointer", borderBottom: "1px solid #1c1c1c" } }, /* @__PURE__ */ React.createElement("span", { style: { ...fuente, fontSize: 11, color: "#888", width: 10 } }, abierta ? "\u25BE" : "\u25B8"), /* @__PURE__ */ React.createElement("span", { style: { ...fuente, fontSize: 12, color: "#fff", fontWeight: 600, flex: 1 } }, "Temporada ", t2.n, /* @__PURE__ */ React.createElement("span", { style: { color: completa ? "#2ecc71" : "#888", fontWeight: 400, marginLeft: 8 } }, t2.vistos, "/", t2.total), t2.pendientes > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#f5c518", fontWeight: 400, marginLeft: 6 } }, "\xB7 ", t2.pendientes, " pend.")), /* @__PURE__ */ React.createElement("button", { onClick: (e) => {
+      return /* @__PURE__ */ React.createElement("div", { key: t2.n }, /* @__PURE__ */ React.createElement("div", { onClick: () => alternar(t2.n), style: { display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", background: "#161616", cursor: "pointer", borderBottom: "1px solid #1c1c1c" } }, /* @__PURE__ */ React.createElement("span", { style: { ...fuente, fontSize: 11, color: "#888", width: 10 } }, abierta ? "\u25BE" : "\u25B8"), /* @__PURE__ */ React.createElement("span", { style: { ...fuente, fontSize: 12, color: "#fff", fontWeight: 600, flex: 1 } }, "Temporada ", t2.n, /* @__PURE__ */ React.createElement("span", { style: { color: completa ? "#2ecc71" : "#888", fontWeight: 400, marginLeft: 8 } }, t2.vistos, "/", t2.total), t2.pendientes > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#f5c518", fontWeight: 400, marginLeft: 6 } }, "\xB7 ", t2.pendientes, " pend.")), /* @__PURE__ */ React.createElement("button", { onClick: (e) => {
         e.stopPropagation();
         actuar(() => marcarTemporada(item, vista, t2.n, true));
       }, style: btnMini(false), title: "marcar toda la temporada (solo los emitidos)" }, "\u2713 todo"), /* @__PURE__ */ React.createElement("button", { onClick: (e) => {
@@ -18062,7 +18258,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   }
 
   // modules/vitrina/cine.jsx
-  var { useState: useState43, useEffect: useEffect27, useLayoutEffect: useLayoutEffect2, useRef: useRef19 } = React;
+  var { useState: useState42, useEffect: useEffect27, useLayoutEffect: useLayoutEffect2, useRef: useRef19 } = React;
   function loadImageForCanvas(url) {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -18230,8 +18426,8 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     return /* @__PURE__ */ React.createElement("div", { style: { background: "#151515", borderRadius: 10, padding: "10px 12px", marginBottom: 8, borderLeft: `2px solid ${color2}` } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", marginBottom: 4 } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "rgba(255,255,255,0.4)", textTransform: "uppercase" } }, label), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: color2, fontWeight: 700 } }, review.rating, "/10")), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: "rgba(255,255,255,0.75)", lineHeight: 1.5 } }, review.text), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 6 } }, "\u2014 ", review.author));
   }
   function MiniReviewForm({ onSave, onCancel, inicial }) {
-    const [ratingId, setRatingId] = useState43(inicial?.rating || null);
-    const [nota, setNota] = useState43(inicial?.nota || "");
+    const [ratingId, setRatingId] = useState42(inicial?.rating || null);
+    const [nota, setNota] = useState42(inicial?.nota || "");
     return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" } }, CINE_RATINGS.map((r) => /* @__PURE__ */ React.createElement("button", { key: r.id, onClick: () => setRatingId(r.id), style: {
       fontFamily: "'DM Sans',sans-serif",
       fontSize: 11,
@@ -18282,9 +18478,9 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     useAvanceVersion();
     const estadoItem = cineEstado[item.guid];
     const estado2 = estadoEfectivo(cineEstado, item.guid);
-    const [reviewOpen, setReviewOpen] = useState43(false);
-    const [exportando, setExportando] = useState43(false);
-    const [exportMsg, setExportMsg] = useState43(null);
+    const [reviewOpen, setReviewOpen] = useState42(false);
+    const [exportando, setExportando] = useState42(false);
+    const [exportMsg, setExportMsg] = useState42(null);
     async function exportarImagen() {
       if (exportando) return;
       setExportando(true);
@@ -18363,10 +18559,10 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     const REFLEJO_H = 46;
     const FILA_ESTADO_H = 15;
     const ITEM_W = CARD_W + GAP2;
-    const [pos, setPos] = useState43(0);
-    const [k, setK] = useState43(1);
+    const [pos, setPos] = useState42(0);
+    const [k, setK] = useState42(1);
     const ESPACIADO = ITEM_W * (1 + (k - 1) * 0.5);
-    const [h0, setH0] = useState43(0);
+    const [h0, setH0] = useState42(0);
     const contRef = useRef19(null);
     const cardRef = useRef19(null);
     const posRef = useRef19(0);
@@ -18459,12 +18655,12 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     );
     const fullItems = exemptExtra.length || simklExtra.length ? [...items, ...exemptExtra, ...simklExtra] : items;
     const f0 = memoria2 && memoria2.current.filtros || {};
-    const [sortBy, setSortBy] = useState43(f0.sortBy ?? "default");
-    const [ocultarDescartadas, setOcultarDescartadas] = useState43(f0.ocultarDescartadas ?? true);
-    const [ocultarVistas, setOcultarVistas] = useState43(f0.ocultarVistas ?? true);
-    const [soloInteresa, setSoloInteresa] = useState43(f0.soloInteresa ?? false);
-    const [soloNovedades, setSoloNovedades] = useState43(f0.soloNovedades ?? false);
-    const [soloPendientes, setSoloPendientes] = useState43(f0.soloPendientes ?? false);
+    const [sortBy, setSortBy] = useState42(f0.sortBy ?? "default");
+    const [ocultarDescartadas, setOcultarDescartadas] = useState42(f0.ocultarDescartadas ?? true);
+    const [ocultarVistas, setOcultarVistas] = useState42(f0.ocultarVistas ?? true);
+    const [soloInteresa, setSoloInteresa] = useState42(f0.soloInteresa ?? false);
+    const [soloNovedades, setSoloNovedades] = useState42(f0.soloNovedades ?? false);
+    const [soloPendientes, setSoloPendientes] = useState42(f0.soloPendientes ?? false);
     const puedePendientes = categoria === "Series" || categoria === "Animaci\xF3n";
     const catPrev = useRef19(categoria);
     useEffect27(() => {
@@ -18473,8 +18669,8 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
         setSoloPendientes(false);
       }
     }, [categoria]);
-    const [soloEstrenos, setSoloEstrenos] = useState43(f0.soloEstrenos ?? false);
-    const [ocultarTrending, setOcultarTrending] = useState43(f0.ocultarTrending ?? false);
+    const [soloEstrenos, setSoloEstrenos] = useState42(f0.soloEstrenos ?? false);
+    const [ocultarTrending, setOcultarTrending] = useState42(f0.ocultarTrending ?? false);
     useEffect27(() => {
       if (memoria2) memoria2.current.filtros = { sortBy, ocultarDescartadas, ocultarVistas, soloInteresa, soloNovedades, soloPendientes, soloEstrenos, ocultarTrending };
     }, [sortBy, ocultarDescartadas, ocultarVistas, soloInteresa, soloNovedades, soloPendientes, soloEstrenos, ocultarTrending]);
@@ -18843,7 +19039,7 @@ Toco reintentar ahora.`);
   }
 
   // modules/vitrina/VitrinaPage.jsx
-  var { useState: useState44, useEffect: useEffect28, useRef: useRef20 } = React;
+  var { useState: useState43, useEffect: useEffect28, useRef: useRef20 } = React;
   var VITRINA_ICONS = { "Pel\xEDculas": "\u{1F3AC}", "Series": "\u{1F4FA}", "Animaci\xF3n": "\u26E9\uFE0F", "Microdocumentales": "\u{1F3A5}", "Melee": "\u{1F579}\uFE0F", "Conciertos": "\u{1F3AA}" };
   function VitrinaView({ vitrinaData, vitrinaCat, onChangeCat, onOpen, generatedAt, aviso, cargando: cargando2, memoria: memoria2 }) {
     const items = vitrinaData[vitrinaCat] || [];
@@ -18876,12 +19072,12 @@ Toco reintentar ahora.`);
     } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, aviso.texto), aviso.accion && /* @__PURE__ */ React.createElement("button", { onClick: aviso.accion.fn, style: { background: "transparent", border: "1px solid currentColor", color: "inherit", borderRadius: 14, padding: "3px 10px", fontSize: 11, cursor: "pointer" } }, aviso.accion.label)), /* @__PURE__ */ React.createElement("div", { ref: contenidoRef, style: { flex: "1 1 0", minHeight: 0, display: "flex", flexDirection: "column", overflowY: "auto", overflowX: "hidden", paddingBottom: esLista ? 16 : 0 } }, !cargando2 && items.length === 0 && ["Microdocumentales", "Conciertos", "Melee"].includes(vitrinaCat) && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 16, color: "#666", textAlign: "center", padding: "50px 20px" } }, "no hay \xEDtems en esta categor\xEDa por ahora"), vitrinaCat === "Microdocumentales" ? /* @__PURE__ */ React.createElement(ArchivedFeed, { items, storageKey: "angst-feed-microdocs-vistos-v1" }) : vitrinaCat === "Melee" ? /* @__PURE__ */ React.createElement(MeleeFeed, { items }) : vitrinaCat === "Conciertos" ? /* @__PURE__ */ React.createElement(ArchivedFeed, { items, storageKey: "angst-feed-conciertos-vistos-v1" }) : /* @__PURE__ */ React.createElement(CineCoverFlow, { items, onOpen, generatedAt, categoria: vitrinaCat, memoria: memoria2 })));
   }
   function VitrinaPage() {
-    const [vitrinaCat, setVitrinaCat] = useState44("Pel\xEDculas");
-    const [vitrinaData, setVitrinaData] = useState44({ "Pel\xEDculas": [], "Series": [], "Animaci\xF3n": [], "Microdocumentales": [], "Melee": [], "Conciertos": [] });
-    const [vitrinaOpenItem, setVitrinaOpenItem] = useState44(null);
+    const [vitrinaCat, setVitrinaCat] = useState43("Pel\xEDculas");
+    const [vitrinaData, setVitrinaData] = useState43({ "Pel\xEDculas": [], "Series": [], "Animaci\xF3n": [], "Microdocumentales": [], "Melee": [], "Conciertos": [] });
+    const [vitrinaOpenItem, setVitrinaOpenItem] = useState43(null);
     const memCarrusel = useRef20({ guid: null, idx: null, filtros: null, lista: null, listaCat: null });
-    const [generatedAt, setGeneratedAt] = useState44(null);
-    const [carga, setCarga] = useState44({ cargando: true, error: null, fuentes: null });
+    const [generatedAt, setGeneratedAt] = useState43(null);
+    const [carga, setCarga] = useState43({ cargando: true, error: null, fuentes: null });
     function cargar2() {
       setCarga((c) => ({ ...c, cargando: true, error: null }));
       fetchVitrinaData().then(({ vitrina, fuentes, generatedAt: g }) => {
@@ -18933,7 +19129,7 @@ Toco reintentar ahora.`);
   var VitrinaPage_default = VitrinaPage;
 
   // modules/musica/MusicaPage.jsx
-  var { useState: useState45, useEffect: useEffect29, useRef: useRef21 } = React;
+  var { useState: useState44, useEffect: useEffect29, useRef: useRef21 } = React;
   var ACENTO = CAT_COLORS["Dark scene / M\xFAsica"] || "#7b4fd4";
   var FUENTE2 = "'DM Sans',sans-serif";
   var MESES3 = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -18979,7 +19175,7 @@ Toco reintentar ahora.`);
     return /* @__PURE__ */ React.createElement("span", { onClick, style: { fontFamily: FUENTE2, fontSize: 10, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: activo ? "#111" : "#b9afd6", background: activo ? ACENTO : "#1c1729", border: `1px solid ${activo ? ACENTO : "#2f2745"}`, borderRadius: 12, padding: "3px 9px", ...style } }, children);
   }
   function LanzamientoCard({ lz, indice, total, onPrev, onNext, onArtista, onExpandido, meGusta, onMegusta }) {
-    const [sonando, setSonando] = useState45(false);
+    const [sonando, setSonando] = useState44(false);
     useEffect29(() => {
       setSonando(false);
     }, [lz.id]);
@@ -18996,9 +19192,9 @@ Toco reintentar ahora.`);
     const discos = bc?.discos || [];
     const propios = lanzamientos.filter((l) => l.artistaSlug === slug2);
     const inicial = discoInicial || propios[0] || null;
-    const [player, setPlayer] = useState45(inicial ? inicial.player : null);
-    const [titulo, setTitulo] = useState45(inicial ? `${inicial.artista} \u2014 ${inicial.disco || ""}` : "");
-    const [bioAbierta, setBioAbierta] = useState45(false);
+    const [player, setPlayer] = useState44(inicial ? inicial.player : null);
+    const [titulo, setTitulo] = useState44(inicial ? `${inicial.artista} \u2014 ${inicial.disco || ""}` : "");
+    const [bioAbierta, setBioAbierta] = useState44(false);
     const playerRef = useRef21(null);
     const nombre = artista?.nombre || propios[0]?.artista || "";
     const bio = artista?.bio || "";
@@ -19017,7 +19213,7 @@ Toco reintentar ahora.`);
   }
   var SIN_GENERO = "\0sin-genero";
   function Directorio({ guardados, artistas, onArtista }) {
-    const [elegido, setElegido] = useState45(null);
+    const [elegido, setElegido] = useState44(null);
     const arts = directorio(guardados, artistas);
     const conteo = {};
     let sinGenero = 0;
@@ -19034,13 +19230,13 @@ Toco reintentar ahora.`);
     return /* @__PURE__ */ React.createElement("div", { style: { padding: "6px 16px 22px", display: "flex", flexDirection: "column", gap: 12 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement(Chip, { activo: genero === null, onClick: () => setElegido(null), style: clic }, "todos \xB7 ", arts.length), generos.map((g) => /* @__PURE__ */ React.createElement(Chip, { key: g, activo: genero === g, onClick: () => setElegido(g), style: clic }, g, " \xB7 ", conteo[g])), sinGenero > 0 && generos.length > 0 && /* @__PURE__ */ React.createElement(Chip, { activo: genero === SIN_GENERO, onClick: () => setElegido(SIN_GENERO), style: clic }, "sin g\xE9nero \xB7 ", sinGenero)), visibles.map((a) => /* @__PURE__ */ React.createElement("button", { key: a.slug, onClick: () => onArtista(a), style: { display: "flex", gap: 12, alignItems: "center", background: "#14101d", border: "1px solid #2a2438", borderRadius: 12, padding: "10px 12px", textAlign: "left", cursor: "pointer", width: "100%", minWidth: 0 } }, a.foto ? /* @__PURE__ */ React.createElement("img", { src: a.foto, alt: "", loading: "lazy", onError: quitarCaratula, style: { width: 52, height: 52, borderRadius: "50%", objectFit: "cover", flex: "none", background: "#16121f", border: `2px solid ${ACENTO}` } }) : /* @__PURE__ */ React.createElement("div", { style: { width: 52, height: 52, borderRadius: "50%", flex: "none", display: "flex", alignItems: "center", justifyContent: "center", color: ACENTO, fontSize: 20, background: "#16121f", border: `2px solid ${ACENTO}` } }, "\u266A"), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0, flex: 1 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 24, fontWeight: 700, color: "#fff", lineHeight: 1.05, overflowWrap: "anywhere" } }, a.nombre), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: FUENTE2, fontSize: 12, color: "#9d93b8", marginTop: 3, overflowWrap: "anywhere" } }, a.lanzamientos.map((l) => (l.disco || "\u2014") + (TIPO[l.tipo] ? ` (${TIPO[l.tipo]})` : "")).join(" \xB7 ")), a.tags.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 5, flexWrap: "wrap", marginTop: 6 } }, a.tags.slice(0, 4).map((t2) => /* @__PURE__ */ React.createElement(Chip, { key: t2, style: { fontSize: 9, padding: "2px 7px", ...a.inferido ? CHIP_INFERIDO : {} } }, t2)))), /* @__PURE__ */ React.createElement("span", { style: { color: "#6a6180", fontSize: 18, flex: "none" } }, "\u2192"))), !visibles.length && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: FUENTE2, fontSize: 13, color: "#7d7396", textAlign: "center", padding: 20 } }, "Ning\xFAn artista guardado con ese g\xE9nero."), arts.some((a) => a.inferido) && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: FUENTE2, fontSize: 11, color: "#6a6180", textAlign: "center" } }, "Borde punteado: g\xE9nero inferido de las noticias, no confirmado."));
   }
   function MusicaPage() {
-    const [datos, setDatos] = useState45(null);
-    const [error, setError] = useState45(null);
-    const [indice, setIndice] = useState45(0);
-    const [artistaAbierto, setArtistaAbierto] = useState45(null);
-    const [expandido, setExpandido] = useState45(false);
-    const [vista, setVista] = useState45("lanzamientos");
-    const [desdeDir, setDesdeDir] = useState45(null);
+    const [datos, setDatos] = useState44(null);
+    const [error, setError] = useState44(null);
+    const [indice, setIndice] = useState44(0);
+    const [artistaAbierto, setArtistaAbierto] = useState44(null);
+    const [expandido, setExpandido] = useState44(false);
+    const [vista, setVista] = useState44("lanzamientos");
+    const [desdeDir, setDesdeDir] = useState44(null);
     const guardados = useMegusta();
     async function cargar2() {
       setError(null);
@@ -19099,7 +19295,7 @@ Toco reintentar ahora.`);
   }
 
   // modules/panoramas/PanoramasPage.jsx
-  var { useState: useState46, useEffect: useEffect30, useMemo: useMemo16, useRef: useRef22 } = React;
+  var { useState: useState45, useEffect: useEffect30, useMemo: useMemo16, useRef: useRef22 } = React;
   var ACENTO2 = "#e0a030";
   var MESES4 = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   var DIAS3 = ["dom", "lun", "mar", "mi\xE9", "jue", "vie", "s\xE1b"];
@@ -19194,7 +19390,7 @@ Toco reintentar ahora.`);
   }
   var dato = { fontFamily: F_SANS2, fontSize: 12, color: T_CLARO.dim, lineHeight: 1.4, margin: "0 0 3px" };
   function Detalle2({ e, entrada: entrada2, tareaOk, onCrear }) {
-    const [aviso, setAviso] = useState46(null);
+    const [aviso, setAviso] = useState45(null);
     const compartir = async () => {
       const { titulo, texto: texto2, url } = textoCompartir(e);
       try {
@@ -19253,15 +19449,15 @@ ${url}`);
   }
   function PanoramasPage({ onCrearTarea, tareaExiste }) {
     const seleccion = useSeleccion();
-    const [datos, setDatos] = useState46(null);
-    const [error, setError] = useState46(false);
-    const [soloGratis, setSoloGratis] = useState46(false);
-    const [soloCupos, setSoloCupos] = useState46(false);
-    const [soloNuevos, setSoloNuevos] = useState46(false);
-    const [soloSel, setSoloSel] = useState46(false);
-    const [tarjeta, setTarjeta] = useState46(null);
-    const [comuna, setComuna] = useState46("");
-    const [abierta, setAbierta] = useState46(null);
+    const [datos, setDatos] = useState45(null);
+    const [error, setError] = useState45(false);
+    const [soloGratis, setSoloGratis] = useState45(false);
+    const [soloCupos, setSoloCupos] = useState45(false);
+    const [soloNuevos, setSoloNuevos] = useState45(false);
+    const [soloSel, setSoloSel] = useState45(false);
+    const [tarjeta, setTarjeta] = useState45(null);
+    const [comuna, setComuna] = useState45("");
+    const [abierta, setAbierta] = useState45(null);
     const raiz = useRef22(null);
     useEffect30(() => {
       let vivo = true;
@@ -19743,7 +19939,7 @@ ${url}`);
   }
 
   // modules/gameenhanced/GameEnhancedPage.jsx
-  var { useState: useState47, useEffect: useEffect31, useRef: useRef23 } = React;
+  var { useState: useState46, useEffect: useEffect31, useRef: useRef23 } = React;
   var FUENTE3 = "'DM Sans',sans-serif";
   var CAVEAT = "'Caveat',cursive";
   var ACC = "#aac756";
@@ -19792,10 +19988,10 @@ ${url}`);
   var conIntento = (u, n) => n > 0 ? `${u}${u.includes("?") ? "&" : "?"}r=${n}` : u;
   function Miniatura({ fuentes, emoji, lado, alto = lado, resaltada }) {
     const clave = fuentes.join("|");
-    const [idx, setIdx] = useState47(0);
-    const [intento, setIntento] = useState47(0);
-    const [cargada, setCargada] = useState47(() => fuentes.length > 0 && IMAGENES_OK.has(fuentes[0]));
-    const [falla, setFalla] = useState47(false);
+    const [idx, setIdx] = useState46(0);
+    const [intento, setIntento] = useState46(0);
+    const [cargada, setCargada] = useState46(() => fuentes.length > 0 && IMAGENES_OK.has(fuentes[0]));
+    const [falla, setFalla] = useState46(false);
     const espera = useRef23(0);
     useEffect31(() => {
       setIdx(0);
@@ -19901,7 +20097,7 @@ ${url}`);
     return /* @__PURE__ */ React.createElement("div", { "data-id": j.id, style: { flex: "none", margin: `${XMB.aire / 2}px 0`, background: "rgba(23,23,26,.92)", border: "1px dashed #3a3a40", borderRadius: 12, paddingBottom: 12 } }, /* @__PURE__ */ React.createElement(FilaX, { j, t: 1, alto: XMB.foco, foco: true, expandida: true, guardado, fichas, portadas, ahora, onClick: onCerrar }), /* @__PURE__ */ React.createElement("div", { style: { padding: "4px 14px 0 95px", display: "flex", flexDirection: "column", gap: 8, fontFamily: FUENTE3, fontSize: 13, color: "#c4c4ca" } }, /* @__PURE__ */ React.createElement("span", null, detalleDe(j, ahora)), otras && otras.length > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: DIM } }, "Tambi\xE9n en (sugerido): ", /* @__PURE__ */ React.createElement("span", { style: { color: "#c4c4ca" } }, plataformasDe(otras).join(" \xB7 "))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("button", { onClick: onFicha, style: botonPri }, "Abrir ficha"), j.tipo === "r" ? /* @__PURE__ */ React.createElement("button", { onClick: onQuitar, style: botonSec }, "Quitar") : /* @__PURE__ */ React.createElement(React.Fragment, null, (j.tipo === "e" || j.tipo === "p") && !enRegistro && /* @__PURE__ */ React.createElement("button", { onClick: onQuiero, style: botonSec }, "\u{1F3AF} Quiero jugar"), /* @__PURE__ */ React.createElement("button", { onClick: onDescartar, style: botonSec }, "No me interesa")))));
   }
   function Campo({ etiqueta, valor, onGuardar, multilinea, tipo }) {
-    const [v, setV] = useState47(valor || "");
+    const [v, setV] = useState46(valor || "");
     useEffect31(() => {
       setV(valor || "");
     }, [valor]);
@@ -19945,7 +20141,7 @@ ${url}`);
   var tituloParaRegistro = (j) => j.tipo === "p" ? tituloLimpio(j.titulo) : j.titulo;
   var MARCO_OSCURO = { background: "#0b0b0c", color: TXT, border: "2px dashed #555", boxShadow: "6px 6px 0 #000" };
   function Ficha({ j, ahora, igdb, imagenes, guardado, enRegistro, sugerencias, readme, cargandoReadme, onGuardar, onDescartar, onQuiero, onEditar, onQuitar }) {
-    const [copiado, setCopiado] = useState47(null);
+    const [copiado, setCopiado] = useState46(null);
     const tAviso = useRef23(0);
     useEffect31(() => () => clearTimeout(tAviso.current), []);
     const t2 = TIPO2[j.tipo];
@@ -19976,12 +20172,12 @@ ${enlace2}` : texto2);
     return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 12, fontFamily: FUENTE3, color: TXT } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 14, alignItems: "flex-start" } }, imagenes.length > 0 && /* @__PURE__ */ React.createElement(Miniatura, { fuentes: imagenes, emoji: "", lado: 96, alto: 128 }), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ React.createElement("span", { style: { alignSelf: "flex-start", fontSize: 11, letterSpacing: "0.12em", color: ACC, border: `1px solid ${ACC}`, borderRadius: 4, padding: "2px 6px" } }, t2.etiqueta), /* @__PURE__ */ React.createElement("h2", { style: { fontFamily: CAVEAT, fontWeight: 600, fontSize: 34, lineHeight: 1, color: "#fff", margin: 0, overflowWrap: "anywhere" } }, j.titulo), sub2 && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 13, color: "#c4c4ca" } }, sub2))), esProyecto(j) && /* @__PURE__ */ React.createElement(EstadoDecomp, { j, ahora, readme }), sugerencias && sugerencias.length > 0 && /* @__PURE__ */ React.createElement(OtrasPlataformas, { sugerencias, ahora }), j.tipo === "r" && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } }, /* @__PURE__ */ React.createElement(ChipsEstado, { valor: j.estado, onElegir: (e) => onEditar({ estado: e }) }), j.estado === "terminado" && /* @__PURE__ */ React.createElement(Campo, { etiqueta: "Terminado el", tipo: "date", valor: j.fecha, onGuardar: (v) => onEditar({ fecha: v }) }), (j.estado === "jugando" || j.estado === "inconcluso") && /* @__PURE__ */ React.createElement(Campo, { etiqueta: "Empezado el", tipo: "date", valor: j.empezado, onGuardar: (v) => onEditar({ empezado: v }) }), /* @__PURE__ */ React.createElement(Campo, { etiqueta: "Plataforma", valor: j.plataforma, onGuardar: (v) => onEditar({ plataforma: v }) }), /* @__PURE__ */ React.createElement(Campo, { etiqueta: "Nota", multilinea: true, valor: j.nota, onGuardar: (v) => onEditar({ nota: v }) })), resumenTexto && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Seccion, null, "Resumen"), /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 13, lineHeight: 1.5, color: "#c4c4ca" } }, resumenTexto)), esProyecto(j) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Seccion, null, "Sobre el proyecto"), /* @__PURE__ */ React.createElement(Readme, { readme, cargando: cargandoReadme, repoUrl: j.url })), filas.length > 0 && /* @__PURE__ */ React.createElement("dl", { style: { margin: 0, display: "grid", gridTemplateColumns: "auto 1fr", gap: "8px 14px", fontSize: 13 } }, filas.map(([k, v]) => [/* @__PURE__ */ React.createElement("dt", { key: "k" + k, style: { color: DIM } }, k), /* @__PURE__ */ React.createElement("dd", { key: "v" + k, style: { margin: 0, color: TXT, overflowWrap: "anywhere" } }, /* @__PURE__ */ React.createElement(Valor, { v }))])), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } }, j.tipo === "r" ? /* @__PURE__ */ React.createElement(React.Fragment, null, botonCompartir, /* @__PURE__ */ React.createElement("button", { onClick: onQuitar, style: botonSec }, "Quitar del registro")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { onClick: onGuardar, "aria-pressed": guardado, style: botonPri }, guardado ? "\u2605 Guardado" : "\u2606 Me interesa"), botonCompartir, (j.tipo === "e" || j.tipo === "p") && (enRegistro ? /* @__PURE__ */ React.createElement("span", { style: { alignSelf: "center", fontSize: 13, color: ACC } }, "\u2713 En tu registro: ", ESTADOS_INFO[enRegistro.estado].etiqueta) : /* @__PURE__ */ React.createElement("button", { onClick: onQuiero, style: botonSec }, "\u{1F3AF} Quiero jugar")), /* @__PURE__ */ React.createElement("button", { onClick: onDescartar, style: botonSec }, "No me interesa"))), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 11, color: DIM } }, "Datos: ", esProyecto(j) ? "awesome-decomp-games y el README del repositorio" : j.tipo === "e" ? "IGDB" : "tu registro" + (igdb ? " e IGDB" : "")));
   }
   function FormAgregar({ estadoInicial, existentes, onCancelar, onAgregar }) {
-    const [titulo, setTitulo] = useState47("");
-    const [elegido, setElegido] = useState47(null);
-    const [sugeridos, setSugeridos] = useState47(null);
-    const [buscando, setBuscando] = useState47(false);
-    const [falloBusqueda, setFalloBusqueda] = useState47(false);
-    const [conAuth, setConAuth] = useState47(() => !!getAuth());
+    const [titulo, setTitulo] = useState46("");
+    const [elegido, setElegido] = useState46(null);
+    const [sugeridos, setSugeridos] = useState46(null);
+    const [buscando, setBuscando] = useState46(false);
+    const [falloBusqueda, setFalloBusqueda] = useState46(false);
+    const [conAuth, setConAuth] = useState46(() => !!getAuth());
     const turno = useRef23(0);
     useEffect31(() => {
       const q = titulo.trim();
@@ -20019,9 +20215,9 @@ ${enlace2}` : texto2);
     function conectar() {
       if (pedirAuth()) setConAuth(true);
     }
-    const [estado2, setEstado] = useState47(estadoInicial);
-    const [plataforma, setPlataforma] = useState47("");
-    const [fecha2, setFecha] = useState47("");
+    const [estado2, setEstado] = useState46(estadoInicial);
+    const [plataforma, setPlataforma] = useState46("");
+    const [fecha2, setFecha] = useState46("");
     const id = idRegistro(titulo.trim());
     const previo = id ? existentes[id] : null;
     const campo9 = { width: "100%", boxSizing: "border-box", minHeight: 44, padding: "10px 12px", borderRadius: 8, border: "1px dashed #111", background: "#fff", color: "#111", fontFamily: FUENTE3, fontSize: 15 };
@@ -20035,20 +20231,20 @@ ${enlace2}` : texto2);
     const estado2 = useEstado();
     const registro = useRegistro();
     const sync = useSync();
-    const [datos, setDatos] = useState47(null);
-    const [portadas, setPortadas] = useState47({});
-    const [fichas, setFichas] = useState47({});
-    const [readmes, setReadmes] = useState47(null);
-    const [plataformas, setPlataformas] = useState47({});
-    const [cargandoReadme, setCargandoReadme] = useState47(false);
-    const [error, setError] = useState47(null);
-    const [cat, setCat] = useState47(0);
-    const [abierto, setAbierto] = useState47(null);
-    const [fichaId, setFichaId] = useState47(null);
-    const [form, setForm] = useState47(null);
-    const [aviso, setAviso] = useState47(null);
-    const [alto, setAlto] = useState47(400);
-    const [, setTick] = useState47(0);
+    const [datos, setDatos] = useState46(null);
+    const [portadas, setPortadas] = useState46({});
+    const [fichas, setFichas] = useState46({});
+    const [readmes, setReadmes] = useState46(null);
+    const [plataformas, setPlataformas] = useState46({});
+    const [cargandoReadme, setCargandoReadme] = useState46(false);
+    const [error, setError] = useState46(null);
+    const [cat, setCat] = useState46(0);
+    const [abierto, setAbierto] = useState46(null);
+    const [fichaId, setFichaId] = useState46(null);
+    const [form, setForm] = useState46(null);
+    const [aviso, setAviso] = useState46(null);
+    const [alto, setAlto] = useState46(400);
+    const [, setTick] = useState46(0);
     const bodyRef = useRef23(null);
     const listaRef = useRef23(null);
     const gesto = useRef23(null);
@@ -20472,7 +20668,7 @@ ${enlace2}` : texto2);
   }
 
   // modules/tcgcrypto/TcgCryptoPage.jsx
-  var { useState: useState48, useEffect: useEffect32, useRef: useRef24, useMemo: useMemo17 } = React;
+  var { useState: useState47, useEffect: useEffect32, useRef: useRef24, useMemo: useMemo17 } = React;
   var FUENTE4 = "'DM Sans',sans-serif";
   var CAVEAT2 = "'Caveat',cursive";
   var ROJO = "#e5383b";
@@ -20490,7 +20686,7 @@ ${enlace2}` : texto2);
     return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, height: 6, borderRadius: 3, background: "#26262b", overflow: "hidden" } }, /* @__PURE__ */ React.createElement("div", { style: { width: `${Math.min(100, pct2)}%`, height: "100%", background: t2.color } })), /* @__PURE__ */ React.createElement("span", { style: { flex: "none", minWidth: 34, textAlign: "right", fontFamily: FUENTE4, fontSize: 12, color: t2.color } }, t2.texto || `${pct2}%`));
   }
   function Miniatura2({ tpl, pid, ancho, alto }) {
-    const [ok, setOk] = useState48(true);
+    const [ok, setOk] = useState47(true);
     useEffect32(() => {
       setOk(true);
     }, [pid]);
@@ -20533,7 +20729,7 @@ ${enlace2}` : texto2);
   function Zoom({ zoom, datos, onIdx, onCerrar }) {
     const { items, idx } = zoom;
     const it = items[idx];
-    const [falla, setFalla] = useState48(false);
+    const [falla, setFalla] = useState47(false);
     useEffect32(() => {
       setFalla(false);
     }, [it && it.pid]);
@@ -20590,8 +20786,8 @@ ${enlace2}` : texto2);
     const el = versionElegida(c, marca);
     const ref = el || c.v[0];
     const q = marca && marca.q || 1;
-    const [costo, setCosto] = useState48(marca && marca.cu ? String(marca.cu) : "");
-    const [notas, setNotas] = useState48(marca && marca.nt || "");
+    const [costo, setCosto] = useState47(marca && marca.cu ? String(marca.cu) : "");
+    const [notas, setNotas] = useState47(marca && marca.nt || "");
     useEffect32(() => {
       setCosto(marca && marca.cu ? String(marca.cu) : "");
       setNotas(marca && marca.nt || "");
@@ -20662,17 +20858,17 @@ ${enlace2}` : texto2);
     const estado2 = useEstado2();
     const tcg = TCGS.some((t2) => t2.id === estado2.tcg) ? estado2.tcg : TCGS[0].id;
     const vista = estado2.vista === "az" ? "az" : "edicion";
-    const [datosPor, setDatosPor] = useState48({});
-    const [error, setError] = useState48(null);
-    const [abierta, setAbierta] = useState48(null);
-    const [fichaSel, setFichaSel] = useState48(null);
-    const [texto2, setTexto] = useState48("");
-    const [modo, setModo] = useState48("todas");
-    const [filtros, setFiltros] = useState48({});
-    const [panelFiltros, setPanelFiltros] = useState48(false);
-    const [setsAbiertos, setSetsAbiertos] = useState48({});
-    const [limite, setLimite] = useState48(PAGINA);
-    const [zoom, setZoom] = useState48(null);
+    const [datosPor, setDatosPor] = useState47({});
+    const [error, setError] = useState47(null);
+    const [abierta, setAbierta] = useState47(null);
+    const [fichaSel, setFichaSel] = useState47(null);
+    const [texto2, setTexto] = useState47("");
+    const [modo, setModo] = useState47("todas");
+    const [filtros, setFiltros] = useState47({});
+    const [panelFiltros, setPanelFiltros] = useState47(false);
+    const [setsAbiertos, setSetsAbiertos] = useState47({});
+    const [limite, setLimite] = useState47(PAGINA);
+    const [zoom, setZoom] = useState47(null);
     const bodyRef = useRef24(null);
     const datos = datosPor[tcg] || null;
     const rank = useMemo17(() => rankSets(datos), [datos]);
@@ -21023,7 +21219,7 @@ ${enlace2}` : texto2);
   var SemanaDashboard_default = SemanaDashboard;
 
   // core/App.jsx
-  var { useState: useState49, useEffect: useEffect33, useRef: useRef25, useMemo: useMemo18, useCallback: useCallback7 } = React;
+  var { useState: useState48, useEffect: useEffect33, useRef: useRef25, useMemo: useMemo18, useCallback: useCallback7 } = React;
   async function localGet(key) {
     const val = localStorage.getItem(key);
     if (val === null) return null;
@@ -21085,48 +21281,48 @@ ${enlace2}` : texto2);
     "el tiempo es el \xFAnico activo que no se recupera."
   ];
   function AngstApp() {
-    const [page, setPage] = useState49(0);
-    const [gastoOpen, setGastoOpen] = useState49(false);
-    const [carritoOpen, setCarritoOpen] = useState49(false);
-    const [menuDatosOpen, setMenuDatosOpen] = useState49(false);
-    const [menuRegOpen, setMenuRegOpen] = useState49(false);
-    const [ingestaOpen, setIngestaOpen] = useState49(false);
-    const [cartaOpen, setCartaOpen] = useState49(false);
-    const [pokeIr, setPokeIr] = useState49(null);
-    const [saludReg, setSaludReg] = useState49(null);
-    const [registroTipo, setRegistroTipo] = useState49(null);
-    const [regMsg, setRegMsg] = useState49(null);
+    const [page, setPage] = useState48(0);
+    const [gastoOpen, setGastoOpen] = useState48(false);
+    const [carritoOpen, setCarritoOpen] = useState48(false);
+    const [menuDatosOpen, setMenuDatosOpen] = useState48(false);
+    const [menuRegOpen, setMenuRegOpen] = useState48(false);
+    const [ingestaOpen, setIngestaOpen] = useState48(false);
+    const [cartaOpen, setCartaOpen] = useState48(false);
+    const [pokeIr, setPokeIr] = useState48(null);
+    const [saludReg, setSaludReg] = useState48(null);
+    const [registroTipo, setRegistroTipo] = useState48(null);
+    const [regMsg, setRegMsg] = useState48(null);
     const regMsgTimer = useRef25(null);
     const cargarInputRef = useRef25(null);
-    const [dayData, setDayData] = useState49({});
-    const [weekOffset, setWeekOffset] = useState49(0);
-    const [budgets, setBudgets] = useState49({});
-    const [nutria, setNutria] = useState49(makeDefaultNutria());
-    const [fadimanData, setFadimanData] = useState49({});
+    const [dayData, setDayData] = useState48({});
+    const [weekOffset, setWeekOffset] = useState48(0);
+    const [budgets, setBudgets] = useState48({});
+    const [nutria, setNutria] = useState48(makeDefaultNutria());
+    const [fadimanData, setFadimanData] = useState48({});
     const fadimanDataRef = useRef25({});
-    const [entregaEstado, setEntregaEstado] = useState49({});
+    const [entregaEstado, setEntregaEstado] = useState48({});
     const entregaEstadoRef = useRef25({});
-    const [cargado, setCargado] = useState49(false);
-    const [gateOpen, setGateOpen] = useState49(false);
+    const [cargado, setCargado] = useState48(false);
+    const [gateOpen, setGateOpen] = useState48(false);
     const gateRef = useRef25(false);
     const despuesRef = useRef25(0);
-    const [abrirEntrega, setAbrirEntrega] = useState49(0);
-    const [nutriLog, setNutriLog] = useState49({});
-    const [ejercicioLog, setEjercicioLog] = useState49({});
+    const [abrirEntrega, setAbrirEntrega] = useState48(0);
+    const [nutriLog, setNutriLog] = useState48({});
+    const [ejercicioLog, setEjercicioLog] = useState48({});
     const nutriLogRef = useRef25({});
-    const [customFoods, setCustomFoods] = useState49({});
+    const [customFoods, setCustomFoods] = useState48({});
     const customFoodsRef = useRef25({});
-    const [foodOverrides, setFoodOverrides] = useState49({});
+    const [foodOverrides, setFoodOverrides] = useState48({});
     const foodOverridesRef = useRef25({});
-    const [customEjercicios, setCustomEjercicios] = useState49({});
+    const [customEjercicios, setCustomEjercicios] = useState48({});
     const customEjerciciosRef = useRef25({});
     const ejercicioLogRef = useRef25({});
-    const [ejercicioDecks, setEjercicioDecks] = useState49([]);
+    const [ejercicioDecks, setEjercicioDecks] = useState48([]);
     const ejercicioDecksRef = useRef25([]);
-    const [calMarks, setCalMarks] = useState49({});
-    const [meleeMajors, setMeleeMajors] = useState49([]);
+    const [calMarks, setCalMarks] = useState48({});
+    const [meleeMajors, setMeleeMajors] = useState48([]);
     const selPanoramas = useSeleccion();
-    const [custody, setCustody] = useState49({ baseDate: "2026-04-28", withKids: true, overrides: {} });
+    const [custody, setCustody] = useState48({ baseDate: "2026-04-28", withKids: true, overrides: {} });
     const POKEMON_EVENTS = [
       { name: "Lima Special Championships \u{1F1F5}\u{1F1EA}", start: "2026-05-23", end: "2026-05-24", url: "https://www.pokemon.com/us/play-pokemon/pokemon-events/find-a-pokemon-event/" },
       { name: "NAIC \u2014 North America Internationals \u{1F1FA}\u{1F1F8}", start: "2026-06-12", end: "2026-06-14", url: "https://www.pokemon.com/us/play-pokemon/pokemon-events/find-a-pokemon-event/" },
@@ -21137,22 +21333,22 @@ ${enlace2}` : texto2);
     const SC2_EVENTS = [
       { name: "BlizzCon \u2014 Blizzard Classic Cup (SC2) \u{1F3AE}", start: "2026-09-12", end: "2026-09-13", url: "https://blizzcon.com" }
     ];
-    const [editingTask, setEditingTask] = useState49(null);
-    const [editText, setEditText] = useState49("");
-    const [clockOpen, setClockOpen] = useState49(null);
-    const [notifClockOpen, setNotifClockOpen] = useState49(null);
-    const [calOpen, setCalOpen] = useState49(false);
-    const [minimized, setMinimized] = useState49({});
-    const [loaded, setLoaded] = useState49(false);
-    const [notifGranted, setNotifGranted] = useState49(false);
-    const [saved, setSaved] = useState49(false);
-    const [footerIdx, setFooterIdx] = useState49(() => Math.floor(Math.random() * STOIC_PHRASES.length));
-    const [exportOk, setExportOk] = useState49(null);
-    const [loadMsg, setLoadMsg] = useState49(null);
+    const [editingTask, setEditingTask] = useState48(null);
+    const [editText, setEditText] = useState48("");
+    const [clockOpen, setClockOpen] = useState48(null);
+    const [notifClockOpen, setNotifClockOpen] = useState48(null);
+    const [calOpen, setCalOpen] = useState48(false);
+    const [minimized, setMinimized] = useState48({});
+    const [loaded, setLoaded] = useState48(false);
+    const [notifGranted, setNotifGranted] = useState48(false);
+    const [saved, setSaved] = useState48(false);
+    const [footerIdx, setFooterIdx] = useState48(() => Math.floor(Math.random() * STOIC_PHRASES.length));
+    const [exportOk, setExportOk] = useState48(null);
+    const [loadMsg, setLoadMsg] = useState48(null);
     const PODCAST_WORKER_URL = "https://angst-sync.angst-66394c52.workers.dev";
     const PODCAST_AUTH_KEY = "angst-simkl-auth-v1";
-    const [podcastLatest, setPodcastLatest] = useState49(null);
-    const [podcastDispatched, setPodcastDispatched] = useState49(() => {
+    const [podcastLatest, setPodcastLatest] = useState48(null);
+    const [podcastDispatched, setPodcastDispatched] = useState48(() => {
       try {
         const v = localStorage.getItem("angst-podcast-dispatched-v1");
         return v ? JSON.parse(v) : [];
@@ -21160,16 +21356,16 @@ ${enlace2}` : texto2);
         return [];
       }
     });
-    const [nowPlaying, setNowPlaying] = useState49(null);
-    const [podcastMenuOpen, setPodcastMenuOpen] = useState49(false);
-    const [activeShowIdx, setActiveShowIdx] = useState49(0);
-    const [podcastPlaying, setPodcastPlaying] = useState49(false);
-    const [podcastProgress, setPodcastProgress] = useState49({ current: 0, duration: 0 });
-    const [newPodcastNombre, setNewPodcastNombre] = useState49("");
-    const [newPodcastUrl, setNewPodcastUrl] = useState49("");
-    const [addPodcastBusy, setAddPodcastBusy] = useState49(false);
-    const [addPodcastMsg, setAddPodcastMsg] = useState49(null);
-    const [playerPos, setPlayerPos] = useState49(() => {
+    const [nowPlaying, setNowPlaying] = useState48(null);
+    const [podcastMenuOpen, setPodcastMenuOpen] = useState48(false);
+    const [activeShowIdx, setActiveShowIdx] = useState48(0);
+    const [podcastPlaying, setPodcastPlaying] = useState48(false);
+    const [podcastProgress, setPodcastProgress] = useState48({ current: 0, duration: 0 });
+    const [newPodcastNombre, setNewPodcastNombre] = useState48("");
+    const [newPodcastUrl, setNewPodcastUrl] = useState48("");
+    const [addPodcastBusy, setAddPodcastBusy] = useState48(false);
+    const [addPodcastMsg, setAddPodcastMsg] = useState48(null);
+    const [playerPos, setPlayerPos] = useState48(() => {
       try {
         const v = localStorage.getItem("angst-podcast-player-pos-v1");
         if (v) return JSON.parse(v);
@@ -21398,41 +21594,41 @@ ${enlace2}` : texto2);
     const weekOffsetRef = useRef25(0);
     const budgetRef = useRef25({});
     const memoriaRef = useRef25({});
-    const [comprasMemoria, setComprasMemoria] = useState49({});
+    const [comprasMemoria, setComprasMemoria] = useState48({});
     const nutriaRef = useRef25(makeDefaultNutria());
     const calMarksRef = useRef25({});
     const routinesRef = useRef25([]);
     const recurringRef = useRef25([]);
     const lastRolloverRef = useRef25(null);
-    const [routines, setRoutines] = useState49([]);
-    const [recurring, setRecurring] = useState49([]);
-    const [lastRollover, setLastRollover] = useState49(null);
-    const [cookingOpts, setCookingOpts] = useState49([...DEFAULT_COOKING_OPTS]);
-    const [aseoOpts, setAseoOpts] = useState49([...DEFAULT_ASEO_OPTS]);
-    const [comprasOpen, setComprasOpen] = useState49(null);
-    const [searchOpen, setSearchOpen] = useState49(false);
-    const [scheduleOpen, setScheduleOpen] = useState49(null);
-    const [liftedTask, setLiftedTask] = useState49(null);
-    const [taskDragTarget, setTaskDragTarget] = useState49(null);
+    const [routines, setRoutines] = useState48([]);
+    const [recurring, setRecurring] = useState48([]);
+    const [lastRollover, setLastRollover] = useState48(null);
+    const [cookingOpts, setCookingOpts] = useState48([...DEFAULT_COOKING_OPTS]);
+    const [aseoOpts, setAseoOpts] = useState48([...DEFAULT_ASEO_OPTS]);
+    const [comprasOpen, setComprasOpen] = useState48(null);
+    const [searchOpen, setSearchOpen] = useState48(false);
+    const [scheduleOpen, setScheduleOpen] = useState48(null);
+    const [liftedTask, setLiftedTask] = useState48(null);
+    const [taskDragTarget, setTaskDragTarget] = useState48(null);
     const holdTimerRef = useRef25(null);
     const taskTouchX = useRef25(0);
     const taskTouchY = useRef25(0);
-    const [openFMenu, setOpenFMenu] = useState49(null);
-    const [kidsHealth, setKidsHealth] = useState49(emptyKidsHealth);
+    const [openFMenu, setOpenFMenu] = useState48(null);
+    const [kidsHealth, setKidsHealth] = useState48(emptyKidsHealth);
     const kidsHealthRef = useRef25(null);
     if (kidsHealthRef.current === null) kidsHealthRef.current = emptyKidsHealth();
     const calMarksView = useMemo18(() => effectiveMarks(calMarks, kidsHealth.events), [calMarks, kidsHealth]);
-    const [pokeInventario, setPokeInventario] = useState49([]);
+    const [pokeInventario, setPokeInventario] = useState48([]);
     const pokeInventarioRef = useRef25([]);
     const invEnIDBRef = useRef25(false);
-    const [pokeCarpetas, setPokeCarpetas] = useState49([...CARPETAS_DEFAULT]);
+    const [pokeCarpetas, setPokeCarpetas] = useState48([...CARPETAS_DEFAULT]);
     const pokeCarpetasRef = useRef25([...CARPETAS_DEFAULT]);
-    const [pokeDarkCatalogo, setPokeDarkCatalogo] = useState49([]);
+    const [pokeDarkCatalogo, setPokeDarkCatalogo] = useState48([]);
     const pokeDarkCatalogoRef = useRef25([]);
-    const [pokePriceCache, setPokePriceCache] = useState49({});
+    const [pokePriceCache, setPokePriceCache] = useState48({});
     const pokePriceCacheRef = useRef25({});
     const TCG_KEY_STORAGE = "angst-tcg-price-key";
-    const [pokeApiKey, setPokeApiKey] = useState49(() => {
+    const [pokeApiKey, setPokeApiKey] = useState48(() => {
       try {
         return localStorage.getItem(TCG_KEY_STORAGE) || "";
       } catch (e) {
@@ -21446,15 +21642,15 @@ ${enlace2}` : texto2);
       }
       setPokeApiKey(k);
     }
-    const [nutriDecks, setNutriDecks] = useState49([]);
+    const [nutriDecks, setNutriDecks] = useState48([]);
     const nutriDecksRef = useRef25([]);
     const ANGST_STATE_WORKER_URL = "https://angst-sync.angst-66394c52.workers.dev";
     const ANGST_STATE_AUTH_KEY = "angst-simkl-auth-v1";
-    const [familiaData, setFamiliaData] = useState49(null);
-    const [familiaOpen, setFamiliaOpen] = useState49(false);
-    const [familiaBusy, setFamiliaBusy] = useState49(false);
-    const [familiaMsg, setFamiliaMsg] = useState49(null);
-    const [familiaVer, setFamiliaVer] = useState49(0);
+    const [familiaData, setFamiliaData] = useState48(null);
+    const [familiaOpen, setFamiliaOpen] = useState48(false);
+    const [familiaBusy, setFamiliaBusy] = useState48(false);
+    const [familiaMsg, setFamiliaMsg] = useState48(null);
+    const [familiaVer, setFamiliaVer] = useState48(0);
     const familiaLastRef = useRef25(0);
     async function cargarFamilia(force) {
       const auth = localStorage.getItem(ANGST_STATE_AUTH_KEY);
@@ -21535,7 +21731,7 @@ ${enlace2}` : texto2);
     }
     const ANGST_STATE_PATH = "angst-full-state.json";
     const ANGST_STATE_BRANCH = "state-sync";
-    const [stateSyncMsg, setStateSyncMsg] = useState49(null);
+    const [stateSyncMsg, setStateSyncMsg] = useState48(null);
     function markLocalEdit() {
       marcarEdicionLocal();
     }
@@ -21747,7 +21943,7 @@ ${enlace2}` : texto2);
     const weekStart = addDays(BASE_DATE, weekOffset * 7);
     const semanaBodyRef = useRef25(null);
     const tabsRef = useRef25(null);
-    const [tabsEdge, setTabsEdge] = useState49("");
+    const [tabsEdge, setTabsEdge] = useState48("");
     useEffect33(() => {
       const el = tabsRef.current;
       if (!el) return;
@@ -21782,8 +21978,8 @@ ${enlace2}` : texto2);
     }, [page]);
     const semanaKeys = Array.from({ length: 7 }, (_, k) => fmtFull(addDays(weekStart, k)));
     const hayDiaAbierto = semanaKeys.some((k) => !minimized[k]);
-    const [semanaValvula, setSemanaValvula] = useState49(false);
-    const [dashAbierto, setDashAbierto] = useState49(false);
+    const [semanaValvula, setSemanaValvula] = useState48(false);
+    const [dashAbierto, setDashAbierto] = useState48(false);
     const hayAbierto = hayDiaAbierto || dashAbierto;
     function toggleDash() {
       if (!dashAbierto) {
@@ -21996,6 +22192,7 @@ ${enlace2}` : texto2);
           const r = await localGet("angst-v12");
           if (r?.value) {
             const d = JSON.parse(r.value);
+            const migradoEntrega = aplicarMigracionEntrega(d);
             if (d.dayData && typeof d.dayData === "object") {
               const cleaned = {};
               Object.keys(d.dayData).forEach((k) => {
@@ -22052,6 +22249,7 @@ ${enlace2}` : texto2);
               setEntregaEstado(d.entregaEstado);
               entregaEstadoRef.current = d.entregaEstado;
             }
+            if (migradoEntrega) setTimeout(() => saveToStorage({ dayData: d.dayData, calMarks: d.calMarks, kidsHealth: d.kidsHealth, entregaEstado: d.entregaEstado }), 0);
             if (d.routines) {
               setRoutines(d.routines);
               routinesRef.current = d.routines;
@@ -22259,6 +22457,22 @@ ${enlace2}` : texto2);
       setEntregaEstado(next);
       entregaEstadoRef.current = next;
       saveToStorage({ entregaEstado: next });
+    }
+    function aplicarMigracionEntrega(d) {
+      const kh0 = d.kidsHealth ? migrateKidsHealth(d.kidsHealth) : null;
+      const mig = migrarEntregaV1({ dayData: d.dayData, calMarks: d.calMarks, kidsHealth: kh0, entregaEstado: d.entregaEstado }, fmtFull(/* @__PURE__ */ new Date()));
+      if (!mig.changed) return false;
+      d.dayData = mig.dayData;
+      d.calMarks = mig.calMarks;
+      if (kh0) d.kidsHealth = mig.kidsHealth;
+      d.entregaEstado = mig.entregaEstado;
+      return true;
+    }
+    function marcarDia(dk, marca) {
+      const nm = conMarcaAlternada(calMarksRef.current, dk, marca);
+      setCalMarks(nm);
+      calMarksRef.current = nm;
+      saveToStorage({ calMarks: nm });
     }
     function onPendiente(accion, tipo, valor) {
       const est = entregaEstadoRef.current, hoy = fmtFull(/* @__PURE__ */ new Date());
@@ -22664,6 +22878,7 @@ ${enlace2}` : texto2);
     }
     function restoreFromPayload(d, sourceLabel) {
       if (!d || typeof d !== "object") return false;
+      aplicarMigracionEntrega(d);
       if (d.dayData) {
         setDayData(d.dayData);
         dayDataRef.current = d.dayData;
@@ -23723,7 +23938,7 @@ ${enlace2}` : texto2);
           setPage(8);
         }
       }
-    ), page === 2 && /* @__PURE__ */ React.createElement(NutriaPage_default, { data: nutria, saveData: updateNutria, budgets, onSaveBudget: updateBudgetForMonth }), page === 3 && /* @__PURE__ */ React.createElement(EspritPage_default, { dayData, calMarks, updateDay, kidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega }), page === 4 && /* @__PURE__ */ React.createElement(SaludPage_default, { kidsHealth, saveKidsHealth, dayData, updateDay, calMarks, saveCalMarks: (nm) => {
+    ), page === 2 && /* @__PURE__ */ React.createElement(NutriaPage_default, { data: nutria, saveData: updateNutria, budgets, onSaveBudget: updateBudgetForMonth }), page === 3 && /* @__PURE__ */ React.createElement(EspritPage_default, { dayData, calMarks, updateDay, kidsHealth, saveKidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega, onMarca: marcarDia, abrir: { salud: (init) => setSaludReg(init), gasto: () => setGastoOpen(true), cartas: () => setCartaOpen(true) } }), page === 4 && /* @__PURE__ */ React.createElement(SaludPage_default, { kidsHealth, saveKidsHealth, dayData, updateDay, calMarks, saveCalMarks: (nm) => {
       setCalMarks(nm);
       calMarksRef.current = nm;
       saveToStorage({ calMarks: nm });

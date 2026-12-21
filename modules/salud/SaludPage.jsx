@@ -67,6 +67,7 @@ function ChildRow({ev,ill,today,onOpen}){
     const parts=[]; const s=symptomsText(ev.sintomas,3); if(s)parts.push(s);
     const mt=maxTemp(ev.temps); if(mt!==null)parts.push(mt+" °C");
     if(ev.note)parts.push(ev.note);
+    if(ev.reportadoNombre)parts.push(ev.reportadoNombre);
     text = parts.join(" · ")||"registro";
   } else if(ev.type==="diagnostico"){
     text = `${ev.title}${ev.medico?" — "+ev.medico:""}`;
@@ -172,10 +173,10 @@ function initForm(init, today){
   const now = localTimeKey();
   const ev = init.ev;
   const day = init.date||today;
-  const base = {date:today,time:now,sintomas:[],temps:[{t:now,v:""}],note:"",title:"",dosis:"",freq:"",start:day,startTime:(init.type==="cita"?"09:00":now),end:"",medico:"",repeatMonths:0,missedDays:0};
+  const base = {date:today,time:now,sintomas:[],temps:[{t:now,v:""}],note:"",reportadoPor:null,title:"",dosis:"",freq:"",start:day,startTime:(init.type==="cita"?"09:00":now),end:"",medico:"",repeatMonths:0,missedDays:0};
   if(!ev) return base;
   if(ev.type==="diagnostico") return {...base,title:ev.title||"",medico:ev.medico||"",start:ev.start,note:ev.note||""};
-  if(ev.type==="sintoma") return {...base,date:ev.start,time:ev.startTime||"",sintomas:ev.sintomas||[],temps:(ev.temps||[]).map(t=>({t:t.t||"",v:String(t.v)})),note:ev.note||""};
+  if(ev.type==="sintoma") return {...base,reportadoPor:ev.reportadoPor||null,date:ev.start,time:ev.startTime||"",sintomas:ev.sintomas||[],temps:(ev.temps||[]).map(t=>({t:t.t||"",v:String(t.v)})),note:ev.note||""};
   if(ev.type==="enfermedad") return {...base,title:ev.title||"",start:ev.start,end:ev.end||"",note:ev.note||"",missedDays:ev.missedDays||0};
   if(ev.type==="cita") return {...base,title:ev.title||"",medico:ev.medico||"",start:ev.start,startTime:ev.startTime||"09:00",repeatMonths:ev.repeatMonths||0};
   return {...base,title:ev.title||"",dosis:ev.dosis||"",freq:ev.freq||"",start:ev.start,startTime:ev.startTime||"",end:ev.end||"",note:ev.note||""};
@@ -301,6 +302,14 @@ function EntrySheet({init,family,kh,today,onSave,onDelete,onClose,types,z}){
                     </div>
                   );
                 })}
+              </Field>
+              <Field label="me lo reportó (opcional)">
+                <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+                  {[...family.map(p=>({id:p.id,label:p.name})),{id:"yo",label:"lo observé yo"}].map(o=>{
+                    const sel = f.reportadoPor===o.id;
+                    return <button key={o.id} onClick={()=>set("reportadoPor",sel?null:o.id)} style={{fontFamily:F_SANS,fontSize:12,padding:"7px 12px",borderRadius:14,cursor:"pointer",background:sel?"#fff":"transparent",color:sel?"#111":"rgba(255,255,255,0.6)",border:sel?"1px solid #fff":"1px dashed rgba(255,255,255,0.3)"}}>{o.label}</button>;
+                  })}
+                </div>
               </Field>
               <Field label="nota"><textarea value={f.note} rows={3} onChange={e=>set("note",e.target.value)} placeholder="observaciones, contexto, evolución..." style={{...INP_DARK,resize:"none"}}/></Field>
             </>)}

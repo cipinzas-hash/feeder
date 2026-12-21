@@ -2,9 +2,9 @@ import { computeStressScore, DEFAULT_HUMORS } from "../../core/stress.js";
 import { citasOnDay } from "../salud/saludModel.js";
 import { FilaSeccion } from "../fadiman/fadimanUi.jsx";
 import EntregaFlujo from "./EntregaFlujo.jsx";
-import { diaEntrega, entregaHecha, hizoEjercicio, resumenConsulta, diasConEntrega } from "./entregaModel.js";
+import { diaEntrega, entregaHecha, hizoEjercicio, resumenConsulta, diasConEntrega, yoDe } from "./entregaModel.js";
 
-function EspritPage({ dayData, calMarks, updateDay, kidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega }) {
+function EspritPage({ dayData, calMarks, updateDay, kidsHealth, saveKidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega, onMarca, abrir }) {
   const fmtKey = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const today = new Date();
   const todayKey = fmtKey(today);
@@ -137,7 +137,7 @@ function EspritPage({ dayData, calMarks, updateDay, kidsHealth, entregaEstado, s
       {(()=>{
         const diaE = dayData[selectedKey]||{};
         const citasAgenda = citasOnDay((kidsHealth&&kidsHealth.events)||[], selectedKey)
-          .map(e=>({id:e.id||e.title, texto:e.title||"cita", hora:e.startTime||"", icono:"🏥"}));
+          .map(e=>({id:e.id||e.title, texto:[e.title||"cita", ((kidsHealth.family||[]).find(f=>f.id===e.personId)||{}).name].filter(Boolean).join(" · "), hora:e.startTime||"", icono:"🏥"}));
         const esHoyE = selectedKey===diaEntrega(new Date());
         const resumenE = entregaHecha(diaE) ? "hecha ✓ · "+fmtShort(selectedKey) : "pendiente · "+(esHoyE?"hoy":fmtShort(selectedKey));
         return (<>
@@ -147,7 +147,9 @@ function EspritPage({ dayData, calMarks, updateDay, kidsHealth, entregaEstado, s
               <EntregaFlujo key={selectedKey} dk={selectedKey} day={diaE} updateDay={updateDay}
                 estado={entregaEstado||{}} saveEstado={saveEntregaEstado}
                 humors={[...DEFAULT_HUMORS, ...(diaE.humorCustom||[])]}
-                citasAgenda={citasAgenda} ejercicioAuto={hizoEjercicio(selectedKey, calMarks, ejercicioLog)}
+                kh={kidsHealth} saveKh={saveKidsHealth} yoId={yoDe(entregaEstado, (kidsHealth&&kidsHealth.family)||[])}
+                calMarks={calMarks} onMarca={onMarca} citasDia={citasAgenda}
+                ejercicioAuto={hizoEjercicio(selectedKey, calMarks, ejercicioLog)} abrir={abrir}
                 etiquetaDia={esHoyE?"hoy":fmtShort(selectedKey)} onCambiarDia={()=>setCalPickOpen(true)}
                 onListo={()=>setAbierto(null)}/>
             </div>
@@ -587,7 +589,7 @@ function EspritPage({ dayData, calMarks, updateDay, kidsHealth, entregaEstado, s
 
         {/* ── Para la consulta: resumen listo para copiar ── */}
         {(()=>{
-          const r = resumenConsulta(dayData, fmtKey(new Date()), consultaDias, (entregaEstado||{}).config);
+          const r = resumenConsulta({dayData, calMarks, kh:kidsHealth, yoId:yoDe(entregaEstado, (kidsHealth&&kidsHealth.family)||[]), config:(entregaEstado||{}).config}, fmtKey(new Date()), consultaDias);
           return (
             <div style={CARD}>
               <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}}>

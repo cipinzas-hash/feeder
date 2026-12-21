@@ -207,6 +207,22 @@ export function deleteEvent(kh, id){
   return {...kh, events:next};
 }
 
+// ── Medicamentos: la toma de cada día vive en el propio evento (ev.tomas[dk]) ──
+// Una sola fuente: la lista de medicamentos de una persona ES la de Salud; la entrega nocturna solo marca el día.
+// ev.tomas = { "YYYY-MM-DD": true | "manana"|"mediodia"|"tarde"|"noche" }  (true = tomado, sin franja)
+export function medicamentosActivos(events, personId, dk){
+  return (events||[]).filter(e=>e.type==="medicamento"&&e.personId===personId&&e.start&&e.start<=dk&&(!e.end||dk<=e.end)).sort(byStartAsc);
+}
+export function tomaDeDia(ev, dk){ const v=(ev&&ev.tomas||{})[dk]; return v===undefined?null:v; }
+export function marcarToma(kh, eventId, dk, valor){
+  return {...kh, events:(kh.events||[]).map(e=>{
+    if(e.id!==eventId) return e;
+    const t = {...(e.tomas||{})};
+    if(valor===null||valor===undefined) delete t[dk]; else t[dk]=valor;
+    return {...e, tomas:t};
+  })};
+}
+
 export function closeIllness(kh, id, endDate){
   return {...kh, events:(kh.events||[]).map(e=>e.id===id?{...e,end:endDate}:e)};
 }
@@ -232,7 +248,8 @@ export function addSymptomEntry(kh, form, ids){
     ill = {...ill, start:form.date};
   }
   const log = {id:ids.entry, personId:form.personId, type:"sintoma", parentId:ill.id, start:form.date,
-               startTime:form.time||null, sintomas:form.sintomas||[], temps, hazardLevel:hazard, note:form.note||""};
+               startTime:form.time||null, sintomas:form.sintomas||[], temps, hazardLevel:hazard, note:form.note||"",
+               reportadoPor:form.reportadoPor||null, reportadoNombre:form.reportadoNombre||null};
   next = [...next, log];
   next = recomputeIllness(next, ill.id);
   return {kh:{...kh, events:next}, illnessId:ill.id,
@@ -421,10 +438,10 @@ export function illnessLabel(kh, ill){
 // Línea corta de un evento (búsqueda global, listados)
 export function eventLine(ev){
   const bits = {enfermedad:"enfermedad", sintoma:"síntomas", diagnostico:"diagnóstico", medicamento:"medicamento", tratamiento:"tratamiento", cita:"cita"};
-  return `${bits[ev.type]||ev.type}${ev.title?" "+ev.title:""} · ${ev.start||""}`;
+  return `${bits[ev.type]||ev.type}${ev.title?" "+ev.title:""} · ${ev.start||""}${ev.reportadoNombre?" · "+ev.reportadoNombre:""}`;
 }
 export function eventMatches(ev, q){
-  const hay = [ev.title, ev.note, ev.medico, ev.dosis, ev.freq, ev.hazardLevel,
+  const hay = [ev.title, ev.note, ev.medico, ev.dosis, ev.freq, ev.hazardLevel, ev.reportadoNombre,
                ...(ev.sintomas||[]).map(symptomLabel), ...(ev.temps||[]).map(t=>String(t.v))];
   return hay.some(x=>x&&String(x).toLowerCase().includes(q));
 }

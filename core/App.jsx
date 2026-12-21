@@ -42,7 +42,7 @@ import GameEnhancedPage from "../modules/gameenhanced/GameEnhancedPage.jsx";
 import TcgCryptoPage from "../modules/tcgcrypto/TcgCryptoPage.jsx";
 import SemanaDashboard from "./SemanaDashboard.jsx";
 import { Ventana, VentanaCabecera } from "../modules/shared/ui.jsx";
-import { debePedir, diaEntrega, marcarHoyNo, agregarPendiente, cerrarPendiente, reabrirPendiente, quitarPendiente } from "../modules/espiritu/entregaModel.js";
+import { debePedir, diaEntrega, marcarHoyNo, agregarPendiente, cerrarPendiente, reabrirPendiente, quitarPendiente, conMarcaAlternada, migrarEntregaV1 } from "../modules/espiritu/entregaModel.js";
 
 const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
@@ -960,6 +960,7 @@ function AngstApp() {
         const r = await localGet("angst-v12");
         if(r?.value){
           const d = JSON.parse(r.value);
+          const migradoEntrega = aplicarMigracionEntrega(d);
           // New format: d.dayData is a flat dict keyed by date string
           if(d.dayData && typeof d.dayData === 'object'){
             const cleaned = {};
@@ -996,6 +997,7 @@ function AngstApp() {
           if(d.custody) setCustody(d.custody);
           if(d.fadimanData){ setFadimanData(d.fadimanData); fadimanDataRef.current=d.fadimanData; }
           if(d.entregaEstado){ setEntregaEstado(d.entregaEstado); entregaEstadoRef.current=d.entregaEstado; }
+          if(migradoEntrega) setTimeout(()=>saveToStorage({ dayData:d.dayData, calMarks:d.calMarks, kidsHealth:d.kidsHealth, entregaEstado:d.entregaEstado }),0);
           if(d.routines){ setRoutines(d.routines); routinesRef.current=d.routines; }
           if(d.routines){ setRoutines(d.routines); routinesRef.current=d.routines; }
           if(d.routines){ setRoutines(d.routines); routinesRef.current=d.routines; }
@@ -1158,6 +1160,19 @@ function AngstApp() {
   function saveEntregaEstado(next) {
     setEntregaEstado(next); entregaEstadoRef.current = next;
     saveToStorage({ entregaEstado: next });
+  }
+  // Migración explícita de la entrega v1 → una sola fuente (#56). Idempotente; muta el payload leído antes de aplicarlo.
+  function aplicarMigracionEntrega(d) {
+    const kh0 = d.kidsHealth ? migrateKidsHealth(d.kidsHealth) : null;
+    const mig = migrarEntregaV1({ dayData: d.dayData, calMarks: d.calMarks, kidsHealth: kh0, entregaEstado: d.entregaEstado }, fmtFull(new Date()));
+    if (!mig.changed) return false;
+    d.dayData = mig.dayData; d.calMarks = mig.calMarks; if (kh0) d.kidsHealth = mig.kidsHealth; d.entregaEstado = mig.entregaEstado;
+    return true;
+  }
+  // "Hoy hubo" de la entrega: pone o saca una marca del calendario (la misma fuente que el planner).
+  function marcarDia(dk, marca) {
+    const nm = conMarcaAlternada(calMarksRef.current, dk, marca);
+    setCalMarks(nm); calMarksRef.current = nm; saveToStorage({ calMarks: nm });
   }
   // Dashboard de Semana: agregar / cerrar / reabrir / quitar un "no olvidar" o "en curso".
   function onPendiente(accion, tipo, valor) {
@@ -1576,6 +1591,7 @@ function AngstApp() {
   // .xlsx como por la carga directa de un .json. Cubre todos los campos de CORE_EXPORT_FIELDS y LOCAL_KEY_FIELDS (core/persistence.js).
   function restoreFromPayload(d, sourceLabel){
     if(!d || typeof d !== "object") return false;
+    aplicarMigracionEntrega(d);
     if(d.dayData){ setDayData(d.dayData); dayDataRef.current=d.dayData; }
     if(d.weekOffset!==undefined){ setWeekOffset(d.weekOffset); weekOffsetRef.current=d.weekOffset; }
     if(d.budgets){ setBudgets(d.budgets); budgetRef.current=d.budgets; }
@@ -2564,7 +2580,7 @@ function AngstApp() {
           saveInventario={guardarInventario} permanecer onClose={()=>setCartaOpen(false)} onGuardado={avisarRegistro}
           onIrJuego={j=>{setCartaOpen(false);setPokeIr({juego:j,n:Date.now()});setPage(8);}}/>}
         {page===2&&<NutriaPage data={nutria} saveData={updateNutria} budgets={budgets} onSaveBudget={updateBudgetForMonth}/>}
-        {page===3&&<EspritPage dayData={dayData} calMarks={calMarks} updateDay={updateDay} kidsHealth={kidsHealth} entregaEstado={entregaEstado} saveEntregaEstado={saveEntregaEstado} ejercicioLog={ejercicioLog} abrirEntrega={abrirEntrega}/>}
+        {page===3&&<EspritPage dayData={dayData} calMarks={calMarks} updateDay={updateDay} kidsHealth={kidsHealth} saveKidsHealth={saveKidsHealth} entregaEstado={entregaEstado} saveEntregaEstado={saveEntregaEstado} ejercicioLog={ejercicioLog} abrirEntrega={abrirEntrega} onMarca={marcarDia} abrir={{salud:(init)=>setSaludReg(init), gasto:()=>setGastoOpen(true), cartas:()=>setCartaOpen(true)}}/>}
         {page===4&&<SaludPage kidsHealth={kidsHealth} saveKidsHealth={saveKidsHealth} dayData={dayData} updateDay={updateDay} calMarks={calMarks} saveCalMarks={(nm)=>{setCalMarks(nm);calMarksRef.current=nm;saveToStorage({calMarks:nm});}}/>}
         {page===5&&<FadimanPage data={fadimanData} saveData={d=>{setFadimanData(d);fadimanDataRef.current=d;saveToStorage({fadimanData:d});}}
           cruzFor={dk=>{

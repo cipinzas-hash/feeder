@@ -73,7 +73,7 @@ El id de página es el índice en `TABS`; el orden visual lo define `ORDER=[0,11
 | 11 | 🌱 rutinas | `RoutinesPage` | antes subpestaña "prácticas" de Semana |
 | 1 | 💵 Presupuesto | `BudgetPage` | |
 | 2 | 📒 Emprendimientos | `NutriaPage` | 📦 archivado (oculto) desde el 19-dic-2026 |
-| 3 | 🧠 mindfulness | `EspritPage` | ✅ sobre `.app-fit` (19-dic-2026, #54): franja + filas expandibles **entrega** (flujo nocturno de 5 pantallas, `EntregaFlujo.jsx`) y **wrapped**; ver `docs/entrega-turno.md` |
+| 3 | 🧠 mindfulness | `EspritPage` | ✅ sobre `.app-fit` (19-dic-2026, #54): franja + filas expandibles **entrega** (flujo nocturno de 6 pantallas sobre las fuentes existentes, `EntregaFlujo.jsx`) y **wrapped**; ver `docs/entrega-turno.md` |
 | 4 | 🩺 salud | `SaludPage` | |
 | 5 | 🍄 fadiman | `FadimanPage` | 📦 archivado (oculto) desde el 19-dic-2026 · antes ✅ rediseñado bajo el lineamiento (31-oct-2026): protocolo + diario de seguimiento, ver `docs/fadiman-diario.md` |
 | 6 | 🥗 nutrición | `NutricionPage` | 📦 archivado (oculto) desde el 19-dic-2026; sale "🍽️ Ingesta" del menú ➕ y `kcalHoy` del dashboard |
