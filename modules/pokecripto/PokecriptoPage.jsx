@@ -108,7 +108,7 @@ async function cargarUsdClp(){
 }
 const CONDICIONES = ["NM","LP","MP","HP","DMG"];
 export const CARPETAS_DEFAULT = ["MLP","Staples & Meta","Dark Collection","Price Watch"];
-const CARPETAS_ICONS = {"MLP":"🐴","Para cambio":"🔁","Staples & Meta":"⚡","Dark Collection":"⚫","Price Watch":"🎯","ACE SPEC":"🃏"};
+const CARPETAS_ICONS = {"MLP":"🐴","Para cambio":"🔁","Staples & Meta":"⚡","Dark Collection":"⚫","Price Watch":"🎯","ACE SPEC":"🃏","Cuarteto":"🟣"};
 const ESTADOS = {
   hunting:      { label:"hunting",      color:"#7c4dff", bg:"#ede7f6" },
   sin_publicar: { label:"sin publicar", color:"#888",    bg:"#f0f0f0" },
@@ -293,9 +293,11 @@ const COLECCIONES_ILUSTRADOR = [
   {carpeta:"Tera",             regla:"tera"},
   {carpeta:"Pikachu 30",       regla:"pikachu30"},
   {carpeta:"ACE SPEC",          regla:"acespec"},
+{carpeta:"Cuarteto",          regla:"cuarteto"},   // 21-dic-2026: todas las cartas de Fezandipiti, Munkidori, Okidogi y Pecharunt, en todos los sets
 ];
 const CARPETAS_RETIRADAS = ["Shibuzoh","Eri Yamaki","sui"];
 const CAMPOS_COLECCION = "id,name,number,artist,images,supertype,subtypes,rarity";
+const esCuarteto = n => /\b(fezandipiti|munkidori|okidogi|pecharunt)\b/i.test(String(n||""));
 const esPokemonCarta = c => String(c.supertype||"").toLowerCase().startsWith("pok");
 // Era Mega Evolution (8-nov-2026, a pedido de Cristopher: "los mega son solo de megaevolution"): sets me1, me2, me2pt5,
 // me3… (id que empieza con "me") o lanzados desde el 26-sep-2025 (me1). Sirve tanto para un set como para una entrada
@@ -312,7 +314,8 @@ const REGLAS_COLECCION = {
   // Pikachu del set 30th Celebration (me55): las 30 ilustraciones de Pikachu. Sin los ex (8-nov-2026).
   // ACE SPEC desde que existen (todos los sets; 9-nov-2026, issue #39): rareza "ACE SPEC Rare" o subtipo "ACE SPEC".
   acespec:(c)=>esAceSpec(c),
-  pikachu30:(c,s)=>s?.id==="me55"&&/^Pikachu\b/i.test(c.name||"")&&!/\bex\b/i.test(c.name||"")&&!(c.subtypes||[]).some(t=>String(t).toLowerCase()==="ex"),
+  cuarteto:(c)=>esPokemonCarta(c)&&esCuarteto(c.name),
+pikachu30:(c,s)=>s?.id==="me55"&&/^Pikachu\b/i.test(c.name||"")&&!/\bex\b/i.test(c.name||"")&&!(c.subtypes||[]).some(t=>String(t).toLowerCase()==="ex"),
 };
 // Bajas por cambio de regla (8-nov-2026): cartas que estaban en la colección y ya no cumplen la regla. Solo se quitan las
 // que siguen en "hunting" (nunca una que tengas o hayas comprado).
@@ -1202,7 +1205,16 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
     if(carpetasSobran.length) saveCarpetas(carpetas.filter(n=>!carpetasSobran.includes(n)));
   },[carpetas,inventario,darkCatalogo]);
 
-  // ── Baja por cambio de regla (8-nov-2026, issue #37) ──
+  // ── Cuarteto (21-dic-2026): las cartas de estos cuatro que estaban en Price Watch pasan a su colección, una sola vez ──
+React.useEffect(()=>{
+  if(juego!=="pokemon"||!inventario||!darkCatalogo) return;
+  let hecho=false; try{ hecho=localStorage.getItem("pokeCuartetoMigrado")==="1"; }catch(e){}
+  if(hecho) return;
+  if(inventario.some(c=>c.carpeta==="Price Watch"&&esCuarteto(c.name)))
+    saveInventario(prev=>(prev||[]).map(c=>c.carpeta==="Price Watch"&&esCuarteto(c.name)?{...c,carpeta:"Cuarteto"}:c));
+  try{ localStorage.setItem("pokeCuartetoMigrado","1"); }catch(e){}
+},[inventario,darkCatalogo]);   // eslint-disable-line
+// ── Baja por cambio de regla (8-nov-2026, issue #37) ──
   // Mega: solo era Mega Evolution (fuera las XY); Pikachu 30: fuera los ex. Mismo mecanismo que la baja de carpetas
   // retiradas, pero solo para cartas en "hunting" y solo las de esa carpeta. Cada baja se encola para que el bot la
   // quite también del canónico.

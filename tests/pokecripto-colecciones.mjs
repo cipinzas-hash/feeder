@@ -127,7 +127,7 @@ assert.equal(av41.porColeccion.Tera.conPrecio, 0);
 assert.equal(av41.total.total, 4, "Price Watch, Cambio y las filas sin carpeta no son colecciones");
 assert.equal(avancesDeInventario(null).total.total, 0);
 // ── Una sola entrada por carta (15-dic-2026) ──
-assert.deepEqual(COLECCIONES_POR_NOMBRE, ["Dark Collection", "Mega", "Tera", "ACE SPEC"]);
+assert.deepEqual(COLECCIONES_POR_NOMBRE, ["Dark Collection", "Mega", "Tera", "ACE SPEC", "Cuarteto"]);
 assert.equal(agrupaPorNombre("Dark Collection"), true); assert.equal(agrupaPorNombre("Yuka Morii"), false); assert.equal(agrupaPorNombre("Pikachu 30"), false);
 const imp = (cardId, name, estado) => ({ cardId, name, estado, setId: cardId.split("-")[0] });
 const tengo = d => d.estado !== "hunting";

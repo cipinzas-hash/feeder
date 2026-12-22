@@ -6514,7 +6514,7 @@ ${msg.replace(/^Escribe solo[^\n]*\n\n/, "")}`;
     }
     return out;
   }
-  var COLECCIONES_POR_NOMBRE = [DARK, "Mega", "Tera", "ACE SPEC"];
+  var COLECCIONES_POR_NOMBRE = [DARK, "Mega", "Tera", "ACE SPEC", "Cuarteto"];
   var agrupaPorNombre = (carpeta) => COLECCIONES_POR_NOMBRE.includes(carpeta);
   var claveNombre2 = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   function avanceVariantes(vs, filas, tiene) {
@@ -6635,7 +6635,7 @@ ${msg.replace(/^Escribe solo[^\n]*\n\n/, "")}`;
       nAhora: actual.n
     };
   }
-  var NOMBRES_COLECCIONES = ["Dark Collection", "tayu", "Sachiko Adachi", "Tomokazu Komiya", "Yuka Morii", "Asako Ito", "Mega", "Tera", "Pikachu 30", "ACE SPEC"];
+  var NOMBRES_COLECCIONES = ["Dark Collection", "tayu", "Sachiko Adachi", "Tomokazu Komiya", "Yuka Morii", "Asako Ito", "Mega", "Tera", "Pikachu 30", "ACE SPEC", "Cuarteto"];
 
   // modules/shared/ui.jsx
   var { useState: useState13, useEffect: useEffect11, useLayoutEffect, useRef: useRef7 } = React;
@@ -6976,7 +6976,7 @@ ${item.link}`);
   }
   var CONDICIONES = ["NM", "LP", "MP", "HP", "DMG"];
   var CARPETAS_DEFAULT = ["MLP", "Staples & Meta", "Dark Collection", "Price Watch"];
-  var CARPETAS_ICONS = { "MLP": "\u{1F434}", "Para cambio": "\u{1F501}", "Staples & Meta": "\u26A1", "Dark Collection": "\u26AB", "Price Watch": "\u{1F3AF}", "ACE SPEC": "\u{1F0CF}" };
+  var CARPETAS_ICONS = { "MLP": "\u{1F434}", "Para cambio": "\u{1F501}", "Staples & Meta": "\u26A1", "Dark Collection": "\u26AB", "Price Watch": "\u{1F3AF}", "ACE SPEC": "\u{1F0CF}", "Cuarteto": "\u{1F7E3}" };
   var ESTADOS = {
     hunting: { label: "hunting", color: "#7c4dff", bg: "#ede7f6" },
     sin_publicar: { label: "sin publicar", color: "#888", bg: "#f0f0f0" },
@@ -7109,10 +7109,13 @@ ${item.link}`);
     { carpeta: "Mega", regla: "mega" },
     { carpeta: "Tera", regla: "tera" },
     { carpeta: "Pikachu 30", regla: "pikachu30" },
-    { carpeta: "ACE SPEC", regla: "acespec" }
+    { carpeta: "ACE SPEC", regla: "acespec" },
+    { carpeta: "Cuarteto", regla: "cuarteto" }
+    // 21-dic-2026: todas las cartas de Fezandipiti, Munkidori, Okidogi y Pecharunt, en todos los sets
   ];
   var CARPETAS_RETIRADAS = ["Shibuzoh", "Eri Yamaki", "sui"];
   var CAMPOS_COLECCION = "id,name,number,artist,images,supertype,subtypes,rarity";
+  var esCuarteto = (n) => /\b(fezandipiti|munkidori|okidogi|pecharunt)\b/i.test(String(n || ""));
   var esPokemonCarta = (c) => String(c.supertype || "").toLowerCase().startsWith("pok");
   var esEraMegaEvolution = (id, releaseDate) => /^me/i.test(String(id || "")) || String(releaseDate || "").replace(/\//g, "-") >= "2025-09-26";
   var REGLAS_COLECCION = {
@@ -7126,6 +7129,7 @@ ${item.link}`);
     // Pikachu del set 30th Celebration (me55): las 30 ilustraciones de Pikachu. Sin los ex (8-nov-2026).
     // ACE SPEC desde que existen (todos los sets; 9-nov-2026, issue #39): rareza "ACE SPEC Rare" o subtipo "ACE SPEC".
     acespec: (c) => esAceSpec(c),
+    cuarteto: (c) => esPokemonCarta(c) && esCuarteto(c.name),
     pikachu30: (c, s) => s?.id === "me55" && /^Pikachu\b/i.test(c.name || "") && !/\bex\b/i.test(c.name || "") && !(c.subtypes || []).some((t2) => String(t2).toLowerCase() === "ex")
   };
   var BAJAS_POR_REGLA = [
@@ -7817,6 +7821,21 @@ ${item.link}`);
       }
       if (carpetasSobran.length) saveCarpetas(carpetas.filter((n) => !carpetasSobran.includes(n)));
     }, [carpetas, inventario, darkCatalogo]);
+    React.useEffect(() => {
+      if (juego !== "pokemon" || !inventario || !darkCatalogo) return;
+      let hecho = false;
+      try {
+        hecho = localStorage.getItem("pokeCuartetoMigrado") === "1";
+      } catch (e) {
+      }
+      if (hecho) return;
+      if (inventario.some((c) => c.carpeta === "Price Watch" && esCuarteto(c.name)))
+        saveInventario((prev) => (prev || []).map((c) => c.carpeta === "Price Watch" && esCuarteto(c.name) ? { ...c, carpeta: "Cuarteto" } : c));
+      try {
+        localStorage.setItem("pokeCuartetoMigrado", "1");
+      } catch (e) {
+      }
+    }, [inventario, darkCatalogo]);
     React.useEffect(() => {
       if (!esPoke) return;
       if (!inventario || !darkCatalogo) return;

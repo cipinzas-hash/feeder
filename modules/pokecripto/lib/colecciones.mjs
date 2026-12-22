@@ -67,7 +67,7 @@ export function entradasFaltantes(catalogo, inv, nuevoId) {
 // tres sets; Prime Catcher en dos). La pantalla las muestra como UNA entrada: se agrupan por nombre (da igual el set o el ilustrador).
 // La entrada muestra una impresión que AÚN NO tienes (la primera que falte) y su borde sigue rojo hasta que se completa la última;
 // con todas conseguidas muestra la última. Las filas de inventario no cambian: cada impresión sigue teniendo la suya.
-export const COLECCIONES_POR_NOMBRE = [DARK, "Mega", "Tera", "ACE SPEC"];
+export const COLECCIONES_POR_NOMBRE = [DARK, "Mega", "Tera", "ACE SPEC", "Cuarteto"];
 export const agrupaPorNombre = carpeta => COLECCIONES_POR_NOMBRE.includes(carpeta);
 const claveNombre = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 // En Dark (15-dic-2026) cada VARIANTE cuenta: una impresión está completa solo si tienes todas sus variantes (holo, reverse, sellos…) y ninguna de las
@@ -198,7 +198,7 @@ export function variacionMensual(historial, nombre, mesActual) {
 // ── Avance de TODAS las colecciones desde el inventario (lo usa el bot de snapshots, issue #41) ─────────────────────
 // Las colecciones automáticas del menú, en el orden del menú. tests/pokecripto-colecciones.mjs verifica que coincidan con
 // COLECCIONES_ILUSTRADOR de PokecriptoPage.jsx (el menú las deriva de ahí): si se agrega una colección, falla hasta sumarla acá.
-export const NOMBRES_COLECCIONES = ["Dark Collection", "tayu", "Sachiko Adachi", "Tomokazu Komiya", "Yuka Morii", "Asako Ito", "Mega", "Tera", "Pikachu 30", "ACE SPEC"];
+export const NOMBRES_COLECCIONES = ["Dark Collection", "tayu", "Sachiko Adachi", "Tomokazu Komiya", "Yuka Morii", "Asako Ito", "Mega", "Tera", "Pikachu 30", "ACE SPEC", "Cuarteto"];
 
 // El inventario tiene una fila por colección y carta (las que faltan nacen en "hunting"), así que el avance de una
 // colección sale de sus filas: conseguida = estado distinto de "hunting"; valor = tcgMarket de cada fila.
