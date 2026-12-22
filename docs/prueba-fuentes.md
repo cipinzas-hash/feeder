@@ -1,16 +1,10 @@
 
-## https://limitlesstcg.com/cards → 200, 169773 car.
-sets enlazados: 155: DLR,30C,PBL,CRI,POR,ASC,PFL,MEG,MEE,MEP,BLK,WHT
-fragmento de la lista de sets: s="data-table sets-table striped"> <tr> <th>Name</th> <th>Release Date</th> <th class="md-only">Cards</th> <th class="lg-only">USD</th> <th class="lg-only">EUR</th> </tr> <tr> <th class="sub-heading" colspan=5>Mega</th> </tr> <tr> <td><a href="/cards/DLR"><img class="set" alt="DLR" src="https://s3.limitlesstcg.com/sets/en/DLR_SM.png"> Delta Reign <span class="code annotation">DLR</span></a></td> <td><a href="/cards/DLR">06 Nov 26</a></td> <td class="md-only"><a href="/cards/DLR">141 <span class="playability" data-tooltip="percentage of cards in this set that appear in our decklist database">24.82%</span></a></td> <td class="lg-only"><a class="card-price usd" href="htt
+## https://limitlesstcg.com/decks/284 → 200, 78444 car.
+mazo 284 (inicio de la lista): ="TWM" data-number="128" data-lang="en"> </a> <span class="share" data-tooltip="99.79% of decklist include 4 of this card"> 4 in 99.79% </span> </div> <div class="core-card"> <a class="flex" href="/cards/TWM/129"> <img class="card" src="https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_129_R_EN_SM.png" alt="TWM #129" width=274 height=381 data-card data-set="TWM" data-number="129" data-lang="en"> </a> <span class="share" data-tooltip="99.79% of decklist include 4 of this card"> 4 in 99.79% </span> </div> <div class="core-card"> <a class="flex" href="/cards/TWM/130"> <img class="card" src="https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tp
+secciones: Dragapult | Core Cards (TEF-DLR) | Latest results | Latest stream matches | Metafy Guides  | Most successful players | Our Other Sites | Follow | TCGplayer
+filas con carta: 0; ejemplos: 
 
-## https://limitlesstcg.com/cards/DLR → 200, 48852 car.
-tabla del set: 
-enlaces a cartas: 141
+## https://limitlesstcg.com/cards/DLR/10 → 200, 22517 car.
+carta DLR/10: <body> <header> <div class="header-top" data-mini-bar> <div class="container top"> <div class="flex gap-4 items-center"> <div class="site-n … usos: decks" >Decks | decks">Decks | Deck Builder | deckdiff">Deck Comparison | 727570%2Fpokemon-me06-delta-reign-wimpod" target="_blank">$0.11 | Decklists that include this card | Deck | decks/list/31794">Golisopod Arboliva by András Lukáts
 
-## https://limitlesstcg.com/decks → 200, 30233 car.
-mazos: 26: /decks/lists /decks/284 /decks/339 /decks/322 /decks/320 /decks/376
-tabla /decks: <table class="data-table striped"> <tr> <th>#</th> <th></th> <th>Deck</th> <th>Points</th> <th>Share</th> </tr> <tr> <td>1</td> <td><img class="pokemon" src="https://r2.limitlesstcg.net/pokemon/gen9/dragapult.png" alt="dragapult"></td> <td><a href="/decks/284">Dragapult <span class="annotation">ex</span></a></td> <td>2914</td> <td>33.02%</td> </tr> <tr> <td>2</td> <td><img class="pokemon" src="https://r2.limitlesstcg.net/pokemon/gen9/kangaskhan-mega.png" alt="kangaskhan-mega"><img class="pokemon" src="https://r2.limitlesstcg.net/pokemon/gen9/clefairy.png" alt="clefairy"></td> <td><a href="/decks/339">Basic Box <span class="annotation"></span></a></td> <td>1044</td> <td>11.83%</td> </tr> <tr>
-
-## https://limitlesstcg.com/decks/lists → 200, 33722 car.
-mazo: le=1.0"> <title>Decklists – Limitless</title> <meta name="description" content="Top placing decklists from major Pokémon TCG tournaments."> <meta property="og:title" content="Decklists – Limitless"> <meta property="og:description" content="Top placing decklists from major Pokémon TCG tournaments."> <meta property="og:image" content="https://limitless3.nyc3.cdn.digitaloceanspaces.com/limitless/social-preview.png"> <meta property="og:type" content="website"> <meta property="og:site_name" content="Limitless TCG"> <meta name="twitter:card" content="summary"> <meta name="twitter:site" content="@LimitlessTCG"> <meta name="twitter:title" content="Decklists – Limitless"> <meta name="twitter:descript
-enlaces a cartas en el mazo: 0
+## https://limitlesstcg.com/cards/DLR/10 → 200, 22517 car.
