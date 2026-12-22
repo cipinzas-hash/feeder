@@ -1,0 +1,31 @@
+name: Actualizar staples y meta (Limitless)
+on:
+  schedule:
+    - cron: "30 7 * * 1"   # lunes 07:30 UTC
+  workflow_dispatch: {}
+permissions: { contents: write, issues: write }
+concurrency: { group: staples, cancel-in-progress: false }
+jobs:
+  staples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Leer Limitless y emparejar con TCGplayer
+        run: |
+          set -o pipefail
+          node modules/feed/scripts/build-staples.mjs 2>&1 | tee "$RUNNER_TEMP/staples.log"
+          cp "$RUNNER_TEMP/staples.log" modules/feed/data/staples-registro.txt
+      - name: Guardar
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modules/feed/data/staples.json modules/feed/data/staples-registro.txt
+          git diff --cached --quiet || { git commit -m "Staples y meta actualizados desde Limitless"; for i in 1 2 3; do git pull --rebase -q && git push && break || sleep 5; done; }
+      - name: Avisar si falló
+        if: failure()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          { echo "El bot de staples falló: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"; echo '```'; tail -n 20 "$RUNNER_TEMP/staples.log" 2>/dev/null; echo '```'; } > "$RUNNER_TEMP/issue.md"
+          gh issue create --title "Staples y meta: el bot falló" --body-file "$RUNNER_TEMP/issue.md"
