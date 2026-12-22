@@ -1,4 +1,4 @@
-// Misceláneos (16-dic-2026): UNA colección con todas las ediciones no principales; cada edición es un set dentro de la vista de colección.
+// Price Watch · distribución oficial (antes «Misceláneos», 16-dic-2026): UNA colección con todas las ediciones no principales; cada edición es un set dentro de la vista de colección.
 import { pokemonVariantesUrl, fetchJsonSafe } from "../shared/constants.js";
 import { PLANTILLA_IMAGEN_POKEMON } from "./lib/imagen-variante.mjs";
 import { rutaHist, histMesDeShard, CAT_JUEGO } from "./lib/historial-pool.mjs";
@@ -55,6 +55,6 @@ export function Miscelaneos({ volver, onAbrir }) {
   }, []);
   return <div style={{ fontFamily: "'DM Sans',sans-serif", color: "#888" }}>
     <button onClick={volver} style={{ background: "transparent", border: "none", fontSize: 20, color: "#888", cursor: "pointer", padding: 0, marginRight: 10 }}>←</button>
-    📦 {avance}
+    🎯 Price Watch · {avance}
   </div>;
 }

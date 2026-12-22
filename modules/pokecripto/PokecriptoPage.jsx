@@ -706,6 +706,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   const [dkModo,          setDkModo]          = React.useState("todas"); // todas | faltan | tengo
   const [dkSello,         setDkSello]         = React.useState(false);   // 🏅 solo cartas con alguna variante de sello
   const [autocolCarpeta, setAutocolCarpeta] = React.useState(null);
+  const [tcgOficial,setTcgOficial]=React.useState(null);   // TCGmatch para la distribución oficial (Price Watch nuevo)
+  React.useEffect(()=>{ if(juego!=="pokemon") return; let v=true; fetchJsonSafe(tcgmatchUrl("oficial")).then(d=>{ if(v&&d&&d.items) setTcgOficial(d); }); return ()=>{v=false;}; },[]);
   const [tcgmatch,setTcgmatch]=React.useState(null);   // precios locales (TCGmatch) de las cartas de Price Watch
   React.useEffect(()=>{ let v=true; fetchJsonSafe(tcgmatchUrl("watch")).then(d=>{ if(v&&d&&d.items) setTcgmatch(d); }); return ()=>{v=false;}; },[]);
   const [dkFamilia,setDkFamilia]=React.useState(null);   // filtro por familia en Misceláneos
@@ -2205,7 +2207,16 @@ React.useEffect(()=>{
                   {carta&&marcaViejo(carta,10)}
                   {dd.codigo&&<div data-t="codigo" style={{...f,fontSize:10,fontWeight:700,letterSpacing:1,color:"#aaa"}}>{dd.codigo}</div>}
                   {(lowV||highV)&&<div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:1}}>rango {lowV?fmtUSD(lowV):"—"} – {highV?fmtUSD(highV):"—"}</div>}
-              {esWatch&&(()=>{ const pidW=String(detalle.tcgcsvPid||String(detalle.tcgcsvKey||detalle.precioProd||"").split("|")[0]); const tm=tcgmatch&&tcgmatch.items&&tcgmatch.items[pidW];
+              {String(detalle.cardId).startsWith("misc-")&&(()=>{   // Price Watch nuevo: TCGmatch solo precia la variante principal; las demás se estiman o quedan sin dato
+  const tm=tcgOficial&&tcgOficial.items&&tcgOficial.items[String(detalle.tcgcsvPid)], clp=n=>n==null?"—":"$"+Math.round(n).toLocaleString("es-CL"), estilo={...f,fontSize:11,marginTop:4};
+  if(!tcgOficial) return null;
+  if(!tm||tm.sinPagina) return <div style={{...estilo,color:"rgba(255,255,255,0.35)"}}>🇨🇱 TCGmatch: {tm?"esta carta no está en TCGmatch":"sin dato local aún"}</div>;
+  if(tm.m==null) return <div style={{...estilo,color:"rgba(255,255,255,0.35)"}}>🇨🇱 TCGmatch: sin precio aún</div>;
+  const dd2=diasDesde(tm.t), viejo=dd2!=null&&dd2>16, propia=!tm.pr||tm.pr===detalle.tcgcsvSub;
+  if(propia) return <div data-t="tcgmatch" style={{...estilo,color:tm.v>0?"#e8b86d":"#8a7a5c"}}>🇨🇱 TCGmatch {clp(tm.m)} · desde {clp(tm.lo)} · {tm.v} {tm.v===1?"vendedor":"vendedores"}{tm.v===0?" (referencia, nadie lo vende hoy)":""}{viejo?" · ⏳ desactualizado":""}</div>;
+  const est=tm.usd>0&&detalle.tcgMarket>0?tm.m*detalle.tcgMarket/tm.usd:null;
+  return <div data-t="tcgmatch" style={{...estilo,color:"#8a7a5c"}}>🇨🇱 {est?`≈ ${clp(est)} (estimado)`:"sin dato local"} · TCGmatch solo precia la versión {tm.pr}{viejo?" · ⏳ desactualizado":""}</div>; })()}
+{esWatch&&(()=>{ const pidW=String(detalle.tcgcsvPid||String(detalle.tcgcsvKey||detalle.precioProd||"").split("|")[0]); const tm=tcgmatch&&tcgmatch.items&&tcgmatch.items[pidW];
                 if(!tm) return null;
                 if(tm.clpMercado==null) return <div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:3}}>🇨🇱 TCGmatch: sin precio aún</div>;
                 const dias=diasDesde(tm.actualizado), clp=n=>n==null?"—":"$"+Math.round(n).toLocaleString("es-CL");
@@ -2891,7 +2902,7 @@ React.useEffect(()=>{
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
           <button onClick={()=>{setAutocolCarpeta(null);}} style={{background:"transparent",border:"none",fontSize:20,color:"#444",cursor:"pointer",padding:0}}>←</button>
           <div style={{flex:1}}>
-            <div style={{fontFamily:"'Caveat',cursive",fontSize:22,fontWeight:700,color:"#fff"}}>{esDark?"⚫ Dark Collection":esMisc?"📦 Misceláneos":`${CARPETAS_ICONS[cat]||"🎨"} ${cat}`}</div>
+            <div style={{fontFamily:"'Caveat',cursive",fontSize:22,fontWeight:700,color:"#fff"}}>{esDark?"⚫ Dark Collection":esMisc?"🎯 Price Watch":`${CARPETAS_ICONS[cat]||"🎨"} ${cat}`}</div>
           </div>
         </div>
         {/* Tarjeta de la colección en dos mitades (nov-2026): izquierda = detalles de la completación (conteo, %, barra y
@@ -3107,15 +3118,15 @@ React.useEffect(()=>{
       )}
       {/* Iconos de carpetas hardcodeadas */}
       <div style={{display:"flex",gap:8,marginBottom:14}}>
-        {[FIJA1,"Staples & Meta","Colecciones","Price Watch",...(esPoke?["Misceláneos"]:[])].map(cat=>{
+        {[FIJA1,"Staples & Meta","Colecciones","Price Watch"].map(cat=>{
           const n=cat==="Colecciones"?0:inv.filter(c=>c.carpeta===cat).length;
           return(
-            <button key={cat} onClick={()=>cat==="Colecciones"?setView("colecciones_menu"):setCarpetaView(cat)}
+            <button key={cat} onClick={()=>cat==="Colecciones"?setView("colecciones_menu"):setCarpetaView(cat==="Price Watch"&&esPoke?"Misceláneos":cat)}
               style={{flex:1,background:"#1a1a1a",border:"none",borderRadius:10,padding:"10px 8px",cursor:"pointer",textAlign:"center"}}>
-              <div style={{fontSize:20,marginBottom:4}}>{cat==="Colecciones"?"🗂️":cat==="Misceláneos"?"📦":CARPETAS_ICONS[cat]}</div>
+              <div style={{fontSize:20,marginBottom:4}}>{cat==="Colecciones"?"🗂️":CARPETAS_ICONS[cat]}</div>
               <div style={{fontFamily:"'Caveat',cursive",fontSize:13,color:"#fff",lineHeight:1.2}}>{cat}</div>
               <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:9,color:"rgba(255,255,255,0.35)",marginTop:3}}>
-                {cat==="Misceláneos"?"prints":cat==="Colecciones"?(esPoke?`${1+COLECCIONES_ILUSTRADOR.length} en curso`:"explorar"):`${n} cartas${cat==="Price Watch"&&alertasWatch.length?` · 🎯 ${alertasWatch.length}`:""}`}
+                {cat==="Price Watch"&&esPoke?"distribución oficial":cat==="Colecciones"?(esPoke?`${1+COLECCIONES_ILUSTRADOR.length} en curso`:"explorar"):`${n} cartas${cat==="Price Watch"&&alertasWatch.length?` · 🎯 ${alertasWatch.length}`:""}`}
               </div>
             </button>
           );

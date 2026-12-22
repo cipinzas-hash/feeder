@@ -4,7 +4,7 @@ on:
     - cron: "30 23 * * *"   # diario, después del bot de precios (22:15 UTC)
   workflow_dispatch: {}
 permissions: { contents: write }
-concurrency: { group: tcgmatch-watch, cancel-in-progress: false }
+concurrency: { group: tcgmatch-sitio, cancel-in-progress: false }
 jobs:
   precios:
     runs-on: ubuntu-latest
