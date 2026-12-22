@@ -779,6 +779,19 @@ var __angst = (() => {
       }
     });
   }
+  function scheduleRoutineStepNotif(routine, stepIdx, startMs) {
+    cancelNotifPrefix("routine-" + routine.id);
+    const step = routine.steps[stepIdx];
+    if (!step) return;
+    if (startMs > Date.now()) {
+      scheduleNotif(
+        "routine-" + routine.id + "-" + stepIdx,
+        (routine.emoji || "\u23F1\uFE0F") + " " + routine.name,
+        "Paso " + (stepIdx + 1) + ": " + step.name,
+        startMs
+      );
+    }
+  }
 
   // core/presupuesto-modelo.js
   var CARTERAS = ["propositos", "personales"];
