@@ -77,7 +77,7 @@ function EspritPage({ dayData, calMarks, updateDay, kidsHealth, saveKidsHealth, 
   const CARD = {background:"#1a1a1a",borderRadius:12,padding:"16px",marginBottom:18,color:"#fff"};
 
   return (
-    <div className="espiritu"><div className="espiritu-body" data-expandido={abierto?"true":"false"} style={{padding:"12px 14px",maxWidth:480,width:"100%",margin:"0 auto",boxSizing:"border-box"}}>
+    <div className="espiritu"><div className="espiritu-body" data-expandido={abierto?"true":"false"} style={{padding:"12px 14px",maxWidth:"var(--ancho-modulo,600px)",width:"100%",margin:"0 auto",boxSizing:"border-box"}}>
       {/* ── Cuadro: cómo se viene el día — siempre visible ── */}
       {(()=>{
         const previewKey = view==="registro" ? selectedKey : fmtKey(new Date());

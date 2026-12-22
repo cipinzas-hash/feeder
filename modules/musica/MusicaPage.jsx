@@ -279,7 +279,7 @@ export default function MusicaPage() {
   const lanzamientos = datos ? datos.lanzamientos : [];
   const lz = lanzamientos[Math.min(indice, Math.max(0, lanzamientos.length - 1))];
   const centrado = { flex: 1, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FUENTE, fontSize: 13, color: "#7d7396", padding: 24, textAlign: "center" };
-  const ancho = { width: "100%", maxWidth: 480, margin: "0 auto", boxSizing: "border-box" };
+  const ancho = { width: "100%", maxWidth:"var(--ancho-modulo,600px)", margin: "0 auto", boxSizing: "border-box" };
 
   if (artistaAbierto && (datos || desdeDir)) {
     // Desde el directorio la ficha puede ser de un artista que ya salió de musica.json (ventana de ~30 días):

@@ -600,7 +600,7 @@ function FeedPage() {
   const { Story: CurrentStory, Extended: CurrentExtended } = current ? cardsFor(current.formato) : {};
 
   return (
-    <div style={{ fontFamily: "'DM Sans',sans-serif" }}>
+    <div style={{ fontFamily: "'DM Sans',sans-serif", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
       {toast && <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: "#fff", color: "#111", padding: "8px 18px", borderRadius: 20, fontFamily: "'Caveat',cursive", fontSize: 15, fontWeight: 700, zIndex: 200 }}>{toast}</div>}
 
       <>

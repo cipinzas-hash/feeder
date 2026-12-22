@@ -393,7 +393,16 @@ function calentamientoTexto(calent, kgBase, ex, unit) {
   }).join(" · ");
 }
 
-function EjercicioPage({ ejercicioLog, saveEjercicioLog, customEjercicios, saveCustomEjercicios }) {
+// Marco del módulo (N1): todas las vistas viven en el área libre; scroll interno si no caben.
+function EjercicioPage(props) {
+  return (
+    <div className="ejercicio" style={{flex:1,minHeight:0,overflowY:"auto",width:"100%"}}>
+      <EjercicioVistas {...props}/>
+    </div>
+  );
+}
+
+function EjercicioVistas({ ejercicioLog, saveEjercicioLog, customEjercicios, saveCustomEjercicios }) {
   const todayKey = (() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -401,6 +410,7 @@ function EjercicioPage({ ejercicioLog, saveEjercicioLog, customEjercicios, saveC
 
   const [view,         setView]         = useState("session");
   const [openEx,       setOpenEx]       = useState(null);
+  const [mapaAbierto,  setMapaAbierto]  = useState(false);
   const [varianteElegida, setVarianteElegida] = useState({}); // exId -> variante elegida hoy (se resetea al recargar, no persiste entre días -- se guarda por serie al marcarla, ver markSerie)
   const [timerSecs,    setTimerSecs]    = useState(0);
   const [feedDescanso, setFeedDescanso] = useState(false);   // Feed abierto sobre el descanso
@@ -877,7 +887,7 @@ function EjercicioPage({ ejercicioLog, saveEjercicioLog, customEjercicios, saveC
     const firstVol = firstEntry ? volEfectivo(firstEntry.reps, firstEntry.peso, selEx) : 0;
     const deltaPct = firstVol !== 0 ? Math.round((lastVol-firstVol)/Math.abs(firstVol)*100) : null;
     return (
-      <div style={{padding:"16px",maxWidth:480,margin:"0 auto"}}>
+      <div style={{padding:"16px",maxWidth:"var(--ancho-modulo,600px)",margin:"0 auto"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20}}>
           <button onClick={()=>setView("session")} style={{background:"transparent",border:"none",fontSize:20,color:"#bbb",cursor:"pointer",padding:0,lineHeight:1}}>←</button>
           <span style={{fontFamily:"'Caveat',cursive",fontSize:22,fontWeight:700,color:"#111"}}>📈 historial</span>
@@ -979,7 +989,7 @@ function EjercicioPage({ ejercicioLog, saveEjercicioLog, customEjercicios, saveC
     const weekTotals = monday ? computeWeekMuscleEffortFor(ejercicioLog, allExercicios, weekDates) : {};
     const weekEx = monday ? computeWeekExerciseSummary(ejercicioLog, allExercicios, weekDates) : [];
     return (
-      <div style={{padding:"16px",maxWidth:480,margin:"0 auto"}}>
+      <div style={{padding:"16px",maxWidth:"var(--ancho-modulo,600px)",margin:"0 auto"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20}}>
           <button onClick={()=>setView("session")} style={{background:"transparent",border:"none",fontSize:20,color:"#bbb",cursor:"pointer",padding:0,lineHeight:1}}>←</button>
           <span style={{fontFamily:"'Caveat',cursive",fontSize:22,fontWeight:700,color:"#111"}}>🗓️ semanas</span>
@@ -1067,7 +1077,7 @@ function EjercicioPage({ ejercicioLog, saveEjercicioLog, customEjercicios, saveC
     const maxWeek = Math.max(...weeks8.map(w=>w.count), 1);
 
     return (
-      <div style={{background:"#0a0a0a",minHeight:"100vh",padding:"16px",maxWidth:480,margin:"0 auto"}}>
+      <div style={{background:"#0a0a0a",minHeight:"100%",boxSizing:"border-box",padding:"16px",maxWidth:"var(--ancho-modulo,600px)",margin:"0 auto"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20}}>
           <button onClick={()=>setView("session")} style={{background:"transparent",border:"none",fontSize:20,color:"#444",cursor:"pointer",padding:0,lineHeight:1}}>←</button>
           <span style={{fontFamily:"'Caveat',cursive",fontSize:22,fontWeight:700,color:"#fff"}}>📊 estadísticas</span>
@@ -1297,47 +1307,48 @@ function EjercicioPage({ ejercicioLog, saveEjercicioLog, customEjercicios, saveC
   const timerMins = Math.floor(timerSecs/60), timerSec2 = timerSecs%60;
 
   return (
-    <div style={{padding:"16px",maxWidth:720,margin:"0 auto"}}>
+    <div style={{padding:"10px 12px",maxWidth:720,margin:"0 auto"}}>
       {timerActive && !feedDescanso && <FloatingRestTimer secs={timerSecs} maxSecs={timerMax} onSkip={skipTimer} onAddTime={addTimerSecs} onFeed={()=>setFeedDescanso(true)}/>}
       {feedDescanso && <DescansoFeed secs={timerSecs} activo={timerActive} onVolver={()=>setFeedDescanso(false)} onTerminar={()=>{skipTimer();setFeedDescanso(false);}}/>}
 
       {/* Nav */}
-      <div style={{display:"flex",gap:0,marginBottom:16,background:"#fff",border:"1px solid #eee",borderRadius:10,overflow:"hidden"}}>
+      <div style={{display:"flex",gap:0,marginBottom:8,background:"#fff",border:"1px solid #eee",borderRadius:10,overflow:"hidden"}}>
         <div style={{flex:1,fontFamily:"'Caveat',cursive",fontSize:18,padding:"10px",background:"#111",color:"#fff",textAlign:"center"}}>🏋️ sesión</div>
         {[["historial","📈"],["semanas","🗓️"],["stats","📊"],["editor","✎"]].map(([v,icon])=>(
           <button key={v} onClick={()=>setView(v)} style={{padding:"10px 14px",background:"transparent",color:"#aaa",border:"none",borderLeft:"1px solid #eee",cursor:"pointer",fontSize:14,lineHeight:1}}>{icon}</button>
         ))}
       </div>
 
-      {/* Heatmap */}
-      <BodyHeatmap totals={weeklyTotals} onTap={()=>setView("stats")}/>
-
-      {/* Progreso de sesión — por grupos musculares */}
-      <div style={{background:"#fff",border:"1px solid #eee",borderRadius:12,padding:"14px 16px",marginBottom:12}}>
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:8}}>
-          <span style={{fontFamily:"'Caveat',cursive",fontSize:18,color:"#111",fontWeight:700}}>{allDone?"sesión completa ✓":"progreso"}</span>
-          <span style={{fontFamily:"'Caveat',cursive",fontSize:22,color:"#555",fontWeight:700}}>{pct}%</span>
+      {/* Progreso de sesión + unidad, en una franja */}
+      <div style={{background:"#fff",border:"1px solid #eee",borderRadius:12,padding:"8px 12px",marginBottom:8,display:"flex",alignItems:"center",gap:10}}>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:4}}>
+            <span style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#999"}}>{allDone?"sesión completa ✓":`${seriesHechas} de ${seriesTotal} series`}</span>
+            <span style={{fontFamily:"'Caveat',cursive",fontSize:18,color:"#555",fontWeight:700,lineHeight:1}}>{pct}%</span>
+          </div>
+          <div style={{height:6,background:"#eee",borderRadius:99,overflow:"hidden"}}>
+            <div style={{width:`${pct}%`,height:"100%",background:allDone?"#2e7d52":"#111",borderRadius:99,transition:"width 0.4s"}}/>
+          </div>
         </div>
-        <div style={{height:6,background:"#eee",borderRadius:99,overflow:"hidden"}}>
-          <div style={{width:`${pct}%`,height:"100%",background:allDone?"#2e7d52":"#111",borderRadius:99,transition:"width 0.4s"}}/>
-        </div>
-        <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#bbb",marginTop:6}}>{seriesHechas} de {seriesTotal} series · {rutinaDia.label}</div>
-      </div>
-
-      {/* Toggle kg/lb — global para toda la sesión */}
-      <div style={{display:"flex",justifyContent:"flex-end",marginBottom:12}}>
-        <div style={{display:"flex",gap:0,border:"1px solid #e0e0e0",borderRadius:8,overflow:"hidden"}}>
+        <div style={{display:"flex",border:"1px solid #e0e0e0",borderRadius:8,overflow:"hidden",flex:"none"}}>
           {["kg","lb"].map(u=>(
             <button key={u} onClick={()=>setPesoUnit(u)}
-              style={{padding:"5px 14px",background:pesoUnit===u?"#111":"transparent",color:pesoUnit===u?"#fff":"#aaa",border:"none",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:12,fontWeight:600,transition:"all 0.15s"}}>
+              style={{padding:"5px 10px",background:pesoUnit===u?"#111":"transparent",color:pesoUnit===u?"#fff":"#aaa",border:"none",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:12,fontWeight:600}}>
               {u}
             </button>
           ))}
         </div>
       </div>
 
+      {/* Heatmap: cerrado al abrir (N2); abrirlo cierra el ejercicio abierto */}
+      <button data-t="mapa-muscular" onClick={()=>{setMapaAbierto(v=>!v);setOpenEx(null);}}
+        style={{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",background:"#111",color:"#fff",border:"none",borderRadius:10,padding:"9px 12px",marginBottom:8,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:12}}>
+        <span>mapa muscular de la semana</span><span style={{color:"#888"}}>{mapaAbierto?"▲":"▼"}</span>
+      </button>
+      {mapaAbierto&&!openEx&&<BodyHeatmap totals={weeklyTotals} onTap={()=>setView("stats")}/>}
+
       {/* Rutina — Día A / Día B (issue #22). Reemplaza el acordeón por grupo muscular. */}
-      <div style={{display:"flex",gap:8,marginBottom:12}}>
+      <div style={{display:"flex",gap:8,marginBottom:6}}>
         {Object.entries(RUTINA).map(([k,d])=>{
           const activa = diaSel===k;
           const sugerido = diaInicial===k;
@@ -1356,7 +1367,6 @@ function EjercicioPage({ ejercicioLog, saveEjercicioLog, customEjercicios, saveC
         {ultimoDia && ultimoDia.fecha!==todayKey && `Último: ${RUTINA[ultimoDia.dia].label} · ${fechaCorta(ultimoDia.fecha)} (${haceTexto(ultimoDia.fecha, todayKey)}) → toca ${RUTINA[ultimoDia.dia==="A"?"B":"A"].label}`}
       </div>
       {rutinaItems.map(({item},idx)=>renderRutinaItem(item, idx))}
-      <div style={{height:32}}/>
     </div>
   );
 }

@@ -14,6 +14,7 @@ function RoutinesPage({ routines, onSave, onAddToDay }) {
   const [editSteps, setEditSteps] = useState([]);
   const [editEmoji, setEditEmoji] = useState("⚡");
   const [dragIdx, setDragIdx]     = useState(null);
+  const [abiertaId, setAbiertaId] = useState(null); // fila expandida (una a la vez, N2)
   const [overIdx, setOverIdx]     = useState(null);
 
   // Execution state
@@ -190,7 +191,7 @@ function RoutinesPage({ routines, onSave, onAddToDay }) {
     const pct = Math.max(0, Math.min(100, (runSecs/total)*100));
     return (
       <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}
-        style={{position:"fixed",inset:0,background:"#0a0a0a",zIndex:999,display:"flex",flexDirection:"column",userSelect:"none"}}>
+        style={{flex:1,minHeight:0,overflowY:"auto",background:"#0a0a0a",display:"flex",flexDirection:"column",userSelect:"none"}}>
         {/* Header */}
         <div style={{padding:"20px 20px 8px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
           <button onClick={exitRun} style={{background:"transparent",border:"none",color:"#555",fontSize:13,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",letterSpacing:1}}>✕ salir</button>
@@ -250,7 +251,7 @@ function RoutinesPage({ routines, onSave, onAddToDay }) {
   // ── EDIT VIEW ──
   if(view==="edit") {
     return (
-      <div style={{padding:"16px",maxWidth:600,margin:"0 auto"}}>
+      <div style={{flex:1,minHeight:0,overflowY:"auto",width:"100%",boxSizing:"border-box",padding:"12px",maxWidth:"var(--ancho-modulo,600px)",margin:"0 auto"}}>
         <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:20}}>
           <button onClick={()=>setView("list")} style={{background:"transparent",border:"none",color:"#999",fontSize:20,cursor:"pointer",lineHeight:1}}>‹</button>
 <input value={editEmoji} onChange={e=>setEditEmoji(e.target.value)} style={{...inp,width:44,fontSize:20,textAlign:"center",background:"transparent",border:"none",borderBottom:"1px dashed #ccc",borderRadius:0,padding:"4px 0"}}/>
@@ -290,9 +291,9 @@ function RoutinesPage({ routines, onSave, onAddToDay }) {
 
   // ── LIST VIEW ──
   return (
-    <div style={{padding:"16px",maxWidth:600,margin:"0 auto"}}>
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:20}}>
-        <div style={{fontFamily:"'Caveat',cursive",fontSize:22,color:"#111",fontWeight:700}}>⏱️ rutinas</div>
+    <div style={{flex:1,minHeight:0,overflowY:"auto",width:"100%",boxSizing:"border-box",padding:"12px",maxWidth:"var(--ancho-modulo,600px)",margin:"0 auto"}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
+        <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#999"}}>{routines.length} rutina{routines.length===1?"":"s"}{routines.some(r=>r.runState!=null)?` · ${routines.filter(r=>r.runState!=null).length} en pausa`:""}</div>
         <button onClick={newRoutine} style={{background:"#111",border:"none",borderRadius:20,padding:"6px 18px",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:12,color:"#fff",fontWeight:600}}>+ nueva</button>
       </div>
       {routines.length===0?(
@@ -304,30 +305,34 @@ function RoutinesPage({ routines, onSave, onAddToDay }) {
             const totalMins = Math.round(r.steps.reduce((s,st)=>s+st.duration,0)/60);
             return (
               <div key={r.id} style={{border:"1px dashed #eee",borderRadius:12,overflow:"hidden"}}>
-                <div style={{padding:"14px 16px",display:"flex",alignItems:"center",gap:12}}>
-                  <div style={{flex:1}}>
-                    <div style={{fontFamily:"'Caveat',cursive",fontSize:19,color:"#111",fontWeight:700}}>{r.emoji||"⚡"} {r.name}</div>
-                    <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#bbb",marginTop:2}}>
+                <div onClick={()=>setAbiertaId(abiertaId===r.id?null:r.id)} style={{padding:"10px 12px",display:"flex",alignItems:"center",gap:10,cursor:"pointer"}}>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{fontFamily:"'Caveat',cursive",fontSize:19,color:"#111",fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{r.emoji||"⚡"} {r.name}</div>
+                    <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#bbb"}}>
                       {r.steps.length} pasos · {totalMins} min
                       {hasState&&<span style={{color:"#888",marginLeft:8,fontStyle:"italic"}}>◌ pausada en paso {(r.runState.step||0)+1}</span>}
                     </div>
                   </div>
-                  <button onClick={()=>editRoutine(r)} style={{background:"transparent",border:"none",color:"#ccc",fontSize:15,cursor:"pointer",padding:"4px 8px"}}>✎</button>
-                  <button onClick={()=>deleteRoutine(r.id)} style={{background:"transparent",border:"none",color:"#e0e0e0",fontSize:18,cursor:"pointer",padding:"4px 4px",lineHeight:1}}>×</button>
-                  {onAddToDay&&<button onClick={e=>{e.stopPropagation();onAddToDay(r.name,r.emoji);}} style={{background:"transparent",border:"1px dashed #ccc",borderRadius:20,padding:"6px 12px",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#aaa",flexShrink:0}}>+ hoy</button>}
-                  <button onClick={()=>startRoutine(r)}
-                    style={{background:"#111",border:"none",borderRadius:20,padding:"8px 18px",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:12,color:"#fff",fontWeight:700,flexShrink:0}}>
+                  <span style={{color:"#ccc",fontSize:10}}>{abiertaId===r.id?"▲":"▼"}</span>
+                  <button onClick={e=>{e.stopPropagation();startRoutine(r);}}
+                    style={{background:"#111",border:"none",borderRadius:20,padding:"8px 16px",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:12,color:"#fff",fontWeight:700,flexShrink:0}}>
                     {hasState?"retomar ▶":"iniciar ▶"}
                   </button>
                 </div>
-                {/* Step preview */}
-                <div style={{padding:"0 16px 12px",display:"flex",gap:6,flexWrap:"wrap"}}>
-                  {r.steps.map((s,i)=>(
-                    <div key={s.id} style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#aaa",background:"#f9f9f9",borderRadius:10,padding:"2px 8px",border:hasState&&r.runState.step===i?"1px dashed #111":"none"}}>
-                      {s.name||`paso ${i+1}`}
-                    </div>
-                  ))}
-                </div>
+                {abiertaId===r.id&&<div style={{padding:"0 12px 10px"}}>
+                  <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:8}}>
+                    {r.steps.map((s,i)=>(
+                      <div key={s.id} style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#aaa",background:"#f9f9f9",borderRadius:10,padding:"2px 8px",border:hasState&&r.runState.step===i?"1px dashed #111":"none"}}>
+                        {s.name||`paso ${i+1}`}
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+                    {onAddToDay&&<button onClick={()=>onAddToDay(r.name,r.emoji)} style={{background:"transparent",border:"1px dashed #ccc",borderRadius:20,padding:"5px 12px",cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:11,color:"#888"}}>+ hoy</button>}
+                    <button onClick={()=>editRoutine(r)} style={{background:"transparent",border:"1px dashed #ccc",borderRadius:20,padding:"5px 12px",cursor:"pointer",fontSize:11,color:"#888"}}>✎ editar</button>
+                    <button onClick={()=>deleteRoutine(r.id)} style={{background:"transparent",border:"1px dashed #ccc",borderRadius:20,padding:"5px 12px",cursor:"pointer",fontSize:11,color:"#c66"}}>× borrar</button>
+                  </div>
+                </div>}
               </div>
             );
           })}

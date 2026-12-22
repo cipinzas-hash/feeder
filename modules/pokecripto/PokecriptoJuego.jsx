@@ -140,7 +140,7 @@ function Detalle({ datos, col, carta, tile, filasCarta, lista, onIr, onCerrar, o
   const abrirEditar = () => { setEd({ cu: fila ? fila.costoUSD || "" : "", q: fila ? fila.cantidad || 1 : 1, nt: fila ? fila.notas || "" : "" }); setEditar(true); };
   return (<>
     <div style={{ position: "absolute", inset: 0, zIndex: 650, background: "#111", display: "flex", flexDirection: "column" }}>
-      <div style={{ width: "100%", maxWidth: 480, margin: "0 auto", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      <div style={{ width: "100%", maxWidth:"var(--ancho-modulo,600px)", margin: "0 auto", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
         <div style={{ flex: "none", display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", padding: "10px 16px", borderBottom: "1px solid #1f1f1f" }}>
           <button onClick={onCerrar} style={{ justifySelf: "start", background: "transparent", border: "none", color: "#888", ...f, fontSize: 12, cursor: "pointer", padding: 0 }}>← volver</button>
           <div style={{ ...f, fontSize: 10, color: "rgba(255,255,255,0.35)" }}>{nav && idx >= 0 ? `${idx + 1} / ${lista.length}` : ""}</div>

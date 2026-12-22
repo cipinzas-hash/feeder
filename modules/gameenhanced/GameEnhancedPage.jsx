@@ -739,7 +739,7 @@ export default function GameEnhancedPage() {
 
   const r = resumen(JUEGOS, estado.ocultos, estado.guardados, registro);
   const edad = edadDatos(datos && datos.generatedAt, ahora);
-  const ancho = { width: "100%", maxWidth: 480, margin: "0 auto", boxSizing: "border-box", position: "relative", padding: "10px 16px 8px", userSelect: "none", WebkitUserSelect: "none", touchAction: expandida ? "pan-y" : "none" };
+  const ancho = { width: "100%", maxWidth:"var(--ancho-modulo,600px)", margin: "0 auto", boxSizing: "border-box", position: "relative", padding: "10px 16px 8px", userSelect: "none", WebkitUserSelect: "none", touchAction: expandida ? "pan-y" : "none" };
   const guardadoDe = j => !!estado.guardados[j.id];
 
   // Filas del carrusel: solo las que están a la vista, cada una con su disposición continua.

@@ -500,7 +500,7 @@ function NutricionPage({ nutriLog, saveNutriLog, customFoods, saveCustomFoods, f
     const margenGramos = Math.round(margenTotalKcal/9);
 
     return (
-      <div style={{padding:"16px",maxWidth:480,margin:"0 auto"}}>
+      <div style={{padding:"16px",maxWidth:"var(--ancho-modulo,600px)",margin:"0 auto"}}>
         <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:18}}>
           <button onClick={()=>setView("hoy")} style={{background:"transparent",border:"none",fontSize:20,color:"#bbb",cursor:"pointer",padding:0,lineHeight:1}}>←</button>
           <span style={{fontFamily:"'Caveat',cursive",fontSize:22,fontWeight:700,color:"#111"}}>📊 stats</span>

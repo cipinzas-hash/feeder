@@ -195,7 +195,7 @@ export function ChipHerramienta({onClick,activo,children,title}){
 export function MarcoPoke({children,scrollRef}){
   return(
     <div style={{flex:1,minHeight:0,position:"relative",display:"flex",flexDirection:"column",background:"#0a0a0a"}}>
-      <div ref={scrollRef} style={{flex:1,minHeight:0,overflowY:"auto",overflowX:"hidden",padding:"16px",boxSizing:"border-box",width:"100%",maxWidth:480,margin:"0 auto"}}>
+      <div ref={scrollRef} style={{flex:1,minHeight:0,overflowY:"auto",overflowX:"hidden",padding:"16px",boxSizing:"border-box",width:"100%",maxWidth:"var(--ancho-modulo,600px)",margin:"0 auto"}}>
         {children}
       </div>
     </div>
@@ -1757,7 +1757,8 @@ React.useEffect(()=>{
   // Válvula del lineamiento (4.5): si la pantalla principal recién abierta (sin carpeta, colección, filtros ni detalle) no cabe
   // en el área libre, aparece scroll y se avisa por consola; es un detector, no una solución.
   const colapsadoPoke=view==="coleccion"&&!carpetaView&&!autocolCarpeta&&!darkDetailId&&(chipCarpetas.size+chipEstado.size)===0;
-  useDesborde(mainRef,"Pokécripto",colapsadoPoke);
+  const [avisoAbierto,setAvisoAbierto]=React.useState(null); // "api" | "bot"
+  useDesborde(mainRef,"Pokécripto",colapsadoPoke&&!filtrosAbiertos&&!avisoAbierto);
   React.useEffect(()=>{
     const releer=()=>setHistColecciones(leerHistColecciones());
     window.addEventListener("angst:restaurado",releer);
@@ -2164,7 +2165,7 @@ React.useEffect(()=>{
     ];
     return(<>
       <div style={{position:"absolute",inset:0,zIndex:650,background:"#111",display:"flex",flexDirection:"column"}}>
-        <div style={{width:"100%",maxWidth:480,margin:"0 auto",flex:1,minHeight:0,display:"flex",flexDirection:"column"}}>
+        <div style={{width:"100%",maxWidth:"var(--ancho-modulo,600px)",margin:"0 auto",flex:1,minHeight:0,display:"flex",flexDirection:"column"}}>
           {/* barra superior FIJA: volver, contador y cierre siempre visibles */}
           <div style={{flex:"none",display:"grid",gridTemplateColumns:"1fr auto 1fr",alignItems:"center",padding:"10px 16px",borderBottom:"1px solid #1f1f1f"}}>
             <button onClick={cerrar} style={{justifySelf:"start",background:"transparent",border:"none",color:"#888",...f,fontSize:12,cursor:"pointer",padding:0}}>← volver</button>
@@ -3045,7 +3046,8 @@ React.useEffect(()=>{
 
   return(
     <MarcoPoke scrollRef={mainRef}>
-      {esPoke&&!apiKey&&(
+      {esPoke&&!apiKey&&<button onClick={()=>setAvisoAbierto(a=>a==="api"?null:"api")} style={{width:"100%",display:"flex",justifyContent:"space-between",background:"#1a1a1a",border:"1px solid #333",borderRadius:10,padding:"8px 12px",marginBottom:8,color:"#bbb",fontFamily:"'DM Sans',sans-serif",fontSize:12,cursor:"pointer"}}><span>⚠️ falta la API key de precios</span><span>{avisoAbierto==="api"?"▲":"▼"}</span></button>}
+      {esPoke&&!apiKey&&avisoAbierto==="api"&&(
         <div style={{background:"#1a1a1a",border:"1px solid #333",borderRadius:12,padding:"12px 14px",marginBottom:12}}>
           <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:12,color:"#bbb",marginBottom:8}}>
             Sin API key de tcgpricelookup.com — los precios en vivo no van a actualizar (lo guardado sigue disponible). Se pide una sola vez, queda en este dispositivo.
@@ -3066,7 +3068,8 @@ React.useEffect(()=>{
           🧭 revisar cartas sin precio ({colaSinPrecio(inv).length})
         </button>
       )}
-      {!pokecriptoConectado&&(
+      {!pokecriptoConectado&&<button onClick={()=>setAvisoAbierto(a=>a==="bot"?null:"bot")} style={{width:"100%",display:"flex",justifyContent:"space-between",background:"#1a1a1a",border:"1px solid #333",borderRadius:10,padding:"8px 12px",marginBottom:8,color:"#bbb",fontFamily:"'DM Sans',sans-serif",fontSize:12,cursor:"pointer"}}><span>⚠️ bot de precios sin conectar</span><span>{avisoAbierto==="bot"?"▲":"▼"}</span></button>}
+      {!pokecriptoConectado&&avisoAbierto==="bot"&&(
         <div style={{background:"#1a1a1a",border:"1px solid #333",borderRadius:12,padding:"12px 14px",marginBottom:12}}>
           <div style={{fontFamily:"'DM Sans',sans-serif",fontSize:12,color:"#bbb",marginBottom:8}}>
             Sin conectar con el bot de precios — los snapshots automáticos diarios no van a llegar hasta que conectes este dispositivo una vez.
@@ -3321,7 +3324,7 @@ React.useEffect(()=>{
         })}
       </div>}
 
-      <div style={{height:32}}/>
+      <div style={{height:8}}/>
     </MarcoPoke>
   );
 }

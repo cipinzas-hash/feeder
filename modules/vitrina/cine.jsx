@@ -318,7 +318,7 @@ export function CineExtendedView({ item, onBack, onNext, onSave, onChangeCategor
   const leads = (item.cast || []).filter(c => c.order < 4);
   const supporting = (item.cast || []).filter(c => c.order >= 4);
   return (
-    <div style={{ flex: "1 1 0", minHeight: 0, position: "relative", width: "100%", maxWidth: 480, margin: "0 auto", overflow: "hidden", display: "flex", flexDirection: "column", boxSizing: "border-box", background: "#0d0d0d" }}>
+    <div style={{ flex: "1 1 0", minHeight: 0, position: "relative", width: "100%", maxWidth:"var(--ancho-modulo,600px)", margin: "0 auto", overflow: "hidden", display: "flex", flexDirection: "column", boxSizing: "border-box", background: "#0d0d0d" }}>
       <div style={{ padding: "14px 18px 10px", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid #1a1a1a" }}>
         <button onClick={onBack} style={{ background: "transparent", border: "none", color: "#666", fontSize: 20, cursor: "pointer" }}>←</button>
         <span style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.4)", flex: 1 }}>{item.source}</span>

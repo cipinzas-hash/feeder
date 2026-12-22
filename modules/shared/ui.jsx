@@ -161,49 +161,12 @@ export function useDesborde(ref, nombre, activo = true) {
   return desborda;
 }
 
-// ─── useAltoLibre — OBSOLETO (norma N1): solo lo usa MarcoAngst, que solo usa Feed ─
-// Alto que queda en pantalla bajo un elemento. Se elimina cuando Feed pase al marco.
-// Descuenta el pie de Angst (.ftr, frase + logo) para que el pie se vea sin
-// scrollear: el contenido de una vista llena la pantalla y el pie queda justo
-// debajo. Se mide en vivo (el encabezado y el pie pueden cambiar de alto).
-// `reserva`: px extra que la vista deja bajo el elemento (p. ej. un padding).
-// `deps`: si algo que está encima del elemento cambia de alto, re-medir.
-export function useAltoLibre(ref, minimo = 460, reserva = 0, deps = []) {
-  const [alto, setAlto] = useState(null);
-  useLayoutEffect(() => {
-    function medir() {
-      const el = ref.current;
-      if (!el) return;
-      const arriba = el.getBoundingClientRect().top + window.scrollY;
-      const pie = document.querySelector(".ftr");
-      const altoPie = pie ? pie.offsetHeight + 8 : 0; // + margin-top del pie
-      const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
-      setAlto(Math.max(minimo, Math.round(vh - arriba - altoPie - reserva)));
-    }
-    medir();
-    const t = setTimeout(medir, 350);
-    window.addEventListener("resize", medir);
-    window.addEventListener("orientationchange", medir);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener("resize", medir);
-      window.removeEventListener("orientationchange", medir);
-    };
-  }, deps);
-  return alto;
-}
-
-// ─── MarcoAngst — OBSOLETO (N1): contenedor de las vistas de Feed (Vitrina ya no lo usa) ──
-// Antes cada vista era position:fixed + inset:0 y tapaba todo el marco de
-// Angst (encabezado, pestañas, pie). Ahora vive dentro del marco, como los
-// demás módulos: mismo ancho máximo (480) y la altura que queda entre las
-// pestañas y el pie. Las vistas largas siguen scrolleando por dentro, con el
-// mismo contenedor flex de antes.
+// ─── MarcoAngst — marco de las vistas de Feed (lineamiento N1/N3) ───────────
+// Llena el área libre que deja el shell (.app-fit), sin medir la pantalla: el
+// alto lo reparte flex. Scroll interno solo si la vista no cabe (p. ej. horizontal).
 export function MarcoAngst({ children, style }) {
-  const ref = useRef(null);
-  const alto = useAltoLibre(ref);
   return (
-    <div ref={ref} style={{ position: "relative", width: "100%", maxWidth: 480, margin: "0 auto", height: alto || "70vh", overflow: "hidden", display: "flex", flexDirection: "column", boxSizing: "border-box", ...style }}>
+    <div style={{ position: "relative", flex: 1, minHeight: 0, width: "100%", maxWidth: "var(--ancho-modulo,600px)", margin: "0 auto", overflow: "auto", display: "flex", flexDirection: "column", boxSizing: "border-box", ...style }}>
       {children}
     </div>
   );

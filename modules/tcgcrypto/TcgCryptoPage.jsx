@@ -291,7 +291,7 @@ export default function TcgCryptoPage() {
   });
 
   const marcasDe = colec => (estado.cartas && estado.cartas[tcg] && estado.cartas[tcg][colec]) || {};
-  const ancho = { width: "100%", maxWidth: 480, margin: "0 auto", boxSizing: "border-box", position: "relative", padding: "10px 16px 8px" };
+  const ancho = { width: "100%", maxWidth:"var(--ancho-modulo,600px)", margin: "0 auto", boxSizing: "border-box", position: "relative", padding: "10px 16px 8px" };
   const edad = edadDatos(datos && datos.generatedAt, Date.now());
 
   // Pantalla completa de una lista: `entradas` = [{ c, v }]; sin `v`, la versión que ubica a la carta (elegida o más reciente).

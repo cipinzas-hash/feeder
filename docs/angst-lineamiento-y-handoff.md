@@ -52,7 +52,7 @@ Documentos vigentes del repo que complementan esto: `docs/operating-directives.m
 ```
 core/            App.jsx (shell + Semana inline), ui.jsx, persistence.js, dates.js, format.js, notifications.js, stress.js
 modules/<mod>/   <Mod>Page.jsx + manifest.js (+ archivos propios)
-modules/shared/  ui.jsx (FormatoTag…; `useAltoLibre` y `MarcoAngst` obsoletos, ver N1), constants.js, catalog.js, episodios.js, localedit.js
+modules/shared/  ui.jsx (FormatoTag…; `MarcoAngst`: marco de Feed), constants.js, catalog.js, episodios.js, localedit.js
 modules/feed/    FeedPage.jsx, scripts/build-feed.mjs, scripts/lib/embeds.mjs, feeds.json, data/
 modules/vitrina/ VitrinaPage.jsx, cine.jsx, series.jsx, melee.jsx, videoteca.jsx, estado.js, simkl.js, avance.js
 build/           assemble.mjs
@@ -122,13 +122,13 @@ Lo que el usuario aprobó en el camino (para no re-preguntar): opción A (todo d
 ### 4.2 Definiciones
 
 - **Marco:** encabezado `.hdr` + pestañas `.tabs` + pie `.ftr`. Siempre visibles, nunca scrollean.
-- **Área libre:** pantalla menos marco. Referencia medida en el celular del usuario (≈457×810 px CSS): marco ≈162 px, área libre ≈640–650 px de alto. Varía por dispositivo y barras del navegador: medir siempre.
+- **Área libre:** pantalla menos marco. **Referencia vigente (22-dic-2026): ≈514×881 px CSS** (deducida de la captura del usuario y reproducida en Chromium): marco ≈168 px, área libre ≈713 px. Reemplaza a 457×810. Varía por dispositivo y barras del navegador: medir siempre. **Ancho de módulo:** una sola variable, `--ancho-modulo` (600px, en `core/App.jsx`); no escribir topes fijos como `maxWidth:480` en contenedores de módulo.
 - **Colapsado:** el módulo recién abierto, con todos sus elementos cerrados. **Expandido:** al menos un elemento abierto.
 
 ### 4.3 Las tres normas
 
 **N1 — Un solo marco para todos los módulos.**
-Todo módulo se monta sobre el marco CSS del shell (`.app-fit` en `core/App.jsx`: altura `100dvh`, encabezado, pestañas y pie fijos, el módulo llena el resto). Está prohibido medir el alto a mano. `useAltoLibre` y `MarcoAngst` están **obsoletos**: se eliminan cuando el último módulo que los usa (Feed, Vitrina) pase al marco. No se dejan dos mecanismos vivos para lo mismo. Las piezas comunes (fila de sección, hoja emergente, aviso de desborde) viven una sola vez en `modules/shared/ui.jsx`; no se copian entre módulos. Estado al 8-nov-2026: la ventana emergente de papel de Presupuesto ya vive ahí (`Ventana`, `VentanaCabecera`); la hoja oscura de Salud/Fadiman (`Hoja`) sigue en `modules/fadiman/fadimanUi.jsx`, a unificar cuando se trabaje en esos módulos.
+Todo módulo se monta sobre el marco CSS del shell (`.app-fit` en `core/App.jsx`: altura `100dvh`, encabezado, pestañas y pie fijos, el módulo llena el resto). Está prohibido medir el alto a mano. `useAltoLibre` se eliminó (22-dic-2026); `MarcoAngst` es hoy el marco flex de las vistas de Feed, sin medición. Las piezas comunes (fila de sección, hoja emergente, aviso de desborde) viven una sola vez en `modules/shared/ui.jsx`; no se copian entre módulos. Estado al 8-nov-2026: la ventana emergente de papel de Presupuesto ya vive ahí (`Ventana`, `VentanaCabecera`); la hoja oscura de Salud/Fadiman (`Hoja`) sigue en `modules/fadiman/fadimanUi.jsx`, a unificar cuando se trabaje en esos módulos.
 
 **N2 — Un solo patrón base.**
 Franja de estado arriba (lo que se consulta a diario) + filas-encabezado que se expanden **inline y de a una** (abrir una cierra la anterior) + "+ agregar" + ventanas emergentes **solo** para formularios y confirmaciones. Es el patrón de Salud y Fadiman. Excepción justificada: el carrusel que escala (Vitrina). No se inventa un patrón nuevo sin acuerdo con el usuario.
@@ -184,9 +184,9 @@ Siguen con scroll interno hasta su rediseño, y no cuentan como cumplimiento: **
 
 ## 5. Plan por fases (🟡 propuesto, sin Go)
 
-**Estado al 1-nov-2026:** ya cumplen el marco `.app-fit` Semana (0), Presupuesto (1), Espíritu (3, 19-dic-2026), Salud (4), Fadiman (5), Música (12) y Vitrina (10, carrusel y detalle; sus listas siguen con scroll interno, 4.7). **Pokécripto (8) pasó al marco el 12-nov-2026** (commit de esta entrada): las seis vistas son `MarcoPoke` (scroll interno), el detalle de carta es un panel dentro del módulo con la barra superior fija (← volver, contador y ×) y los popups de formulario/confirmación (precio de compra, agregar carta, venta, impresión) tienen × propio. **Sin medir todavía** el alto de la pantalla principal colapsada en el dispositivo (480/560/640/720 px): `useDesborde` avisa por consola si desborda; hasta medirlo no cuenta como cumplimiento completo de N3. Las hojas oscuras de Pokécripto siguen locales (a unificar con `Hoja` de Fadiman). El aviso de desborde compartido (`useDesborde`, `modules/shared/ui.jsx`) lo usan Presupuesto y Vitrina; Salud y Fadiman conservan su copia local, a unificar cuando se trabaje en ellos (N1/N4). `useAltoLibre` y `MarcoAngst` solo los usa ya Feed. La antigua "Fase 0" (contrato con `MODULOS_MIGRADOS`) queda **reemplazada por N1**: el marco CSS ya existe; falta pasar los demás módulos y eliminar `useAltoLibre`/`MarcoAngst`.
+**Estado al 22-dic-2026:** todos los módulos visibles montan sobre `.app-fit`. Feed, Rutinas, Ejercicio y Pokécripto entraron o se ajustaron el 22-dic (Go del usuario para los cuatro a la vez). Medido a 514×881 en Chromium: pantalla colapsada sin scroll en Feed (pantalla «al día»), Rutinas (6 filas de prueba), Ejercicio (día B) y Pokécripto (avisos cerrados). En horizontal hay scroll interno donde no cabe. Música, Panoramas, Vitrina y Game enhanced se midieron sin datos: no certificados. La captura del usuario sigue siendo el criterio de aceptación. Quedan por unificar la hoja oscura de Pokécripto y el aviso de desborde local de Salud/Fadiman.
 
-**Pendientes, de a uno** (propuesta del agente → aprobación → implementación → publicación → captura del usuario → ajustes): Rutinas, Ejercicio, Pokécripto y Feed (Emprendimientos y Nutrición quedaron archivados; mindfulness ya está en el marco). El usuario decide el orden; el agente no se adelanta a módulos no aprobados, salvo la obligación de 4.6 cuando trabaja en uno.
+**Pendientes:** validar en el dispositivo lo entregado el 22-dic y certificar con datos los módulos no medidos.
 
 ### 5.1 Decisiones del lineamiento
 
@@ -251,7 +251,7 @@ El entorno de desarrollo usado **no tenía navegador**. Se validó así (todo fu
 - **Geometría simulada** (jsdom no calcula layout): sobrescribir `getBoundingClientRect`, `offsetHeight`/`offsetWidth` y `innerHeight` para forzar un caso (p. ej. pantalla 2000, contenido en y=800, pie 60) y comprobar que alto/escala/posición salen como se calcula.
 - **Datos falsos para Vitrina:** simular `fetch` devolviendo `{generatedAt, categories:[{cat:"Películas", items:[...]}]}` para `cine.json`; sin eso el carrusel no se dibuja.
 - **Imágenes (canvas):** `node-canvas` + `document` simulado (`createElement('canvas')` con `toBlob`) permite generar los PNG reales de la exportación y **verlos**. Las fuentes de Angst no están disponibles offline: el diseño se valida, la tipografía final no.
-- ⚠️ **jsdom no puede confirmar que un módulo "cabe" sin scroll** (no hay layout real). Para el lineamiento esto es crítico: si el agente dispone de un navegador real (Playwright/Chromium), validar con viewports como 457×810 (el del usuario), 412×915 y 360×640 que `scrollHeight <= clientHeight` del área de contenido en estado colapsado. Si no, pedir al usuario una **captura del celular** tras publicar cada módulo y tratarla como criterio de aceptación.
+- ⚠️ **jsdom no puede confirmar que un módulo "cabe" sin scroll** (no hay layout real). Para el lineamiento esto es crítico: si el agente dispone de un navegador real (Playwright/Chromium), validar con viewports como 514×881 (el del usuario), 412×915 y 360×640 que `scrollHeight <= clientHeight` del área de contenido en estado colapsado. Si no, pedir al usuario una **captura del celular** tras publicar cada módulo y tratarla como criterio de aceptación.
 - Los hooks de test comparten estado por **instancia de módulo**: si se empaquetan por separado el componente y su módulo de estado, no se ven entre sí (falsos fallos). Exportar ambos desde el mismo bundle.
 
 ### 7.3 Publicar (el sitio es `main` → GitHub Pages)

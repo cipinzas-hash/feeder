@@ -32,7 +32,7 @@ const TYPE_META = {
 };
 const ADD_TYPES = ["sintoma","diagnostico","medicamento","tratamiento","cita"];
 const REPEAT_OPTS = [{v:0,l:"no repite"},{v:1,l:"mensual"},{v:3,l:"c/3 meses"},{v:6,l:"semestral"},{v:12,l:"anual"},{v:24,l:"c/2 años"}];
-const PAGE = {padding:"16px",maxWidth:480,margin:"0 auto"};
+const PAGE = {padding:"16px",maxWidth:"var(--ancho-modulo,600px)",margin:"0 auto"};
 const INP = {border:"1px dashed #ddd",borderRadius:8,padding:"8px 10px",fontSize:14,fontFamily:F_SANS,outline:"none",background:"#fafafa",color:"#111",width:"100%",boxSizing:"border-box"};
 const INP_DARK = {background:"rgba(255,255,255,0.08)",border:"none",borderRadius:8,padding:"10px 12px",fontFamily:F_SANS,fontSize:14,color:"#fff",outline:"none",width:"100%",boxSizing:"border-box",colorScheme:"dark"};
 const LABEL_DARK = {fontFamily:F_SANS,fontSize:9,color:"rgba(255,255,255,0.35)",letterSpacing:2,textTransform:"uppercase",marginBottom:6};
@@ -522,7 +522,7 @@ function PersonView({kh,persona,onBack,onSave,onDelete}){
 // ── Onboarding: primera vez sin familia cargada ──
 function Onboarding({kh,save}){
   return (
-    <div style={PAGE}>
+    <div style={{...PAGE,flex:1,minHeight:0,overflowY:"auto",width:"100%",boxSizing:"border-box"}}>
       <div style={{fontFamily:F_HAND,fontSize:22,color:"#555",marginBottom:4}}>Familia</div>
       <div style={{fontFamily:F_SANS,fontSize:12,color:"#999",marginBottom:16}}>Todavía no hay nadie cargado. Agrega a cada persona una vez — queda guardado en tus datos, no en el código. Después puedes sumar más desde la línea de tiempo.</div>
       <PersonForm submitLabel="agregar" onSubmit={d=>save(addPerson(kh,d).kh)}/>

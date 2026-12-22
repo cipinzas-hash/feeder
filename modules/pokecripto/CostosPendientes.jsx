@@ -42,7 +42,7 @@ export default function CostosPendientes({ filas, onResponder, onCerrar }) {
   const orden = [...filas].sort((a, b) => juegoDe(a).localeCompare(juegoDe(b)) || String(a.carpeta).localeCompare(String(b.carpeta)) || String(a.name).localeCompare(String(b.name)));
   return (
     <div data-t="costos-pendientes" style={{ position: "absolute", inset: 0, zIndex: 700, background: "#0a0a0a", display: "flex", flexDirection: "column" }}>
-      <div style={{ width: "100%", maxWidth: 480, margin: "0 auto", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      <div style={{ width: "100%", maxWidth:"var(--ancho-modulo,600px)", margin: "0 auto", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
         <div style={{ flex: "none", display: "flex", alignItems: "center", gap: 10, padding: "12px 16px", borderBottom: "1px solid #1f1f1f" }}>
           <button onClick={onCerrar} style={{ background: "transparent", border: "none", color: "#888", ...f, fontSize: 12, cursor: "pointer", padding: 0 }}>← volver</button>
           <div style={{ flex: 1, ...cv, fontSize: 21, fontWeight: 700, color: "#fff", textAlign: "center" }}>💲 costos pendientes · {filas.length}</div>
