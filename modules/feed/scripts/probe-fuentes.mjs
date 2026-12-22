@@ -9,7 +9,7 @@ const NEXT = new RegExp('<script id="__NEXT_DATA__"[^>]*>([\\s\\S]*?)</script>')
 async function pedir(url) { const r = await fetch(url, { headers: UA }); const t = await r.text(); log(`\n## ${url}\n- estado ${r.status}; ${t.length} caracteres; tipo ${r.headers.get("content-type")}`); return { r, t }; }
 try {
   const ids = JSON.parse(fs.readFileSync("modules/feed/data/tcgmatch/ids.json", "utf8"));
-  const lista = Object.entries(ids.items || ids).filter(([k, v]) => v && typeof v !== "object" || (v && v.id)).slice(0, 40);
+  const lista = Object.entries(ids.pid || {}).slice(-60);
   log(`ids de TCGmatch en el repo: ${lista.length} (ejemplo: ${JSON.stringify(lista.slice(0, 3))})`);
   let vistos = 0;
   for (const [pid, v] of lista) {
@@ -20,7 +20,7 @@ try {
     const tp = c.markets?.tcgplayer || {}, tm = c.markets?.tcgmatch || {};
     const nPrint = (tp.printings || []).length;
     log(`- pid ${pid} · ${c.name} · ${c.cardCode || ""} · tcgplayer.printings=${nPrint} ${JSON.stringify((tp.printings || []).map(p => [p.subTypeName, p.prices?.market]))} · tcgplayer.printing=${tp.printing} · tcgmatch claves=${Object.keys(tm).join(",")} · tcgmatch.prices=${JSON.stringify(tm.prices)} · printings en tcgmatch=${JSON.stringify(tm.printings || tm.byPrinting || null)}`);
-    if (nPrint > 1 && ++vistos >= 4) break;
+    if (nPrint > 1 && ++vistos >= 5) break;
   }
 } catch (e) { log(`\nERROR TCGmatch: ${e.message}`); }
 try {
@@ -29,9 +29,12 @@ try {
   const d = await pedir("https://limitlesstcg.com/decks");
   const links = [...new Set([...d.t.matchAll(/href="(\/decks\/[^"?#]+)"/g)].map(m => m[1]))];
   log(`- <title>: ${(/<title>([^<]*)/.exec(d.t) || [])[1]}; enlaces a mazos: ${links.length}; ejemplos: ${links.slice(0, 5).join(" , ")}`);
-  const c = await pedir("https://limitlesstcg.com/cards?q=&sort=usage"); 
-  log(`- /cards: <title> ${(/<title>([^<]*)/.exec(c.t) || [])[1]}; enlaces /cards/: ${[...c.t.matchAll(/href="(\/cards\/[^"]+)"/g)].length}`);
-  if (links[0]) { await pausa(2500); const m = await pedir("https://limitlesstcg.com" + links[0]); log(`- mazo: <title> ${(/<title>([^<]*)/.exec(m.t) || [])[1]}; filas de carta: ${(m.t.match(/class="card-link"|data-card|\/cards\//g) || []).length}`); log("Fragmento:\n```\n" + (m.t.match(/<div class="decklist[\s\S]{0,900}/) || [m.t.slice(2000, 2600)])[0].replace(/\s+/g, " ") + "\n```"); }
+  const c = await pedir("https://limitlesstcg.com/cards?q=&sort=usage");
+  const tabla = /<table[\s\S]{0,2600}/.exec(c.t);
+  log("- cabecera de /cards:\n```\n" + (tabla ? tabla[0].replace(/\s+/g, " ").slice(0, 2200) : c.t.slice(60000, 61800).replace(/\s+/g, " ")) + "\n```");
+  await pausa(2500);
+  const m = await pedir("https://limitlesstcg.com/decks/284");
+  log("- mazo 284 (fragmento):\n```\n" + (/<div class="decklist[\s\S]{0,1400}/.exec(m.t) || [m.t.slice(m.t.indexOf("<body"), m.t.indexOf("<body") + 1400)])[0].replace(/\s+/g, " ") + "\n```");
 } catch (e) { log(`\nERROR Limitless: ${e.message}`); }
 fs.mkdirSync("docs", { recursive: true });
 fs.writeFileSync("docs/prueba-fuentes.md", out.join("\n") + "\n");
