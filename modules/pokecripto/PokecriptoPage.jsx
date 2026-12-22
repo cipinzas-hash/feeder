@@ -2207,7 +2207,8 @@ React.useEffect(()=>{
                   {carta&&marcaViejo(carta,10)}
                   {dd.codigo&&<div data-t="codigo" style={{...f,fontSize:10,fontWeight:700,letterSpacing:1,color:"#aaa"}}>{dd.codigo}</div>}
                   {(lowV||highV)&&<div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:1}}>rango {lowV?fmtUSD(lowV):"—"} – {highV?fmtUSD(highV):"—"}</div>}
-              {String(detalle.cardId).startsWith("misc-")&&(()=>{   // Price Watch nuevo: TCGmatch solo precia la variante principal; las demás se estiman o quedan sin dato
+              {detalle.meta&&<div data-t="meta" style={{...f,fontSize:11,marginTop:4,color:"#9ad0a0"}}>🏆 Meta: {Math.round(detalle.meta.uso*100)}% de los mazos la juegan · hasta {detalle.meta.copias} copias · {detalle.meta.mazos.map(m=>`${m.nombre} ${Math.round(m.pct)}%`).join(", ")}</div>}
+{String(detalle.cardId).startsWith("misc-")&&(()=>{   // Price Watch nuevo: TCGmatch solo precia la variante principal; las demás se estiman o quedan sin dato
   const tm=tcgOficial&&tcgOficial.items&&tcgOficial.items[String(detalle.tcgcsvPid)], clp=n=>n==null?"—":"$"+Math.round(n).toLocaleString("es-CL"), estilo={...f,fontSize:11,marginTop:4};
   if(!tcgOficial) return null;
   if(!tm||tm.sinPagina) return <div style={{...estilo,color:"rgba(255,255,255,0.35)"}}>🇨🇱 TCGmatch: {tm?"esta carta no está en TCGmatch":"sin dato local aún"}</div>;

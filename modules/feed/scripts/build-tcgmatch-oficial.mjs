@@ -34,6 +34,11 @@ const leerCat = async id => (await pagina(`https://tcgmatch.cl/producto/catalogo
 const grupos = JSON.parse(fs.readFileSync(path.join(DATA, "pokemon-variantes", "miscelaneos.json"), "utf8")).grupos;
 const universo = new Map();   // pid → grupo
 for (const g of grupos) for (const c of g.cartas) if (!universo.has(String(c[0]))) universo.set(String(c[0]), g);
+try {   // los staples y meta (sets principales) también necesitan su precio local
+  const st = JSON.parse(fs.readFileSync(path.join(DATA, "staples.json"), "utf8")), porGrupo = new Map();
+  for (const c of st.cartas) { const g = porGrupo.get(c.grupo) || porGrupo.set(c.grupo, { id: c.grupo, nombre: c.set, cartas: [] }).get(c.grupo); g.cartas.push([c.pid]); }
+  for (const g of porGrupo.values()) { grupos.push(g); for (const c of g.cartas) if (!universo.has(String(c[0]))) universo.set(String(c[0]), g); }
+} catch {}
 console.log(`Universo: ${universo.size} productos en ${grupos.length} ediciones`);
 
 // 2) Caché y resultados previos

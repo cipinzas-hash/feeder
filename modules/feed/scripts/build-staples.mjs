@@ -47,7 +47,8 @@ const nombreDeCodigo = new Map([...sets.matchAll(/<a href="\/cards\/([A-Z0-9]+)"
 const grupos = (await bajar("https://tcgcsv.com/tcgplayer/3/groups", true)).results;
 const grupoDe = codigo => {
   const nom = nombreDeCodigo.get(codigo); if (!nom) return null; const n = norm(nom);
-  return grupos.find(g => norm(g.name.replace(/^[A-Za-z0-9]{1,6}\s*[:\-]\s*/, "")) === n) || grupos.find(g => norm(g.name) === n) || null;
+  const sinEra = g => norm(g.name.replace(/^[A-Za-z0-9]{1,6}\s*[:\-]\s*/, ""));
+  return grupos.find(g => sinEra(g) === n) || grupos.find(g => norm(g.name) === n) || grupos.find(g => sinEra(g).startsWith(n + " ") || n.startsWith(sinEra(g) + " ")) || null;
 };
 
 // 4) Productos y precios de TCGplayer de cada carta
