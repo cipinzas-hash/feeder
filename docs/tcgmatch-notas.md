@@ -12,7 +12,6 @@ Notas para no volver a descubrirlo. Fuente de los hechos: pruebas hechas desde G
 - **Precio de cartas con pocos vendedores:** el market puede ser viejo; por eso se guarda `countSellers`.
 - **Sitemap:** `/sitemap-sets.xml` lista los sets de Pokémon (222). `/sitemap-products.xml` son avisos de vendedores, no el catálogo.
 
-## Bots
-- `build-tcgmatch-watch.mjs`: cartas de Price Watch antiguo (filas del inventario). Escribe `data/tcgmatch/watch.json`.
-- `build-tcgmatch-oficial.mjs`: todo el Price Watch nuevo (distribución oficial). Escribe `oficial.json` y `oficial-ids.json`; lee hasta 1.000 páginas por corrida (dos al día), recuerda el progreso por set y después refresca lo más viejo.
-- Ambos comparten el grupo de concurrencia `tcgmatch-sitio` para no leer a la vez.
+## Bot
+- `build-tcgmatch-oficial.mjs` (workflow `update-tcgmatch-oficial.yml`): todo el Price Watch nuevo (distribución oficial). Escribe `data/tcgmatch/oficial.json` y `oficial-ids.json`; lee hasta 1.000 páginas por corrida (dos al día), recuerda el progreso por set y después refresca lo más viejo. Para un set que se llama distinto allá, se agrega un alias en `ALIAS_SLUG` del script.
+- El bot antiguo de Price Watch (`build-tcgmatch-watch.mjs`, filas del inventario) se retiró el 22-dic-2026 cuando se terminó el Price Watch viejo.
