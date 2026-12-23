@@ -10,6 +10,7 @@ import { normNum } from "../../pokecripto/lib/pricing.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const SALIDA = process.env.STAPLES_OUT || path.join(RAIZ, "modules", "feed", "data", "staples.json");
+const DESDE = process.env.STAPLES_DESDE || "2020-02-01";   // desde Sword & Shield
 const UMBRAL = Number(process.env.STAPLES_UMBRAL || 0.02), MAX_ARQUETIPOS = 30, COBERTURA = 0.92;
 const UA = { "User-Agent": "angst-feeder-bot/1.0 (staples para uso personal; pausas de 2 s)", "Accept-Language": "en" };
 const pausa = ms => new Promise(r => setTimeout(r, ms));
@@ -70,7 +71,7 @@ for (const o of elegidas) {
 console.log(`Staples distintos por nombre: ${staples.size}. Buscando sus impresiones de rareza alta en ${grupos.length} sets…`);
 const hallazgos = [];   // [grupo, producto, staple]
 for (const g of grupos) {
-  if (/world championship/i.test(g.name)) continue;
+  if (/world championship/i.test(g.name) || String(g.publishedOn || "").slice(0, 10) < DESDE) continue;   // las cartas homónimas de eras viejas suelen ser otra carta
   let pr; try { pr = (await productosGrupo(g)).pr; } catch { continue; }
   for (const p of pr) { const st = staples.get(baseNombre(p.name)); if (st && ESPECIAL.test(ext(p, "Rarity"))) hallazgos.push([g, p, st]); }
   if (!hallazgos.some(h => h[0] === g)) cacheGrupo.delete(g.groupId);   // no se necesitan más; libera memoria
