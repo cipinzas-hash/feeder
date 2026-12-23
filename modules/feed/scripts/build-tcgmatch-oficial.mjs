@@ -120,8 +120,9 @@ for (const [slug, v] of colaSets) {
       for (const x of emb) { const m = /product\/(\d+)_/.exec(x.image || ""); if (m && universo.has(m[1]) && !cache.pid[m[1]]) cache.pid[m[1]] = x.id; }
       await buscarPorNumero(slug, v, emb.map(x => ({ id: x.id, n: parseInt(String(x.cardCode || "").split("/")[0]) })).filter(x => x.n));
       const quedan = faltantes(v).length;
-      if (!quedan || !agotado()) { cache.agotado[slug] = hoy; for (const p of faltantes(v)) items[p] = { sinPagina: 1, t: hoy }; }
-      console.log(`Set ${slug}: ${v.pids.length - quedan}/${v.pids.length} con página (por número${quedan ? `; ${quedan} sin página` : ""})`);
+      if (!quedan) cache.agotado[slug] = hoy;
+      else if (emb[0]) cache.crawl[slug] = { ancla: emb[0].id, total: sp?.singles?.total || 300, arriba: { n: 0, fuera: 0, vivo: true }, abajo: { n: 0, fuera: 0, vivo: true } };   // la interpolación no bastó: la próxima corrida recorre el set
+      console.log(`Set ${slug}: ${v.pids.length - quedan}/${v.pids.length} con página (por número${quedan ? `; ${quedan} pendientes, se recorrerá el set` : ""}; anclas ${emb.length})`);
       continue;
     }
     let st = cache.crawl[slug];
