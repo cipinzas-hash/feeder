@@ -18,6 +18,7 @@ const pausa = ms => new Promise(r => setTimeout(r, ms));
 const norm = s => String(s).toLowerCase().replace(/&/g, " and ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const ALIAS_SLUG = {};   // nombre de grupo TCGplayer → slug de TCGmatch, para los sets que se llaman distinto allá (se completa a mano)
 const hoy = new Date().toISOString().slice(0, 10);
+const dias = d => (Date.now() - new Date(d).getTime()) / 864e5;
 
 let paginas = 0;
 const agotado = () => paginas >= MAX_PAGINAS;
@@ -34,12 +35,17 @@ const leerCat = async id => (await pagina(`https://tcgmatch.cl/producto/catalogo
 const grupos = JSON.parse(fs.readFileSync(path.join(DATA, "pokemon-variantes", "miscelaneos.json"), "utf8")).grupos;
 const universo = new Map();   // pid → grupo
 for (const g of grupos) for (const c of g.cartas) if (!universo.has(String(c[0]))) universo.set(String(c[0]), g);
+const stapleSet = new Set();
 try {   // los staples y meta (sets principales) también necesitan su precio local
   const st = JSON.parse(fs.readFileSync(path.join(DATA, "staples.json"), "utf8")), porGrupo = new Map();
-  for (const c of st.cartas) { const g = porGrupo.get(c.grupo) || porGrupo.set(c.grupo, { id: c.grupo, nombre: c.set, cartas: [] }).get(c.grupo); g.cartas.push([c.pid]); }
+  for (const c of st.cartas) { const g = porGrupo.get(c.grupo) || porGrupo.set(c.grupo, { id: c.grupo, nombre: c.set, cartas: [] }).get(c.grupo); g.cartas.push([c.pid, c.sub, c.nombre, c.numero]); stapleSet.add(String(c.pid)); }
   for (const g of porGrupo.values()) { grupos.push(g); for (const c of g.cartas) if (!universo.has(String(c[0]))) universo.set(String(c[0]), g); }
 } catch {}
 console.log(`Universo: ${universo.size} productos en ${grupos.length} ediciones`);
+
+const numDe = new Map();   // pid → número de carta (sin el total), para buscar por interpolación
+for (const g of grupos) for (const c of g.cartas) { const n = parseInt(String(c[3] ?? "").split("/")[0]); if (n) numDe.set(String(c[0]), n); }
+const codigo = cat => parseInt(String(cat?.cardCode ?? cat?.number ?? "").split("/")[0]) || null;
 
 // 2) Caché y resultados previos
 fs.mkdirSync(DIR, { recursive: true });
@@ -49,6 +55,8 @@ cache.crawl ||= {}; cache.agotado ||= {};
 if (!Object.keys(cache.pid).length) {   // primera vez: se aprovechan los ids que ya encontró el bot de Price Watch
   try { const viejo = JSON.parse(fs.readFileSync(path.join(DIR, "ids.json"), "utf8")); for (const [p, id] of Object.entries(viejo.pid || {})) if (universo.has(p)) cache.pid[p] = id; } catch {}
 }
+const ARCH_HIST = path.join(DIR, "oficial-hist.json");
+const hist = fs.existsSync(ARCH_HIST) ? JSON.parse(fs.readFileSync(ARCH_HIST, "utf8")) : {};   // pid → [[fecha, market CLP, vendedores, mínimo CLP]] para estudiar el mercado local
 const items = fs.existsSync(ARCH) ? (JSON.parse(fs.readFileSync(ARCH, "utf8")).items || {}) : {};
 
 function item(cat) {
@@ -61,7 +69,13 @@ function item(cat) {
 function registrar(cat) {
   const pid = String(cat?.markets?.tcgplayer?.id || ""); if (!pid) return;
   cache.pid[pid] = cat._id;
-  if (universo.has(pid)) items[pid] = item(cat);
+  if (universo.has(pid)) {
+    const it = items[pid] = item(cat);
+    if (it.m != null && (stapleSet.has(pid) || (it.usd || 0) >= 3)) {   // historial semanal de lo que vale la pena estudiar
+      const h = hist[pid] ||= [], u = h[h.length - 1];
+      if (!u || (u[0] !== hoy && (dias(u[0]) >= 6 || u[1] !== it.m || u[2] !== it.v))) { h.push([hoy, it.m, it.v, it.lo]); if (h.length > 150) h.shift(); }
+    }
+  }
 }
 
 // 3) Slugs de TCGmatch para cada edición
@@ -77,13 +91,39 @@ for (const g of grupos) { const s = slugDe(g.nombre); if (!s) { sinSet.push(g.no
 for (const v of porSlug.values()) v.pids = [...new Set(v.pids)];
 console.log(`Ediciones con set equivalente: ${porSlug.size} de ${grupos.length}. Sin equivalente: ${sinSet.join(" | ") || "ninguna"}`);
 
+// Busca una carta por su número: los ids de un set van en orden de número, así que se predice el id y se corrige con 3 a 6 lecturas.
+async function buscarPorNumero(slug, v, anclas) {
+  for (const pid of faltantes(v)) {
+    if (agotado()) return;
+    const n = numDe.get(pid); if (!n || !anclas.length) continue;
+    const a = [...anclas].sort((x, y) => Math.abs(x.n - n) - Math.abs(y.n - n))[0]; let pred = a.id + (n - a.n); const vistos = new Set();
+    for (let paso = 0; paso < 7 && !agotado() && !cache.pid[pid]; paso++) {
+      if (vistos.has(pred)) break; vistos.add(pred);
+      const cat = await leerCat(pred); if (!cat) break;
+      registrar(cat); if (cat.set?.slug !== slug) break;
+      const m = codigo(cat); if (m == null) break;
+      anclas.push({ id: pred, n: m }); if (cache.pid[pid]) break;
+      if (m === n) { for (const d of [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]) { if (agotado() || cache.pid[pid]) break; const c2 = await leerCat(pred + d); if (c2) { registrar(c2); if (c2.set?.slug === slug) anclas.push({ id: pred + d, n: codigo(c2) ?? n }); } } break; }
+      pred += (n - m) || 1;
+    }
+  }
+}
+
 // 4) Mapear: sets con cartas sin id, primero los más chicos (así se completan más ediciones por corrida)
 const faltantes = v => v.pids.filter(p => !cache.pid[p]);
-const dias = d => (Date.now() - new Date(d).getTime()) / 864e5;
 const colaSets = [...porSlug].filter(([s, v]) => faltantes(v).length && !(cache.agotado[s] && dias(cache.agotado[s]) < 30)).sort((a, b) => faltantes(a[1]).length - faltantes(b[1]).length);
 for (const [slug, v] of colaSets) {
   if (agotado()) break;
   try {
+    if (!cache.crawl[slug] && faltantes(v).length <= 15) {   // pocas cartas por mapear: búsqueda por número, sin recorrer el set entero
+      const sp = await pagina(`https://tcgmatch.cl/cartas/pokemon/${slug}`), emb = sp?.singles?.items || [];
+      for (const x of emb) { const m = /product\/(\d+)_/.exec(x.image || ""); if (m && universo.has(m[1]) && !cache.pid[m[1]]) cache.pid[m[1]] = x.id; }
+      await buscarPorNumero(slug, v, emb.map(x => ({ id: x.id, n: parseInt(String(x.cardCode || "").split("/")[0]) })).filter(x => x.n));
+      const quedan = faltantes(v).length;
+      if (!quedan || !agotado()) { cache.agotado[slug] = hoy; for (const p of faltantes(v)) items[p] = { sinPagina: 1, t: hoy }; }
+      console.log(`Set ${slug}: ${v.pids.length - quedan}/${v.pids.length} con página (por número${quedan ? `; ${quedan} sin página` : ""})`);
+      continue;
+    }
     let st = cache.crawl[slug];
     if (!st) {
       const sp = await pagina(`https://tcgmatch.cl/cartas/pokemon/${slug}`);
@@ -119,6 +159,7 @@ for (const p of mapeados) {
 // 6) Guardar
 const con = Object.values(items).filter(x => x.m != null).length, sinP = Object.values(items).filter(x => x.sinPagina).length;
 fs.writeFileSync(ARCH_IDS, JSON.stringify(cache));
+fs.writeFileSync(ARCH_HIST, JSON.stringify(hist));
 fs.writeFileSync(ARCH, JSON.stringify({ generado: new Date().toISOString(), universo: universo.size, items }));
 const mapeadosN = [...universo.keys()].filter(p => cache.pid[p]).length;
 console.log(`Listo: ${mapeadosN} de ${universo.size} productos con página mapeada; ${con} con precio de TCGmatch; ${sinP} sin página en TCGmatch; ${paginas} páginas leídas hoy; ${sinSet.length} ediciones sin equivalente.`);
