@@ -5,15 +5,19 @@ import { rutaHist, histMesDeShard, CAT_JUEGO } from "./lib/historial-pool.mjs";
 const { useState, useEffect } = React;
 let memoria = null; // catálogo ya cargado en esta sesión
 
-export const FAMILIAS = ["Staples y meta", "McDonald's", "Liga y torneos", "Promos", "Eventos", "Mazos y productos"];
-const familiaDe = (nombre, evento) => evento ? "Eventos" : /mcdonald/i.test(nombre) ? "McDonald's" : /league|championship/i.test(nombre) ? "Liga y torneos" : /promo|black star/i.test(nombre) ? "Promos" : "Mazos y productos";
+export const FAMILIAS = ["Staples y meta", "Prize Pack", "McDonald's", "Liga y torneos", "Promos", "Eventos", "Mazos y productos"];
+// Energías y Code Cards: se ocultan de entrada para navegar mejor (hay un interruptor para verlas)
+export const tipoExtra = n => /code card/i.test(n) ? "codigo" : (/(^|\s)energy$/i.test(n) && !/^energy /i.test(n)) ? "energia" : "";
+// Números de serie de Prize Pack que dice una variante («Prize Pack Series 7, 8» → [7, 8])
+export const seriesPP = etiqueta => { const m = /series ([\d, ]+)/i.exec(String(etiqueta || "")); return m ? m[1].split(",").map(x => parseInt(x)).filter(Boolean) : []; };
+const familiaDe = (nombre, evento) => evento ? "Eventos" : /prize pack/i.test(nombre) ? "Prize Pack" : /mcdonald/i.test(nombre) ? "McDonald's" : /league|championship/i.test(nombre) ? "Liga y torneos" : /promo|black star/i.test(nombre) ? "Promos" : "Mazos y productos";
 
 function printsDe(g) {
   const hoy = new Date().toISOString().slice(0, 10);
   return g.cartas.map(([pid, sub, nombre, numero, rareza, sufijo, market, low, high]) => {
     const image = PLANTILLA_IMAGEN_POKEMON.replace("{id}", pid);
     return {
-      cardId: `misc-${pid}|${sub}`, name: nombre, setName: g.nombre, setId: `misc-${g.id}`, releaseDate: g.fecha, carpeta: "misc:todas", familia: familiaDe(g.nombre, false),
+      cardId: `misc-${pid}|${sub}`, name: nombre, setName: g.nombre, setId: `misc-${g.id}`, releaseDate: g.fecha, carpeta: "misc:todas", familia: familiaDe(g.nombre, false), extra: tipoExtra(nombre),
       number: numero.split("/")[0], numeroCompleto: numero, rarity: rareza, artist: "", image, imageHd: image.replace("_200w", "_in_1000x1000"),
       tcgcsvKey: `${pid}|${sub}`, tcgcsvGrupo: g.id, tcgcsvPid: pid, tcgcsvSub: sub, varianteEtiqueta: [sub, sufijo].filter(Boolean).join(" · "),
       tcgMarket: market ?? null, tcgLow: low ?? null, tcgHigh: high ?? null, tcgUpdated: market != null ? hoy : null,
@@ -44,7 +48,7 @@ function staplesDe(st, fechas) {   // cartas del meta competitivo (Limitless), u
   return (st.cartas || []).map(c => {
     const image = PLANTILLA_IMAGEN_POKEMON.replace("{id}", c.pid);
     return {
-      cardId: `misc-${c.pid}|${c.sub}`, name: c.nombre, setName: limpiaSet(c.set), setId: `misc-st-${c.grupo}`, releaseDate: fechas.get(String(c.grupo)) || "", carpeta: "misc:todas", familia: "Staples y meta",
+      cardId: `misc-${c.pid}|${c.sub}`, name: c.nombre, setName: limpiaSet(c.set), setId: `misc-st-${c.grupo}`, releaseDate: fechas.get(String(c.grupo)) || "", carpeta: "misc:todas", familia: "Staples y meta", extra: tipoExtra(c.nombre),
       number: String(c.numero).split("/")[0], numeroCompleto: c.numero, rarity: c.rareza, artist: "", image, imageHd: image.replace("_200w", "_in_1000x1000"),
       tcgcsvKey: `${c.pid}|${c.sub}`, tcgcsvGrupo: c.grupo, tcgcsvPid: c.pid, tcgcsvSub: c.sub, varianteEtiqueta: [c.rareza, c.sub].filter(Boolean).join(" · "),
       tcgMarket: c.market ?? null, tcgLow: c.low ?? null, tcgHigh: c.high ?? null, tcgUpdated: c.market != null ? hoy : null,
