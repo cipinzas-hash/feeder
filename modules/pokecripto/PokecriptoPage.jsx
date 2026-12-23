@@ -710,6 +710,7 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   React.useEffect(()=>{ if(juego!=="pokemon") return; let v=true; fetchJsonSafe(tcgmatchUrl("oficial")).then(d=>{ if(v&&d&&d.items) setTcgOficial(d); }); return ()=>{v=false;}; },[]);
   const [tcgmatch,setTcgmatch]=React.useState(null);   // precios locales (TCGmatch) de las cartas de Price Watch
   React.useEffect(()=>{ let v=true; fetchJsonSafe(tcgmatchUrl("watch")).then(d=>{ if(v&&d&&d.items) setTcgmatch(d); }); return ()=>{v=false;}; },[]);
+  const [dkSoloEsp,setDkSoloEsp]=React.useState(true);   // Price Watch: oculta comunes, poco comunes y reverse de la distribución oficial
   const [dkFamilia,setDkFamilia]=React.useState(null);   // filtro por familia en Misceláneos
   const [miscLimite,setMiscLimite]=React.useState({});   // cuántas cartas se dibujan por set en Misceláneos
   const [dkTextoIn,setDkTextoIn]=React.useState("");   // lo que se escribe; el filtro real espera una pausa
@@ -2874,7 +2875,7 @@ React.useEffect(()=>{
       const faltantes=cardIdsOrdenados.map(id=>mergedPorId.get(id)).filter(d=>d&&getEstadoDark(d)!=="conseguida");
     // Grilla visible: respeta el filtro "sin precio" cuando está prendido.
     const qDk=normName(dkTexto);
-    const catParaGrid=catEntradas.filter(d=>(!soloSinPrecio||d.tcgMarket==null)&&(!esMisc||!dkFamilia||d.familia===dkFamilia)
+    const catParaGrid=catEntradas.filter(d=>(!soloSinPrecio||d.tcgMarket==null)&&(!esMisc||!dkFamilia||d.familia===dkFamilia)&&(!esMisc||!dkSoloEsp||d.familia==="Staples y meta"||!(/^(common|uncommon)$/i.test(String(d.rarity||""))||d.tcgcsvSub==="Reverse Holofoil"))
       &&(!qDk||(d.impresiones||[d]).some(x=>normName(`${x.name} ${x.number}`).includes(qDk)))
       &&(dkModo==="todas"||(dkModo==="tengo")===(getEstadoDark(d)==="conseguida"))
       &&(!dkSello||(d.impresiones||[d]).some(x=>selloIds.has(x.cardId))));
@@ -2948,6 +2949,7 @@ React.useEffect(()=>{
         })()}
         {esMisc&&<div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}}>
           {[null,...FAMILIAS].map(fa=><ChipHerramienta key={fa||"todas"} activo={dkFamilia===fa} onClick={()=>setDkFamilia(fa)}>{fa||"Todas"}</ChipHerramienta>)}
+          <ChipHerramienta activo={dkSoloEsp} onClick={()=>setDkSoloEsp(v=>!v)} title="Oculta las cartas Common y Uncommon y las Reverse Holofoil de la distribución oficial">Sin comunes ni reverse</ChipHerramienta>
         </div>}
         {dkPanel&&<div data-t="dk-panel" style={{background:"#151515",borderRadius:10,padding:"8px 12px",marginBottom:10,display:"flex",flexDirection:"column",gap:8}}>
           <input value={dkTextoIn} onChange={e=>setDkTextoIn(e.target.value)} placeholder="nombre o número" style={{width:"100%",background:"#111",border:"1px dashed #444",borderRadius:8,padding:"7px 10px",fontSize:14,color:"#fff",fontFamily:"'DM Sans',sans-serif",outline:"none",boxSizing:"border-box"}}/>

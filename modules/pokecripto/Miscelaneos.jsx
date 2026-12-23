@@ -46,7 +46,7 @@ function staplesDe(st, fechas) {   // cartas del meta competitivo (Limitless), u
     return {
       cardId: `misc-${c.pid}|${c.sub}`, name: c.nombre, setName: limpiaSet(c.set), setId: `misc-st-${c.grupo}`, releaseDate: fechas.get(String(c.grupo)) || "", carpeta: "misc:todas", familia: "Staples y meta",
       number: String(c.numero).split("/")[0], numeroCompleto: c.numero, rarity: c.rareza, artist: "", image, imageHd: image.replace("_200w", "_in_1000x1000"),
-      tcgcsvKey: `${c.pid}|${c.sub}`, tcgcsvGrupo: c.grupo, tcgcsvPid: c.pid, tcgcsvSub: c.sub, varianteEtiqueta: c.sub,
+      tcgcsvKey: `${c.pid}|${c.sub}`, tcgcsvGrupo: c.grupo, tcgcsvPid: c.pid, tcgcsvSub: c.sub, varianteEtiqueta: [c.rareza, c.sub].filter(Boolean).join(" · "),
       tcgMarket: c.market ?? null, tcgLow: c.low ?? null, tcgHigh: c.high ?? null, tcgUpdated: c.market != null ? hoy : null,
       priceHistory: c.market != null ? [{ date: hoy, market: c.market, low: c.low ?? null, high: c.high ?? null, tid: String(c.pid), var: c.sub || null }] : [],
       meta: { uso: c.uso, copias: c.copias, mazos: c.mazos },

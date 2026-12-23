@@ -51,30 +51,39 @@ const grupoDe = codigo => {
   return grupos.find(g => sinEra(g) === n) || grupos.find(g => norm(g.name) === n) || grupos.find(g => sinEra(g).startsWith(n + " ") || n.startsWith(sinEra(g) + " ")) || null;
 };
 
-// 4) Productos y precios de TCGplayer de cada carta
+// 4) Staples en sus versiones más especiales: se identifica cada carta por su nombre y se buscan TODAS sus impresiones de rareza alta en cualquier set
+const ESPECIAL = /(ultra rare|illustration rare|special illustration|hyper rare|secret rare|shiny|rainbow|alternate art|amazing rare|radiant|ace spec)/i;   // sin Common, Uncommon, Rare, Holo Rare ni Double Rare
+const baseNombre = n => norm(String(n).replace(/\s*[([].*$/, "").replace(/\s+-\s+[\w/]+$/, ""));
 const cacheGrupo = new Map();
-async function datosGrupo(g) {
-  if (!cacheGrupo.has(g.groupId)) {
-    const pr = (await bajar(`https://tcgcsv.com/tcgplayer/3/${g.groupId}/products`, true)).results, pc = (await bajar(`https://tcgcsv.com/tcgplayer/3/${g.groupId}/prices`, true)).results;
-    const precios = new Map(); for (const x of pc) { const l = precios.get(x.productId) || []; l.push(x); precios.set(x.productId, l); }
-    cacheGrupo.set(g.groupId, { pr, precios });
-  }
-  return cacheGrupo.get(g.groupId);
-}
+async function productosGrupo(g) { if (!cacheGrupo.has(g.groupId)) cacheGrupo.set(g.groupId, { pr: (await bajar(`https://tcgcsv.com/tcgplayer/3/${g.groupId}/products`, true)).results, precios: null }); return cacheGrupo.get(g.groupId); }
+async function preciosGrupo(g) { const c = await productosGrupo(g); if (!c.precios) { c.precios = new Map(); for (const x of (await bajar(`https://tcgcsv.com/tcgplayer/3/${g.groupId}/prices`, true)).results) (c.precios.get(x.productId) || c.precios.set(x.productId, []).get(x.productId)).push(x); } return c; }
 const ext = (p, n) => (p.extendedData || []).find(e => e.name === n)?.value || "";
 const r2 = x => x == null ? null : Math.round(x * 100) / 100;
-const cartas = [], sinGrupo = new Set(), sinProducto = [];
+const staples = new Map(), sinGrupo = new Set(), sinProducto = [];   // nombre base → mejor uso
 for (const o of elegidas) {
   const g = grupoDe(o.set); if (!g) { sinGrupo.add(o.set); continue; }
-  const { pr, precios } = await datosGrupo(g);
-  const prods = pr.filter(p => normNum(String(ext(p, "Number")).split("/")[0]) === normNum(o.num) && ext(p, "Number"));
-  if (!prods.length) { sinProducto.push(`${o.set} ${o.num}`); continue; }
-  for (const p of prods) for (const x of (precios.get(p.productId) || [{ subTypeName: "" }])) {
-    cartas.push({ pid: p.productId, sub: x.subTypeName || "", nombre: p.name.replace(/\s*[([].*$/, "").replace(/\s+-\s+[\w/]+$/, ""), numero: ext(p, "Number"), rareza: ext(p, "Rarity"), set: g.name, grupo: g.groupId,
-      market: r2(x.marketPrice), low: r2(x.lowPrice), high: r2(x.highPrice), uso: Math.round(o.uso * 1000) / 1000, copias: Math.max(...o.mazos.map(m => m.copias)), mazos: o.mazos.sort((a, b) => b.pct - a.pct).slice(0, 3) });
-  }
+  const { pr } = await productosGrupo(g), p = pr.find(x => ext(x, "Number") && normNum(String(ext(x, "Number")).split("/")[0]) === normNum(o.num));
+  if (!p) { sinProducto.push(`${o.set} ${o.num}`); continue; }
+  const k = baseNombre(p.name), previo = staples.get(k);
+  if (!previo || o.uso > previo.uso) staples.set(k, { ...o, nombre: k, uso: Math.max(o.uso, previo?.uso || 0), copias: Math.max(...o.mazos.map(m => m.copias), previo?.copias || 0) });
 }
-console.log(`Variantes emparejadas: ${cartas.length}. Códigos de set sin grupo en TCGplayer: ${[...sinGrupo].join(", ") || "ninguno"}. Cartas sin producto: ${sinProducto.length} ${sinProducto.slice(0, 12).join(", ")}`);
+console.log(`Staples distintos por nombre: ${staples.size}. Buscando sus impresiones de rareza alta en ${grupos.length} sets…`);
+const hallazgos = [];   // [grupo, producto, staple]
+for (const g of grupos) {
+  if (/world championship/i.test(g.name)) continue;
+  let pr; try { pr = (await productosGrupo(g)).pr; } catch { continue; }
+  for (const p of pr) { const st = staples.get(baseNombre(p.name)); if (st && ESPECIAL.test(ext(p, "Rarity"))) hallazgos.push([g, p, st]); }
+  if (!hallazgos.some(h => h[0] === g)) cacheGrupo.delete(g.groupId);   // no se necesitan más; libera memoria
+}
+const cartas = [];
+for (const [g, p, st] of hallazgos) {
+  const { precios } = await preciosGrupo(g);
+  for (const x of (precios.get(p.productId) || [{ subTypeName: "" }]))
+    cartas.push({ pid: p.productId, sub: x.subTypeName || "", nombre: String(p.name).replace(/\s*[([].*$/, "").replace(/\s+-\s+[\w/]+$/, ""), numero: ext(p, "Number"), rareza: ext(p, "Rarity"), set: g.name, grupo: g.groupId,
+      market: r2(x.marketPrice), low: r2(x.lowPrice), high: r2(x.highPrice), uso: Math.round(st.uso * 1000) / 1000, copias: st.copias, mazos: [...st.mazos].sort((a, b) => b.pct - a.pct).slice(0, 3) });
+}
+const conImpresion = new Set(hallazgos.map(h => h[2].nombre)).size;
+console.log(`Variantes de rareza alta: ${cartas.length} (${hallazgos.length} productos) de ${conImpresion} staples. Staples sin impresión de rareza alta: ${staples.size - conImpresion}. Códigos de set sin grupo en TCGplayer: ${[...sinGrupo].join(", ") || "ninguno"}. Cartas sin producto: ${sinProducto.length}`);
 if (cartas.length < 20) throw new Error("Muy pocas cartas emparejadas: no se sobrescribe el archivo.");
 fs.writeFileSync(SALIDA, JSON.stringify({ generado: new Date().toISOString(), fuente: "Limitless TCG (decks) + TCGplayer (tcgcsv)", arquetipos: arqs.map(a => ({ id: a.id, nombre: a.nombre, cuota: a.cuota })), umbral: UMBRAL, cartas }));
 console.log(`Escrito ${path.relative(RAIZ, SALIDA)}`);
