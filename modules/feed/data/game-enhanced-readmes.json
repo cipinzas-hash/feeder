@@ -1,7 +1,514 @@
 {
  "version": 1,
- "generatedAt": "2026-12-22T16:06:45.232Z",
+ "generatedAt": "2026-12-23T15:58:16.844Z",
  "readmes": {
+  "d-ctr-tools-ctr-native": {
+   "v": 2,
+   "repo": "CTR-tools/ctr-native",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": true,
+   "estado": {
+    "titulo": "Roadmap",
+    "texto": "Clean up game/ copies strip byte budget hacks and route platform-specific code through CTR_NATIVE"
+   },
+   "bloques": [
+    [
+     "h",
+     "CTR Native"
+    ],
+    [
+     "p",
+     "A native PC port of Crash Team Racing (PS1, 1999), built on top of the CTR-ModSDK decompilation project."
+    ],
+    [
+     "h",
+     "Philosophy"
+    ],
+    [
+     "li",
+     "No byte budget. Game source lives in game/ as our own copies. Edit freely."
+    ],
+    [
+     "li",
+     "No PSX toolchain. Targets Windows and Linux with SDL3. No MIPS compiler needed."
+    ],
+    [
+     "li",
+     "Clean platform layer. main.c owns process startup; host details stay in platform/native_*."
+    ],
+    [
+     "li",
+     "No build system nonsense. Just build.bat / build.sh."
+    ],
+    [
+     "li",
+     "Fully static build. Single executable, zero dependencies. SDL3 is compiled from vendored source and linked statically."
+    ],
+    [
+     "h",
+     "Windows"
+    ],
+    [
+     "p",
+     "The recommended native Windows toolchain is MSVC x86:"
+    ],
+    [
+     "li",
+     "Install Visual Studio 2022 or Visual Studio Build Tools 2022."
+    ],
+    [
+     "li",
+     "Select the Desktop development with C++ workload and a current Windows SDK."
+    ],
+    [
+     "li",
+     "Ensure CMake 3.20 or newer is on PATH (standalone or the Visual Studio C++ CMake tools component)."
+    ],
+    [
+     "li",
+     "Run build-msvc.bat, or select the windows-msvc-x86 CMake preset in CLion."
+    ],
+    [
+     "p",
+     "The existing MinGW i686 build remains supported:"
+    ],
+    [
+     "li",
+     "Install MSYS2."
+    ],
+    [
+     "li",
+     "In an MSYS2 terminal: If the update asks you to close the terminal, reopen MSYS2 and run the install command."
+    ],
+    [
+     "li",
+     "Add C:\\msys64\\mingw32\\bin to your system PATH"
+    ],
+    [
+     "li",
+     "Open a new Command Prompt or PowerShell and run build.bat."
+    ],
+    [
+     "p",
+     "That's it. SDL3 is compiled from vendored source -- no separate install needed."
+    ],
+    [
+     "h",
+     "Building"
+    ],
+    [
+     "p",
+     "The shared CMake presets can also be used directly or selected as CLion CMake profiles:"
+    ],
+    [
+     "p",
+     "First build compiles SDL3 from source. This is cached as a static library in the selected build directory."
+    ],
+    [
+     "p",
+     "Output:"
+    ],
+    [
+     "li",
+     "MSVC: build-msvc-x86/Release/ctr_native.exe"
+    ],
+    [
+     "li",
+     "MinGW: build/ctr_native.exe"
+    ],
+    [
+     "li",
+     "Linux: build/ctr_native"
+    ],
+    [
+     "h",
+     "PlayStation (PS1 NTSC-U 926)"
+    ],
+    [
+     "p",
+     "On Linux x86_64, the vendored MIPS compiler, maspsx, and binutils are included in externals/ (only python3 is required):"
+    ],
+    [
+     "p",
+     "Outputs are written to build/matching/ntsc-u-926/reconstructed/ and verified against the committed retail SHA-256 hashes."
+    ],
+    [
+     "p",
+     "For byte-matching verification and MIPS disassembly diffs while modifying shared game code:"
+    ],
+    [
+     "h",
+     "Normal Setup"
+    ],
+    [
+     "p",
+     "If you downloaded a release build, you only need two things for normal play:"
+    ],
+    [
+     "li",
+     "The game executable:"
+    ],
+    [
+     "li",
+     "ctr_native.exe on Windows"
+    ],
+    [
+     "li",
+     "ctr_native on Linux"
+    ],
+    [
+     "li",
+     "Your own NTSC-U retail CTR disc image, named (put in directory called assets):"
+    ],
+    [
+     "li",
+     "assets/ctr-u.bin"
+    ],
+    [
+     "p",
+     "Example:"
+    ],
+    [
+     "p",
+     "Then run ctr_native.exe."
+    ],
+    [
+     "p",
+     "The disc image must be the common single-track raw PSX BIN layout: MODE2/2352 sectors, with the data track starting at byte 0. A cooked 2048-byte .iso does not preserve the XA/STR sector data needed for audio and video playback."
+    ],
+    [
+     "p",
+     "For development builds run from build/, put the same assets/ctr-u.bin next to the source tree:"
+    ],
+    [
+     "h",
+     "Extracted Asset Override"
+    ],
+    [
+     "p",
+     "You do not need extracted assets for normal play."
+    ],
+    [
+     "p",
+     "Extracted files are still supported for development, modding, and debugging. If present, they override files from ctr-u.bin."
+    ],
+    [
+     "p",
+     "Extracted-asset override structure:"
+    ],
+    [
+     "p",
+     "The full extracted asset list is:"
+    ],
+    [
+     "li",
+     "BIGFILE.BIG"
+    ],
+    [
+     "li",
+     "SOUNDS/KART.HWL"
+    ],
+    [
+     "li",
+     "TEST.STR"
+    ],
+    [
+     "li",
+     "XA/ENG.XNF"
+    ],
+    [
+     "li",
+     "XA/ENG/EXTRA/S00.XA through S05.XA"
+    ],
+    [
+     "li",
+     "XA/ENG/GAME/S00.XA through S20.XA"
+    ],
+    [
+     "li",
+     "XA/MUSIC/S00.XA through S01.XA"
+    ],
+    [
+     "p",
+     "BIGFILE.BIG and SOUNDS/KART.HWL are required. Missing XA/XNF files or TEST.STR produce a startup warning: the game can continue without the affected streamed audio or Scrapbook video. Files available in ctr-u.bin still provide the fallback for missing extracted files. A present but invalid XA manifest remains a startup error."
+    ],
+    [
+     "h",
+     "Bug Replays"
+    ],
+    [
+     "p",
+     "Internal builds can record a small bug report folder. See docs/REPLAYS.md."
+    ],
+    [
+     "h",
+     "Architecture"
+    ],
+    [
+     "li",
+     "CTR_NATIVE is defined for native host/platform-specific code"
+    ],
+    [
+     "li",
+     "First-party native code targets portable C17 with compiler extensions disabled"
+    ],
+    [
+     "li",
+     "The default build uses 32-bit mode while remaining PSX address-shaped data and host-pointer contracts are audited. GPU primitive links are bridged through 24-bit native tokens; see docs/MEMORY_MODEL.md."
+    ],
+    [
+     "h",
+     "Roadmap"
+    ],
+    [
+     "li",
+     "Clean up game/ copies strip byte budget hacks and route platform-specific code through CTR_NATIVE"
+    ]
+   ]
+  },
+  "d-mstan-zeldaalttpsnesrecomp": {
+   "v": 2,
+   "repo": "mstan/ZeldaAlttPSNESRecomp",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": false,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "The Legend of Zelda: A Link to the Past"
+    ],
+    [
+     "p",
+     "Widescreen, MSU-1 and the existing seamless-world view are available on the Mods page. World presentation and gameplay hooks remain title code."
+    ],
+    [
+     "p",
+     "Clone recursively and use the engine build entry with the original ROM:"
+    ],
+    [
+     "p",
+     "Windows uses MinGW, CMake and Ninja. Quick is the development profile; the engine packager selects the release profile and checks the resulting archive:"
+    ],
+    [
+     "p",
+     "On Linux use a .tar.gz output. See the shared build documentation. The launcher asks for the original game image. Generated C stays in the build tree, and the original file is opened read-only. Player builds retain the counted interpreter fallback. Engine and UI pins identify the shared build, launcher and packager; there are no private release wrappers."
+    ],
+    [
+     "h",
+     "License"
+    ],
+    [
+     "p",
+     "For this project's code covered by the PolyForm Noncommercial License, PERMISSIONS.md grants standing permission for voluntary donations, sponsorships, and advertising revenue, including support for broader development initiatives. Payment must not buy access to the software, games built with it, or their updates, features, or game content, including early access."
+    ],
+    [
+     "p",
+     "Matthew Stanley has authority from the relevant copyright holders to grant these permissions for the project's PolyForm-covered code. Third-party components and code explicitly licensed under other terms retain those terms."
+    ],
+    [
+     "p",
+     "PolyForm Noncommercial 1.0.0. See LICENSE. Code in this repo is original; vendored dependencies under third_party/ retain their own licenses."
+    ],
+    [
+     "p",
+     "The Legend of Zelda: A Link to the Past ROM and any data extracted from it are not in this repo and are not licensed for redistribution."
+    ],
+    [
+     "p",
+     "R.A.I.D. — Retro AI Development · a Discord for AI-assisted retro reverse-engineering, decomp & recomp"
+    ]
+   ]
+  },
+  "d-reshaped-sonic-adventure": {
+   "v": 2,
+   "repo": "reshaped/sonic-adventure",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "p",
+     "sonic adventure"
+    ],
+    [
+     "p",
+     "Complete matching decompilation of Sonic Adventure with enhanced ports"
+    ],
+    [
+     "p",
+     "Explore the docs »"
+    ],
+    [
+     "p",
+     "100% Matching · Dreamcast 60 fps & 16:9"
+    ],
+    [
+     "p",
+     "The first complete matching decompilation of a retail Dreamcast game, including all of the Katana SDK code it links: Sonic Adventure for the Dreamcast, supporting the Japanese (HDR-0001 v1.007), US (MK-51000 v1.005) and European (MK-51000-50 v1.003) releases from one shared codebase (Regions)."
+    ],
+    [
+     "p",
+     "100% of the game's code builds from source, byte for byte."
+    ],
+    [
+     "p",
+     "*\\*SHC's assembly for 14 of the C sources matches once shckit patches it (Patched R10). Accounting explains the percentages.*"
+    ],
+    [
+     "p",
+     "Most of the remaining assembly is handwritten, not compiled from C. Compiler analysis and original symbol names provide evidence of handwritten origins for much of its instructions and data."
+    ],
+    [
+     "h",
+     "Regions"
+    ],
+    [
+     "p",
+     "The default release is Japan (REGION=jp). For US 1.005 or Europe 1.003, add REGION=us or REGION=eu to each invocation of make, make check, make progress, make offsets, make accept, make lint, make dc, make dc-disc or make dc-check. All three releases compile from the same source tree, using per-region tables under config/ / and offsets/ / (Regions). build/ and orig/ hold one region at a time. To switch releases in one checkout, run make clean. It removes build/ but leaves orig/ alone. For a build that needs the disc, start with only the new release's inputs in orig/: extraction won't replace…"
+    ],
+    [
+     "p",
+     "US 1.005"
+    ],
+    [
+     "p",
+     "100% of the game's code builds from source, byte for byte."
+    ],
+    [
+     "p",
+     "*\\*SHC's assembly for 6 of the C sources matches once shckit patches it (Patched R10). Accounting explains the percentages.*"
+    ],
+    [
+     "p",
+     "Most of the remaining assembly is handwritten, not compiled from C. Compiler analysis and original symbol names provide evidence of handwritten origins for much of its instructions and data."
+    ],
+    [
+     "p",
+     "Europe 1.003"
+    ],
+    [
+     "p",
+     "100% of the game's code builds from source, byte for byte."
+    ],
+    [
+     "p",
+     "*\\*SHC's assembly for 6 of the C sources matches once shckit patches it (Patched R10). Accounting explains the percentages.*"
+    ],
+    [
+     "p",
+     "Most of the remaining assembly is handwritten, not compiled from C. Compiler analysis and original symbol names provide evidence of handwritten origins for much of its instructions and data."
+    ],
+    [
+     "h",
+     "Build"
+    ],
+    [
+     "p",
+     "The matching build and PC game run on x86-64 Linux. The matching build is tested there with GNU make 4.3 and Python 3.8. macOS supports make dc, make dc-disc, make dc-check, make test, make lint and make format, tested on Apple silicon with macOS 26.6, GNU make 4.4.1 and Xcode's Python 3.9.6. The Dreamcast port reads disc data at offsets that the matching build records and checks on Linux (Stub and full builds)."
+    ],
+    [
+     "p",
+     "On macOS, install Xcode's command-line tools. Apple's make is 3.81; install a newer GNU make with Homebrew:"
+    ],
+    [
+     "p",
+     "Homebrew installs it as gmake. Run the macOS goals listed above with gmake from a native terminal, not under Rosetta 2."
+    ],
+    [
+     "p",
+     "The builds need a C compiler (cc by default, or set CC), sha256sum and cmp. The matching build also needs timeout; its first run downloads wibo and the releases of Hitachi's SHC that the region's build uses. The Dreamcast port builds its GCC toolchain on first use and needs c++. Downloads need curl and tar, with gzip or xz where tar uses them. The first make lint or make format installs pinned clang-format and clang-tidy wheels into a Python venv, requiring curl, Python's ensurepip (python3-venv on Debian and Ubuntu) and pip 20.3 or later. The wheels support x86-64 Linux and macOS. Downloads…"
+    ]
+   ]
+  },
+  "d-tmcleroy-soulcalibur2-recomp": {
+   "v": 2,
+   "repo": "tmcleroy/soulcalibur2-recomp",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "Soulcalibur II Recomp"
+    ],
+    [
+     "p",
+     "Join me on Discord"
+    ],
+    [
+     "p",
+     "All three console exclusives in one game: Spawn, Link and Heihachi. Soulcalibur II came out on the Xbox with Spawn, on the GameCube with Link and on the PlayStation 2 with Heihachi, and none of those releases had more than one of them. This port has all three on the same select screen, in every mode, against each other."
+    ],
+    [
+     "p",
+     "An unofficial native port of Soulcalibur II (Xbox) for macOS, Linux (Steam Deck and Steam Machine included), Windows and Android. It is a static recompilation of the Xbox game: its program is translated ahead of time into C and runs on a native runtime, with no emulator. It adds a training mode, online play with rollback, a free camera with a pause, widescreen, higher resolutions and shaders."
+    ],
+    [
+     "p",
+     "No game files are included. Your own Soulcalibur II Xbox disc image is the only one you need to play: the USA disc, or the European one (Europe, Australia), which plays in English, German, French, Spanish or Italian (the Language feature). Link and Heihachi are optional: give the launcher your own GameCube disc, PlayStation 2 disc, or both, to add them. This project cannot help you get any of them."
+    ],
+    [
+     "h",
+     "Spawn, Link and Heihachi together"
+    ],
+    [
+     "p",
+     "The Xbox game has Spawn. Link and Heihachi are converted on your machine from your GameCube and PlayStation 2 discs (models, moves, weapons, voices, select-screen art and endings) and stand beside him: in Arcade, VS, the Extra modes, Weapon Master, and the Museum's profiles, theaters and Art Gallery."
+    ],
+    [
+     "h",
+     "Training"
+    ],
+    [
+     "p",
+     "Hit boxes (the game's own collision shapes: where each fighter can be hit, and its weapon and limbs, red while an attack is live), frame data (startup, active, recovery, advantage on hit or guard) with a frame meter, an input display and a combo readout down each fighter's side, start over (the round as it began, one key), a dummy that records and replays what you show it (in Practice or VS Battle), health refill and infinite time; with save states, pause and frame advance, and slow motion from the in-game menu. See docs/PLAYING.md."
+    ],
+    [
+     "h",
+     "Online play"
+    ],
+    [
+     "p",
+     "Two players, each on their own machine. Host from the launcher or from the in-game menu while you play, and give the other player the match's code (or find each other in the lobby, or invite them from the launcher's waiting room); join with the code. Fights use rollback; the menus wait for both players. During a match: both players' names, the ping, and a chat (T). A dropped connection waits for the other player to come back with the same code. See docs/online.md."
+    ],
+    [
+     "h",
+     "Free camera and photo mode"
+    ],
+    [
+     "p",
+     "Switched on in the launcher: \\ (backquote) or a click of the right stick takes the game's camera and flies it, in fights and menus. P (or Start while flying) pauses the fight while the camera goes on flying; O or . (or White) steps a frame; H (or Black) hides the life bars and timer; F12 saves a screenshot."
+    ],
+    [
+     "h",
+     "And"
+    ],
+    [
+     "li",
+     "Widescreen (the game's own 16:9 mode) and resolutions up to 8x (5120x3840)."
+    ],
+    [
+     "li",
+     "HD textures: the GameCube version's HD texture pack for Dolphin, from your own download, matched to the Xbox's textures when you import it; or dump the game's textures and make your own."
+    ],
+    [
+     "li",
+     "Shaders: RetroArch's CRT and scanline shaders (CRT Royale, CRT Guest, CRT Lottes and more) at the Xbox's 480 lines, or your own preset."
+    ],
+    [
+     "li",
+     "A real CRT: a TV or arcade monitor of 15 kHz at the Xbox's own 640x480 interlaced, the mode made at 59.94 Hz on Windows (Switchres) and the game synced to it."
+    ],
+    [
+     "li",
+     "An endless battle: in any fight, the game plays both fighters for as long as you like (touch the controls to take one over)."
+    ],
+    [
+     "li",
+     "An in-game menu (Esc, F1, a gamepad's Guide or Back), in tabs, as the other ports': a row of save states, reset and quit on top, and Game, Display, Sound, Online, Training, Modes, Cheats (no damage, one-hit knockouts, everything unlocked) and Capture below."
+    ]
+   ]
+  },
   "d-bhuiyah-ff9-recomp-android": {
    "v": 2,
    "repo": "bhuiyah/ff9-recomp-android",
@@ -272,6 +779,417 @@
     ]
    ]
   },
+  "d-metroidret-mf": {
+   "v": 2,
+   "repo": "metroidret/mf",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": false,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "Metroid Fusion Decomp"
+    ],
+    [
+     "p",
+     "This is a work in progress decompilation of Metroid Fusion."
+    ],
+    [
+     "p",
+     "3526/3607 functions decompiled (97.75%, 81 left)"
+    ],
+    [
+     "p",
+     "0x6f57fc/0x6f9d24 bytes of data not in blobs (99.76%, 0x4528 left)"
+    ],
+    [
+     "p",
+     "Progress can be seen here: https://docs.google.com/spreadsheets/d/1HvJ-jynb-4P9tfEBVJmkQFpIg6mJRDRUBvDIBiLxQIo/"
+    ],
+    [
+     "p",
+     "This decomp is not shiftable, don't use it as a base to work on anything"
+    ],
+    [
+     "p",
+     "This repository can be used to build multiple ROMs. The ROMs are named like this: mf_{region}.gba (or mf_{region}_debug.gba)"
+    ],
+    [
+     "p",
+     "Region indicates which region the ROM targets:"
+    ],
+    [
+     "li",
+     "us: USA, North America sha1: ca33f4348c2c05dd330d37b97e2c5a69531dfe87"
+    ],
+    [
+     "li",
+     "eu: Europe (Not yet supported)"
+    ],
+    [
+     "li",
+     "jp: Japan (Not yet supported)"
+    ],
+    [
+     "li",
+     "cn: China (Not yet supported)"
+    ],
+    [
+     "li",
+     "eu_beta: Europe beta version (Not yet supported)"
+    ],
+    [
+     "p",
+     "Debug simply indicates whether the ROM contains the debug features, it is optional."
+    ],
+    [
+     "p",
+     "Debug is not supported yet"
+    ],
+    [
+     "p",
+     "The default built ROM is mf_us.gba"
+    ],
+    [
+     "p",
+     "Discords:"
+    ],
+    [
+     "li",
+     "https://discord.gg/2MGB9Xbr9y Metroidret"
+    ],
+    [
+     "li",
+     "https://discord.gg/WtekHKb MAGConst"
+    ],
+    [
+     "h",
+     "Dependencies"
+    ],
+    [
+     "li",
+     "agbcc"
+    ],
+    [
+     "li",
+     "binutils-arm-none-eabi"
+    ],
+    [
+     "li",
+     "A baserom for each ROM desired to be built (i.e.mf_us_baserom.gba if you wish to build mf_us.gba)."
+    ],
+    [
+     "li",
+     "python3"
+    ],
+    [
+     "li",
+     "g++"
+    ],
+    [
+     "h",
+     "Setup"
+    ],
+    [
+     "li",
+     "WINDOWS ONLY: Install and setup WSL"
+    ],
+    [
+     "li",
+     "Run sudo apt update just in case"
+    ],
+    [
+     "li",
+     "Install binutils-arm-none-eabi by running this command: sudo apt-get install binutils-arm-none-eabi"
+    ],
+    [
+     "li",
+     "Install git by running this command: sudo apt-get install git"
+    ],
+    [
+     "li",
+     "Install make by running this command: sudo apt-get install make"
+    ],
+    [
+     "li",
+     "Clone agbcc by running this command: git clone https://github.com/pret/agbcc"
+    ],
+    [
+     "li",
+     "Enter the agbcc folder (run cd agbcc) and build it (run ./build.sh)"
+    ],
+    [
+     "li",
+     "Add agbcc to your path (export PATH=\" :$PATH\", where is the full path to the agbcc directory)"
+    ],
+    [
+     "li",
+     "Either:"
+    ],
+    [
+     "li",
+     "Install agbcc into this project (by using its ./install.sh script, where is the path to the root of this repository), or"
+    ],
+    [
+     "li",
+     "Add agbcc to your path (export PATH=\" :$PATH\", where is the full path to the agbcc directory)"
+    ],
+    [
+     "h",
+     "Build"
+    ],
+    [
+     "li",
+     "Run make clean if necessary"
+    ],
+    [
+     "li",
+     "Use make clean DATA=1 to remove data as well"
+    ],
+    [
+     "li",
+     "Run the data extractor if necessary: python3 tools/extractor.py"
+    ],
+    [
+     "li",
+     "Use the -r flag to specify a region other than us (ex: -r jp)"
+    ],
+    [
+     "li",
+     "Use the -d flag to extract only debug data from the US beta ROM (required for building a ROM with debug features)"
+    ],
+    [
+     "li",
+     "Run make (using the -j option is recommended to speed up the process)"
+    ],
+    [
+     "li",
+     "To build another version of the ROM you can do either of the following:"
+    ],
+    [
+     "li",
+     "Specify it directly (ex: make us_debug for the US ROM with debug features)"
+    ],
+    [
+     "li",
+     "Specify the flags, REGION (takes the region name, defaults to us) and DEBUG (takes 0 or 1, defaults to 0)"
+    ],
+    [
+     "li",
+     "Optionally, you can combine the commands to make it easier: python3 tools/extractor.py && make -j"
+    ],
+    [
+     "h",
+     "Contributing"
+    ],
+    [
+     "p",
+     "See CONTRIBUTING.md"
+    ]
+   ]
+  },
+  "d-mstan-supermarioworldrecomp": {
+   "v": 2,
+   "repo": "mstan/SuperMarioWorldRecomp",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": false,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "Super Mario World"
+    ],
+    [
+     "p",
+     "Native Super Mario World with adaptive widescreen, native simultaneous co-op, MSU-1 music, Gameplay Diagnostics and the optional Captain Falcon controller. The engine owns building, the launcher and release packaging."
+    ],
+    [
+     "p",
+     "Build dependencies are declared in build-requirements.txt. The shared build bundles the Falcon asset extractor. Select the original supported Super Mario World image in the launcher. For Falcon, select your supported Super Smash Bros. image in Mods; the application extracts its required content automatically. MSU-1 music is selected through its Mods resource picker."
+    ],
+    [
+     "p",
+     "Generation runs renderer hooks, native co-op hooks and guarded Falcon overrides, in that order. Generated code and original game images stay outside Git."
+    ],
+    [
+     "p",
+     "Native co-op remains a mod in the ordinary executable. The older experimental IPS co-op executable uses the same engine entry with --metadata title-coop.json and a separate build directory. Its CFG is assembled in the build tree and its committed IPS is applied only to the in-memory cartridge. Its existing widescreen limitation remains; this source migration does not qualify that mode."
+    ],
+    [
+     "h",
+     "Acknowledgements"
+    ],
+    [
+     "p",
+     "This port did not start from scratch. It stands on prior reverse-engineering and emulation work, and we're grateful for it:"
+    ],
+    [
+     "li",
+     "IsoFrieze/SMWDisX — the Super Mario World disassembly used as the basis for this port. SMWDisX is the source of the symbol names, the RAM/variable map, and the per-bank function boundaries, and it serves as the differential conformance oracle for the recompiled output (see tools/smwdisx_compare.py and the vendored SMWDisX/ clone). SMWDisX in turn credits mikeyk's original 2013 disassembly and loveemu's SPC700 sound-engine work."
+    ],
+    [
+     "li",
+     "snesrev (snesrev/smw, snesrev/zelda3) — the runner and surrounding ecosystem were heavily based on the snesrev reverse-engineered ports: the \"port the CPU code to C, emulate the rest of the silicon, verify against a reference emulator\" model, the C runtime structure, and the SPC-image audio path."
+    ],
+    [
+     "li",
+     "The C SNES hardware core under snesrecomp/runner/src/snes/ derives from LakeSnes (elzo-d), the emulator snesrev's projects vendor, with algorithms credited inline to snes9x."
+    ],
+    [
+     "p",
+     "See the snesrecomp framework README for the full framework-side attribution."
+    ],
+    [
+     "h",
+     "License"
+    ],
+    [
+     "p",
+     "For this project's code covered by the PolyForm Noncommercial License, PERMISSIONS.md grants standing permission for voluntary donations, sponsorships, and advertising revenue, including support for broader development initiatives. Payment must not buy access to the software, games built with it, or their updates, features, or game content, including early access."
+    ],
+    [
+     "p",
+     "Matthew Stanley has authority from the relevant copyright holders to grant these permissions for the project's PolyForm-covered code. Third-party components and code explicitly licensed under other terms retain those terms."
+    ],
+    [
+     "p",
+     "PolyForm Noncommercial 1.0.0. See LICENSE. Code in this repo is original except where noted in Acknowledgements above; vendored dependencies under third_party/ (and the SMWDisX/ disassembly clone) retain their own licenses."
+    ],
+    [
+     "p",
+     "The SMW ROM and any data extracted from it are not in this repo and are not licensed for redistribution."
+    ]
+   ]
+  },
+  "d-threetoucansinatrenchcoat-catherinefullbody": {
+   "v": 2,
+   "repo": "ThreeToucansInATrenchcoat/catherinefullbody",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "Catherine: Full Body PC Port"
+    ],
+    [
+     "p",
+     "The main branch contains the 2.0 source, with native gameplay movement, animation and cameras, expanded installation options, and optional Russian language support."
+    ],
+    [
+     "p",
+     "Based on the Switch version of the game."
+    ],
+    [
+     "h",
+     "Features"
+    ],
+    [
+     "li",
+     "Native Windows and Linux support."
+    ],
+    [
+     "li",
+     "60 FPS by default but up to uncapped option. 100% Fully native Gameplay movement, animation and cameras support everywhere!"
+    ],
+    [
+     "li",
+     "Full keyboard and mouse support."
+    ],
+    [
+     "li",
+     "Native 21:9 and 32:9 ultrawide support, with proportioned gameplay, HUD, menus, dialogue, tutorials and cutscenes. Rapunzel retains its centred cabinet layout."
+    ],
+    [
+     "li",
+     "Button prompts switch automatically between keyboard and mouse icons and the active controller’s icons."
+    ],
+    [
+     "li",
+     "Updated Menus, Xbox controllers and more now have updated tutorials."
+    ],
+    [
+     "li",
+     "Real game configuration options that are inside of the game like a real PC game. Includes things like MSAA anti-aliasing and FMV smoothing."
+    ],
+    [
+     "li",
+     "Separate Rebind-able keys for both Player 1 and Player 2."
+    ],
+    [
+     "li",
+     "Online confessional voting has been restored. See how other players answered each question. The game shows built-in results when there are too few votes or the service is offline."
+    ],
+    [
+     "li",
+     "Local co-op. Online play is planned. For now: Babel Pair and Colosseum automatically use local co-op and stay greyed out until two distinct input devices are connected and assigned."
+    ],
+    [
+     "h",
+     "Screenshots"
+    ],
+    [
+     "p",
+     "Piano menu and gameplay captured at 3840×2160 with all the bells and whistles."
+    ],
+    [
+     "p",
+     "Configuration and bindings (4K)"
+    ],
+    [
+     "p",
+     "Eight puzzle stages and two confessional landings (4K)"
+    ],
+    [
+     "h",
+     "Supported game versions and installation files"
+    ],
+    [
+     "p",
+     "Windows setup accepts a base-game NSP or XCI using keys supplied by you, or an already decrypted folder. Keys are read locally and are never included in the game package. RecompLauncher and Quiver use NSP/XCI paths for automated setup on Windows and Linux; Linux's standalone folder picker remains available."
+    ],
+    [
+     "p",
+     "Example layout for the game:"
+    ],
+    [
+     "p",
+     "The Western update (1.0.1 or 1.0.1a) is optional. With container installation, select its NSP in the optional update field. With extracted files, extract the update together with the base game if you want to use it."
+    ],
+    [
+     "p",
+     "Neither Western update is compatible with the Japanese or Chinese/Korean release."
+    ],
+    [
+     "p",
+     "For decrypted-folder installation, select ExtractedGame. Files such as extraction reports, movie-viewer error logs, and main.npdm are not required."
+    ],
+    [
+     "h",
+     "Russian language"
+    ],
+    [
+     "p",
+     "Select Download Russian translation (133 MB) in the Windows or Linux installer or RecompLauncher Easy Setup. The game downloads Russian.pak from GitHub and verifies its SHA-256. The option is off by default. Existing packs are kept. RecompLauncher stores the pack in its data folder (recompdata). For manual installation, place it alongside assets.pak, normally beside the executable for standalone installs. Keep the file as downloaded. Select Russian under Text Language and save settings to use it. It works with Western 1.0, 1.0.1 and 1.0.1a, Japanese and Chinese/Korean assets. The original…"
+    ],
+    [
+     "p",
+     "The source copy of Russian.pak uses Git LFS. Install Git LFS and run git lfs pull to fetch the optional translation from a source checkout. The pack is translation data, not a standalone game; users still supply their original game files."
+    ],
+    [
+     "h",
+     "Game updates"
+    ],
+    [
+     "p",
+     "Normal desktop launches check the GitHub repository's latest stable release. If a newer version is available, choose Yes to download, verify, apply and restart, or No to play the installed version. Prereleases are excluded. An unavailable network or failed check does not prevent play. Updates retain game packages, Russian.pak, settings and saves. Downloaded runtime files are staged and checked before replacement, with rollback and a recovery journal for interrupted updates. Launcher preparation and headless tests skip the prompt; development/Beta version labels are not automatically replaced…"
+    ],
+    [
+     "h",
+     "Installation"
+    ]
+   ]
+  },
   "d-alexbeavs-ps1-ports-dino-crisis-recomp": {
    "v": 2,
    "repo": "alexbeavs-ps1-ports/dino-crisis-recomp",
@@ -464,270 +1382,6 @@
     ]
    ]
   },
-  "d-ctr-tools-ctr-native": {
-   "v": 2,
-   "repo": "CTR-tools/ctr-native",
-   "actualizado": "2026-12-20T14:47:09.009Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Roadmap",
-    "texto": "Clean up game/ copies strip byte budget hacks and route platform-specific code through CTR_NATIVE"
-   },
-   "bloques": [
-    [
-     "h",
-     "CTR Native"
-    ],
-    [
-     "p",
-     "A native PC port of Crash Team Racing (PS1, 1999), built on top of the CTR-ModSDK decompilation project."
-    ],
-    [
-     "h",
-     "Philosophy"
-    ],
-    [
-     "li",
-     "No byte budget. Game source lives in game/ as our own copies. Edit freely."
-    ],
-    [
-     "li",
-     "No PSX toolchain. Targets Windows and Linux with SDL3. No MIPS compiler needed."
-    ],
-    [
-     "li",
-     "Clean platform layer. main.c owns process startup; host details stay in platform/native_*."
-    ],
-    [
-     "li",
-     "No build system nonsense. Just build.bat / build.sh."
-    ],
-    [
-     "li",
-     "Fully static build. Single executable, zero dependencies. SDL3 is compiled from vendored source and linked statically."
-    ],
-    [
-     "h",
-     "Windows"
-    ],
-    [
-     "p",
-     "The recommended native Windows toolchain is MSVC x86:"
-    ],
-    [
-     "li",
-     "Install Visual Studio 2022 or Visual Studio Build Tools 2022."
-    ],
-    [
-     "li",
-     "Select the Desktop development with C++ workload and a current Windows SDK."
-    ],
-    [
-     "li",
-     "Ensure CMake 3.20 or newer is on PATH (standalone or the Visual Studio C++ CMake tools component)."
-    ],
-    [
-     "li",
-     "Run build-msvc.bat, or select the windows-msvc-x86 CMake preset in CLion."
-    ],
-    [
-     "p",
-     "The existing MinGW i686 build remains supported:"
-    ],
-    [
-     "li",
-     "Install MSYS2."
-    ],
-    [
-     "li",
-     "In an MSYS2 terminal: If the update asks you to close the terminal, reopen MSYS2 and run the install command."
-    ],
-    [
-     "li",
-     "Add C:\\msys64\\mingw32\\bin to your system PATH"
-    ],
-    [
-     "li",
-     "Open a new Command Prompt or PowerShell and run build.bat."
-    ],
-    [
-     "p",
-     "That's it. SDL3 is compiled from vendored source -- no separate install needed."
-    ],
-    [
-     "h",
-     "Building"
-    ],
-    [
-     "p",
-     "The shared CMake presets can also be used directly or selected as CLion CMake profiles:"
-    ],
-    [
-     "p",
-     "First build compiles SDL3 from source. This is cached as a static library in the selected build directory."
-    ],
-    [
-     "p",
-     "Output:"
-    ],
-    [
-     "li",
-     "MSVC: build-msvc-x86/Release/ctr_native.exe"
-    ],
-    [
-     "li",
-     "MinGW: build/ctr_native.exe"
-    ],
-    [
-     "li",
-     "Linux: build/ctr_native"
-    ],
-    [
-     "h",
-     "PlayStation (PS1 NTSC-U 926)"
-    ],
-    [
-     "p",
-     "On Linux x86_64, the vendored MIPS compiler, maspsx, and binutils are included in externals/ (only python3 is required):"
-    ],
-    [
-     "p",
-     "Outputs are written to build/matching/ntsc-u-926/reconstructed/ and verified against the committed retail SHA-256 hashes."
-    ],
-    [
-     "p",
-     "For byte-matching verification and MIPS disassembly diffs while modifying shared game code:"
-    ],
-    [
-     "h",
-     "Normal Setup"
-    ],
-    [
-     "p",
-     "If you downloaded a release build, you only need two things for normal play:"
-    ],
-    [
-     "li",
-     "The game executable:"
-    ],
-    [
-     "li",
-     "ctr_native.exe on Windows"
-    ],
-    [
-     "li",
-     "ctr_native on Linux"
-    ],
-    [
-     "li",
-     "Your own NTSC-U retail CTR disc image, named (put in directory called assets):"
-    ],
-    [
-     "li",
-     "assets/ctr-u.bin"
-    ],
-    [
-     "p",
-     "Example:"
-    ],
-    [
-     "p",
-     "Then run ctr_native.exe."
-    ],
-    [
-     "p",
-     "The disc image must be the common single-track raw PSX BIN layout: MODE2/2352 sectors, with the data track starting at byte 0. A cooked 2048-byte .iso does not preserve the XA/STR sector data needed for audio and video playback."
-    ],
-    [
-     "p",
-     "For development builds run from build/, put the same assets/ctr-u.bin next to the source tree:"
-    ],
-    [
-     "h",
-     "Extracted Asset Override"
-    ],
-    [
-     "p",
-     "You do not need extracted assets for normal play."
-    ],
-    [
-     "p",
-     "Extracted files are still supported for development, modding, and debugging. If present, they override files from ctr-u.bin."
-    ],
-    [
-     "p",
-     "Extracted-asset override structure:"
-    ],
-    [
-     "p",
-     "The full extracted asset list is:"
-    ],
-    [
-     "li",
-     "BIGFILE.BIG"
-    ],
-    [
-     "li",
-     "SOUNDS/KART.HWL"
-    ],
-    [
-     "li",
-     "TEST.STR"
-    ],
-    [
-     "li",
-     "XA/ENG.XNF"
-    ],
-    [
-     "li",
-     "XA/ENG/EXTRA/S00.XA through S05.XA"
-    ],
-    [
-     "li",
-     "XA/ENG/GAME/S00.XA through S20.XA"
-    ],
-    [
-     "li",
-     "XA/MUSIC/S00.XA through S01.XA"
-    ],
-    [
-     "p",
-     "BIGFILE.BIG and SOUNDS/KART.HWL are required. Missing XA/XNF files or TEST.STR produce a startup warning: the game can continue without the affected streamed audio or Scrapbook video. Files available in ctr-u.bin still provide the fallback for missing extracted files. A present but invalid XA manifest remains a startup error."
-    ],
-    [
-     "h",
-     "Bug Replays"
-    ],
-    [
-     "p",
-     "Internal builds can record a small bug report folder. See docs/REPLAYS.md."
-    ],
-    [
-     "h",
-     "Architecture"
-    ],
-    [
-     "li",
-     "CTR_NATIVE is defined for native host/platform-specific code"
-    ],
-    [
-     "li",
-     "First-party native code targets portable C17 with compiler extensions disabled"
-    ],
-    [
-     "li",
-     "The default build uses 32-bit mode while remaining PSX address-shaped data and host-pointer contracts are audited. GPU primitive links are bridged through 24-bit native tokens; see docs/MEMORY_MODEL.md."
-    ],
-    [
-     "h",
-     "Roadmap"
-    ],
-    [
-     "li",
-     "Clean up game/ copies strip byte budget hacks and route platform-specific code through CTR_NATIVE"
-    ]
-   ]
-  },
   "d-fabiangreffrath-intenseflow": {
    "v": 2,
    "repo": "fabiangreffrath/intenseflow",
@@ -833,160 +1487,6 @@
     ]
    ]
   },
-  "d-mstan-zeldaalttpsnesrecomp": {
-   "v": 2,
-   "repo": "mstan/ZeldaAlttPSNESRecomp",
-   "actualizado": "2026-12-20T14:47:09.009Z",
-   "recortado": false,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "The Legend of Zelda: A Link to the Past"
-    ],
-    [
-     "p",
-     "Widescreen, MSU-1 and the existing seamless-world view are available on the Mods page. World presentation and gameplay hooks remain title code."
-    ],
-    [
-     "p",
-     "Clone recursively and use the engine build entry with the original ROM:"
-    ],
-    [
-     "p",
-     "Windows uses MinGW, CMake and Ninja. Quick is the development profile; the engine packager selects the release profile and checks the resulting archive:"
-    ],
-    [
-     "p",
-     "On Linux use a .tar.gz output. See the shared build documentation. The launcher asks for the original game image. Generated C stays in the build tree, and the original file is opened read-only. Player builds retain the counted interpreter fallback. Engine and UI pins identify the shared build, launcher and packager; there are no private release wrappers."
-    ],
-    [
-     "h",
-     "License"
-    ],
-    [
-     "p",
-     "For this project's code covered by the PolyForm Noncommercial License, PERMISSIONS.md grants standing permission for voluntary donations, sponsorships, and advertising revenue, including support for broader development initiatives. Payment must not buy access to the software, games built with it, or their updates, features, or game content, including early access."
-    ],
-    [
-     "p",
-     "Matthew Stanley has authority from the relevant copyright holders to grant these permissions for the project's PolyForm-covered code. Third-party components and code explicitly licensed under other terms retain those terms."
-    ],
-    [
-     "p",
-     "PolyForm Noncommercial 1.0.0. See LICENSE. Code in this repo is original; vendored dependencies under third_party/ retain their own licenses."
-    ],
-    [
-     "p",
-     "The Legend of Zelda: A Link to the Past ROM and any data extracted from it are not in this repo and are not licensed for redistribution."
-    ],
-    [
-     "p",
-     "R.A.I.D. — Retro AI Development · a Discord for AI-assisted retro reverse-engineering, decomp & recomp"
-    ]
-   ]
-  },
-  "d-reshaped-sonic-adventure": {
-   "v": 2,
-   "repo": "reshaped/sonic-adventure",
-   "actualizado": "2026-12-20T14:47:09.009Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "p",
-     "sonic adventure"
-    ],
-    [
-     "p",
-     "Complete matching decompilation of Sonic Adventure with enhanced ports"
-    ],
-    [
-     "p",
-     "Explore the docs »"
-    ],
-    [
-     "p",
-     "100% Matching · Dreamcast 60 fps & 16:9"
-    ],
-    [
-     "p",
-     "The first complete matching decompilation of a retail Dreamcast game, including all of the Katana SDK code it links: Sonic Adventure for the Dreamcast, supporting the Japanese (HDR-0001 v1.007), US (MK-51000 v1.005) and European (MK-51000-50 v1.003) releases from one shared codebase (Regions)."
-    ],
-    [
-     "p",
-     "100% of the game's code builds from source, byte for byte."
-    ],
-    [
-     "p",
-     "*\\*SHC's assembly for 14 of the C sources matches once shckit patches it (Patched R10). Accounting explains the percentages.*"
-    ],
-    [
-     "p",
-     "Most of the remaining assembly is handwritten, not compiled from C. Compiler analysis and original symbol names provide evidence of handwritten origins for much of its instructions and data."
-    ],
-    [
-     "h",
-     "Regions"
-    ],
-    [
-     "p",
-     "The default release is Japan (REGION=jp). For US 1.005 or Europe 1.003, add REGION=us or REGION=eu to each invocation of make, make check, make progress, make offsets, make accept, make lint, make dc, make dc-disc or make dc-check. All three releases compile from the same source tree, using per-region tables under config/ / and offsets/ / (Regions). build/ and orig/ hold one region at a time. To switch releases in one checkout, run make clean. It removes build/ but leaves orig/ alone. For a build that needs the disc, start with only the new release's inputs in orig/: extraction won't replace…"
-    ],
-    [
-     "p",
-     "US 1.005"
-    ],
-    [
-     "p",
-     "100% of the game's code builds from source, byte for byte."
-    ],
-    [
-     "p",
-     "*\\*SHC's assembly for 6 of the C sources matches once shckit patches it (Patched R10). Accounting explains the percentages.*"
-    ],
-    [
-     "p",
-     "Most of the remaining assembly is handwritten, not compiled from C. Compiler analysis and original symbol names provide evidence of handwritten origins for much of its instructions and data."
-    ],
-    [
-     "p",
-     "Europe 1.003"
-    ],
-    [
-     "p",
-     "100% of the game's code builds from source, byte for byte."
-    ],
-    [
-     "p",
-     "*\\*SHC's assembly for 6 of the C sources matches once shckit patches it (Patched R10). Accounting explains the percentages.*"
-    ],
-    [
-     "p",
-     "Most of the remaining assembly is handwritten, not compiled from C. Compiler analysis and original symbol names provide evidence of handwritten origins for much of its instructions and data."
-    ],
-    [
-     "h",
-     "Build"
-    ],
-    [
-     "p",
-     "The matching build and PC game run on x86-64 Linux. The matching build is tested there with GNU make 4.3 and Python 3.8. macOS supports make dc, make dc-disc, make dc-check, make test, make lint and make format, tested on Apple silicon with macOS 26.6, GNU make 4.4.1 and Xcode's Python 3.9.6. The Dreamcast port reads disc data at offsets that the matching build records and checks on Linux (Stub and full builds)."
-    ],
-    [
-     "p",
-     "On macOS, install Xcode's command-line tools. Apple's make is 3.81; install a newer GNU make with Homebrew:"
-    ],
-    [
-     "p",
-     "Homebrew installs it as gmake. Run the macOS goals listed above with gmake from a native terminal, not under Rosetta 2."
-    ],
-    [
-     "p",
-     "The builds need a C compiler (cc by default, or set CC), sha256sum and cmp. The matching build also needs timeout; its first run downloads wibo and the releases of Hitachi's SHC that the region's build uses. The Dreamcast port builds its GCC toolchain on first use and needs c++. Downloads need curl and tar, with gzip or xz where tar uses them. The first make lint or make format installs pinned clang-format and clang-tidy wheels into a Python venv, requiring curl, Python's ensurepip (python3-venv on Debian and Ubuntu) and pip 20.3 or later. The wheels support x86-64 Linux and macOS. Downloads…"
-    ]
-   ]
-  },
   "d-simon3sarkis-super-odyssey-pc-recomp": {
    "v": 2,
    "repo": "Simon3Sarkis/super-odyssey-pc-recomp",
@@ -1045,95 +1545,6 @@
     [
      "h",
      "How it works"
-    ]
-   ]
-  },
-  "d-tmcleroy-soulcalibur2-recomp": {
-   "v": 2,
-   "repo": "tmcleroy/soulcalibur2-recomp",
-   "actualizado": "2026-12-20T14:47:09.009Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Soulcalibur II Recomp"
-    ],
-    [
-     "p",
-     "Join me on Discord"
-    ],
-    [
-     "p",
-     "All three console exclusives in one game: Spawn, Link and Heihachi. Soulcalibur II came out on the Xbox with Spawn, on the GameCube with Link and on the PlayStation 2 with Heihachi, and none of those releases had more than one of them. This port has all three on the same select screen, in every mode, against each other."
-    ],
-    [
-     "p",
-     "An unofficial native port of Soulcalibur II (Xbox) for macOS, Linux (Steam Deck and Steam Machine included), Windows and Android. It is a static recompilation of the Xbox game: its program is translated ahead of time into C and runs on a native runtime, with no emulator. It adds a training mode, online play with rollback, a free camera with a pause, widescreen, higher resolutions and shaders."
-    ],
-    [
-     "p",
-     "No game files are included. Your own Soulcalibur II Xbox disc image is the only one you need to play: the USA disc, or the European one (Europe, Australia), which plays in English, German, French, Spanish or Italian (the Language feature). Link and Heihachi are optional: give the launcher your own GameCube disc, PlayStation 2 disc, or both, to add them. This project cannot help you get any of them."
-    ],
-    [
-     "h",
-     "Spawn, Link and Heihachi together"
-    ],
-    [
-     "p",
-     "The Xbox game has Spawn. Link and Heihachi are converted on your machine from your GameCube and PlayStation 2 discs (models, moves, weapons, voices, select-screen art and endings) and stand beside him: in Arcade, VS, the Extra modes, Weapon Master, and the Museum's profiles, theaters and Art Gallery."
-    ],
-    [
-     "h",
-     "Training"
-    ],
-    [
-     "p",
-     "Hit boxes (the game's own collision shapes: where each fighter can be hit, and its weapon and limbs, red while an attack is live), frame data (startup, active, recovery, advantage on hit or guard) with a frame meter, an input display and a combo readout down each fighter's side, start over (the round as it began, one key), a dummy that records and replays what you show it (in Practice or VS Battle), health refill and infinite time; with save states, pause and frame advance, and slow motion from the in-game menu. See docs/PLAYING.md."
-    ],
-    [
-     "h",
-     "Online play"
-    ],
-    [
-     "p",
-     "Two players, each on their own machine. Host from the launcher or from the in-game menu while you play, and give the other player the match's code (or find each other in the lobby, or invite them from the launcher's waiting room); join with the code. Fights use rollback; the menus wait for both players. During a match: both players' names, the ping, and a chat (T). A dropped connection waits for the other player to come back with the same code. See docs/online.md."
-    ],
-    [
-     "h",
-     "Free camera and photo mode"
-    ],
-    [
-     "p",
-     "Switched on in the launcher: \\ (backquote) or a click of the right stick takes the game's camera and flies it, in fights and menus. P (or Start while flying) pauses the fight while the camera goes on flying; O or . (or White) steps a frame; H (or Black) hides the life bars and timer; F12 saves a screenshot."
-    ],
-    [
-     "h",
-     "And"
-    ],
-    [
-     "li",
-     "Widescreen (the game's own 16:9 mode) and resolutions up to 8x (5120x3840)."
-    ],
-    [
-     "li",
-     "HD textures: the GameCube version's HD texture pack for Dolphin, from your own download, matched to the Xbox's textures when you import it; or dump the game's textures and make your own."
-    ],
-    [
-     "li",
-     "Shaders: RetroArch's CRT and scanline shaders (CRT Royale, CRT Guest, CRT Lottes and more) at the Xbox's 480 lines, or your own preset."
-    ],
-    [
-     "li",
-     "A real CRT: a TV or arcade monitor of 15 kHz at the Xbox's own 640x480 interlaced, the mode made at 59.94 Hz on Windows (Switchres) and the game synced to it."
-    ],
-    [
-     "li",
-     "An endless battle: in any fight, the game plays both fighters for as long as you like (touch the controls to take one over)."
-    ],
-    [
-     "li",
-     "An in-game menu (Esc, F1, a gamepad's Guide or Back), in tabs, as the other ports': a row of save states, reset and quit on top, and Game, Display, Sound, Online, Training, Modes, Cheats (no damage, one-hit knockouts, everything unlocked) and Capture below."
     ]
    ]
   },
@@ -1631,135 +2042,6 @@
     ]
    ]
   },
-  "d-threetoucansinatrenchcoat-catherinefullbody": {
-   "v": 2,
-   "repo": "ThreeToucansInATrenchcoat/catherinefullbody",
-   "actualizado": "2026-12-21T18:10:14.325Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Catherine: Full Body PC Port"
-    ],
-    [
-     "p",
-     "The main branch contains the 2.0 source, with native gameplay movement, animation and cameras, expanded installation options, and optional Russian language support."
-    ],
-    [
-     "p",
-     "Based on the Switch version of the game."
-    ],
-    [
-     "h",
-     "Features"
-    ],
-    [
-     "li",
-     "Native Windows and Linux support."
-    ],
-    [
-     "li",
-     "60 FPS by default but up to uncapped option. 100% Fully native Gameplay movement, animation and cameras support everywhere!"
-    ],
-    [
-     "li",
-     "Full keyboard and mouse support."
-    ],
-    [
-     "li",
-     "Native 21:9 and 32:9 ultrawide support, with proportioned gameplay, HUD, menus, dialogue, tutorials and cutscenes. Rapunzel retains its centred cabinet layout."
-    ],
-    [
-     "li",
-     "Button prompts switch automatically between keyboard and mouse icons and the active controller’s icons."
-    ],
-    [
-     "li",
-     "Updated Menus, Xbox controllers and more now have updated tutorials."
-    ],
-    [
-     "li",
-     "Real game configuration options that are inside of the game like a real PC game. Includes things like MSAA anti-aliasing and FMV smoothing."
-    ],
-    [
-     "li",
-     "Separate Rebind-able keys for both Player 1 and Player 2."
-    ],
-    [
-     "li",
-     "Online confessional voting has been restored. See how other players answered each question. The game shows built-in results when there are too few votes or the service is offline."
-    ],
-    [
-     "li",
-     "Local co-op. Online play is planned. For now: Babel Pair and Colosseum automatically use local co-op and stay greyed out until two distinct input devices are connected and assigned."
-    ],
-    [
-     "h",
-     "Screenshots"
-    ],
-    [
-     "p",
-     "Piano menu and gameplay captured at 3840×2160 with all the bells and whistles."
-    ],
-    [
-     "p",
-     "Configuration and bindings (4K)"
-    ],
-    [
-     "p",
-     "Eight puzzle stages and two confessional landings (4K)"
-    ],
-    [
-     "h",
-     "Supported game versions and installation files"
-    ],
-    [
-     "p",
-     "Windows setup accepts a base-game NSP or XCI using keys supplied by you, or an already decrypted folder. Keys are read locally and are never included in the game package. RecompLauncher and Quiver use NSP/XCI paths for automated setup on Windows and Linux; Linux's standalone folder picker remains available."
-    ],
-    [
-     "p",
-     "Example layout for the game:"
-    ],
-    [
-     "p",
-     "The Western update (1.0.1 or 1.0.1a) is optional. With container installation, select its NSP in the optional update field. With extracted files, extract the update together with the base game if you want to use it."
-    ],
-    [
-     "p",
-     "Neither Western update is compatible with the Japanese or Chinese/Korean release."
-    ],
-    [
-     "p",
-     "For decrypted-folder installation, select ExtractedGame. Files such as extraction reports, movie-viewer error logs, and main.npdm are not required."
-    ],
-    [
-     "h",
-     "Russian language"
-    ],
-    [
-     "p",
-     "Select Download Russian translation (133 MB) in the Windows or Linux installer or RecompLauncher Easy Setup. The game downloads Russian.pak from GitHub and verifies its SHA-256. The option is off by default. Existing packs are kept. RecompLauncher stores the pack in its data folder (recompdata). For manual installation, place it alongside assets.pak, normally beside the executable for standalone installs. Keep the file as downloaded. Select Russian under Text Language and save settings to use it. It works with Western 1.0, 1.0.1 and 1.0.1a, Japanese and Chinese/Korean assets. The original…"
-    ],
-    [
-     "p",
-     "The source copy of Russian.pak uses Git LFS. Install Git LFS and run git lfs pull to fetch the optional translation from a source checkout. The pack is translation data, not a standalone game; users still supply their original game files."
-    ],
-    [
-     "h",
-     "Game updates"
-    ],
-    [
-     "p",
-     "Normal desktop launches check the GitHub repository's latest stable release. If a newer version is available, choose Yes to download, verify, apply and restart, or No to play the installed version. Prereleases are excluded. An unavailable network or failed check does not prevent play. Updates retain game packages, Russian.pak, settings and saves. Downloaded runtime files are staged and checked before replacement, with rollback and a recovery journal for interrupted updates. Launcher preparation and headless tests skip the prompt; development/Beta version labels are not automatically replaced…"
-    ],
-    [
-     "h",
-     "Installation"
-    ]
-   ]
-  },
   "d-elkiro1311-smrpg-recompiled-android": {
    "v": 2,
    "repo": "ElKiro1311/smrpg-recompiled-android",
@@ -1845,288 +2127,6 @@
     [
      "li",
      "Then it builds the game's code for your device, once: about half an hour on an AYN Thor (Snapdragon 8 Gen 2). The device gets warm, and the build slows down by itself to keep the temperature down. You can leave the app meanwhile: it keeps working. If it gets closed, it goes on from where it was the next time."
-    ]
-   ]
-  },
-  "d-metroidret-mf": {
-   "v": 2,
-   "repo": "metroidret/mf",
-   "actualizado": "2026-12-20T14:47:09.009Z",
-   "recortado": false,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Metroid Fusion Decomp"
-    ],
-    [
-     "p",
-     "This is a work in progress decompilation of Metroid Fusion."
-    ],
-    [
-     "p",
-     "3526/3607 functions decompiled (97.75%, 81 left)"
-    ],
-    [
-     "p",
-     "0x6f57fc/0x6f9d24 bytes of data not in blobs (99.76%, 0x4528 left)"
-    ],
-    [
-     "p",
-     "Progress can be seen here: https://docs.google.com/spreadsheets/d/1HvJ-jynb-4P9tfEBVJmkQFpIg6mJRDRUBvDIBiLxQIo/"
-    ],
-    [
-     "p",
-     "This decomp is not shiftable, don't use it as a base to work on anything"
-    ],
-    [
-     "p",
-     "This repository can be used to build multiple ROMs. The ROMs are named like this: mf_{region}.gba (or mf_{region}_debug.gba)"
-    ],
-    [
-     "p",
-     "Region indicates which region the ROM targets:"
-    ],
-    [
-     "li",
-     "us: USA, North America sha1: ca33f4348c2c05dd330d37b97e2c5a69531dfe87"
-    ],
-    [
-     "li",
-     "eu: Europe (Not yet supported)"
-    ],
-    [
-     "li",
-     "jp: Japan (Not yet supported)"
-    ],
-    [
-     "li",
-     "cn: China (Not yet supported)"
-    ],
-    [
-     "li",
-     "eu_beta: Europe beta version (Not yet supported)"
-    ],
-    [
-     "p",
-     "Debug simply indicates whether the ROM contains the debug features, it is optional."
-    ],
-    [
-     "p",
-     "Debug is not supported yet"
-    ],
-    [
-     "p",
-     "The default built ROM is mf_us.gba"
-    ],
-    [
-     "p",
-     "Discords:"
-    ],
-    [
-     "li",
-     "https://discord.gg/2MGB9Xbr9y Metroidret"
-    ],
-    [
-     "li",
-     "https://discord.gg/WtekHKb MAGConst"
-    ],
-    [
-     "h",
-     "Dependencies"
-    ],
-    [
-     "li",
-     "agbcc"
-    ],
-    [
-     "li",
-     "binutils-arm-none-eabi"
-    ],
-    [
-     "li",
-     "A baserom for each ROM desired to be built (i.e.mf_us_baserom.gba if you wish to build mf_us.gba)."
-    ],
-    [
-     "li",
-     "python3"
-    ],
-    [
-     "li",
-     "g++"
-    ],
-    [
-     "h",
-     "Setup"
-    ],
-    [
-     "li",
-     "WINDOWS ONLY: Install and setup WSL"
-    ],
-    [
-     "li",
-     "Run sudo apt update just in case"
-    ],
-    [
-     "li",
-     "Install binutils-arm-none-eabi by running this command: sudo apt-get install binutils-arm-none-eabi"
-    ],
-    [
-     "li",
-     "Install git by running this command: sudo apt-get install git"
-    ],
-    [
-     "li",
-     "Install make by running this command: sudo apt-get install make"
-    ],
-    [
-     "li",
-     "Clone agbcc by running this command: git clone https://github.com/pret/agbcc"
-    ],
-    [
-     "li",
-     "Enter the agbcc folder (run cd agbcc) and build it (run ./build.sh)"
-    ],
-    [
-     "li",
-     "Add agbcc to your path (export PATH=\" :$PATH\", where is the full path to the agbcc directory)"
-    ],
-    [
-     "li",
-     "Either:"
-    ],
-    [
-     "li",
-     "Install agbcc into this project (by using its ./install.sh script, where is the path to the root of this repository), or"
-    ],
-    [
-     "li",
-     "Add agbcc to your path (export PATH=\" :$PATH\", where is the full path to the agbcc directory)"
-    ],
-    [
-     "h",
-     "Build"
-    ],
-    [
-     "li",
-     "Run make clean if necessary"
-    ],
-    [
-     "li",
-     "Use make clean DATA=1 to remove data as well"
-    ],
-    [
-     "li",
-     "Run the data extractor if necessary: python3 tools/extractor.py"
-    ],
-    [
-     "li",
-     "Use the -r flag to specify a region other than us (ex: -r jp)"
-    ],
-    [
-     "li",
-     "Use the -d flag to extract only debug data from the US beta ROM (required for building a ROM with debug features)"
-    ],
-    [
-     "li",
-     "Run make (using the -j option is recommended to speed up the process)"
-    ],
-    [
-     "li",
-     "To build another version of the ROM you can do either of the following:"
-    ],
-    [
-     "li",
-     "Specify it directly (ex: make us_debug for the US ROM with debug features)"
-    ],
-    [
-     "li",
-     "Specify the flags, REGION (takes the region name, defaults to us) and DEBUG (takes 0 or 1, defaults to 0)"
-    ],
-    [
-     "li",
-     "Optionally, you can combine the commands to make it easier: python3 tools/extractor.py && make -j"
-    ],
-    [
-     "h",
-     "Contributing"
-    ],
-    [
-     "p",
-     "See CONTRIBUTING.md"
-    ]
-   ]
-  },
-  "d-mstan-supermarioworldrecomp": {
-   "v": 2,
-   "repo": "mstan/SuperMarioWorldRecomp",
-   "actualizado": "2026-12-20T14:47:09.009Z",
-   "recortado": false,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "Super Mario World"
-    ],
-    [
-     "p",
-     "Native Super Mario World with adaptive widescreen, native simultaneous co-op, MSU-1 music, Gameplay Diagnostics and the optional Captain Falcon controller. The engine owns building, the launcher and release packaging."
-    ],
-    [
-     "p",
-     "Build dependencies are declared in build-requirements.txt. The shared build bundles the Falcon asset extractor. Select the original supported Super Mario World image in the launcher. For Falcon, select your supported Super Smash Bros. image in Mods; the application extracts its required content automatically. MSU-1 music is selected through its Mods resource picker."
-    ],
-    [
-     "p",
-     "Generation runs renderer hooks, native co-op hooks and guarded Falcon overrides, in that order. Generated code and original game images stay outside Git."
-    ],
-    [
-     "p",
-     "Native co-op remains a mod in the ordinary executable. The older experimental IPS co-op executable uses the same engine entry with --metadata title-coop.json and a separate build directory. Its CFG is assembled in the build tree and its committed IPS is applied only to the in-memory cartridge. Its existing widescreen limitation remains; this source migration does not qualify that mode."
-    ],
-    [
-     "h",
-     "Acknowledgements"
-    ],
-    [
-     "p",
-     "This port did not start from scratch. It stands on prior reverse-engineering and emulation work, and we're grateful for it:"
-    ],
-    [
-     "li",
-     "IsoFrieze/SMWDisX — the Super Mario World disassembly used as the basis for this port. SMWDisX is the source of the symbol names, the RAM/variable map, and the per-bank function boundaries, and it serves as the differential conformance oracle for the recompiled output (see tools/smwdisx_compare.py and the vendored SMWDisX/ clone). SMWDisX in turn credits mikeyk's original 2013 disassembly and loveemu's SPC700 sound-engine work."
-    ],
-    [
-     "li",
-     "snesrev (snesrev/smw, snesrev/zelda3) — the runner and surrounding ecosystem were heavily based on the snesrev reverse-engineered ports: the \"port the CPU code to C, emulate the rest of the silicon, verify against a reference emulator\" model, the C runtime structure, and the SPC-image audio path."
-    ],
-    [
-     "li",
-     "The C SNES hardware core under snesrecomp/runner/src/snes/ derives from LakeSnes (elzo-d), the emulator snesrev's projects vendor, with algorithms credited inline to snes9x."
-    ],
-    [
-     "p",
-     "See the snesrecomp framework README for the full framework-side attribution."
-    ],
-    [
-     "h",
-     "License"
-    ],
-    [
-     "p",
-     "For this project's code covered by the PolyForm Noncommercial License, PERMISSIONS.md grants standing permission for voluntary donations, sponsorships, and advertising revenue, including support for broader development initiatives. Payment must not buy access to the software, games built with it, or their updates, features, or game content, including early access."
-    ],
-    [
-     "p",
-     "Matthew Stanley has authority from the relevant copyright holders to grant these permissions for the project's PolyForm-covered code. Third-party components and code explicitly licensed under other terms retain those terms."
-    ],
-    [
-     "p",
-     "PolyForm Noncommercial 1.0.0. See LICENSE. Code in this repo is original except where noted in Acknowledgements above; vendored dependencies under third_party/ (and the SMWDisX/ disassembly clone) retain their own licenses."
-    ],
-    [
-     "p",
-     "The SMW ROM and any data extracted from it are not in this repo and are not licensed for redistribution."
     ]
    ]
   },
@@ -8803,6 +8803,562 @@
     ]
    ]
   },
+  "p-underdecoded-gen2recomped": {
+   "v": 2,
+   "repo": "UNDERdecoded/Gen2Recomped",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "gen2recomp"
+    ],
+    [
+     "p",
+     "Gen2Recomp Discord!"
+    ],
+    [
+     "p",
+     "by UNDERdecodedHD a fork of Gen1Recomp by bryanthaboi and BOIS CLUB GAMES"
+    ],
+    [
+     "p",
+     "A native LÖVE2D recreation of Poke Gold, Silver and Crystal, built on Gen1Recomp's Red/Blue/Yellow engine. The engine, script VM, and map behavior are hand-written Lua; game data and graphics are decoded from a ROM supplied by the player."
+    ],
+    [
+     "p",
+     "gen2recomp keeps everything the upstream project does for Generation I and adds the Generation II half: the Gen2 script VM and its command table, the Johto and Kanto world, day/night, breeding and the Day-Care, the Pokegear, shinies, held items, and the Gold/Silver title sequence."
+    ],
+    [
+     "p",
+     "It has since grown well past Generation II. The same launcher now imports and runs FireRed and Emerald (Gen 3), Platinum, HeartGold and SoulSilver (Gen 4), and Black and White (Gen 5), plus the Polished Crystal, Prism and Renegade Platinum romhacks — all side by side, all from your own cartridge dumps. Around the games sit the Monster Walker (a next-gen Pokéwalker with minigames and a Watt Shop), a Map Editor, a Save Editor, machine translation into 25 languages, cloud saves, dual-screen support for the DS games, and touch controls. See What's New for the tour."
+    ],
+    [
+     "p",
+     "[!CAUTION] Neither this project nor Gen1Recomp is affiliated with the website gen1recomp[.]com. That site is not run by either project and was not authorized by anyone involved. Do not download anything from it, and treat anything it hosts or claims as untrustworthy. Even if it links back to a real repository, the people behind it can change its content at any time. This GitHub repository is the only official source for gen2recomp."
+    ],
+    [
+     "p",
+     "This project does not include a ROM, emulate the Game Boy, GBA or DS, transpile assembly, or download a disassembly. A canonical cartridge dump of one of the supported games is the only game content input."
+    ],
+    [
+     "p",
+     "The ROM is verified, used during import, and then released from memory. It is not copied into the cache. Later launches load the private generated cache and do not ask for the ROM again. Every version can be imported and played side by side."
+    ],
+    [
+     "h",
+     "Quick Start"
+    ],
+    [
+     "p",
+     "Open the desktop app. On first boot, choose your legally obtained .gb / .gbc / .gba / .nds file or drop it onto the window. Import takes a few seconds for Gen 1, a couple of minutes for Gen 2, and longer for the GBA and DS games, then the game starts automatically. Have a whole folder of dumps? Tools → Import ROMs takes several files at once and imports every one it recognises."
+    ],
+    [
+     "p",
+     "On a console or handheld there is no file picker to open: you copy the dump into a folder the launcher scans instead. See Downloads for the exact path per device."
+    ],
+    [
+     "h",
+     "Supported games"
+    ],
+    [
+     "p",
+     "Only specific canonical dumps are accepted. The importer verifies SHA-1 before creating any game data; a dump it does not accept is named (game, region, revision) so you know why — see docs/rom-revisions.md."
+    ],
+    [
+     "p",
+     "All four Platinum dumps import as the same game and share one save. The German cartridge plays in German (its own text, names and localized art); the European one is the US game with the European Game Corner. See docs/rom-revisions.md."
+    ],
+    [
+     "p",
+     "HeartGold, SoulSilver, Black and White dumps that have had their trailing FF padding trimmed are also accepted, as long as every game byte is intact — see docs/hgss-bw-import.md. The launcher shows each game's stage on its card; Alpha and Pre-alpha games are playable but expect gaps and bugs."
+    ],
+    [
+     "p",
+     "The packaged app contains neither a ROM nor pre-extracted game data. Music, sound effects, and cries are synthesized while the game runs from compact audio channel programs copied out of the verified ROM."
+    ],
+    [
+     "h",
+     "A note on Windows Defender warnings"
+    ]
+   ]
+  },
+  "p-teclilla18-sonic-riders-recomp": {
+   "v": 2,
+   "repo": "teclilla18/sonic-riders-recomp",
+   "actualizado": "2026-12-18T15:15:59.180Z",
+   "recortado": true,
+   "estado": {
+    "titulo": "Status",
+    "texto": "What v1.0 means, what each bar still needs, and performance per platform"
+   },
+   "bloques": [
+    [
+     "p",
+     "NEW HUMAN MADE LOGO :D"
+    ],
+    [
+     "p",
+     "💬 Join the public Race Room chat Looking for someone to race? Say hello, choose Looking for a race , and meet in an open room in-game. Download v0.14.4 · Look Around New in v0.14.2 and v0.14.4: right-stick camera online, about half the online delay, an easier Chaos Emerald, save import and new ring rules. Still in: Sonic's Shoes, Shadow's Shoes and Super Shadow online, the new menu and your own music."
+    ],
+    [
+     "p",
+     "Sonic Riders, running natively. No emulator. Race with up to three friends on Windows, Linux / Steam Deck, Android, Switch and Switch 2 (experimental)."
+    ],
+    [
+     "p",
+     "On Windows PC, Nintendo Switch, Android, Linux / Steam Deck, iPhone / iPad, and Switch 2 via homebrew (experimental alpha)."
+    ],
+    [
+     "p",
+     "🌐 Play online · 💬 Public Race Room chat · 🎮 Play on Switch 2 (Alpha) · ⬇️ Download v0.14.4 · 📖 Install guides"
+    ],
+    [
+     "p",
+     "Riders Rebuilt website · Discord server · Facebook"
+    ],
+    [
+     "h",
+     "Online crossplay"
+    ],
+    [
+     "li",
+     "Quick race matches you with other players. To pick a lobby yourself, select Join under Open rooms."
+    ],
+    [
+     "li",
+     "Playing with friends? Choose Private room and send them the room code. Everyone should use v0.14.4, each on their own device."
+    ],
+    [
+     "li",
+     "Two to four players can race together. Everyone gets a full-screen view and votes for the track. Eight-player rooms are a longer-term goal."
+    ],
+    [
+     "li",
+     "Switch 2 online is experimental. Start its separate Online app from the Homebrew Menu. Switch 2 guide"
+    ],
+    [
+     "p",
+     "Racing with a friend waiting to join? They can request an open seat. After the race, the host can use Online → Return to lobby together to reopen the same room. Use Room chat to talk to the players already inside. Double-tap Back on PC or Minus on Switch to open Game Chat."
+    ],
+    [
+     "p",
+     "Join the public Race Room chat · How to play online · Release notes"
+    ],
+    [
+     "h",
+     "Riders Rebuilt: break the limits"
+    ],
+    [
+     "p",
+     "Riders Rebuilt is our own take on the game's racing, built in and on by default. Same tracks, characters and gear; the limits are what change. Turn it off any time in Settings > Gameplay > Riders Rebuilt for the original rules."
+    ],
+    [
+     "p",
+     "LEVEL UP!! to Lv. 5, then 298 km/h with 402 rings. All shots: a real race on PC, 21:9"
+    ],
+    [
+     "p",
+     "How Lv. 4 and Lv. 5 work, with charts"
+    ],
+    [
+     "p",
+     "Collect 140 rings for Lv. 4 and 200 for Lv. 5. Balanced Super Sonic reaches Lv. 4 at 120 and Lv. 5 at 180. The optional Limit Break preset uses 200 and 300. Each level-up triggers the game's sparkle, sound and air refill, and the HUD shows \"Lv. 4\" or \"Lv. 5\" in the game's own digits. Each gear keeps its own Lv. 1-3 stats and builds on its Lv. 3 numbers. Sonic's Blue Star goes from 180 / 250 km/h (top speed / boost) at Lv. 3 to 200 / 275 at Lv. 4 and 215 / 300 at Lv. 5."
+    ],
+    [
+     "p",
+     "Next up: extra character slots for mod characters, custom music (#17) and a right-stick camera. Share your ideas."
+    ],
+    [
+     "h",
+     "Get it"
+    ],
+    [
+     "p",
+     "First time on a console? Follow a picture booklet: small steps, real installer pictures, a checkpoint on every page. Updating? Stable versions update with one press of UPDATE NOW in the app (the Switch 2 alpha updates by hand)."
+    ],
+    [
+     "p",
+     "Easy-read guides for every platform: first install · updating · HD texture packs, every device, with pictures · 🎵 your own music, every device."
+    ],
+    [
+     "p",
+     "In short: extract the zip, double-click Install Sonic Riders, pick your disc image, and wait 10-30 minutes the first time. You need your own Sonic Riders (USA) disc image (GXEE8P, a full .iso or Dolphin's .rvz) and a Windows 10/11 PC (Linux builds on the Linux machine, iPhone / iPad on a Mac). This project contains no game files. All requirements"
+    ],
+    [
+     "h",
+     "Playing"
+    ],
+    [
+     "p",
+     "Android: touch controls (top-left button = settings menu) or any controller. Up to 4 players on Switch and PC, 2 on one phone in local multiplayer. Full controls, settings and multiplayer"
+    ],
+    [
+     "p",
+     "HD texture packs (every device)"
+    ],
+    [
+     "p",
+     "Step by step with pictures for PC, Switch, Switch 2, Android, iPhone and Linux: docs/TEXTURE-PACKS.md."
+    ]
+   ]
+  },
+  "p-nathanialf-ico-pc": {
+   "v": 2,
+   "repo": "nathanialf/ico-pc",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "ico-pc"
+    ],
+    [
+     "p",
+     "This is ICO (Sony Computer Entertainment, 2001) made to run as a normal program on a Windows or Linux PC, the Steam Deck, 64-bit ARM Linux handhelds, Android phones and tablets, iPhones and Apple-silicon Macs. It runs the game's own code, so it plays, sounds and feels like the PlayStation 2 game, from the European, Japanese, Korean, North American or Asian disc, or from the August 2001 preview disc or the June 2001 magazine demo. There are extras, such as a sharper picture, widescreen and smoother motion. The sharper picture, widescreen and the other picture extras stay off until you turn…"
+    ],
+    [
+     "p",
+     "[!IMPORTANT] This project is not connected to Sony Interactive Entertainment or Team Ico. ICO is a trademark of its owners. The game itself is not included here or in the downloads. You need your own copy of one of the seven discs in The seven discs: the European disc (SCES-50760), the Japanese disc (SCPS-11003), the Korean disc (SCPS-56001), the North American disc (SCUS-97113), the Asian disc (SCPS-55001), the August 2001 preview disc or the June 2001 magazine demo (SCUS-97158); the number is printed on the disc and on the case. Save it as a disc image file, and the program reads the game…"
+    ],
+    [
+     "h",
+     "What you need"
+    ],
+    [
+     "li",
+     "Your own disc image of ICO: the European release (SCES-50760), the Japanese release (SCPS-11003), the Korean release (SCPS-56001), the North American release (SCUS-97113), the Asian release (SCPS-55001), the August 2001 preview disc or the June 2001 magazine demo (SCUS-97158). The number is printed on the disc and on the case (the preview disc has none). A disc image is one file that holds the whole disc. It ends in .iso, .chd or .bin (a .bin usually comes with a .cue file, which also works). The Japanese, North American and preview discs are CDs, so their images are most often a .bin and a…"
+    ],
+    [
+     "li",
+     "Something to play on:"
+    ],
+    [
+     "li",
+     "a 64-bit Windows 10 or 11 PC, or a Linux PC, with an up-to-date graphics driver (any recent NVIDIA, AMD or Intel graphics card works);"
+    ],
+    [
+     "li",
+     "a Steam Deck;"
+    ],
+    [
+     "li",
+     "a 64-bit ARM Linux handheld or board with an up-to-date graphics driver;"
+    ],
+    [
+     "li",
+     "or a 64-bit Android phone or tablet with Android 8 or later and Vulkan 1.0 graphics, usually one from 2017 or newer. More about Android;"
+    ],
+    [
+     "li",
+     "or an iPhone (iOS 15 or newer) or an Apple-silicon Mac (macOS 12 or newer); see Supported platforms."
+    ],
+    [
+     "li",
+     "About 1 GB of free space for the game's files, which the first start copies out of the disc image."
+    ],
+    [
+     "h",
+     "Supported platforms"
+    ],
+    [
+     "p",
+     "Not supported: 32-bit systems, Windows 7 and 8, Intel Macs, and any disc other than the seven in The seven discs. Every download plays all seven."
+    ],
+    [
+     "h",
+     "Install"
+    ],
+    [
+     "p",
+     "The easy way: the download page picks the right file for your device. Or download the file for your device from the releases page."
+    ],
+    [
+     "p",
+     "Moving up from a previous version: the plain download finds your saves by itself; the portable download keeps them in its own userdata folder, so copy that folder next to the new program (how)."
+    ],
+    [
+     "h",
+     "Windows"
+    ],
+    [
+     "li",
+     "Download the file whose name ends in -win.zip."
+    ],
+    [
+     "li",
+     "Right-click the file and choose Extract All, then pick a folder you can write to, such as Documents or a Games folder. Keep all the files together."
+    ],
+    [
+     "li",
+     "Open the x64 folder and double-click ico_pc_x64.exe."
+    ],
+    [
+     "h",
+     "Linux and Steam Deck"
+    ],
+    [
+     "p",
+     "The simplest way is the AppImage, the game in a single file:"
+    ],
+    [
+     "li",
+     "Download the file whose name ends in -linux-x86_64.AppImage. Put it in a folder of its own in your home folder, such as Games/ICO: the game keeps its settings file ico-pc.ini and its logs folder next to it."
+    ],
+    [
+     "li",
+     "Let it run as a program: right-click the file, choose Properties, and turn on the option that lets it run (called Allow executing file as program or Is executable, depending on your desktop; it may be on a Permissions tab). Or, in a terminal, run chmod +x followed by the file's name."
+    ],
+    [
+     "li",
+     "Double-click it."
+    ]
+   ]
+  },
+  "p-matt-pulsipher-gt3-revisited": {
+   "v": 2,
+   "repo": "matt-pulsipher/GT3-revisited",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "GT3 Revisited"
+    ],
+    [
+     "p",
+     "An open-source reimplementation of the Gran Turismo 3 A-Spec engine for modern platforms: Windows, macOS, Linux, Android, iOS, Meta Quest and PC VR."
+    ],
+    [
+     "p",
+     "Download the latest release · Installing · FAQ · Modding · Controllers · Discussions"
+    ],
+    [
+     "p",
+     "Join the official GT Revisited Discord"
+    ],
+    [
+     "p",
+     "You need a disc image (.iso or .chd) of your own copy of the game. Nothing from the game is included here. Cars, courses, menus, movies and music are loaded from your image at runtime and never extracted to disk."
+    ],
+    [
+     "h",
+     "What is this?"
+    ],
+    [
+     "p",
+     "A native C++ port of GT3. Each part of the game was ported or rewritten to run on modern hardware:"
+    ],
+    [
+     "li",
+     "Physics, AI and race rules are ported from GT3 routine by routine, in the same order of operations, with the PS2's single-precision float rounding reproduced in software. They're checked step by step against the original, with identical results on x86-64 and ARM."
+    ],
+    [
+     "li",
+     "Rendering is a native renderer on Vulkan and Metal through SDL_GPU, with OpenGL ES for GPUs without Vulkan. GT3's models, courses, lighting, reflections and effects are drawn at your resolution and aspect ratio, not upscaled from 640×448. Physics ticks at GT3's 60 Hz, and frames between ticks are interpolated for higher refresh rates."
+    ],
+    [
+     "li",
+     "Menus, GT Mode, the HUD, cameras, replays and sound are rewritten to match the original, using the disc's own layouts, text, fonts and audio."
+    ],
+    [
+     "p",
+     "Open your disc image to start at the opening movie and title screen, as on a PS2."
+    ],
+    [
+     "h",
+     "Features"
+    ],
+    [
+     "li",
+     "The full game: GT Mode, Arcade, licenses, championships, endurance races with pit stops, 2-player split screen, the Replay Theater"
+    ],
+    [
+     "li",
+     "Any resolution, widescreen, high refresh rates and MSAA, or the original 640×448 if you prefer it"
+    ],
+    [
+     "li",
+     "Online races for up to 16 players on PC, Mac, Linux, Android and Quest, with a session code and no port forwarding. The host can fill the grid with CPU cars up to 32 in all and set car rules, and everyone picks tires and tunes their car in the lobby. Players without someone's mod car can download it from the lobby."
+    ],
+    [
+     "li",
+     "VR on the Meta Quest (standalone, no PC) and PC VR headsets: stereo 3D with head tracking, the HUD in front of you, and the menus on a big screen"
+    ],
+    [
+     "li",
+     "Phones and tablets: touch controls you can move and resize, tilt steering, or a controller"
+    ],
+    [
+     "li",
+     "Wheels with force feedback, DualSense adaptive triggers, Xbox impulse triggers, and every control remappable"
+    ],
+    [
+     "li",
+     "Quick race: any event with any car, nothing to unlock. In a custom race you pick the track, the laps, up to 31 opponents with their cars, colors and skill, and your grid slot."
+    ],
+    [
+     "li",
+     "Custom cameras: build your own race views in the camera editor (chase, hood, cockpit) with your own field of view and mirror, and share them"
+    ],
+    [
+     "li",
+     "NTSC-U, PAL and NTSC-J discs, and the Gran Turismo Concept discs"
+    ],
+    [
+     "li",
+     "Playable on budget phones, 90 fps on the Quest 3, and an OpenGL ES renderer for old PCs without Vulkan"
+    ],
+    [
+     "h",
+     "Mods"
+    ],
+    [
+     "li",
+     "Texture packs at any resolution. Dump the game's textures from the Mods screen, edit them, and reload them live without restarting. You can convert PCSX2 texture packs too."
+    ],
+    [
+     "li",
+     "New cars at the dealers, in the arcade and online, electric ones too"
+    ],
+    [
+     "li",
+     "Your own GT Mode events and championships with the Event creator, with a pool of up to 32 opponents per race, shared as a .zip"
+    ],
+    [
+     "li",
+     "Your own music as race songs (MP3, FLAC, WAV or Ogg)"
+    ],
+    [
+     "li",
+     "Import and export saves for a real PS2 or PCSX2 memory card, plus a save editor"
+    ],
+    [
+     "h",
+     "Smaller stuff"
+    ],
+    [
+     "li",
+     "Extra views: bumper with no mirror, far chase, free look on the right stick, and the driver's view of any car in replays"
+    ],
+    [
+     "li",
+     "mph or km/h on any disc"
+    ],
+    [
+     "li",
+     "Suspend a race from the pause menu and finish it later, even after closing the game"
+    ],
+    [
+     "li",
+     "Skip songs from the pause menu, or with a button combo mid-race"
+    ],
+    [
+     "li",
+     "Full detail on distant cars, and the showroom's detailed wheels in races"
+    ],
+    [
+     "li",
+     "Replay effects (blur, heat haze, vignette) on or off"
+    ],
+    [
+     "li",
+     "A Car database with torque curves, a Movie theater and a Music jukebox"
+    ]
+   ]
+  },
+  "p-matt-pulsipher-gt4-revisited": {
+   "v": 2,
+   "repo": "matt-pulsipher/GT4-revisited",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": true,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "GT4 Revisited"
+    ],
+    [
+     "p",
+     "A reimplementation of Gran Turismo 4 for modern platforms, built on GT3 Revisited's engine. It contains no game code, data or assets: everything is read at runtime from your own disc image."
+    ],
+    [
+     "p",
+     "Join the official GT Revisited Discord · Discussions"
+    ],
+    [
+     "p",
+     "Status: the whole game runs, with gaps. From power on to the title, Arcade, Gran Turismo mode with its licenses, events, championships, missions, the garage, shops and saves, 2 Player Battle, the Replay Theater, Photo Travel and Prologue's School Mode, on macOS. The race step, the computer drivers and the race rules are the game's own, checked step by step against its program and against the disc's demonstration runs recorded on a real console. What still differs from the original is listed in docs/PLAYING.md \"Known problems\" and in each area's \"What runs where\" in the docs; what comes next…"
+    ],
+    [
+     "h",
+     "What it adds"
+    ],
+    [
+     "p",
+     "All of it is optional."
+    ],
+    [
+     "li",
+     "Any resolution and aspect ratio, high refresh rates, anti-aliasing (Settings)."
+    ],
+    [
+     "li",
+     "Saved games are files: several games side by side, saved by themselves, no memory card questions; export to and import from PlayStation 2 memory card images; a save editor."
+    ],
+    [
+     "li",
+     "Controllers, wheels with force feedback, rumble made for modern controllers, remappable controls."
+    ],
+    [
+     "li",
+     "Online races in Arcade's Multi-LAN Race, on one network or with a session code."
+    ],
+    [
+     "li",
+     "Mods layered over the disc's files, and texture packs."
+    ],
+    [
+     "li",
+     "Replay effects and extra views as options."
+    ],
+    [
+     "h",
+     "Discs"
+    ],
+    [
+     "p",
+     "Gran Turismo 4 SCUS-97328 v1.01 and v2.00 (NTSC-U/C), SCES-51719 v1.00 (PAL: English, French, German, Italian and Spanish, chosen at each start as on the console), SCPS-17001 v1.05 (NTSC-J), SCKA-30001 v1.00 (Korea), SCCS-60002 v1.00 (China, Simplified Chinese) and SCAJ-30007 v1.01 (Asia, Traditional Chinese), and Gran Turismo 4 Prologue SCPS-15055 v1.01 (NTSC-J) and SCAJ-20066 v1.00 (Asia, Traditional Chinese). Every disc races at 60 frames a second, the PAL one too. Each release keeps its own saved games. The Japanese release's own driving rules are still being added (it races on the US…"
+    ],
+    [
+     "h",
+     "Installing"
+    ],
+    [
+     "p",
+     "Download the package for your computer or phone from the Releases page. Each release lists SHA256SUMS, and every file carries a build attestation: gh attestation verify --repo / checks that it was built by this repository's workflow from the tagged source. The packages are not signed with a developer certificate, so the first launch needs one extra step:"
+    ],
+    [
+     "li",
+     "macOS (Apple Silicon, macOS 12 or later): gt4r-macos-arm64.zip. Unzip it and move gt4r.app to Applications. On the first launch macOS says it cannot verify the app; open System Settings → Privacy & Security, scroll down and choose Open Anyway next to GT4 Revisited. Later launches open normally."
+    ],
+    [
+     "li",
+     "Windows (x64): gt4r-windows-x64.zip. Unzip it and run gt4r.exe. If SmartScreen says \"Windows protected your PC\", choose More info → Run anyway."
+    ],
+    [
+     "li",
+     "Linux (x86_64): gt4r-linux-x86_64.tar.gz. Extract it and run bin/gt4r. Or gt4r-linux-x86_64.AppImage: make it executable (chmod +x gt4r-linux-x86_64.AppImage) and run it. 3D needs a Vulkan driver (Mesa's mesa-vulkan-drivers on AMD and Intel, or your GPU maker's), or on older GPUs OpenGL ES 3.0."
+    ],
+    [
+     "li",
+     "Android (7.0 or later, arm64 or x86_64, with Vulkan): gt4r-android.apk. Open it on the phone or tablet (from the browser's downloads or the Files app) and allow installing apps from that source when Android asks. Where Android requires verified developers for apps installed this way, use its install flow for unverified apps (in Developer options), or install it from a computer with adb install gt4r-android.apk. Copy your disc image to the device (or an SD card or USB drive), start GT4 Revisited, tap Choose a disc image and pick the image in Android's file picker; it is remembered. A newer…"
+    ]
+   ]
+  },
   "p-hero88go-melee-unlocked": {
    "v": 2,
    "repo": "Hero88go/melee-unlocked",
@@ -8881,6 +9437,631 @@
     [
      "li",
      "The editor's base stage is built by the game from the player's own disc and used only during Stage Builder sessions. Normal and online matches keep the retail stages, and nothing is written to Mods/Files."
+    ]
+   ]
+  },
+  "p-imyourhuckleberryponcho-pokemon-xd-pc-port": {
+   "v": 2,
+   "repo": "imyourhuckleberryponcho/Pokemon-XD-PC-Port",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "recortado": true,
+   "estado": {
+    "titulo": "Status: public beta — version 0.9.18",
+    "texto": "Playable from New Game into the story, with known bugs. It is not finished: expect crashes, stalls and graphics differences, and keep backups of saves you care about."
+   },
+   "bloques": [
+    [
+     "h",
+     "Pokémon XD: Gale of Darkness — PC Port"
+    ],
+    [
+     "p",
+     "A native port of Pokémon XD: Gale of Darkness (GameCube, USA, GXXE01) for Windows, Linux, Mac and Android, built from the Pokémon XD decompilation. Not an emulator: the game's own code, rebuilt for today's systems. The goal is a \"definitive edition\": with the default settings the game plays exactly like the GameCube release (same timing, same random numbers, same quirks), and every enhancement is an option you turn on yourself."
+    ],
+    [
+     "p",
+     "Bring your own disc. This repository contains no game assets, ROMs, ISOs or executables, and none are compiled into the program. You need your own legally obtained copy of the game (USA, GXXE01) as a disc image; the port reads everything from it while it runs."
+    ],
+    [
+     "h",
+     "Status: public beta — version 0.9.18"
+    ],
+    [
+     "p",
+     "Playable from New Game into the story, with known bugs. It is not finished: expect crashes, stalls and graphics differences, and keep backups of saves you care about."
+    ],
+    [
+     "h",
+     "Download and start"
+    ],
+    [
+     "p",
+     "Downloads are on the Releases page, one file per system."
+    ],
+    [
+     "li",
+     "Windows: unzip the download and open Pokemon XD Launcher.exe. Needs a graphics card with Direct3D 12 (Vulkan or Direct3D 11 as fall-backs)."
+    ],
+    [
+     "li",
+     "Linux: unpack the .tar.gz and open Pokemon XD Launcher.sh."
+    ],
+    [
+     "li",
+     "Mac: unzip and open the app. It is not signed by Apple: the first time, right-click it and choose Open (or System Settings > Privacy & Security > Open Anyway). Read me (Mac).txt has the steps."
+    ],
+    [
+     "li",
+     "Android: install the .apk (allow \"install unknown apps\" once). It is not in the Play Store."
+    ],
+    [
+     "p",
+     "Then, in the launcher:"
+    ],
+    [
+     "li",
+     "On the Disc page, choose your disc image (.iso, .rvz, .gcm, .wia, .gcz, .ciso)."
+    ],
+    [
+     "li",
+     "Pick how you play (the launcher asks the first time): Original is exactly the GameCube game, Enhanced adds the port's improvements (recommended), Custom is your own mix."
+    ],
+    [
+     "li",
+     "Press Play."
+    ],
+    [
+     "p",
+     "Each download's Read me.txt has the same steps. The launcher can check for new versions (it asks first)."
+    ],
+    [
+     "h",
+     "Highlights"
+    ],
+    [
+     "li",
+     "Faithful by default: the Original preset is the GameCube game, timing and random numbers included. Saves are GameCube saves: they move between the port, Dolphin and a real GameCube."
+    ],
+    [
+     "li",
+     "Looks: higher resolution, widescreen, 60 frames a second and more, anti-aliasing, HD texture packs (and a maker for them)."
+    ],
+    [
+     "li",
+     "Comfort: fast-forward, faster text, auto save, settings inside the game, several saves with automatic backups."
+    ],
+    [
+     "li",
+     "Online and local battles: rooms with a friend (or up to 8 people), trades, and two players at one PC."
+    ],
+    [
+     "li",
+     "Randomizer, challenges and rule sets: Nuzlocke, level caps, More Shadow Pokémon, the Gen 4 to Gen 7 rules."
+    ],
+    [
+     "li",
+     "More Pokémon from your own discs: Gen 4 to 7 Pokémon and models from Pokémon Battle Revolution and Ultra Sun / Ultra Moon, the game in Japanese, German, French, Italian or Spanish, and the fan game Pokémon XG."
+    ],
+    [
+     "li",
+     "Mods, with a Mods page in the launcher and in the game, and a browser for the port's community on Thunderstore. Optional mods from the port's makers (separate downloads): a Battle Tower, a Safari Zone, a Pokemon that follows you, co-op for a second player, and playing as Wes, Brendan, Rui or May."
+    ],
+    [
+     "li",
+     "Tools: battle replays, photo mode, a stream overlay for OBS, Discord presence, bug reports with one key (F10)."
+    ],
+    [
+     "h",
+     "Bugs and help"
+    ],
+    [
+     "p",
+     "Found a bug, or want to help test? Join the Discord."
+    ],
+    [
+     "li",
+     "Press F10 when something goes wrong (Android: pause list, BUG REPORT). That saves a bug report with a screenshot, the input that led there, the log and your settings. If the game crashes or gets stuck, a report is written by itself."
+    ],
+    [
+     "li",
+     "Launcher, Reports page, Export. It makes one zip; your user name is hidden in it. Nothing is ever sent by the program itself: you decide what leaves your PC."
+    ],
+    [
+     "li",
+     "Post the zip in the Discord with a sentence on what you saw and what you expected. (No Discord? Open an issue on this repository and attach the zip.)"
+    ]
+   ]
+  },
+  "p-mr-finster-vf3-recomp": {
+   "v": 2,
+   "repo": "mr-finster/vf3-recomp",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "recortado": true,
+   "estado": {
+    "titulo": "Status",
+    "texto": "Please report anything that looks or plays differently from the arcade in Issues, with the log.txt from the game's data folder."
+   },
+   "bloques": [
+    [
+     "p",
+     "Virtua Fighter 3 Recomp"
+    ],
+    [
+     "p",
+     "Virtua Fighter 3 (SEGA, arcade, Model 3, 1996) as a native PC game: the game's own PowerPC program, recompiled to native code, with render scales up to 6x, widescreen and ultrawide, smooth motion up to 120 pictures a second and the 3D on the GPU."
+    ],
+    [
+     "p",
+     "Play · Download · Trailer · Status · Controls · Report a bug"
+    ],
+    [
+     "p",
+     "Trailer (click to watch on YouTube)"
+    ],
+    [
+     "p",
+     "[!IMPORTANT] No game files are included: no ROMs and nothing made from them. You need your own dump of the game as MAME's vf3 set (vf3.zip, Revision D). It is read on your computer, and the game's program is recompiled there each time it starts. An unofficial fan project, not made, approved or supported by SEGA, and not affiliated with it."
+    ],
+    [
+     "h",
+     "About"
+    ],
+    [
+     "p",
+     "Virtua Fighter 3 Recomp runs the game's own program, for the board's PowerPC 603e, recompiled to native code (ARM64 or x86-64) from your ROM each time it starts, and checked frame for frame against its own interpreter, which is itself frame-identical to the Supermodel reference on every scripted run (the attract mode, all twelve fighters, a versus match and the test menu: 173,000 frames). The rest of the Model 3 board is this port's own code: the board itself (memory map, IRQs, the 53C810 SCSI controller's DMA, the JTAG chain, EEPROM, inputs), the tile generator and the Real3D Pro-1000 (a…"
+    ],
+    [
+     "h",
+     "Status"
+    ],
+    [
+     "p",
+     "Please report anything that looks or plays differently from the arcade in Issues, with the log.txt from the game's data folder."
+    ],
+    [
+     "p",
+     "Known issues: Shun's stage water is the game's own low-resolution 2D art up close."
+    ],
+    [
+     "p",
+     "Known differences from the reference's pictures: textures far away are softer (the Real3D's own mipmap level choice, as Supermodel's New3D documents it, where the reference build used OpenGL's)."
+    ],
+    [
+     "h",
+     "Practice"
+    ],
+    [
+     "p",
+     "Practice, on the menu's main page, is a fight against a dummy in Revision D or Team Battle, with no clock or rounds, its energy filled again as soon as a combo is over. The dummy can stand, crouch, guard (low, or high and low), guard then counter with a move you choose, or play back what you record on it (Record dummy, up to 10 seconds, 3 recordings kept, one of them or a random one each time round)."
+    ],
+    [
+     "p",
+     "Its tools: the input display (yours and the dummy's, with how many frames each was held), each hit's damage with the rule behind it from the game's own damage routine (Counter, Body +25%, Dodge +25%, Crouching +12.5% and the rest), a combo's hits and total, Counter hit, Hitboxes (the game's own collision spheres over the fight), the dummy's fighter and the stage. Start in a Practice fight puts both fighters back where the fight began. Practice is offline only."
+    ],
+    [
+     "h",
+     "Play"
+    ],
+    [
+     "p",
+     "Mac and Windows"
+    ],
+    [
+     "li",
+     "Unzip it (Mac: move Virtua Fighter 3 Recomp to Applications; Windows: the VirtuaFighter3 folder anywhere, not inside Program Files)."
+    ],
+    [
+     "li",
+     "Open it (Windows: VirtuaFighter3.exe)."
+    ],
+    [
+     "li",
+     "Choose your vf3.zip when it asks. A copy is kept, so you only do this once."
+    ],
+    [
+     "p",
+     "Steam Deck"
+    ],
+    [
+     "li",
+     "Copy the download to the Deck (e.g. Downloads) and unpack it there: in Desktop Mode, right-click it in the file manager > Extract > Extract archive here. (Unpacking on Windows, or copying the folder through a USB stick, can lose the files' permissions, and then nothing launches.)"
+    ],
+    [
+     "li",
+     "Put your vf3.zip in the VirtuaFighter3/roms folder."
+    ],
+    [
+     "li",
+     "Desktop Mode: Steam > Games > Add a Non-Steam Game to My Library > Browse, set the file type filter to \"All files\", pick the vf3 file in the VirtuaFighter3 folder, Add Selected Programs. In its Properties, set Start In to the VirtuaFighter3 folder (e.g. /home/deck/Downloads/VirtuaFighter3/), and under Compatibility leave \"Force the use of a specific Steam Play compatibility tool\" off: it's a native Linux game, and Proton stops it launching."
+    ],
+    [
+     "li",
+     "Back in Game Mode, launch it from your Library with the default Gamepad layout."
+    ]
+   ]
+  },
+  "p-mr-finster-vf2-recomp": {
+   "v": 2,
+   "repo": "mr-finster/vf2-recomp",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "recortado": true,
+   "estado": {
+    "titulo": "Status",
+    "texto": ""
+   },
+   "bloques": [
+    [
+     "p",
+     "Virtua Fighter 2 Recomp"
+    ],
+    [
+     "p",
+     "Virtua Fighter 2 (SEGA, arcade, Model 2, 1994) as a native PC game: the game's own i960 program, recompiled to native code, with render scales up to 6x, widescreen and smooth motion at any refresh rate."
+    ],
+    [
+     "p",
+     "Play · Download · Trailer · Status · Controls · Report a bug"
+    ],
+    [
+     "p",
+     "The online trailer (click to watch on YouTube)"
+    ],
+    [
+     "p",
+     "[!IMPORTANT] No game files are included: no ROMs and nothing made from them. You need your own dump of the game as MAME's vf2 set (vf2.zip, Version 2.1). It is read on your computer, and the game's program is recompiled there each time it starts. An unofficial fan project, not made, approved or supported by SEGA, and not affiliated with it."
+    ],
+    [
+     "h",
+     "About"
+    ],
+    [
+     "p",
+     "Virtua Fighter 2 Recomp runs the game's own program, for the board's Intel i960 CPU, recompiled to native code (ARM64 or x86-64) from your ROM each time it starts, and checked instruction for instruction, cycle for cycle against MAME's i960 interpreter. Only the i960 program is recompiled: the rest of the Model 2A board (the TGP geometry processor, the geometrizer and polygon renderer, the System 24 tile layers, and the sound board's 68000 and SCSP) runs on code from MAME, inside an SDL 3 host. At 1x you get the arcade's frames and sound as MAME makes them (pixel for pixel on Apple silicon…"
+    ],
+    [
+     "h",
+     "Random fighters"
+    ],
+    [
+     "p",
+     "Menu > Cheats > Player 1 fighter (and Player 2 fighter):"
+    ],
+    [
+     "li",
+     "Random: a new fighter every game, made of three of the cast: its head, body and limbs from the three, and its moves dealt from them a move group at a time (its Punch moves one's, its Kick moves another's, its throws a third's, and so on), so it plays like a mix of them, at the game's own timings. Its stance is the first's and its voice one of theirs, and it gets a name made of theirs on the energy bar (JACPAIWOLF, LIJACPAI)."
+    ],
+    [
+     "li",
+     "Textures: every part is drawn in its own fighter's textures and their colours, as on that fighter: Jacky's vest, Kage's wraps, Pai's and Lau's patterns, belts, boots and bare feet beside its head's face and hair."
+    ],
+    [
+     "li",
+     "Colours: new every game (not part of a seed). A random fighter wears its head's colours, so its face, hair and skin are right and its skin is one tone all over; its clothes' main colour is turned round the colour wheel, or given a theme: cool, warm, two opposite colours, neon, pastel, black and white, black and gold. Its hair (and headband, hood) is given a hue of its own, as in VF1 Recomp, in the fight and on its select portrait; Shun's white hair and Dural's chrome stay as they are. Belts and shoes keep their colours (VF2 shares those between its fighters)."
+    ],
+    [
+     "li",
+     "Seed: type a fighter's name, as seen on an energy bar, to get that fighter again: the same build and the same moves on any machine. A name is the same fighter in every game that has it: VF1 Recomp's 337 names are here with their recipes (the same three, head, voice and moves by group), then VF2's own with Lion or Shun, 678 in all (docs/SEEDS.md; Random draws from the whole book). VF3 Recomp carries this book on in turn (docs/random_book.txt, vf2random --recipes)."
+    ],
+    [
+     "p",
+     "Anything but Normal is picked for you at the select, as in VF1 Recomp: playing alone, or with both players random (offline or online), the select is skipped (who you got is a surprise as the fight comes in); beside a player on Normal, it shows, the Normal player picks as ever and the random one is picked at once: its portrait is its head's, and no name is shown under it. A challenger's select doesn't pick again for a player already in, whose portrait is their random fighter's own head and hair in its colours. The attract shows random fighters too: each side whose player has one (Random: new…"
+    ]
+   ]
+  },
+  "p-opengp-dev-opengp": {
+   "v": 2,
+   "repo": "OpenGP-dev/OpenGP",
+   "actualizado": "2026-12-18T15:15:59.180Z",
+   "recortado": false,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "OpenGP"
+    ],
+    [
+     "p",
+     "OpenGP is a native PC port of Mario Kart Arcade GP and Mario Kart Arcade GP 2, for Windows, Linux and macOS."
+    ],
+    [
+     "p",
+     "It runs the arcade games as a normal PC program, with higher resolutions, widescreen and remappable controls. It works with keyboards, gamepads and wheels."
+    ],
+    [
+     "h",
+     "Playing"
+    ],
+    [
+     "p",
+     "You need your own disc image of each game. OpenGP doesn't include any game files."
+    ],
+    [
+     "li",
+     "Download OpenGP from RecompLauncher or from the releases."
+    ],
+    [
+     "li",
+     "Open the launcher and add your disc images."
+    ],
+    [
+     "li",
+     "OpenGP builds the games on your PC. Then hit play."
+    ],
+    [
+     "p",
+     "RecompLauncher can install, update and start GP 2. GP 1 is played from OpenGP's own launcher, in the same folder."
+    ],
+    [
+     "p",
+     "More help: docs/playing.md and docs/game-files.md."
+    ],
+    [
+     "h",
+     "Made with AI"
+    ],
+    [
+     "p",
+     "OpenGP is developed with AI. Most of the code is written by Claude through Claude Code, and those commits end with a Co-Authored-By: Claude line. Everything is tested on Windows, Linux and macOS on every push."
+    ],
+    [
+     "p",
+     "TLDR, i check through most commits before committing. i use Claude to commit. so some human commits made by me are also co-authored by Claude."
+    ],
+    [
+     "h",
+     "For developers"
+    ],
+    [
+     "p",
+     "OpenGP is a static recompilation, like Zelda64Recomp and UnleashedRecomp: the game's code is turned into C++ and built into a native program."
+    ],
+    [
+     "li",
+     "docs/building.md: how to build it"
+    ],
+    [
+     "li",
+     "docs/architecture.md: how it works"
+    ],
+    [
+     "li",
+     "docs/triforce.md: notes on the arcade hardware"
+    ],
+    [
+     "li",
+     "CONTRIBUTING.md: how to help"
+    ],
+    [
+     "h",
+     "Legal"
+    ],
+    [
+     "p",
+     "This repository contains no game code, data or assets, and none may ever be added. That includes the recompiler's output, because it is made from the game."
+    ],
+    [
+     "p",
+     "Mario Kart and Mario Card are trademarks of Nintendo and Namco; Pac-Man and Tamagotchi are trademarks of Bandai Namco; other names belong to their owners. This project is not affiliated with or endorsed by Nintendo, Bandai Namco or Sega."
+    ],
+    [
+     "p",
+     "OpenGP is Copyright (C) 2026 the OpenGP contributors and is licensed under the GPL-3.0-or-later (see LICENSE). Parts of it are ported from the Dolphin emulator (GPL-2.0-or-later) and are marked as such in the source. Third-party code keeps its own licence: see THIRD-PARTY-NOTICES.md."
+    ],
+    [
+     "h",
+     "Thanks"
+    ],
+    [
+     "li",
+     "Dolphin: the reference for the GameCube and Triforce hardware."
+    ],
+    [
+     "li",
+     "mkgp2-decomp and mkgp2-patch by naari3: names and notes for the games' code."
+    ],
+    [
+     "li",
+     "Skip-checks patch by coremaven: where GP 2's hardware checks are."
+    ],
+    [
+     "li",
+     "decomp-toolkit: GameCube binary analysis."
+    ],
+    [
+     "li",
+     "N64Recomp / Zelda64Recomp and XenonRecomp / UnleashedRecomp: the overall design."
+    ]
+   ]
+  },
+  "p-abedegno-underworld-exhumed": {
+   "v": 2,
+   "repo": "abedegno/underworld-exhumed",
+   "actualizado": "2026-12-23T15:58:16.844Z",
+   "recortado": true,
+   "estado": {
+    "titulo": "Status",
+    "texto": ""
+   },
+   "bloques": [
+    [
+     "h",
+     "Underworld Exhumed"
+    ],
+    [
+     "p",
+     "Ultima Underworld: Ultima Underworld II:"
+    ],
+    [
+     "p",
+     "Ultima Underworld: The Stygian Abyss (1992) and Ultima Underworld II: Labyrinth of Worlds (1993), dug out of their original DOS programs. For each game there is:"
+    ],
+    [
+     "li",
+     "Source code that rebuilds the original program byte for byte. It compiles with the original Borland tools to exactly the shipped UW.EXE and UW2.EXE, with readable names, shared headers and notes on what each file does in the game."
+    ],
+    [
+     "li",
+     "A native port for macOS, Windows and Linux, built from that same source. It plays the game in a window with its music, speech and effects, and is checked against recorded DOS sessions for every change."
+    ],
+    [
+     "li",
+     "A web build of the same port, compiled to WebAssembly: play both games in your browser, with nothing to install."
+    ],
+    [
+     "p",
+     "Arrived from a UW2Decomp or UW1Decomp link? Those repositories are now uw2/ and uw1/ here, with their full history; an old link to a shared page (this README, docs/BUILDING.md) lands on the page for both games, which links to each game's own."
+    ],
+    [
+     "p",
+     "This repository holds no game data: the native ports need your own copy of each game (the GOG releases). The web page is a separate site, with its own copy. This is a fan research project, not affiliated with or endorsed by the rights holders; see Licence and legal notice."
+    ],
+    [
+     "h",
+     "Play"
+    ],
+    [
+     "p",
+     "Screens from the recorded DOS sessions the ports are tested against: the ports draw exactly the same."
+    ],
+    [
+     "li",
+     "Download the package for your system from Releases. Each release is for one game: uw1-v… releases are Ultima Underworld, uw2-v… releases are Ultima Underworld II."
+    ],
+    [
+     "li",
+     "Install the game from GOG. The port finds it in GOG's usual folders, including inside GOG's Mac app and its game.gog CD image, and on Windows where GOG's installer recorded it. If it finds nothing, it asks you to choose the folder, and remembers it. From a command line, --data /path/to/game names it."
+    ],
+    [
+     "li",
+     "Start it:"
+    ],
+    [
+     "li",
+     "macOS: UW1.app or UW2.app. Both are signed and notarised, so they open like any app."
+    ],
+    [
+     "li",
+     "Windows: uw1port.exe or uw2port.exe."
+    ],
+    [
+     "li",
+     "Linux: the AppImage (chmod +x, then run it), or ./uw1 or ./uw2 from the tarball. The Linux packages need glibc 2.35 or later (Ubuntu 22.04 or newer)."
+    ],
+    [
+     "p",
+     "The controls are the game's own: the mouse, and the keys in the game's manual. F11 (Cmd+, on macOS) opens the port's settings screen (SETTINGS.md). The game's cursor follows the system pointer; --mouse lock captures the pointer on a click instead, as DOSBox does, with Ctrl+F10 to release it. With the mouse-look enhancement on, the key turns the view by the mouse instead (ENHANCEMENTS.md). With modern-keys, the keys are UltimaHacks' layout (WASD, Space to attack, Q and E to look and use)."
+    ],
+    [
+     "p",
+     "Saved games and settings are kept in the port's home folder, never in the game folder: ~/.uw1port or ~/.uw2port on macOS and Linux, %APPDATA%\\uw1port or %APPDATA%\\uw2port on Windows."
+    ],
+    [
+     "p",
+     "The first run gets a Sound Blaster with FM music and digitised speech or effects. For Roland MT-32 music you need your own MT-32 or CM-32L ROM images. The port finds them by itself in a roms folder in its home folder, beside the game or the program, or where DOSBox keeps MT-32 ROMs; or give --mt32-roms a folder or one of the files. Any file names work, whole images or their halves: the ROMs are recognised by their contents. On a Mac, drop the ROM folder onto the app. --sound picks other cards, and --help lists every option. Each game's README has its sound card numbers: uw1, uw2."
+    ],
+    [
+     "p",
+     "If something goes wrong, open an issue. Each play session's inputs are recorded to recordings/ in the home folder (the newest five are kept). Zip the newest folder with the log beside it and attach it: it replays your session here exactly."
+    ],
+    [
+     "p",
+     "Optional enhancements, all off by default, are listed in docs/ENHANCEMENTS.md."
+    ],
+    [
+     "h",
+     "In a browser"
+    ]
+   ]
+  },
+  "p-mr-finster-vf1-recomp": {
+   "v": 2,
+   "repo": "mr-finster/vf1-recomp",
+   "actualizado": "2026-12-19T14:34:29.413Z",
+   "recortado": true,
+   "estado": {
+    "titulo": "Status",
+    "texto": ""
+   },
+   "bloques": [
+    [
+     "p",
+     "Virtua Fighter Recomp"
+    ],
+    [
+     "p",
+     "Virtua Fighter (SEGA, arcade, Model 1, 1993) as a native PC game: the arcade's own V60 code, recompiled to native code, with render scales up to 6x, widescreen and smooth motion at any refresh rate."
+    ],
+    [
+     "p",
+     "Play · Download · Trailer · Secret characters · Status · Controls · Report a bug"
+    ],
+    [
+     "p",
+     "The online trailer · Secret characters (click to watch on YouTube)"
+    ],
+    [
+     "p",
+     "[!IMPORTANT] No game files are included: no ROMs and nothing made from them. You need your own dump of the game as MAME's vf set (vf.zip). It is read on your computer, and the game's code is recompiled there when it starts. An unofficial fan project, not made, approved or supported by SEGA, and not affiliated with it."
+    ],
+    [
+     "h",
+     "About"
+    ],
+    [
+     "p",
+     "Virtua Fighter Recomp runs the arcade game's own NEC V60 program, recompiled to native code on your machine from your vf.zip, and reimplements the rest of the Model 1 board around it: the TGP geometry coprocessor, the polygon rasterizer, the tile layers, the sound board and the I/O board, from MAME's work on the Model 1. At 1x you get the arcade's frames pixel for pixel; above it, render scales up to 6x, widescreen and ultrawide, and smooth motion at your screen's refresh rate."
+    ],
+    [
+     "h",
+     "Random fighters"
+    ],
+    [
+     "p",
+     "Menu > Cheats > Player 1 fighter (and Player 2 fighter):"
+    ],
+    [
+     "li",
+     "Random: a new fighter every game, its head, body and limbs from three of the cast and its moves dealt from the same three, so it plays like a mix of them, at the real game's timings. Its voice is one of the three's, and it gets a name made of theirs on the energy bar (JACPAIWOLF, WOLFLAURAH)."
+    ],
+    [
+     "li",
+     "Seed: type a fighter's name, as seen on an energy bar, to get that fighter again: the same build and the same moves on any machine. The colours are new every game. Every name, and what it gives: the seed book, docs/SEEDS.md."
+    ],
+    [
+     "li",
+     "Secret character: one of the fighters cut from the game, below."
+    ],
+    [
+     "p",
+     "Anything but Normal is picked for you at the select. Round 1 builds each random fighter from its polygons as the fight starts. Random opponents makes every computer opponent a random fighter, made afresh for each match."
+    ],
+    [
+     "h",
+     "Secret characters"
+    ],
+    [
+     "p",
+     "Menu > Cheats > Player 1 fighter (or Player 2 fighter) > Secret character, then Character: a fighter cut from the arcade ROM, picked for you at the select: Siba (Majido), Jeff, Takeru (the early Akira), the Koskol brothers Rekka, Score and Aeon, or Dural. They were never finished (borrowed moves, no throws), so expect oddities. The other player and the computer keep the real Akira."
+    ],
+    [
+     "p",
+     "Portraits made from the game's own models. Only Siba ever got select art; the rest had none, so the select screen showed Akira's (or nothing). Each one now has a portrait drawn from its real 3D head in the ROM, by the game's own renderer:"
+    ],
+    [
+     "li",
+     "Portraits: the game's select screen draws a live 3D head in a camera of its own per character. The ones without a portrait get one built from their fight head, and each has its own camera, found by rendering every head against the cast's and measuring: the eyes at the same height, the face in the middle, the head the same size, the neck off the bottom. Dural's is also turned to face the way the others do."
+    ],
+    [
+     "p",
+     "The rest of Cheats: Kage's mask (a hit can knock his hood back, as on a cabinet played for nine hours), Dural's colour (gold on player 2's side, as the Saturn version's second colour, the default; her chrome, as the arcade; or always gold: drawn only on your screen, so online each player sees their own choice), infinite energy (player 1, 2 or both), one-hit KO, no time limit, and a tiny or huge ring."
+    ],
+    [
+     "h",
+     "Who they were"
+    ],
+    [
+     "p",
+     "From The Cutting Room Floor), whose research (and mountainmanjed's MAME cheats) these come from:"
     ]
    ]
   },
@@ -9750,87 +10931,6 @@
     ]
    ]
   },
-  "p-underdecoded-gen2recomped": {
-   "v": 2,
-   "repo": "UNDERdecoded/Gen2Recomped",
-   "actualizado": "2026-12-21T18:10:14.325Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "gen2recomp"
-    ],
-    [
-     "p",
-     "Gen2Recomp Discord!"
-    ],
-    [
-     "p",
-     "by UNDERdecodedHD a fork of Gen1Recomp by bryanthaboi and BOIS CLUB GAMES"
-    ],
-    [
-     "p",
-     "A native LÖVE2D recreation of Poke Gold, Silver and Crystal, built on Gen1Recomp's Red/Blue/Yellow engine. The engine, script VM, and map behavior are hand-written Lua; game data and graphics are decoded from a ROM supplied by the player."
-    ],
-    [
-     "p",
-     "gen2recomp keeps everything the upstream project does for Generation I and adds the Generation II half: the Gen2 script VM and its command table, the Johto and Kanto world, day/night, breeding and the Day-Care, the Pokegear, shinies, held items, and the Gold/Silver title sequence."
-    ],
-    [
-     "p",
-     "It has since grown well past Generation II. The same launcher now imports and runs FireRed and Emerald (Gen 3), Platinum, HeartGold and SoulSilver (Gen 4), and Black and White (Gen 5), plus the Polished Crystal, Prism and Renegade Platinum romhacks — all side by side, all from your own cartridge dumps. Around the games sit the Monster Walker (a next-gen Pokéwalker with minigames and a Watt Shop), a Map Editor, a Save Editor, machine translation into 25 languages, cloud saves, dual-screen support for the DS games, and touch controls. See What's New for the tour."
-    ],
-    [
-     "p",
-     "[!CAUTION] Neither this project nor Gen1Recomp is affiliated with the website gen1recomp[.]com. That site is not run by either project and was not authorized by anyone involved. Do not download anything from it, and treat anything it hosts or claims as untrustworthy. Even if it links back to a real repository, the people behind it can change its content at any time. This GitHub repository is the only official source for gen2recomp."
-    ],
-    [
-     "p",
-     "This project does not include a ROM, emulate the Game Boy, GBA or DS, transpile assembly, or download a disassembly. A canonical cartridge dump of one of the supported games is the only game content input."
-    ],
-    [
-     "p",
-     "The ROM is verified, used during import, and then released from memory. It is not copied into the cache. Later launches load the private generated cache and do not ask for the ROM again. Every version can be imported and played side by side."
-    ],
-    [
-     "h",
-     "Quick Start"
-    ],
-    [
-     "p",
-     "Open the desktop app. On first boot, choose your legally obtained .gb / .gbc / .gba / .nds file or drop it onto the window. Import takes a few seconds for Gen 1, a couple of minutes for Gen 2, and longer for the GBA and DS games, then the game starts automatically. Have a whole folder of dumps? Tools → Import ROMs takes several files at once and imports every one it recognises."
-    ],
-    [
-     "p",
-     "On a console or handheld there is no file picker to open: you copy the dump into a folder the launcher scans instead. See Downloads for the exact path per device."
-    ],
-    [
-     "h",
-     "Supported games"
-    ],
-    [
-     "p",
-     "Only specific canonical dumps are accepted. The importer verifies SHA-1 before creating any game data; a dump it does not accept is named (game, region, revision) so you know why — see docs/rom-revisions.md."
-    ],
-    [
-     "p",
-     "All four Platinum dumps import as the same game and share one save. The German cartridge plays in German (its own text, names and localized art); the European one is the US game with the European Game Corner. See docs/rom-revisions.md."
-    ],
-    [
-     "p",
-     "HeartGold, SoulSilver, Black and White dumps that have had their trailing FF padding trimmed are also accepted, as long as every game byte is intact — see docs/hgss-bw-import.md. The launcher shows each game's stage on its card; Alpha and Pre-alpha games are playable but expect gaps and bugs."
-    ],
-    [
-     "p",
-     "The packaged app contains neither a ROM nor pre-extracted game data. Music, sound effects, and cries are synthesized while the game runs from compact audio channel programs copied out of the verified ROM."
-    ],
-    [
-     "h",
-     "A note on Windows Defender warnings"
-    ]
-   ]
-  },
   "p-faligame-parasite-eve-2-hd-remaster": {
    "v": 2,
    "repo": "faligame/Parasite-Eve-2-HD-Remaster",
@@ -10256,7 +11356,7 @@
   "p-nautaro-dbz-bt4-tag-team-decomp": {
    "v": 2,
    "repo": "NauTaro/DBZ-BT4-Tag-Team-Decomp",
-   "actualizado": "2026-12-17T15:20:10.155Z",
+   "actualizado": "2026-12-23T15:58:16.844Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -10339,526 +11439,6 @@
     [
      "p",
      "Installations that predate the signed updater need one initial package installation. Subsequent published signed updates can install through the launcher."
-    ]
-   ]
-  },
-  "p-imyourhuckleberryponcho-pokemon-xd-pc-port": {
-   "v": 2,
-   "repo": "imyourhuckleberryponcho/Pokemon-XD-PC-Port",
-   "actualizado": "2026-12-21T18:10:14.325Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Status: public beta — version 0.9.18",
-    "texto": "Playable from New Game into the story, with known bugs. It is not finished: expect crashes, stalls and graphics differences, and keep backups of saves you care about."
-   },
-   "bloques": [
-    [
-     "h",
-     "Pokémon XD: Gale of Darkness — PC Port"
-    ],
-    [
-     "p",
-     "A native port of Pokémon XD: Gale of Darkness (GameCube, USA, GXXE01) for Windows, Linux, Mac and Android, built from the Pokémon XD decompilation. Not an emulator: the game's own code, rebuilt for today's systems. The goal is a \"definitive edition\": with the default settings the game plays exactly like the GameCube release (same timing, same random numbers, same quirks), and every enhancement is an option you turn on yourself."
-    ],
-    [
-     "p",
-     "Bring your own disc. This repository contains no game assets, ROMs, ISOs or executables, and none are compiled into the program. You need your own legally obtained copy of the game (USA, GXXE01) as a disc image; the port reads everything from it while it runs."
-    ],
-    [
-     "h",
-     "Status: public beta — version 0.9.18"
-    ],
-    [
-     "p",
-     "Playable from New Game into the story, with known bugs. It is not finished: expect crashes, stalls and graphics differences, and keep backups of saves you care about."
-    ],
-    [
-     "h",
-     "Download and start"
-    ],
-    [
-     "p",
-     "Downloads are on the Releases page, one file per system."
-    ],
-    [
-     "li",
-     "Windows: unzip the download and open Pokemon XD Launcher.exe. Needs a graphics card with Direct3D 12 (Vulkan or Direct3D 11 as fall-backs)."
-    ],
-    [
-     "li",
-     "Linux: unpack the .tar.gz and open Pokemon XD Launcher.sh."
-    ],
-    [
-     "li",
-     "Mac: unzip and open the app. It is not signed by Apple: the first time, right-click it and choose Open (or System Settings > Privacy & Security > Open Anyway). Read me (Mac).txt has the steps."
-    ],
-    [
-     "li",
-     "Android: install the .apk (allow \"install unknown apps\" once). It is not in the Play Store."
-    ],
-    [
-     "p",
-     "Then, in the launcher:"
-    ],
-    [
-     "li",
-     "On the Disc page, choose your disc image (.iso, .rvz, .gcm, .wia, .gcz, .ciso)."
-    ],
-    [
-     "li",
-     "Pick how you play (the launcher asks the first time): Original is exactly the GameCube game, Enhanced adds the port's improvements (recommended), Custom is your own mix."
-    ],
-    [
-     "li",
-     "Press Play."
-    ],
-    [
-     "p",
-     "Each download's Read me.txt has the same steps. The launcher can check for new versions (it asks first)."
-    ],
-    [
-     "h",
-     "Highlights"
-    ],
-    [
-     "li",
-     "Faithful by default: the Original preset is the GameCube game, timing and random numbers included. Saves are GameCube saves: they move between the port, Dolphin and a real GameCube."
-    ],
-    [
-     "li",
-     "Looks: higher resolution, widescreen, 60 frames a second and more, anti-aliasing, HD texture packs (and a maker for them)."
-    ],
-    [
-     "li",
-     "Comfort: fast-forward, faster text, auto save, settings inside the game, several saves with automatic backups."
-    ],
-    [
-     "li",
-     "Online and local battles: rooms with a friend (or up to 8 people), trades, and two players at one PC."
-    ],
-    [
-     "li",
-     "Randomizer, challenges and rule sets: Nuzlocke, level caps, More Shadow Pokémon, the Gen 4 to Gen 7 rules."
-    ],
-    [
-     "li",
-     "More Pokémon from your own discs: Gen 4 to 7 Pokémon and models from Pokémon Battle Revolution and Ultra Sun / Ultra Moon, the game in Japanese, German, French, Italian or Spanish, and the fan game Pokémon XG."
-    ],
-    [
-     "li",
-     "Mods, with a Mods page in the launcher and in the game, and a browser for the port's community on Thunderstore. Optional mods from the port's makers (separate downloads): a Battle Tower, a Safari Zone, a Pokemon that follows you, co-op for a second player, and playing as Wes, Brendan, Rui or May."
-    ],
-    [
-     "li",
-     "Tools: battle replays, photo mode, a stream overlay for OBS, Discord presence, bug reports with one key (F10)."
-    ],
-    [
-     "h",
-     "Bugs and help"
-    ],
-    [
-     "p",
-     "Found a bug, or want to help test? Join the Discord."
-    ],
-    [
-     "li",
-     "Press F10 when something goes wrong (Android: pause list, BUG REPORT). That saves a bug report with a screenshot, the input that led there, the log and your settings. If the game crashes or gets stuck, a report is written by itself."
-    ],
-    [
-     "li",
-     "Launcher, Reports page, Export. It makes one zip; your user name is hidden in it. Nothing is ever sent by the program itself: you decide what leaves your PC."
-    ],
-    [
-     "li",
-     "Post the zip in the Discord with a sentence on what you saw and what you expected. (No Discord? Open an issue on this repository and attach the zip.)"
-    ]
-   ]
-  },
-  "p-mr-finster-vf3-recomp": {
-   "v": 2,
-   "repo": "mr-finster/vf3-recomp",
-   "actualizado": "2026-12-21T18:10:14.325Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Status",
-    "texto": "Please report anything that looks or plays differently from the arcade in Issues, with the log.txt from the game's data folder."
-   },
-   "bloques": [
-    [
-     "p",
-     "Virtua Fighter 3 Recomp"
-    ],
-    [
-     "p",
-     "Virtua Fighter 3 (SEGA, arcade, Model 3, 1996) as a native PC game: the game's own PowerPC program, recompiled to native code, with render scales up to 6x, widescreen and ultrawide, smooth motion up to 120 pictures a second and the 3D on the GPU."
-    ],
-    [
-     "p",
-     "Play · Download · Trailer · Status · Controls · Report a bug"
-    ],
-    [
-     "p",
-     "Trailer (click to watch on YouTube)"
-    ],
-    [
-     "p",
-     "[!IMPORTANT] No game files are included: no ROMs and nothing made from them. You need your own dump of the game as MAME's vf3 set (vf3.zip, Revision D). It is read on your computer, and the game's program is recompiled there each time it starts. An unofficial fan project, not made, approved or supported by SEGA, and not affiliated with it."
-    ],
-    [
-     "h",
-     "About"
-    ],
-    [
-     "p",
-     "Virtua Fighter 3 Recomp runs the game's own program, for the board's PowerPC 603e, recompiled to native code (ARM64 or x86-64) from your ROM each time it starts, and checked frame for frame against its own interpreter, which is itself frame-identical to the Supermodel reference on every scripted run (the attract mode, all twelve fighters, a versus match and the test menu: 173,000 frames). The rest of the Model 3 board is this port's own code: the board itself (memory map, IRQs, the 53C810 SCSI controller's DMA, the JTAG chain, EEPROM, inputs), the tile generator and the Real3D Pro-1000 (a…"
-    ],
-    [
-     "h",
-     "Status"
-    ],
-    [
-     "p",
-     "Please report anything that looks or plays differently from the arcade in Issues, with the log.txt from the game's data folder."
-    ],
-    [
-     "p",
-     "Known issues: Shun's stage water is the game's own low-resolution 2D art up close."
-    ],
-    [
-     "p",
-     "Known differences from the reference's pictures: textures far away are softer (the Real3D's own mipmap level choice, as Supermodel's New3D documents it, where the reference build used OpenGL's)."
-    ],
-    [
-     "h",
-     "Practice"
-    ],
-    [
-     "p",
-     "Practice, on the menu's main page, is a fight against a dummy in Revision D or Team Battle, with no clock or rounds, its energy filled again as soon as a combo is over. The dummy can stand, crouch, guard (low, or high and low), guard then counter with a move you choose, or play back what you record on it (Record dummy, up to 10 seconds, 3 recordings kept, one of them or a random one each time round)."
-    ],
-    [
-     "p",
-     "Its tools: the input display (yours and the dummy's, with how many frames each was held), each hit's damage with the rule behind it from the game's own damage routine (Counter, Body +25%, Dodge +25%, Crouching +12.5% and the rest), a combo's hits and total, Counter hit, Hitboxes (the game's own collision spheres over the fight), the dummy's fighter and the stage. Start in a Practice fight puts both fighters back where the fight began. Practice is offline only."
-    ],
-    [
-     "h",
-     "Play"
-    ],
-    [
-     "p",
-     "Mac and Windows"
-    ],
-    [
-     "li",
-     "Unzip it (Mac: move Virtua Fighter 3 Recomp to Applications; Windows: the VirtuaFighter3 folder anywhere, not inside Program Files)."
-    ],
-    [
-     "li",
-     "Open it (Windows: VirtuaFighter3.exe)."
-    ],
-    [
-     "li",
-     "Choose your vf3.zip when it asks. A copy is kept, so you only do this once."
-    ],
-    [
-     "p",
-     "Steam Deck"
-    ],
-    [
-     "li",
-     "Copy the download to the Deck (e.g. Downloads) and unpack it there: in Desktop Mode, right-click it in the file manager > Extract > Extract archive here. (Unpacking on Windows, or copying the folder through a USB stick, can lose the files' permissions, and then nothing launches.)"
-    ],
-    [
-     "li",
-     "Put your vf3.zip in the VirtuaFighter3/roms folder."
-    ],
-    [
-     "li",
-     "Desktop Mode: Steam > Games > Add a Non-Steam Game to My Library > Browse, set the file type filter to \"All files\", pick the vf3 file in the VirtuaFighter3 folder, Add Selected Programs. In its Properties, set Start In to the VirtuaFighter3 folder (e.g. /home/deck/Downloads/VirtuaFighter3/), and under Compatibility leave \"Force the use of a specific Steam Play compatibility tool\" off: it's a native Linux game, and Proton stops it launching."
-    ],
-    [
-     "li",
-     "Back in Game Mode, launch it from your Library with the default Gamepad layout."
-    ]
-   ]
-  },
-  "p-mr-finster-vf2-recomp": {
-   "v": 2,
-   "repo": "mr-finster/vf2-recomp",
-   "actualizado": "2026-12-21T18:10:14.325Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Status",
-    "texto": ""
-   },
-   "bloques": [
-    [
-     "p",
-     "Virtua Fighter 2 Recomp"
-    ],
-    [
-     "p",
-     "Virtua Fighter 2 (SEGA, arcade, Model 2, 1994) as a native PC game: the game's own i960 program, recompiled to native code, with render scales up to 6x, widescreen and smooth motion at any refresh rate."
-    ],
-    [
-     "p",
-     "Play · Download · Trailer · Status · Controls · Report a bug"
-    ],
-    [
-     "p",
-     "The online trailer (click to watch on YouTube)"
-    ],
-    [
-     "p",
-     "[!IMPORTANT] No game files are included: no ROMs and nothing made from them. You need your own dump of the game as MAME's vf2 set (vf2.zip, Version 2.1). It is read on your computer, and the game's program is recompiled there each time it starts. An unofficial fan project, not made, approved or supported by SEGA, and not affiliated with it."
-    ],
-    [
-     "h",
-     "About"
-    ],
-    [
-     "p",
-     "Virtua Fighter 2 Recomp runs the game's own program, for the board's Intel i960 CPU, recompiled to native code (ARM64 or x86-64) from your ROM each time it starts, and checked instruction for instruction, cycle for cycle against MAME's i960 interpreter. Only the i960 program is recompiled: the rest of the Model 2A board (the TGP geometry processor, the geometrizer and polygon renderer, the System 24 tile layers, and the sound board's 68000 and SCSP) runs on code from MAME, inside an SDL 3 host. At 1x you get the arcade's frames and sound as MAME makes them (pixel for pixel on Apple silicon…"
-    ],
-    [
-     "h",
-     "Random fighters"
-    ],
-    [
-     "p",
-     "Menu > Cheats > Player 1 fighter (and Player 2 fighter):"
-    ],
-    [
-     "li",
-     "Random: a new fighter every game, made of three of the cast: its head, body and limbs from the three, and its moves dealt from them a move group at a time (its Punch moves one's, its Kick moves another's, its throws a third's, and so on), so it plays like a mix of them, at the game's own timings. Its stance is the first's and its voice one of theirs, and it gets a name made of theirs on the energy bar (JACPAIWOLF, LIJACPAI)."
-    ],
-    [
-     "li",
-     "Textures: every part is drawn in its own fighter's textures and their colours, as on that fighter: Jacky's vest, Kage's wraps, Pai's and Lau's patterns, belts, boots and bare feet beside its head's face and hair."
-    ],
-    [
-     "li",
-     "Colours: new every game (not part of a seed). A random fighter wears its head's colours, so its face, hair and skin are right and its skin is one tone all over; its clothes' main colour is turned round the colour wheel, or given a theme: cool, warm, two opposite colours, neon, pastel, black and white, black and gold. Its hair (and headband, hood) is given a hue of its own, as in VF1 Recomp, in the fight and on its select portrait; Shun's white hair and Dural's chrome stay as they are. Belts and shoes keep their colours (VF2 shares those between its fighters)."
-    ],
-    [
-     "li",
-     "Seed: type a fighter's name, as seen on an energy bar, to get that fighter again: the same build and the same moves on any machine. A name is the same fighter in every game that has it: VF1 Recomp's 337 names are here with their recipes (the same three, head, voice and moves by group), then VF2's own with Lion or Shun, 678 in all (docs/SEEDS.md; Random draws from the whole book). VF3 Recomp carries this book on in turn (docs/random_book.txt, vf2random --recipes)."
-    ],
-    [
-     "p",
-     "Anything but Normal is picked for you at the select, as in VF1 Recomp: playing alone, or with both players random (offline or online), the select is skipped (who you got is a surprise as the fight comes in); beside a player on Normal, it shows, the Normal player picks as ever and the random one is picked at once: its portrait is its head's, and no name is shown under it. A challenger's select doesn't pick again for a player already in, whose portrait is their random fighter's own head and hair in its colours. The attract shows random fighters too: each side whose player has one (Random: new…"
-    ]
-   ]
-  },
-  "p-teclilla18-sonic-riders-recomp": {
-   "v": 2,
-   "repo": "teclilla18/sonic-riders-recomp",
-   "actualizado": "2026-12-18T15:15:59.180Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Status",
-    "texto": "What v1.0 means, what each bar still needs, and performance per platform"
-   },
-   "bloques": [
-    [
-     "p",
-     "NEW HUMAN MADE LOGO :D"
-    ],
-    [
-     "p",
-     "💬 Join the public Race Room chat Looking for someone to race? Say hello, choose Looking for a race , and meet in an open room in-game. Download v0.14.4 · Look Around New in v0.14.2 and v0.14.4: right-stick camera online, about half the online delay, an easier Chaos Emerald, save import and new ring rules. Still in: Sonic's Shoes, Shadow's Shoes and Super Shadow online, the new menu and your own music."
-    ],
-    [
-     "p",
-     "Sonic Riders, running natively. No emulator. Race with up to three friends on Windows, Linux / Steam Deck, Android, Switch and Switch 2 (experimental)."
-    ],
-    [
-     "p",
-     "On Windows PC, Nintendo Switch, Android, Linux / Steam Deck, iPhone / iPad, and Switch 2 via homebrew (experimental alpha)."
-    ],
-    [
-     "p",
-     "🌐 Play online · 💬 Public Race Room chat · 🎮 Play on Switch 2 (Alpha) · ⬇️ Download v0.14.4 · 📖 Install guides"
-    ],
-    [
-     "p",
-     "Riders Rebuilt website · Discord server · Facebook"
-    ],
-    [
-     "h",
-     "Online crossplay"
-    ],
-    [
-     "li",
-     "Quick race matches you with other players. To pick a lobby yourself, select Join under Open rooms."
-    ],
-    [
-     "li",
-     "Playing with friends? Choose Private room and send them the room code. Everyone should use v0.14.4, each on their own device."
-    ],
-    [
-     "li",
-     "Two to four players can race together. Everyone gets a full-screen view and votes for the track. Eight-player rooms are a longer-term goal."
-    ],
-    [
-     "li",
-     "Switch 2 online is experimental. Start its separate Online app from the Homebrew Menu. Switch 2 guide"
-    ],
-    [
-     "p",
-     "Racing with a friend waiting to join? They can request an open seat. After the race, the host can use Online → Return to lobby together to reopen the same room. Use Room chat to talk to the players already inside. Double-tap Back on PC or Minus on Switch to open Game Chat."
-    ],
-    [
-     "p",
-     "Join the public Race Room chat · How to play online · Release notes"
-    ],
-    [
-     "h",
-     "Riders Rebuilt: break the limits"
-    ],
-    [
-     "p",
-     "Riders Rebuilt is our own take on the game's racing, built in and on by default. Same tracks, characters and gear; the limits are what change. Turn it off any time in Settings > Gameplay > Riders Rebuilt for the original rules."
-    ],
-    [
-     "p",
-     "LEVEL UP!! to Lv. 5, then 298 km/h with 402 rings. All shots: a real race on PC, 21:9"
-    ],
-    [
-     "p",
-     "How Lv. 4 and Lv. 5 work, with charts"
-    ],
-    [
-     "p",
-     "Collect 140 rings for Lv. 4 and 200 for Lv. 5. Balanced Super Sonic reaches Lv. 4 at 120 and Lv. 5 at 180. The optional Limit Break preset uses 200 and 300. Each level-up triggers the game's sparkle, sound and air refill, and the HUD shows \"Lv. 4\" or \"Lv. 5\" in the game's own digits. Each gear keeps its own Lv. 1-3 stats and builds on its Lv. 3 numbers. Sonic's Blue Star goes from 180 / 250 km/h (top speed / boost) at Lv. 3 to 200 / 275 at Lv. 4 and 215 / 300 at Lv. 5."
-    ],
-    [
-     "p",
-     "Next up: extra character slots for mod characters, custom music (#17) and a right-stick camera. Share your ideas."
-    ],
-    [
-     "h",
-     "Get it"
-    ],
-    [
-     "p",
-     "First time on a console? Follow a picture booklet: small steps, real installer pictures, a checkpoint on every page. Updating? Stable versions update with one press of UPDATE NOW in the app (the Switch 2 alpha updates by hand)."
-    ],
-    [
-     "p",
-     "Easy-read guides for every platform: first install · updating · HD texture packs, every device, with pictures · 🎵 your own music, every device."
-    ],
-    [
-     "p",
-     "In short: extract the zip, double-click Install Sonic Riders, pick your disc image, and wait 10-30 minutes the first time. You need your own Sonic Riders (USA) disc image (GXEE8P, a full .iso or Dolphin's .rvz) and a Windows 10/11 PC (Linux builds on the Linux machine, iPhone / iPad on a Mac). This project contains no game files. All requirements"
-    ],
-    [
-     "h",
-     "Playing"
-    ],
-    [
-     "p",
-     "Android: touch controls (top-left button = settings menu) or any controller. Up to 4 players on Switch and PC, 2 on one phone in local multiplayer. Full controls, settings and multiplayer"
-    ],
-    [
-     "p",
-     "HD texture packs (every device)"
-    ],
-    [
-     "p",
-     "Step by step with pictures for PC, Switch, Switch 2, Android, iPhone and Linux: docs/TEXTURE-PACKS.md."
-    ]
-   ]
-  },
-  "p-mr-finster-vf1-recomp": {
-   "v": 2,
-   "repo": "mr-finster/vf1-recomp",
-   "actualizado": "2026-12-19T14:34:29.413Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Status",
-    "texto": ""
-   },
-   "bloques": [
-    [
-     "p",
-     "Virtua Fighter Recomp"
-    ],
-    [
-     "p",
-     "Virtua Fighter (SEGA, arcade, Model 1, 1993) as a native PC game: the arcade's own V60 code, recompiled to native code, with render scales up to 6x, widescreen and smooth motion at any refresh rate."
-    ],
-    [
-     "p",
-     "Play · Download · Trailer · Secret characters · Status · Controls · Report a bug"
-    ],
-    [
-     "p",
-     "The online trailer · Secret characters (click to watch on YouTube)"
-    ],
-    [
-     "p",
-     "[!IMPORTANT] No game files are included: no ROMs and nothing made from them. You need your own dump of the game as MAME's vf set (vf.zip). It is read on your computer, and the game's code is recompiled there when it starts. An unofficial fan project, not made, approved or supported by SEGA, and not affiliated with it."
-    ],
-    [
-     "h",
-     "About"
-    ],
-    [
-     "p",
-     "Virtua Fighter Recomp runs the arcade game's own NEC V60 program, recompiled to native code on your machine from your vf.zip, and reimplements the rest of the Model 1 board around it: the TGP geometry coprocessor, the polygon rasterizer, the tile layers, the sound board and the I/O board, from MAME's work on the Model 1. At 1x you get the arcade's frames pixel for pixel; above it, render scales up to 6x, widescreen and ultrawide, and smooth motion at your screen's refresh rate."
-    ],
-    [
-     "h",
-     "Random fighters"
-    ],
-    [
-     "p",
-     "Menu > Cheats > Player 1 fighter (and Player 2 fighter):"
-    ],
-    [
-     "li",
-     "Random: a new fighter every game, its head, body and limbs from three of the cast and its moves dealt from the same three, so it plays like a mix of them, at the real game's timings. Its voice is one of the three's, and it gets a name made of theirs on the energy bar (JACPAIWOLF, WOLFLAURAH)."
-    ],
-    [
-     "li",
-     "Seed: type a fighter's name, as seen on an energy bar, to get that fighter again: the same build and the same moves on any machine. The colours are new every game. Every name, and what it gives: the seed book, docs/SEEDS.md."
-    ],
-    [
-     "li",
-     "Secret character: one of the fighters cut from the game, below."
-    ],
-    [
-     "p",
-     "Anything but Normal is picked for you at the select. Round 1 builds each random fighter from its polygons as the fight starts. Random opponents makes every computer opponent a random fighter, made afresh for each match."
-    ],
-    [
-     "h",
-     "Secret characters"
-    ],
-    [
-     "p",
-     "Menu > Cheats > Player 1 fighter (or Player 2 fighter) > Secret character, then Character: a fighter cut from the arcade ROM, picked for you at the select: Siba (Majido), Jeff, Takeru (the early Akira), the Koskol brothers Rekka, Score and Aeon, or Dural. They were never finished (borrowed moves, no throws), so expect oddities. The other player and the computer keep the real Akira."
-    ],
-    [
-     "p",
-     "Portraits made from the game's own models. Only Siba ever got select art; the rest had none, so the select screen showed Akira's (or nothing). Each one now has a portrait drawn from its real 3D head in the ROM, by the game's own renderer:"
-    ],
-    [
-     "li",
-     "Portraits: the game's select screen draws a live 3D head in a camera of its own per character. The ones without a portrait get one built from their fight head, and each has its own camera, found by rendering every head against the cast's and measuring: the eyes at the same height, the face in the middle, the head the same size, the neck off the bottom. Dural's is also turned to face the way the others do."
-    ],
-    [
-     "p",
-     "The rest of Cheats: Kage's mask (a hit can knock his hood back, as on a cabinet played for nine hours), Dural's colour (gold on player 2's side, as the Saturn version's second colour, the default; her chrome, as the arcade; or always gold: drawn only on your screen, so online each player sees their own choice), infinite energy (player 1, 2 or both), one-hit KO, no time limit, and a tiny or huge ring."
-    ],
-    [
-     "h",
-     "Who they were"
-    ],
-    [
-     "p",
-     "From The Cutting Room Floor), whose research (and mountainmanjed's MAME cheats) these come from:"
     ]
    ]
   },
@@ -10963,272 +11543,6 @@
     ]
    ]
   },
-  "p-nathanialf-ico-pc": {
-   "v": 2,
-   "repo": "nathanialf/ico-pc",
-   "actualizado": "2026-12-21T18:10:14.325Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "ico-pc"
-    ],
-    [
-     "p",
-     "This is ICO (Sony Computer Entertainment, 2001) made to run as a normal program on a Windows or Linux PC, the Steam Deck, 64-bit ARM Linux handhelds, Android phones and tablets, iPhones and Apple-silicon Macs. It runs the game's own code, so it plays, sounds and feels like the PlayStation 2 game, from the European, Japanese, Korean, North American or Asian disc, or from the August 2001 preview disc or the June 2001 magazine demo. There are extras, such as a sharper picture, widescreen and smoother motion. The sharper picture, widescreen and the other picture extras stay off until you turn…"
-    ],
-    [
-     "p",
-     "[!IMPORTANT] This project is not connected to Sony Interactive Entertainment or Team Ico. ICO is a trademark of its owners. The game itself is not included here or in the downloads. You need your own copy of one of the seven discs in The seven discs: the European disc (SCES-50760), the Japanese disc (SCPS-11003), the Korean disc (SCPS-56001), the North American disc (SCUS-97113), the Asian disc (SCPS-55001), the August 2001 preview disc or the June 2001 magazine demo (SCUS-97158); the number is printed on the disc and on the case. Save it as a disc image file, and the program reads the game…"
-    ],
-    [
-     "h",
-     "What you need"
-    ],
-    [
-     "li",
-     "Your own disc image of ICO: the European release (SCES-50760), the Japanese release (SCPS-11003), the Korean release (SCPS-56001), the North American release (SCUS-97113), the Asian release (SCPS-55001), the August 2001 preview disc or the June 2001 magazine demo (SCUS-97158). The number is printed on the disc and on the case (the preview disc has none). A disc image is one file that holds the whole disc. It ends in .iso, .chd or .bin (a .bin usually comes with a .cue file, which also works). The Japanese, North American and preview discs are CDs, so their images are most often a .bin and a…"
-    ],
-    [
-     "li",
-     "Something to play on:"
-    ],
-    [
-     "li",
-     "a 64-bit Windows 10 or 11 PC, or a Linux PC, with an up-to-date graphics driver (any recent NVIDIA, AMD or Intel graphics card works);"
-    ],
-    [
-     "li",
-     "a Steam Deck;"
-    ],
-    [
-     "li",
-     "a 64-bit ARM Linux handheld or board with an up-to-date graphics driver;"
-    ],
-    [
-     "li",
-     "or a 64-bit Android phone or tablet with Android 8 or later and Vulkan 1.0 graphics, usually one from 2017 or newer. More about Android;"
-    ],
-    [
-     "li",
-     "or an iPhone (iOS 15 or newer) or an Apple-silicon Mac (macOS 12 or newer); see Supported platforms."
-    ],
-    [
-     "li",
-     "About 1 GB of free space for the game's files, which the first start copies out of the disc image."
-    ],
-    [
-     "h",
-     "Supported platforms"
-    ],
-    [
-     "p",
-     "Not supported: 32-bit systems, Windows 7 and 8, Intel Macs, and any disc other than the seven in The seven discs. Every download plays all seven."
-    ],
-    [
-     "h",
-     "Install"
-    ],
-    [
-     "p",
-     "The easy way: the download page picks the right file for your device. Or download the file for your device from the releases page."
-    ],
-    [
-     "p",
-     "Moving up from a previous version: the plain download finds your saves by itself; the portable download keeps them in its own userdata folder, so copy that folder next to the new program (how)."
-    ],
-    [
-     "h",
-     "Windows"
-    ],
-    [
-     "li",
-     "Download the file whose name ends in -win.zip."
-    ],
-    [
-     "li",
-     "Right-click the file and choose Extract All, then pick a folder you can write to, such as Documents or a Games folder. Keep all the files together."
-    ],
-    [
-     "li",
-     "Open the x64 folder and double-click ico_pc_x64.exe."
-    ],
-    [
-     "h",
-     "Linux and Steam Deck"
-    ],
-    [
-     "p",
-     "The simplest way is the AppImage, the game in a single file:"
-    ],
-    [
-     "li",
-     "Download the file whose name ends in -linux-x86_64.AppImage. Put it in a folder of its own in your home folder, such as Games/ICO: the game keeps its settings file ico-pc.ini and its logs folder next to it."
-    ],
-    [
-     "li",
-     "Let it run as a program: right-click the file, choose Properties, and turn on the option that lets it run (called Allow executing file as program or Is executable, depending on your desktop; it may be on a Permissions tab). Or, in a terminal, run chmod +x followed by the file's name."
-    ],
-    [
-     "li",
-     "Double-click it."
-    ]
-   ]
-  },
-  "p-matt-pulsipher-gt3-revisited": {
-   "v": 2,
-   "repo": "matt-pulsipher/GT3-revisited",
-   "actualizado": "2026-12-21T18:10:14.325Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "GT3 Revisited"
-    ],
-    [
-     "p",
-     "An open-source reimplementation of the Gran Turismo 3 A-Spec engine for modern platforms: Windows, macOS, Linux, Android, iOS, Meta Quest and PC VR."
-    ],
-    [
-     "p",
-     "Download the latest release · Installing · FAQ · Modding · Controllers · Discussions"
-    ],
-    [
-     "p",
-     "Join the official GT Revisited Discord"
-    ],
-    [
-     "p",
-     "You need a disc image (.iso or .chd) of your own copy of the game. Nothing from the game is included here. Cars, courses, menus, movies and music are loaded from your image at runtime and never extracted to disk."
-    ],
-    [
-     "h",
-     "What is this?"
-    ],
-    [
-     "p",
-     "A native C++ port of GT3. Each part of the game was ported or rewritten to run on modern hardware:"
-    ],
-    [
-     "li",
-     "Physics, AI and race rules are ported from GT3 routine by routine, in the same order of operations, with the PS2's single-precision float rounding reproduced in software. They're checked step by step against the original, with identical results on x86-64 and ARM."
-    ],
-    [
-     "li",
-     "Rendering is a native renderer on Vulkan and Metal through SDL_GPU, with OpenGL ES for GPUs without Vulkan. GT3's models, courses, lighting, reflections and effects are drawn at your resolution and aspect ratio, not upscaled from 640×448. Physics ticks at GT3's 60 Hz, and frames between ticks are interpolated for higher refresh rates."
-    ],
-    [
-     "li",
-     "Menus, GT Mode, the HUD, cameras, replays and sound are rewritten to match the original, using the disc's own layouts, text, fonts and audio."
-    ],
-    [
-     "p",
-     "Open your disc image to start at the opening movie and title screen, as on a PS2."
-    ],
-    [
-     "h",
-     "Features"
-    ],
-    [
-     "li",
-     "The full game: GT Mode, Arcade, licenses, championships, endurance races with pit stops, 2-player split screen, the Replay Theater"
-    ],
-    [
-     "li",
-     "Any resolution, widescreen, high refresh rates and MSAA, or the original 640×448 if you prefer it"
-    ],
-    [
-     "li",
-     "Online races for up to 16 players on PC, Mac, Linux, Android and Quest, with a session code and no port forwarding. The host can fill the grid with CPU cars up to 32 in all and set car rules, and everyone picks tires and tunes their car in the lobby. Players without someone's mod car can download it from the lobby."
-    ],
-    [
-     "li",
-     "VR on the Meta Quest (standalone, no PC) and PC VR headsets: stereo 3D with head tracking, the HUD in front of you, and the menus on a big screen"
-    ],
-    [
-     "li",
-     "Phones and tablets: touch controls you can move and resize, tilt steering, or a controller"
-    ],
-    [
-     "li",
-     "Wheels with force feedback, DualSense adaptive triggers, Xbox impulse triggers, and every control remappable"
-    ],
-    [
-     "li",
-     "Quick race: any event with any car, nothing to unlock. In a custom race you pick the track, the laps, up to 31 opponents with their cars, colors and skill, and your grid slot."
-    ],
-    [
-     "li",
-     "Custom cameras: build your own race views in the camera editor (chase, hood, cockpit) with your own field of view and mirror, and share them"
-    ],
-    [
-     "li",
-     "NTSC-U, PAL and NTSC-J discs, and the Gran Turismo Concept discs"
-    ],
-    [
-     "li",
-     "Playable on budget phones, 90 fps on the Quest 3, and an OpenGL ES renderer for old PCs without Vulkan"
-    ],
-    [
-     "h",
-     "Mods"
-    ],
-    [
-     "li",
-     "Texture packs at any resolution. Dump the game's textures from the Mods screen, edit them, and reload them live without restarting. You can convert PCSX2 texture packs too."
-    ],
-    [
-     "li",
-     "New cars at the dealers, in the arcade and online, electric ones too"
-    ],
-    [
-     "li",
-     "Your own GT Mode events and championships with the Event creator, with a pool of up to 32 opponents per race, shared as a .zip"
-    ],
-    [
-     "li",
-     "Your own music as race songs (MP3, FLAC, WAV or Ogg)"
-    ],
-    [
-     "li",
-     "Import and export saves for a real PS2 or PCSX2 memory card, plus a save editor"
-    ],
-    [
-     "h",
-     "Smaller stuff"
-    ],
-    [
-     "li",
-     "Extra views: bumper with no mirror, far chase, free look on the right stick, and the driver's view of any car in replays"
-    ],
-    [
-     "li",
-     "mph or km/h on any disc"
-    ],
-    [
-     "li",
-     "Suspend a race from the pause menu and finish it later, even after closing the game"
-    ],
-    [
-     "li",
-     "Skip songs from the pause menu, or with a button combo mid-race"
-    ],
-    [
-     "li",
-     "Full detail on distant cars, and the showroom's detailed wheels in races"
-    ],
-    [
-     "li",
-     "Replay effects (blur, heat haze, vignette) on or off"
-    ],
-    [
-     "li",
-     "A Car database with torque curves, a Movie theater and a Music jukebox"
-    ]
-   ]
-  },
   "p-gminustwo-mgs-snakes": {
    "v": 2,
    "repo": "gminustwo/mgs-snakes",
@@ -11283,95 +11597,6 @@
     [
      "li",
      "NVIDIA DLSS. On a GeForce RTX card (Windows, Direct3D 12), DISPLAY > \"DLSS\" smooths edges, fences and textures (MSAA smooths the edges of objects only) and keeps them steady in motion. DLAA works at the full internal resolution: the best picture. Quality, Balanced, Performance and Ultra Performance draw the 3D picture smaller and scale it up, for speed at high resolutions. The HUD, text, rain and snow are drawn over it at full size. Off by default; it takes the place of MSAA."
-    ]
-   ]
-  },
-  "p-matt-pulsipher-gt4-revisited": {
-   "v": 2,
-   "repo": "matt-pulsipher/GT4-revisited",
-   "actualizado": "2026-12-20T14:47:09.009Z",
-   "recortado": true,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "GT4 Revisited"
-    ],
-    [
-     "p",
-     "A reimplementation of Gran Turismo 4 for modern platforms, built on GT3 Revisited's engine. It contains no game code, data or assets: everything is read at runtime from your own disc image."
-    ],
-    [
-     "p",
-     "Join the official GT Revisited Discord · Discussions"
-    ],
-    [
-     "p",
-     "Status: the whole game runs, with gaps. From power on to the title, Arcade, Gran Turismo mode with its licenses, events, championships, missions, the garage, shops and saves, 2 Player Battle, the Replay Theater, Photo Travel and Prologue's School Mode, on macOS. The race step, the computer drivers and the race rules are the game's own, checked step by step against its program and against the disc's demonstration runs recorded on a real console. What still differs from the original is listed in docs/PLAYING.md \"Known problems\" and in each area's \"What runs where\" in the docs; what comes next…"
-    ],
-    [
-     "h",
-     "What it adds"
-    ],
-    [
-     "p",
-     "All of it is optional."
-    ],
-    [
-     "li",
-     "Any resolution and aspect ratio, high refresh rates, anti-aliasing (Settings)."
-    ],
-    [
-     "li",
-     "Saved games are files: several games side by side, saved by themselves, no memory card questions; export to and import from PlayStation 2 memory card images; a save editor."
-    ],
-    [
-     "li",
-     "Controllers, wheels with force feedback, rumble made for modern controllers, remappable controls."
-    ],
-    [
-     "li",
-     "Online races in Arcade's Multi-LAN Race, on one network or with a session code."
-    ],
-    [
-     "li",
-     "Mods layered over the disc's files, and texture packs."
-    ],
-    [
-     "li",
-     "Replay effects and extra views as options."
-    ],
-    [
-     "h",
-     "Discs"
-    ],
-    [
-     "p",
-     "Gran Turismo 4 SCUS-97328 v1.01 and v2.00 (NTSC-U/C), SCES-51719 v1.00 (PAL: English, French, German, Italian and Spanish, chosen at each start as on the console), SCPS-17001 v1.05 (NTSC-J), SCKA-30001 v1.00 (Korea), SCCS-60002 v1.00 (China, Simplified Chinese) and SCAJ-30007 v1.01 (Asia, Traditional Chinese), and Gran Turismo 4 Prologue SCPS-15055 v1.01 (NTSC-J) and SCAJ-20066 v1.00 (Asia, Traditional Chinese). Every disc races at 60 frames a second, the PAL one too. Each release keeps its own saved games. The Japanese release's own driving rules are still being added (it races on the US…"
-    ],
-    [
-     "h",
-     "Installing"
-    ],
-    [
-     "p",
-     "Download the package for your computer or phone from the Releases page. Each release lists SHA256SUMS, and every file carries a build attestation: gh attestation verify --repo / checks that it was built by this repository's workflow from the tagged source. The packages are not signed with a developer certificate, so the first launch needs one extra step:"
-    ],
-    [
-     "li",
-     "macOS (Apple Silicon, macOS 12 or later): gt4r-macos-arm64.zip. Unzip it and move gt4r.app to Applications. On the first launch macOS says it cannot verify the app; open System Settings → Privacy & Security, scroll down and choose Open Anyway next to GT4 Revisited. Later launches open normally."
-    ],
-    [
-     "li",
-     "Windows (x64): gt4r-windows-x64.zip. Unzip it and run gt4r.exe. If SmartScreen says \"Windows protected your PC\", choose More info → Run anyway."
-    ],
-    [
-     "li",
-     "Linux (x86_64): gt4r-linux-x86_64.tar.gz. Extract it and run bin/gt4r. Or gt4r-linux-x86_64.AppImage: make it executable (chmod +x gt4r-linux-x86_64.AppImage) and run it. 3D needs a Vulkan driver (Mesa's mesa-vulkan-drivers on AMD and Intel, or your GPU maker's), or on older GPUs OpenGL ES 3.0."
-    ],
-    [
-     "li",
-     "Android (7.0 or later, arm64 or x86_64, with Vulkan): gt4r-android.apk. Open it on the phone or tablet (from the browser's downloads or the Files app) and allow installing apps from that source when Android asks. Where Android requires verified developers for apps installed this way, use its install flow for unverified apps (in Developer options), or install it from a computer with adb install gt4r-android.apk. Copy your disc image to the device (or an SD card or USB drive), start GT4 Revisited, tap Choose a disc image and pick the image in Android's file picker; it is remembered. A newer…"
     ]
    ]
   },
@@ -11592,7 +11817,7 @@
   "p-mikesemicolond-roguesquadron64recomp": {
    "v": 2,
    "repo": "MikeSemicolonD/RogueSquadron64Recomp",
-   "actualizado": "2026-12-17T15:20:10.155Z",
+   "actualizado": "2026-12-23T15:58:16.844Z",
    "recortado": true,
    "estado": {
     "titulo": "Status",
@@ -13393,6 +13618,79 @@
     ]
    ]
   },
+  "p-tyscorp-openpete": {
+   "v": 2,
+   "repo": "tyscorp/openpete",
+   "actualizado": "2026-12-20T14:47:09.009Z",
+   "recortado": false,
+   "estado": null,
+   "bloques": [
+    [
+     "h",
+     "OpenPete"
+    ],
+    [
+     "p",
+     "Cross-platform PC port of the original PSX Spyro trilogy. The games' MIPS code is statically recompiled to C at build time, the PSYQ system library is replaced by a host re-implementation, and a native Vulkan renderer draws the scene from gameplay state."
+    ],
+    [
+     "h",
+     "Documentation"
+    ],
+    [
+     "p",
+     "The documentation source is under docs/src/, one directory per section. Build it with scripts/build-docs.sh; scripts/build-docs.sh --serve runs a live preview."
+    ],
+    [
+     "li",
+     "User - installing, playing, settings, the config file, key bindings, texture, music and sound packs."
+    ],
+    [
+     "li",
+     "Modding - writing mods against the SDK, published at https://openpete.com/docs/modding/."
+    ],
+    [
+     "li",
+     "Developer - architecture, building, unattended runs, the oracle, and the recompiler and renderer notes."
+    ],
+    [
+     "h",
+     "Building"
+    ],
+    [
+     "p",
+     "The recommended build runs in containers (podman or docker) and needs no compiler on the host:"
+    ],
+    [
+     "p",
+     "The same commands build spyro-2 and spyro-3. Each game needs inputs the project does not distribute:"
+    ],
+    [
+     "p",
+     "The disc image is a raw dump of your own copy of the original disc, placed in games/ / /build/ under the name above (described under Disc image). Building lists where each input goes, the native build and its prerequisites, the presets and each gate's container form."
+    ],
+    [
+     "h",
+     "Contributing"
+    ],
+    [
+     "p",
+     "openpete is not accepting contributions at this time, and pull requests are turned off. The source is published to be read and learned from. See CONTRIBUTING.md for the terms that apply when contributions open."
+    ],
+    [
+     "h",
+     "License"
+    ],
+    [
+     "p",
+     "Source code is offered under the MIT License (LICENSE). The Spyro decompilation submodule, PsyCross, psxrecomp, and other vendored deps retain their respective upstream licenses; see NOTICE.md."
+    ],
+    [
+     "p",
+     "This project is not affiliated with or endorsed by Sony, Insomniac Games, or Activision."
+    ]
+   ]
+  },
   "p-matymeatboy-rekhcom": {
    "v": 2,
    "repo": "MatyMeatBoy/ReKHCoM",
@@ -13502,79 +13800,6 @@
     ]
    ]
   },
-  "p-tyscorp-openpete": {
-   "v": 2,
-   "repo": "tyscorp/openpete",
-   "actualizado": "2026-12-20T14:47:09.009Z",
-   "recortado": false,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "OpenPete"
-    ],
-    [
-     "p",
-     "Cross-platform PC port of the original PSX Spyro trilogy. The games' MIPS code is statically recompiled to C at build time, the PSYQ system library is replaced by a host re-implementation, and a native Vulkan renderer draws the scene from gameplay state."
-    ],
-    [
-     "h",
-     "Documentation"
-    ],
-    [
-     "p",
-     "The documentation source is under docs/src/, one directory per section. Build it with scripts/build-docs.sh; scripts/build-docs.sh --serve runs a live preview."
-    ],
-    [
-     "li",
-     "User - installing, playing, settings, the config file, key bindings, texture, music and sound packs."
-    ],
-    [
-     "li",
-     "Modding - writing mods against the SDK, published at https://openpete.com/docs/modding/."
-    ],
-    [
-     "li",
-     "Developer - architecture, building, unattended runs, the oracle, and the recompiler and renderer notes."
-    ],
-    [
-     "h",
-     "Building"
-    ],
-    [
-     "p",
-     "The recommended build runs in containers (podman or docker) and needs no compiler on the host:"
-    ],
-    [
-     "p",
-     "The same commands build spyro-2 and spyro-3. Each game needs inputs the project does not distribute:"
-    ],
-    [
-     "p",
-     "The disc image is a raw dump of your own copy of the original disc, placed in games/ / /build/ under the name above (described under Disc image). Building lists where each input goes, the native build and its prerequisites, the presets and each gate's container form."
-    ],
-    [
-     "h",
-     "Contributing"
-    ],
-    [
-     "p",
-     "openpete is not accepting contributions at this time, and pull requests are turned off. The source is published to be read and learned from. See CONTRIBUTING.md for the terms that apply when contributions open."
-    ],
-    [
-     "h",
-     "License"
-    ],
-    [
-     "p",
-     "Source code is offered under the MIT License (LICENSE). The Spyro decompilation submodule, PsyCross, psxrecomp, and other vendored deps retain their respective upstream licenses; see NOTICE.md."
-    ],
-    [
-     "p",
-     "This project is not affiliated with or endorsed by Sony, Insomniac Games, or Activision."
-    ]
-   ]
-  },
   "p-asobicodes-rac-rs": {
    "v": 2,
    "repo": "AsobiCodes/rac-rs",
@@ -13637,131 +13862,6 @@
     [
      "p",
      "License · Credits"
-    ]
-   ]
-  },
-  "p-opengp-dev-opengp": {
-   "v": 2,
-   "repo": "OpenGP-dev/OpenGP",
-   "actualizado": "2026-12-18T15:15:59.180Z",
-   "recortado": false,
-   "estado": null,
-   "bloques": [
-    [
-     "h",
-     "OpenGP"
-    ],
-    [
-     "p",
-     "OpenGP is a native PC port of Mario Kart Arcade GP and Mario Kart Arcade GP 2, for Windows, Linux and macOS."
-    ],
-    [
-     "p",
-     "It runs the arcade games as a normal PC program, with higher resolutions, widescreen and remappable controls. It works with keyboards, gamepads and wheels."
-    ],
-    [
-     "h",
-     "Playing"
-    ],
-    [
-     "p",
-     "You need your own disc image of each game. OpenGP doesn't include any game files."
-    ],
-    [
-     "li",
-     "Download OpenGP from RecompLauncher or from the releases."
-    ],
-    [
-     "li",
-     "Open the launcher and add your disc images."
-    ],
-    [
-     "li",
-     "OpenGP builds the games on your PC. Then hit play."
-    ],
-    [
-     "p",
-     "RecompLauncher can install, update and start GP 2. GP 1 is played from OpenGP's own launcher, in the same folder."
-    ],
-    [
-     "p",
-     "More help: docs/playing.md and docs/game-files.md."
-    ],
-    [
-     "h",
-     "Made with AI"
-    ],
-    [
-     "p",
-     "OpenGP is developed with AI. Most of the code is written by Claude through Claude Code, and those commits end with a Co-Authored-By: Claude line. Everything is tested on Windows, Linux and macOS on every push."
-    ],
-    [
-     "p",
-     "TLDR, i check through most commits before committing. i use Claude to commit. so some human commits made by me are also co-authored by Claude."
-    ],
-    [
-     "h",
-     "For developers"
-    ],
-    [
-     "p",
-     "OpenGP is a static recompilation, like Zelda64Recomp and UnleashedRecomp: the game's code is turned into C++ and built into a native program."
-    ],
-    [
-     "li",
-     "docs/building.md: how to build it"
-    ],
-    [
-     "li",
-     "docs/architecture.md: how it works"
-    ],
-    [
-     "li",
-     "docs/triforce.md: notes on the arcade hardware"
-    ],
-    [
-     "li",
-     "CONTRIBUTING.md: how to help"
-    ],
-    [
-     "h",
-     "Legal"
-    ],
-    [
-     "p",
-     "This repository contains no game code, data or assets, and none may ever be added. That includes the recompiler's output, because it is made from the game."
-    ],
-    [
-     "p",
-     "Mario Kart and Mario Card are trademarks of Nintendo and Namco; Pac-Man and Tamagotchi are trademarks of Bandai Namco; other names belong to their owners. This project is not affiliated with or endorsed by Nintendo, Bandai Namco or Sega."
-    ],
-    [
-     "p",
-     "OpenGP is Copyright (C) 2026 the OpenGP contributors and is licensed under the GPL-3.0-or-later (see LICENSE). Parts of it are ported from the Dolphin emulator (GPL-2.0-or-later) and are marked as such in the source. Third-party code keeps its own licence: see THIRD-PARTY-NOTICES.md."
-    ],
-    [
-     "h",
-     "Thanks"
-    ],
-    [
-     "li",
-     "Dolphin: the reference for the GameCube and Triforce hardware."
-    ],
-    [
-     "li",
-     "mkgp2-decomp and mkgp2-patch by naari3: names and notes for the games' code."
-    ],
-    [
-     "li",
-     "Skip-checks patch by coremaven: where GP 2's hardware checks are."
-    ],
-    [
-     "li",
-     "decomp-toolkit: GameCube binary analysis."
-    ],
-    [
-     "li",
-     "N64Recomp / Zelda64Recomp and XenonRecomp / UnleashedRecomp: the overall design."
     ]
    ]
   },
@@ -14732,106 +14832,6 @@
     [
      "h",
      "Controls"
-    ]
-   ]
-  },
-  "p-abedegno-underworld-exhumed": {
-   "v": 2,
-   "repo": "abedegno/underworld-exhumed",
-   "actualizado": "2026-12-17T15:20:10.155Z",
-   "recortado": true,
-   "estado": {
-    "titulo": "Status",
-    "texto": ""
-   },
-   "bloques": [
-    [
-     "h",
-     "Underworld Exhumed"
-    ],
-    [
-     "p",
-     "Ultima Underworld: Ultima Underworld II:"
-    ],
-    [
-     "p",
-     "Ultima Underworld: The Stygian Abyss (1992) and Ultima Underworld II: Labyrinth of Worlds (1993), dug out of their original DOS programs. For each game there is:"
-    ],
-    [
-     "li",
-     "Source code that rebuilds the original program byte for byte. It compiles with the original Borland tools to exactly the shipped UW.EXE and UW2.EXE, with readable names, shared headers and notes on what each file does in the game."
-    ],
-    [
-     "li",
-     "A native port for macOS, Windows and Linux, built from that same source. It plays the game in a window with its music, speech and effects, and is checked against recorded DOS sessions for every change."
-    ],
-    [
-     "li",
-     "A web build of the same port, compiled to WebAssembly: play both games in your browser, with nothing to install."
-    ],
-    [
-     "p",
-     "Arrived from a UW2Decomp or UW1Decomp link? Those repositories are now uw2/ and uw1/ here, with their full history; an old link to a shared page (this README, docs/BUILDING.md) lands on the page for both games, which links to each game's own."
-    ],
-    [
-     "p",
-     "This repository holds no game data: the native ports need your own copy of each game (the GOG releases). The web page is a separate site, with its own copy. This is a fan research project, not affiliated with or endorsed by the rights holders; see Licence and legal notice."
-    ],
-    [
-     "h",
-     "Play"
-    ],
-    [
-     "p",
-     "Screens from the recorded DOS sessions the ports are tested against: the ports draw exactly the same."
-    ],
-    [
-     "li",
-     "Download the package for your system from Releases. Each release is for one game: uw1-v… releases are Ultima Underworld, uw2-v… releases are Ultima Underworld II."
-    ],
-    [
-     "li",
-     "Install the game from GOG. The port finds it in GOG's usual folders, including inside GOG's Mac app and its game.gog CD image, and on Windows where GOG's installer recorded it. If it finds nothing, it asks you to choose the folder, and remembers it. From a command line, --data /path/to/game names it."
-    ],
-    [
-     "li",
-     "Start it:"
-    ],
-    [
-     "li",
-     "macOS: UW1.app or UW2.app. Both are signed and notarised, so they open like any app."
-    ],
-    [
-     "li",
-     "Windows: uw1port.exe or uw2port.exe."
-    ],
-    [
-     "li",
-     "Linux: the AppImage (chmod +x, then run it), or ./uw1 or ./uw2 from the tarball. The Linux packages need glibc 2.35 or later (Ubuntu 22.04 or newer)."
-    ],
-    [
-     "p",
-     "The controls are the game's own: the mouse, and the keys in the game's manual. F11 (Cmd+, on macOS) opens the port's settings screen (SETTINGS.md). The game's cursor follows the system pointer; --mouse lock captures the pointer on a click instead, as DOSBox does, with Ctrl+F10 to release it. With the mouse-look enhancement on, the key turns the view by the mouse instead (ENHANCEMENTS.md). With modern-keys, the keys are UltimaHacks' layout (WASD, Space to attack, Q and E to look and use)."
-    ],
-    [
-     "p",
-     "Saved games and settings are kept in the port's home folder, never in the game folder: ~/.uw1port or ~/.uw2port on macOS and Linux, %APPDATA%\\uw1port or %APPDATA%\\uw2port on Windows."
-    ],
-    [
-     "p",
-     "The first run gets a Sound Blaster with FM music and digitised speech or effects. For Roland MT-32 music you need your own MT-32 or CM-32L ROM images. The port finds them by itself in a roms folder in its home folder, beside the game or the program, or where DOSBox keeps MT-32 ROMs; or give --mt32-roms a folder or one of the files. Any file names work, whole images or their halves: the ROMs are recognised by their contents. On a Mac, drop the ROM folder onto the app. --sound picks other cards, and --help lists every option. Each game's README has its sound card numbers: uw1, uw2."
-    ],
-    [
-     "p",
-     "If something goes wrong, open an issue. Each play session's inputs are recorded to recordings/ in the home folder (the newest five are kept). Zip the newest folder with the log beside it and attach it: it replays your session here exactly."
-    ],
-    [
-     "p",
-     "Optional enhancements, all off by default, are listed in docs/ENHANCEMENTS.md."
-    ],
-    [
-     "h",
-     "In a browser"
     ]
    ]
   },
@@ -16928,7 +16928,7 @@
   "p-god-hand-rearmed-god-hand-rearmed": {
    "v": 2,
    "repo": "God-Hand-Rearmed/God-Hand-Rearmed",
-   "actualizado": "2026-12-17T15:20:10.155Z",
+   "actualizado": "2026-12-23T15:58:16.844Z",
    "recortado": true,
    "estado": null,
    "bloques": [
@@ -22964,7 +22964,7 @@
   "p-novapowers0-bloodyroar2recomp": {
    "v": 2,
    "repo": "novapowers0/BloodyRoar2Recomp",
-   "actualizado": "2026-12-17T15:20:10.155Z",
+   "actualizado": "2026-12-23T15:58:16.844Z",
    "recortado": true,
    "estado": null,
    "bloques": [
