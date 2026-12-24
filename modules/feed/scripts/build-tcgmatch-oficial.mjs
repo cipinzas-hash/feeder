@@ -35,7 +35,25 @@ const leerCat = async id => (await pagina(`https://tcgmatch.cl/producto/catalogo
 const grupos = JSON.parse(fs.readFileSync(path.join(DATA, "pokemon-variantes", "miscelaneos.json"), "utf8")).grupos;
 const universo = new Map();   // pid → grupo
 for (const g of grupos) for (const c of g.cartas) if (!universo.has(String(c[0]))) universo.set(String(c[0]), g);
-const stapleSet = new Set();
+const stapleSet = new Set();   // pids que se siguen de cerca (staples y todo lo del inventario)
+// Todo Pokécripto: las cartas de tu inventario (colecciones, staples y demás). Su producto sale de `precioProd` («pid|variante») y su set, del grupo donde está el pid en el historial.
+try {
+  const INV = process.env.ANGST_INVENTARIO;
+  if (INV && fs.existsSync(INV)) {
+    const nombres = new Map(JSON.parse(fs.readFileSync(path.join(DATA, "pokemon-variantes", "index.json"), "utf8")).grupos.map(g => [String(g.id), g.nombre]));
+    const grupoDe = new Map(), HD = path.join(DATA, "tcgcrypto-hist", "3");
+    for (const f of fs.readdirSync(HD)) { const gid = f.replace(".json", ""); for (const k of Object.keys(JSON.parse(fs.readFileSync(path.join(HD, f), "utf8")).t || {})) grupoDe.set(k.split("|")[0], gid); }
+    const porGrupo = new Map(); let filas = 0, sinProducto = 0;
+    for (const r of JSON.parse(fs.readFileSync(INV, "utf8"))) {
+      const clave = r.precioProd || r.tcgcsvKey; if (!clave) { sinProducto++; continue; }
+      const [pid, sub] = String(clave).split("|"), gid = grupoDe.get(pid); if (!gid || !nombres.has(gid)) { sinProducto++; continue; }
+      const g = porGrupo.get(gid) || porGrupo.set(gid, { id: Number(gid), nombre: nombres.get(gid), cartas: [] }).get(gid);
+      g.cartas.push([pid, sub, r.name, r.number]); filas++;
+    }
+    for (const g of porGrupo.values()) { grupos.push(g); for (const c of g.cartas) { if (!universo.has(String(c[0]))) universo.set(String(c[0]), g); stapleSet.add(String(c[0])); } }
+    console.log(`Inventario de Pokécripto: ${filas} filas con producto en ${porGrupo.size} sets; ${sinProducto} filas sin producto de TCGplayer.`);
+  }
+} catch (e) { console.log(`Inventario no leído: ${e.message}`); }
 try {   // los staples y meta (sets principales) también necesitan su precio local
   const st = JSON.parse(fs.readFileSync(path.join(DATA, "staples.json"), "utf8")), porGrupo = new Map();
   for (const c of st.cartas) { const g = porGrupo.get(c.grupo) || porGrupo.set(c.grupo, { id: c.grupo, nombre: c.set, cartas: [] }).get(c.grupo); g.cartas.push([c.pid, c.sub, c.nombre, c.numero]); stapleSet.add(String(c.pid)); }
@@ -153,7 +171,8 @@ for (const [slug, v] of colaSets) {
 const mapeados = [...universo.keys()].filter(p => cache.pid[p]).sort((a, b) => String(items[a]?.t || "").localeCompare(String(items[b]?.t || "")));
 for (const p of mapeados) {
   if (agotado()) break;
-  if (items[p]?.t === hoy) continue;
+  const it = items[p], limite = stapleSet.has(p) || (it?.usd || 0) >= 10 ? 7 : 21;   // lo que sigues, cada semana; el resto, cada 3
+  if (it?.t && dias(it.t) < limite) continue;
   try { const cat = await leerCat(cache.pid[p]); if (cat) registrar(cat); else items[p] = { id: cache.pid[p], sp: 1, t: hoy }; } catch (e) { console.log(`pid ${p}: ${e.message}`); break; }
 }
 

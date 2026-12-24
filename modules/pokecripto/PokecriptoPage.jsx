@@ -2212,15 +2212,17 @@ React.useEffect(()=>{
                   {dd.codigo&&<div data-t="codigo" style={{...f,fontSize:10,fontWeight:700,letterSpacing:1,color:"#aaa"}}>{dd.codigo}</div>}
                   {(lowV||highV)&&<div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:1}}>rango {lowV?fmtUSD(lowV):"—"} – {highV?fmtUSD(highV):"—"}</div>}
               {detalle.meta&&<div data-t="meta" style={{...f,fontSize:11,marginTop:4,color:"#9ad0a0"}}>🏆 Meta: {Math.round(detalle.meta.uso*100)}% de los mazos la juegan · hasta {detalle.meta.copias} copias · {detalle.meta.mazos.map(m=>`${m.nombre} ${Math.round(m.pct)}%`).join(", ")}</div>}
-{String(detalle.cardId).startsWith("misc-")&&(()=>{   // Price Watch nuevo: TCGmatch solo precia la variante principal; las demás se estiman o quedan sin dato
-  const tm=tcgOficial&&tcgOficial.items&&tcgOficial.items[String(detalle.tcgcsvPid)], clp=n=>n==null?"—":"$"+Math.round(n).toLocaleString("es-CL"), estilo={...f,fontSize:11,marginTop:4};
-  if(!tcgOficial) return null;
-  if(!tm||tm.sinPagina) return <div style={{...estilo,color:"rgba(255,255,255,0.35)"}}>🇨🇱 TCGmatch: {tm?"esta carta no está en TCGmatch":"sin dato local aún"}</div>;
-  if(tm.m==null) return <div style={{...estilo,color:"rgba(255,255,255,0.35)"}}>🇨🇱 TCGmatch: sin precio aún</div>;
-  const dd2=diasDesde(tm.t), viejo=dd2!=null&&dd2>16, propia=!tm.pr||tm.pr===detalle.tcgcsvSub;
-  if(propia) return <div data-t="tcgmatch" style={{...estilo,color:tm.v>0?"#e8b86d":"#8a7a5c"}}>🇨🇱 TCGmatch {clp(tm.m)} · desde {clp(tm.lo)} · {tm.v} {tm.v===1?"vendedor":"vendedores"}{tm.v===0?" (referencia, nadie lo vende hoy)":""}{viejo?" · ⏳ desactualizado":""}</div>;
+{(()=>{   // TCGmatch para todo Pokécripto: precio local por variante (solo la principal es exacta; las demás se estiman) y enlace a su página para confirmar
+  const par=detalle.tcgcsvPid?[String(detalle.tcgcsvPid),detalle.tcgcsvSub]:(detalle.precioProd?String(detalle.precioProd).split("|"):null);
+  if(!par||!tcgOficial||!tcgOficial.items) return null;
+  const tm=tcgOficial.items[par[0]], clp=n=>n==null?"—":"$"+Math.round(n).toLocaleString("es-CL"), estilo={...f,fontSize:11,marginTop:4}, sub=par[1];
+  const enlace=<a data-t="tcgmatch-enlace" href={tm&&tm.id?`https://tcgmatch.cl/producto/catalogo/${tm.id}`:"https://tcgmatch.cl/cartas/busqueda/tcg=pokemon&q="+encodeURIComponent(detalle.name||"")} target="_blank" rel="noopener noreferrer" style={{color:"#e8b86d",textDecoration:"underline",marginLeft:6}}>{tm&&tm.id?"↗ ver en TCGmatch":"↗ buscar en TCGmatch"}</a>;
+  if(!tm||tm.sinPagina) return <div style={{...estilo,color:"rgba(255,255,255,0.35)"}}>🇨🇱 TCGmatch: {tm?"esta carta no está en TCGmatch":"sin dato local aún"}{enlace}</div>;
+  if(tm.m==null) return <div style={{...estilo,color:"rgba(255,255,255,0.35)"}}>🇨🇱 TCGmatch: sin precio aún{enlace}</div>;
+  const dd2=diasDesde(tm.t), viejo=dd2!=null&&dd2>24, propia=!tm.pr||tm.pr===sub;
+  if(propia) return <div data-t="tcgmatch" style={{...estilo,color:tm.v>0?"#e8b86d":"#8a7a5c"}}>🇨🇱 TCGmatch {clp(tm.m)} · desde {clp(tm.lo)} · {tm.v} {tm.v===1?"vendedor":"vendedores"}{tm.v===0?" (referencia: nadie lo vende hoy)":""}{viejo?" · ⏳ desactualizado":""}{enlace}</div>;
   const est=tm.usd>0&&detalle.tcgMarket>0?tm.m*detalle.tcgMarket/tm.usd:null;
-  return <div data-t="tcgmatch" style={{...estilo,color:"#8a7a5c"}}>🇨🇱 {est?`≈ ${clp(est)} (estimado)`:"sin dato local"} · TCGmatch solo precia la versión {tm.pr}{viejo?" · ⏳ desactualizado":""}</div>; })()}
+  return <div data-t="tcgmatch" style={{...estilo,color:"#8a7a5c"}}>🇨🇱 {est?`≈ ${clp(est)} (estimado)`:"sin dato local"} · TCGmatch solo precia la versión {tm.pr}{viejo?" · ⏳ desactualizado":""}{enlace}</div>; })()}
 {esWatch&&(()=>{ const pidW=String(detalle.tcgcsvPid||String(detalle.tcgcsvKey||detalle.precioProd||"").split("|")[0]); const tm=tcgmatch&&tcgmatch.items&&tcgmatch.items[pidW];
                 if(!tm) return null;
                 if(tm.clpMercado==null) return <div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:3}}>🇨🇱 TCGmatch: sin precio aún</div>;

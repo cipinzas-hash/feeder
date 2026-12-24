@@ -14,10 +14,18 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+      - name: Inventario de Pokécripto (solo lectura, para saber qué cartas seguir)
+        uses: actions/checkout@v4
+        with:
+          repository: cipinzas-hash/Angst-data
+          token: ${{ secrets.WORKER_GITHUB_PAT }}
+          path: angst-data
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - name: Leer TCGmatch (distribución oficial)
-        env: { TCGMATCH_MAX_PAGINAS: "${{ inputs.max_paginas || '1000' }}" }
+      - name: Leer TCGmatch (distribución oficial y Pokécripto)
+        env:
+          TCGMATCH_MAX_PAGINAS: "${{ inputs.max_paginas || '1000' }}"
+          ANGST_INVENTARIO: angst-data/pokecripto-inventario.json
         run: |
           set -o pipefail
           mkdir -p modules/feed/data/tcgmatch
