@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T22:38:54.637Z",
+  "generatedAt": "2026-12-24T08:24:32.912Z",
   "categories": [
     {
       "cat": "Películas",
@@ -337,7 +337,7 @@
               "order": 9
             }
           ],
-          "trending": false
+          "trending": true
         },
         {
           "guid": "tmdb-movie-1765072",
@@ -826,87 +826,6 @@
           "trending": false
         },
         {
-          "guid": "tmdb-movie-1457866",
-          "title": "Las nuevas desventuras de Cliff Booth",
-          "link": "https://www.themoviedb.org/movie/1457866",
-          "summary": "Ocho años después de los eventos de \"Érase una vez en... Hollywood\", Cliff Booth regresa a un Los Ángeles cambiante. Ahora trabajando como \"fixer\" en las sombras del sistema de estudios de Hollywood, Cliff se verá envuelto en una peligrosa red de secretos, crímenes y traiciones que pondrán a prueba todo lo que conoce sobre lealtad y supervivencia.",
-          "image": "https://image.tmdb.org/t/p/w500/40bbOEa0ISI1KQmQmy2zQ2DD0tD.jpg",
-          "pubDate": "2026-11-25",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-12-23T17:03:42.161Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 7.7,
-            "rt": 77,
-            "metascore": 68,
-            "tmdb": 7.7
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "fJH-wfSXnWg",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Brad Pitt",
-              "character": "Cliff Booth",
-              "order": 0
-            },
-            {
-              "name": "Elizabeth Debicki",
-              "character": "Karen Crosby",
-              "order": 1
-            },
-            {
-              "name": "Scott Caan",
-              "character": "Charlie Peters",
-              "order": 2
-            },
-            {
-              "name": "Yahya Abdul-Mateen II",
-              "character": "Hot Rod Harrison",
-              "order": 3
-            },
-            {
-              "name": "Carla Gugino",
-              "character": "Toni Becka",
-              "order": 4
-            },
-            {
-              "name": "Peter Weller",
-              "character": "Gus Booth",
-              "order": 5
-            },
-            {
-              "name": "Matt Groove",
-              "character": "Eddie Verdusco",
-              "order": 6
-            },
-            {
-              "name": "JB Tadena",
-              "character": "Fernando Verdusco",
-              "order": 7
-            },
-            {
-              "name": "Corey Fogelmanis",
-              "character": "Joey",
-              "order": 8
-            },
-            {
-              "name": "Կարեն Կարագուլյան",
-              "character": "Chicken Hawk",
-              "order": 9
-            }
-          ],
-          "trending": true
-        },
-        {
           "guid": "tmdb-movie-940009",
           "title": "Ray Gunn",
           "link": "https://www.themoviedb.org/movie/940009",
@@ -982,6 +901,87 @@
             {
               "name": "Michael Chernus",
               "character": "Sam Stelfreeze (voice)",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-1457866",
+          "title": "Las nuevas desventuras de Cliff Booth",
+          "link": "https://www.themoviedb.org/movie/1457866",
+          "summary": "Ocho años después de los eventos de \"Érase una vez en... Hollywood\", Cliff Booth regresa a un Los Ángeles cambiante. Ahora trabajando como \"fixer\" en las sombras del sistema de estudios de Hollywood, Cliff se verá envuelto en una peligrosa red de secretos, crímenes y traiciones que pondrán a prueba todo lo que conoce sobre lealtad y supervivencia.",
+          "image": "https://image.tmdb.org/t/p/w500/40bbOEa0ISI1KQmQmy2zQ2DD0tD.jpg",
+          "pubDate": "2026-11-25",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-12-23T17:03:42.161Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 7.7,
+            "rt": 77,
+            "metascore": 68,
+            "tmdb": 7.7
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "fJH-wfSXnWg",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Brad Pitt",
+              "character": "Cliff Booth",
+              "order": 0
+            },
+            {
+              "name": "Elizabeth Debicki",
+              "character": "Karen Crosby",
+              "order": 1
+            },
+            {
+              "name": "Scott Caan",
+              "character": "Charlie Peters",
+              "order": 2
+            },
+            {
+              "name": "Yahya Abdul-Mateen II",
+              "character": "Hot Rod Harrison",
+              "order": 3
+            },
+            {
+              "name": "Carla Gugino",
+              "character": "Toni Becka",
+              "order": 4
+            },
+            {
+              "name": "Peter Weller",
+              "character": "Gus Booth",
+              "order": 5
+            },
+            {
+              "name": "Matt Groove",
+              "character": "Eddie Verdusco",
+              "order": 6
+            },
+            {
+              "name": "JB Tadena",
+              "character": "Fernando Verdusco",
+              "order": 7
+            },
+            {
+              "name": "Corey Fogelmanis",
+              "character": "Joey",
+              "order": 8
+            },
+            {
+              "name": "Կարեն Կարագուլյան",
+              "character": "Chicken Hawk",
               "order": 9
             }
           ],
@@ -1407,94 +1407,6 @@
           "trending": true
         },
         {
-          "guid": "tmdb-movie-791523",
-          "title": "Wildwood: El Bosque Salvaje",
-          "link": "https://www.themoviedb.org/movie/791523",
-          "summary": "Prue y su compañero de clase Curtis se ven arrastrados a un bosque mágico poblado por criaturas encantadas, aliados leales y adversarios formidables, mientras emprenden una misión desesperada para rescatar al hermano bebé de Prue —secuestrado por una bandada de cuervos liderada por una misteriosa mujer llamada Alexandra—.",
-          "image": "https://image.tmdb.org/t/p/w500/vGdgZD72AaZEjJuDOCIrWueX4tZ.jpg",
-          "pubDate": "2026-10-22",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-12-23T17:03:42.268Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 8.7,
-            "rt": 97,
-            "metascore": 88,
-            "tmdb": 8.3
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": {
-            "top": {
-              "rating": 9,
-              "text": "He ido al cine sin mucha expectación. No vi trailer ni leí sinopsis, y la pelicula no parecía muy popular ni tenia publicidad por ninguna parte, pero el estudio Laika siempre me ha gustado, y por eso me decidí a verla. Ha sido una muy grata sorpresa y no decepciona ni un solo momento de la pelicula. Una imagen increible, historia bien narrada, personajes creíbles y emoción. Una muy buena pelicula. Sin duda la recomiendo.",
-              "author": "JaviG97"
-            },
-            "bottom": null
-          },
-          "trailer": {
-            "key": "bJQGtSeLPII",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Peyton Elizabeth Lee",
-              "character": "Prue McKeel (voice)",
-              "order": 0
-            },
-            {
-              "name": "Jacob Tremblay",
-              "character": "Curtis Mehlberg (voice)",
-              "order": 1
-            },
-            {
-              "name": "Carey Mulligan",
-              "character": "Alexandra (voice)",
-              "order": 2
-            },
-            {
-              "name": "Mahershala Ali",
-              "character": "Brenden (voice)",
-              "order": 3
-            },
-            {
-              "name": "Richard E. Grant",
-              "character": "Owl Rex (voice)",
-              "order": 4
-            },
-            {
-              "name": "Angela Bassett",
-              "character": "The General (voice)",
-              "order": 5
-            },
-            {
-              "name": "Awkwafina",
-              "character": "Septima (voice)",
-              "order": 6
-            },
-            {
-              "name": "Amandla Stenberg",
-              "character": "Niamh (voice)",
-              "order": 7
-            },
-            {
-              "name": "Tom Waits",
-              "character": "Maksim (voice)",
-              "order": 8
-            },
-            {
-              "name": "Charlie Day",
-              "character": "Dmitri (voice)",
-              "order": 9
-            }
-          ],
-          "trending": true
-        },
-        {
           "guid": "tmdb-movie-1260649",
           "title": "Jumanji: Mundo abierto",
           "link": "https://www.themoviedb.org/movie/1260649",
@@ -1509,7 +1421,7 @@
             "imdb": null,
             "rt": null,
             "metascore": null,
-            "tmdb": 7.7
+            "tmdb": 7.6
           },
           "status": "Released",
           "nextEpisodeDate": null,
@@ -1657,6 +1569,94 @@
           "trending": true
         },
         {
+          "guid": "tmdb-movie-791523",
+          "title": "Wildwood: El Bosque Salvaje",
+          "link": "https://www.themoviedb.org/movie/791523",
+          "summary": "Prue y su compañero de clase Curtis se ven arrastrados a un bosque mágico poblado por criaturas encantadas, aliados leales y adversarios formidables, mientras emprenden una misión desesperada para rescatar al hermano bebé de Prue —secuestrado por una bandada de cuervos liderada por una misteriosa mujer llamada Alexandra—.",
+          "image": "https://image.tmdb.org/t/p/w500/vGdgZD72AaZEjJuDOCIrWueX4tZ.jpg",
+          "pubDate": "2026-10-22",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-12-23T17:03:42.268Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 8.7,
+            "rt": 97,
+            "metascore": 88,
+            "tmdb": 8.3
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": {
+            "top": {
+              "rating": 9,
+              "text": "He ido al cine sin mucha expectación. No vi trailer ni leí sinopsis, y la pelicula no parecía muy popular ni tenia publicidad por ninguna parte, pero el estudio Laika siempre me ha gustado, y por eso me decidí a verla. Ha sido una muy grata sorpresa y no decepciona ni un solo momento de la pelicula. Una imagen increible, historia bien narrada, personajes creíbles y emoción. Una muy buena pelicula. Sin duda la recomiendo.",
+              "author": "JaviG97"
+            },
+            "bottom": null
+          },
+          "trailer": {
+            "key": "bJQGtSeLPII",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Peyton Elizabeth Lee",
+              "character": "Prue McKeel (voice)",
+              "order": 0
+            },
+            {
+              "name": "Jacob Tremblay",
+              "character": "Curtis Mehlberg (voice)",
+              "order": 1
+            },
+            {
+              "name": "Carey Mulligan",
+              "character": "Alexandra (voice)",
+              "order": 2
+            },
+            {
+              "name": "Mahershala Ali",
+              "character": "Brenden (voice)",
+              "order": 3
+            },
+            {
+              "name": "Richard E. Grant",
+              "character": "Owl Rex (voice)",
+              "order": 4
+            },
+            {
+              "name": "Angela Bassett",
+              "character": "The General (voice)",
+              "order": 5
+            },
+            {
+              "name": "Awkwafina",
+              "character": "Septima (voice)",
+              "order": 6
+            },
+            {
+              "name": "Amandla Stenberg",
+              "character": "Niamh (voice)",
+              "order": 7
+            },
+            {
+              "name": "Tom Waits",
+              "character": "Maksim (voice)",
+              "order": 8
+            },
+            {
+              "name": "Charlie Day",
+              "character": "Dmitri (voice)",
+              "order": 9
+            }
+          ],
+          "trending": false
+        },
+        {
           "guid": "tmdb-movie-1421903",
           "title": "Licantropo",
           "link": "https://www.themoviedb.org/movie/1421903",
@@ -1735,7 +1735,7 @@
               "order": 9
             }
           ],
-          "trending": true
+          "trending": false
         },
         {
           "guid": "tmdb-movie-1379486",
@@ -3762,87 +3762,6 @@
             }
           ],
           "trending": false
-        },
-        {
-          "guid": "tmdb-movie-1084409",
-          "title": "Talento para matar",
-          "link": "https://www.themoviedb.org/movie/1084409",
-          "summary": "Un joven agente literario (Alden Ehrenreich) es enviado a Suiza para convencer a la famosa escritora Patricia Highsmith (Helen Mirren) de que escriba una última entrega de la antología de Ripley. La confrontación inicial entre la autora y el editor derivará rápidamente en una relación cada vez más extraña y retorcida.",
-          "image": "https://image.tmdb.org/t/p/w500/mstDPKNKgSGFvVFVdfzeMNkcyw2.jpg",
-          "pubDate": "2026-10-23",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-11-24T01:30:03.163Z",
-          "fullText": null,
-          "rating": {
-            "imdb": null,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 7
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "2AMYg6UmmjM",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Helen Mirren",
-              "character": "Patricia Highsmith",
-              "order": 0
-            },
-            {
-              "name": "Alden Ehrenreich",
-              "character": "Edward Ridgeway",
-              "order": 1
-            },
-            {
-              "name": "Olivia Cooke",
-              "character": "Clementine Balfour",
-              "order": 2
-            },
-            {
-              "name": "Juliet Stevenson",
-              "character": "Peggy",
-              "order": 3
-            },
-            {
-              "name": "James Faulkner",
-              "character": "Douglas Balfour",
-              "order": 4
-            },
-            {
-              "name": "Brid Brennan",
-              "character": "Kathryn Grierson",
-              "order": 5
-            },
-            {
-              "name": "Maddalena Vallecchi Williams",
-              "character": "Eleanor",
-              "order": 6
-            },
-            {
-              "name": "Nikolai Selikovsky",
-              "character": "Doctor",
-              "order": 7
-            },
-            {
-              "name": "Luca Ferrini",
-              "character": "Priest",
-              "order": 8
-            },
-            {
-              "name": "Norbert Ortner",
-              "character": "Taxi Driver",
-              "order": 9
-            }
-          ],
-          "trending": false
         }
       ]
     },
@@ -5182,211 +5101,6 @@
           ]
         },
         {
-          "guid": "tmdb-tv-4656",
-          "title": "Raw",
-          "link": "https://www.themoviedb.org/tv/4656",
-          "summary": "A regularly scheduled, live, year-round program featuring some of the biggest WWE Superstars.",
-          "image": "https://image.tmdb.org/t/p/w500/fstEe6RsyNyPUnMwNcL20iNl0nE.jpg",
-          "pubDate": "1993-01-11",
-          "source": "TMDb",
-          "categoria": "Series",
-          "firstSeenAt": "2026-12-22T20:14:55.857Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 7.7,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 6.7
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-28",
-          "numberOfSeasons": 35,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 45,
-              "fechaEstreno": "1993-01-11"
-            },
-            {
-              "numero": 2,
-              "episodios": 47,
-              "fechaEstreno": "1994-01-03"
-            },
-            {
-              "numero": 3,
-              "episodios": 48,
-              "fechaEstreno": "1995-01-02"
-            },
-            {
-              "numero": 4,
-              "episodios": 51,
-              "fechaEstreno": "1996-01-01"
-            },
-            {
-              "numero": 5,
-              "episodios": 52,
-              "fechaEstreno": "1997-01-06"
-            },
-            {
-              "numero": 6,
-              "episodios": 52,
-              "fechaEstreno": "1998-01-05"
-            },
-            {
-              "numero": 7,
-              "episodios": 52,
-              "fechaEstreno": "1999-01-04"
-            },
-            {
-              "numero": 8,
-              "episodios": 52,
-              "fechaEstreno": "2000-01-03"
-            },
-            {
-              "numero": 9,
-              "episodios": 53,
-              "fechaEstreno": "2001-01-01"
-            },
-            {
-              "numero": 10,
-              "episodios": 52,
-              "fechaEstreno": "2002-01-07"
-            },
-            {
-              "numero": 11,
-              "episodios": 52,
-              "fechaEstreno": "2003-01-06"
-            },
-            {
-              "numero": 12,
-              "episodios": 52,
-              "fechaEstreno": "2004-01-05"
-            },
-            {
-              "numero": 13,
-              "episodios": 52,
-              "fechaEstreno": "2005-01-03"
-            },
-            {
-              "numero": 14,
-              "episodios": 52,
-              "fechaEstreno": "2006-01-02"
-            },
-            {
-              "numero": 15,
-              "episodios": 53,
-              "fechaEstreno": "2007-01-01"
-            },
-            {
-              "numero": 16,
-              "episodios": 52,
-              "fechaEstreno": "2008-01-07"
-            },
-            {
-              "numero": 17,
-              "episodios": 52,
-              "fechaEstreno": "2009-01-05"
-            },
-            {
-              "numero": 18,
-              "episodios": 52,
-              "fechaEstreno": "2010-01-04"
-            },
-            {
-              "numero": 19,
-              "episodios": 52,
-              "fechaEstreno": "2011-01-03"
-            },
-            {
-              "numero": 20,
-              "episodios": 53,
-              "fechaEstreno": "2012-01-02"
-            },
-            {
-              "numero": 21,
-              "episodios": 52,
-              "fechaEstreno": "2013-01-07"
-            },
-            {
-              "numero": 22,
-              "episodios": 52,
-              "fechaEstreno": "2014-01-05"
-            },
-            {
-              "numero": 23,
-              "episodios": 52,
-              "fechaEstreno": "2015-01-04"
-            },
-            {
-              "numero": 24,
-              "episodios": 52,
-              "fechaEstreno": "2016-01-03"
-            },
-            {
-              "numero": 25,
-              "episodios": 52,
-              "fechaEstreno": "2017-01-01"
-            },
-            {
-              "numero": 26,
-              "episodios": 53,
-              "fechaEstreno": "2017-12-31"
-            },
-            {
-              "numero": 27,
-              "episodios": 52,
-              "fechaEstreno": "2019-01-06"
-            },
-            {
-              "numero": 28,
-              "episodios": 52,
-              "fechaEstreno": "2020-01-06"
-            },
-            {
-              "numero": 29,
-              "episodios": 52,
-              "fechaEstreno": "2021-01-04"
-            },
-            {
-              "numero": 30,
-              "episodios": 52,
-              "fechaEstreno": "2022-01-03"
-            },
-            {
-              "numero": 31,
-              "episodios": 52,
-              "fechaEstreno": "2023-01-02"
-            },
-            {
-              "numero": 32,
-              "episodios": 53,
-              "fechaEstreno": "2024-01-01"
-            },
-            {
-              "numero": 33,
-              "episodios": 52,
-              "fechaEstreno": "2025-01-06"
-            },
-            {
-              "numero": 34,
-              "episodios": 52,
-              "fechaEstreno": "2026-01-05"
-            },
-            {
-              "numero": 35,
-              "episodios": 4,
-              "fechaEstreno": "2027-01-03"
-            }
-          ],
-          "currentSeason": 34,
-          "reviews": null,
-          "trailer": {
-            "key": "FVO6mUQMon8",
-            "site": "YouTube"
-          },
-          "cast": []
-        },
-        {
           "guid": "tmdb-tv-1871",
           "title": "Gente de barrio",
           "link": "https://www.themoviedb.org/tv/1871",
@@ -5626,6 +5340,211 @@
           },
           "cast": [],
           "trending": false
+        },
+        {
+          "guid": "tmdb-tv-4656",
+          "title": "Raw",
+          "link": "https://www.themoviedb.org/tv/4656",
+          "summary": "A regularly scheduled, live, year-round program featuring some of the biggest WWE Superstars.",
+          "image": "https://image.tmdb.org/t/p/w500/fstEe6RsyNyPUnMwNcL20iNl0nE.jpg",
+          "pubDate": "1993-01-11",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-22T20:14:55.857Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 7.7,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 6.7
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2026-12-28",
+          "numberOfSeasons": 35,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 45,
+              "fechaEstreno": "1993-01-11"
+            },
+            {
+              "numero": 2,
+              "episodios": 47,
+              "fechaEstreno": "1994-01-03"
+            },
+            {
+              "numero": 3,
+              "episodios": 48,
+              "fechaEstreno": "1995-01-02"
+            },
+            {
+              "numero": 4,
+              "episodios": 51,
+              "fechaEstreno": "1996-01-01"
+            },
+            {
+              "numero": 5,
+              "episodios": 52,
+              "fechaEstreno": "1997-01-06"
+            },
+            {
+              "numero": 6,
+              "episodios": 52,
+              "fechaEstreno": "1998-01-05"
+            },
+            {
+              "numero": 7,
+              "episodios": 52,
+              "fechaEstreno": "1999-01-04"
+            },
+            {
+              "numero": 8,
+              "episodios": 52,
+              "fechaEstreno": "2000-01-03"
+            },
+            {
+              "numero": 9,
+              "episodios": 53,
+              "fechaEstreno": "2001-01-01"
+            },
+            {
+              "numero": 10,
+              "episodios": 52,
+              "fechaEstreno": "2002-01-07"
+            },
+            {
+              "numero": 11,
+              "episodios": 52,
+              "fechaEstreno": "2003-01-06"
+            },
+            {
+              "numero": 12,
+              "episodios": 52,
+              "fechaEstreno": "2004-01-05"
+            },
+            {
+              "numero": 13,
+              "episodios": 52,
+              "fechaEstreno": "2005-01-03"
+            },
+            {
+              "numero": 14,
+              "episodios": 52,
+              "fechaEstreno": "2006-01-02"
+            },
+            {
+              "numero": 15,
+              "episodios": 53,
+              "fechaEstreno": "2007-01-01"
+            },
+            {
+              "numero": 16,
+              "episodios": 52,
+              "fechaEstreno": "2008-01-07"
+            },
+            {
+              "numero": 17,
+              "episodios": 52,
+              "fechaEstreno": "2009-01-05"
+            },
+            {
+              "numero": 18,
+              "episodios": 52,
+              "fechaEstreno": "2010-01-04"
+            },
+            {
+              "numero": 19,
+              "episodios": 52,
+              "fechaEstreno": "2011-01-03"
+            },
+            {
+              "numero": 20,
+              "episodios": 53,
+              "fechaEstreno": "2012-01-02"
+            },
+            {
+              "numero": 21,
+              "episodios": 52,
+              "fechaEstreno": "2013-01-07"
+            },
+            {
+              "numero": 22,
+              "episodios": 52,
+              "fechaEstreno": "2014-01-05"
+            },
+            {
+              "numero": 23,
+              "episodios": 52,
+              "fechaEstreno": "2015-01-04"
+            },
+            {
+              "numero": 24,
+              "episodios": 52,
+              "fechaEstreno": "2016-01-03"
+            },
+            {
+              "numero": 25,
+              "episodios": 52,
+              "fechaEstreno": "2017-01-01"
+            },
+            {
+              "numero": 26,
+              "episodios": 53,
+              "fechaEstreno": "2017-12-31"
+            },
+            {
+              "numero": 27,
+              "episodios": 52,
+              "fechaEstreno": "2019-01-06"
+            },
+            {
+              "numero": 28,
+              "episodios": 52,
+              "fechaEstreno": "2020-01-06"
+            },
+            {
+              "numero": 29,
+              "episodios": 52,
+              "fechaEstreno": "2021-01-04"
+            },
+            {
+              "numero": 30,
+              "episodios": 52,
+              "fechaEstreno": "2022-01-03"
+            },
+            {
+              "numero": 31,
+              "episodios": 52,
+              "fechaEstreno": "2023-01-02"
+            },
+            {
+              "numero": 32,
+              "episodios": 53,
+              "fechaEstreno": "2024-01-01"
+            },
+            {
+              "numero": 33,
+              "episodios": 52,
+              "fechaEstreno": "2025-01-06"
+            },
+            {
+              "numero": 34,
+              "episodios": 52,
+              "fechaEstreno": "2026-01-05"
+            },
+            {
+              "numero": 35,
+              "episodios": 4,
+              "fechaEstreno": "2027-01-03"
+            }
+          ],
+          "currentSeason": 34,
+          "reviews": null,
+          "trailer": {
+            "key": "FVO6mUQMon8",
+            "site": "YouTube"
+          },
+          "cast": []
         },
         {
           "guid": "tmdb-tv-112470",
