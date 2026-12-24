@@ -88,3 +88,13 @@ console.log(`Variantes de rareza alta: ${cartas.length} (${hallazgos.length} pro
 if (cartas.length < 20) throw new Error("Muy pocas cartas emparejadas: no se sobrescribe el archivo.");
 fs.writeFileSync(SALIDA, JSON.stringify({ generado: new Date().toISOString(), fuente: "Limitless TCG (decks) + TCGplayer (tcgcsv)", arquetipos: arqs.map(a => ({ id: a.id, nombre: a.nombre, cuota: a.cuota })), umbral: UMBRAL, cartas }));
 console.log(`Escrito ${path.relative(RAIZ, SALIDA)}`);
+
+// 5) Lista completa de cartas core con su uso (sin umbral): sirve para ver dónde termina el meta y empieza lo de nicho
+const completo = [];
+for (const o of [...uso.values()].sort((x, y) => y.uso - x.uso)) {
+  const g = grupoDe(o.set); let nombre = "", set = o.set, numero = o.num;
+  if (g) { try { const { pr } = await productosGrupo(g), p = pr.find(x => ext(x, "Number") && normNum(String(ext(x, "Number")).split("/")[0]) === normNum(o.num)); if (p) { nombre = p.name.replace(/\s*[([].*$/, "").replace(/\s+-\s+[\w/]+$/, ""); numero = ext(p, "Number"); set = g.name; } } catch {} }
+  completo.push({ nombre, set, numero, uso: Math.round(o.uso * 10000) / 10000, arquetipos: o.mazos.length, copias: Math.max(...o.mazos.map(m => m.copias)), mazos: o.mazos.sort((x, y) => y.pct - x.pct).map(m => `${m.nombre} ${Math.round(m.pct)}%`) });
+}
+fs.writeFileSync(path.join(path.dirname(SALIDA), "staples-uso-completo.json"), JSON.stringify({ generado: new Date().toISOString(), arquetipos: arqs.length, total: completo.length, cartas: completo }));
+console.log(`Escrito staples-uso-completo.json (${completo.length} cartas core)`);

@@ -21,7 +21,7 @@ jobs:
         if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add modules/feed/data/staples.json modules/feed/data/staples-registro.txt
+          git add modules/feed/data/staples.json modules/feed/data/staples-uso-completo.json modules/feed/data/staples-registro.txt
           git diff --cached --quiet || { git commit -m "Staples y meta actualizados desde Limitless"; for i in 1 2 3; do git pull --rebase -q && git push && break || sleep 5; done; }
       - name: Avisar si falló
         if: failure()
