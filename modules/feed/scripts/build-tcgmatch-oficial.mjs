@@ -104,8 +104,17 @@ const slugDe = nombre => {
   const sinEra = nombre.replace(/^[A-Za-z]{1,5}[\d.]*\s*[:-]\s*/, ""), claves = [...variantes(nombre), ...variantes(sinEra)];
   return ALIAS_SLUG[nombre] || [...slugs].find(x => claves.includes(x) || claves.includes(x.replace(/-and-/g, "-"))) || [...slugs].find(x => claves.some(c => x.endsWith(`-${c}`))) || null;
 };
+// Respaldo por parecido de palabras (p. ej. «EX FireRed & LeafGreen» ↔ «ex-fire-red-leaf-green»): se usa solo si el parecido es alto y claro
+const fichas = n => new Set(norm(n).split("-").filter(t => t && t !== "and"));
+const juntas = n => norm(n).replace(/-/g, "");
+function parecido(nombre) {
+  const sinEra = nombre.replace(/^[A-Za-z]{1,5}[\d.]*\s*[:-]\s*/, ""), a = fichas(sinEra), aj = juntas(sinEra);
+  let mejor = null, punt = 0;
+  for (const x of slugs) { const b = fichas(x), inter = [...a].filter(t => b.has(t)).length, j = inter / (a.size + b.size - inter), mismas = juntas(x) === aj || juntas(x).replace(/^[a-z0-9]{1,6}/, "") === aj; const sc = mismas ? 1 : j; if (sc > punt) { punt = sc; mejor = x; } }
+  return punt >= 0.7 ? mejor : null;
+}
 const porSlug = new Map(), sinSet = [];
-for (const g of grupos) { const s = slugDe(g.nombre); if (!s) { sinSet.push(g.nombre); continue; } (porSlug.get(s) || porSlug.set(s, { g, pids: [] }).get(s)).pids.push(...g.cartas.map(c => String(c[0]))); }
+for (const g of grupos) { const s = slugDe(g.nombre) || parecido(g.nombre); if (!s) { sinSet.push(g.nombre); continue; } (porSlug.get(s) || porSlug.set(s, { g, pids: [] }).get(s)).pids.push(...g.cartas.map(c => String(c[0]))); }
 for (const v of porSlug.values()) v.pids = [...new Set(v.pids)];
 console.log(`Ediciones con set equivalente: ${porSlug.size} de ${grupos.length}. Sin equivalente: ${sinSet.join(" | ") || "ninguna"}`);
 
