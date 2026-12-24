@@ -52,7 +52,7 @@ function AgregarCartaModal({ inventario, carpetas, priceCache, saveInventario, p
   function elegir(c) {
     setCarta(c); setVariante(null);
     const carpetaBase = isDarkCard(c) && carpetasNormales.includes("Dark Collection") ? "Dark Collection" : (carpetasNormales[0] || "MLP");
-    setForm(f => ({ ...f, destino: ultima ? ultima.destino : "inventario", carpeta: ultima ? ultima.carpeta : carpetaBase, cantidad: 1, costoUSD: "", precioObjetivo: "" }));
+    setForm(f => ({ ...f, destino: ultima && ultima.destino !== "watch" ? ultima.destino : "inventario", carpeta: ultima && ultima.carpeta !== "Price Watch" ? ultima.carpeta : carpetaBase, cantidad: 1, costoUSD: "", precioObjetivo: "" }));
   }
   function guardar() {
     const precio = precioDe(carta);
@@ -92,7 +92,8 @@ function AgregarCartaModal({ inventario, carpetas, priceCache, saveInventario, p
         </div>
         <SelectorVariantePoke claro set={carta.set && carta.set.name} number={carta.number} name={carta.name} valor={variante} onChange={setVariante} />
         <div style={{ display: "flex", marginBottom: 14, border: "1.5px solid #111", borderRadius: 10, overflow: "hidden" }}>
-          {[["inventario", "📦 en posesión"], ["hunting", "🗡️ hunting"], ["watch", "🎯 price watch"]].map(([k, l]) => (
+          {[["inventario", "📦 en posesión"], ["hunting", "🗡️ hunting"]].map(   // el Price Watch viejo de Pokémon se terminó (22-dic-2026)
+([k, l]) => (
             <button key={k} onClick={() => setForm(f => ({ ...f, destino: k, carpeta: k === "watch" ? "Price Watch" : (f.carpeta === "Price Watch" ? (carpetasNormales[0] || "MLP") : f.carpeta) }))}
               style={{ flex: 1, padding: "8px 0", background: form.destino === k ? "#111" : "transparent", color: form.destino === k ? "#fff" : "#999", border: "none", cursor: "pointer", fontFamily: C, fontSize: 14, fontWeight: 700 }}>{l}</button>
           ))}

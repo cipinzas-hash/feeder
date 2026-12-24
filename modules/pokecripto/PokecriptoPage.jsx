@@ -2491,7 +2491,7 @@ React.useEffect(()=>{
                   {tcgPrice&&<div style={{fontFamily:"'DM Sans',sans-serif",fontSize:12,fontWeight:700,color:"#2e7d52",marginTop:4}}>{fmtUSD(tcgPrice)} <span style={{fontWeight:400,color:"#777",fontSize:10}}>TCGPlayer</span></div>}
                 </div>
                 <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0,alignSelf:"center"}}>
-                  {yaWatch
+                  {esPoke?null:yaWatch
                     ?<span style={{fontFamily:"'DM Sans',sans-serif",fontSize:10,color:"#2e7d52",padding:"6px"}}>🎯 siguiéndola</span>
                     :<button onClick={()=>{setAddingCard(card);setNewForm(f=>({...f,precioVentaUSD:tcgPrice?tcgPrice.toFixed(2):"",carpeta:"Price Watch",destino:"watch",precioObjetivo:""}));}}
                       title="seguir su precio en Price Watch" style={{background:"transparent",border:"1px dashed #555",borderRadius:8,padding:"7px 9px",cursor:"pointer",fontSize:13}}>🎯</button>}
@@ -2521,7 +2521,7 @@ React.useEffect(()=>{
                   carpeta que elija) · price watch (solo sigo su precio y me avisa al llegar a mi objetivo; va siempre a Price Watch).
                   Antes hunting y Price Watch se pisaban: las dos eran "no la tengo, trackeo el precio". */}
               <div style={{display:"flex",gap:0,marginBottom:16,border:"1.5px solid #444",borderRadius:10,overflow:"hidden"}}>
-                {[["inventario","📦 en posesión"],["hunting","🗡️ hunting"],["watch","🎯 price watch"]].map(([k,l])=>(
+                {[["inventario","📦 en posesión"],["hunting","🗡️ hunting"],["watch","🎯 price watch"]].filter(([k])=>!(esPoke&&k==="watch")).map(([k,l])=>(
                   <button key={k} onClick={()=>setNewForm(f=>({...f,destino:k,carpeta:k==="watch"?"Price Watch":(f.carpeta==="Price Watch"?(cats.find(c=>c!=="Price Watch")||"MLP"):f.carpeta)}))}
                     style={{flex:1,padding:"8px 0",background:newForm.destino===k?"#fff":"transparent",color:newForm.destino===k?"#111":"#999",
                       border:"none",cursor:"pointer",fontFamily:"'Caveat',cursive",fontSize:14,fontWeight:700}}>
@@ -3125,7 +3125,7 @@ React.useEffect(()=>{
         );
       })()}
 
-      {alertasWatch.length>0&&(
+      {!esPoke&&alertasWatch.length>0&&(   // el aviso de «precio objetivo» era del Price Watch viejo; en Pokémon ya no existe
         <div onClick={()=>setCarpetaView("Price Watch")} style={{background:"#12301f",border:"1px solid #2e7d52",borderRadius:10,padding:"9px 12px",marginBottom:10,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",fontSize:12,color:"#8fe0a8"}}>
           🎯 {alertasWatch.length} en tu precio objetivo: {alertasWatch.slice(0,3).map(c=>`${c.name} ${fmtUSD(c.tcgMarket)}`).join(" · ")}{alertasWatch.length>3?" …":""}
         </div>
