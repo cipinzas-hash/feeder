@@ -69,11 +69,11 @@ const codigos = new Set();
 for (const f of fs.readdirSync(path.join(DIR, "torneos"))) for (const k of Object.keys(JSON.parse(fs.readFileSync(path.join(DIR, "torneos", f), "utf8")).cartas)) codigos.add(k.split("|")[0]);
 const faltan = [...codigos].filter(c => !marcas[c]);
 if (faltan.length) {
-  const sets = (await bajar("https://api.pokemontcg.io/v2/sets?select=id,ptcgoCode,name,releaseDate&pageSize=250", true, 4)).data;
+  let sets = []; try { sets = (await bajar("https://api.pokemontcg.io/v2/sets?select=id,ptcgoCode,name,releaseDate&pageSize=250", true, 8)).data; } catch (e) { console.log(`Lista de sets de pokemontcg.io no disponible hoy (${e.message}); las letras se completan en la próxima corrida`); }
   const porCodigo = new Map(sets.filter(s => s.ptcgoCode).map(s => [s.ptcgoCode, s]));
-  for (const c of faltan) {
+  for (const c of (sets.length ? faltan : [])) {
     const s = porCodigo.get(c); if (!s) { console.log(`Set ${c}: sin equivalente en pokemontcg.io`); continue; }
-    try { const r = await bajar(`https://api.pokemontcg.io/v2/cards?q=set.id:${s.id}&pageSize=1&select=id,regulationMark`, true, 5); const m = r.data?.[0]?.regulationMark; if (m) marcas[c] = { marca: m, set: s.name, lanzamiento: s.releaseDate }; else console.log(`Set ${c}: sin letra`); } catch (e) { console.log(`Set ${c}: ${e.message}`); }
+    try { const r = await bajar(`https://api.pokemontcg.io/v2/cards?q=set.id:${s.id}&pageSize=1&select=id,regulationMark`, true, 8); const m = r.data?.[0]?.regulationMark; if (m) marcas[c] = { marca: m, set: s.name, lanzamiento: s.releaseDate }; else console.log(`Set ${c}: sin letra`); } catch (e) { console.log(`Set ${c}: ${e.message}`); }
   }
   fs.writeFileSync(ARCH_M, JSON.stringify(marcas, null, 1));
 }
