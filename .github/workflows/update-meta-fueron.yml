@@ -1,0 +1,23 @@
+name: Fueron meta (cartas, rotación e impresiones)
+on: { workflow_dispatch: {} }
+permissions: { contents: write, issues: write }
+concurrency: { group: meta-historico, cancel-in-progress: false }
+jobs:
+  fueron:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Armar la lista
+        run: |
+          set -o pipefail
+          node modules/feed/scripts/build-meta-fueron.mjs 2>&1 | tee "$RUNNER_TEMP/fueron.log"
+          cp "$RUNNER_TEMP/fueron.log" modules/feed/data/meta/fueron-registro.txt
+      - name: Guardar
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modules/feed/data/meta
+          git diff --cached --quiet || { git commit -m "Fueron meta: lista actualizada"; for i in 1 2 3; do git pull --rebase -q && git push && break || sleep 5; done; }
