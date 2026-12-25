@@ -1,0 +1,33 @@
+name: Memoria del meta (torneos de Limitless)
+on:
+  workflow_dispatch:
+    inputs:
+      max_torneos: { description: "Torneos máximos a leer en esta corrida", default: "200" }
+permissions: { contents: write, issues: write }
+concurrency: { group: meta-historico, cancel-in-progress: false }
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Leer los torneos
+        env: { META_MAX_TORNEOS: "${{ inputs.max_torneos || '200' }}" }
+        run: |
+          set -o pipefail
+          node modules/feed/scripts/build-meta-historico.mjs 2>&1 | tee "$RUNNER_TEMP/meta.log"
+          cp "$RUNNER_TEMP/meta.log" modules/feed/data/meta/registro.txt
+      - name: Guardar
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modules/feed/data/meta
+          git diff --cached --quiet || { git commit -m "Memoria del meta: torneos leídos"; for i in 1 2 3; do git pull --rebase -q && git push && break || sleep 5; done; }
+      - name: Avisar si falló
+        if: failure()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          { echo "El bot de la memoria del meta falló: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"; echo '```'; tail -n 20 "$RUNNER_TEMP/meta.log" 2>/dev/null; echo '```'; } > "$RUNNER_TEMP/issue.md"
+          gh issue create --title "Memoria del meta: el bot falló" --body-file "$RUNNER_TEMP/issue.md"
