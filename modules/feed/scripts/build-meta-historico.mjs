@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const DIR = process.env.META_OUT_DIR || path.join(RAIZ, "modules", "feed", "data", "meta");
-const TEMPORADAS = (process.env.META_TEMPORADAS || "2324,2425,2526").split(","), TIPOS = (process.env.META_TIPOS || "regional,international,worlds,special").split(",");
+const TEMPORADAS = (process.env.META_TEMPORADAS || "2324,2425,2526,2627").split(","), TIPOS = (process.env.META_TIPOS || "regional,international,worlds,special").split(",");
 const MAX_TORNEOS = Number(process.env.META_MAX_TORNEOS || 200);
 const UA = { "User-Agent": "angst-feeder-bot/1.0 (memoria del meta para uso personal; pausas de 2 s)", "Accept-Language": "en" };
 const pausa = ms => new Promise(r => setTimeout(r, ms));
