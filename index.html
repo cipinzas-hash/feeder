@@ -17029,6 +17029,16 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     L.push(`Tratamiento (d\xEDas con toma): ${cruce.filter((c) => c.diasTomados).map((c) => `${c.label} ${c.diasTomados} d`).join(" \xB7 ") || "\u2014"}`);
     L.push(`Consumo (d\xEDas): ${conteoTxt(consumoDias, cfg.consumo)}`);
     L.push(`Efectos (d\xEDas): ${conteoTxt(efectosDias, cfg.efectos)}`);
+    const modoDias = (campo9) => {
+      const c = {};
+      dd.forEach((x) => {
+        const v = x.d[campo9];
+        if (v) c[v] = (c[v] || 0) + 1;
+      });
+      return Object.keys(c).sort((a, b) => c[b] - c[a]).map((v) => `${v} ${c[v]} d`).join(" \xB7 ") || "\u2014";
+    };
+    L.push(`Cocina (d\xEDas): ${modoDias("cookingMode")}`);
+    L.push(`Aseo (d\xEDas): ${modoDias("aseoMode")}`);
     L.push(`S\xEDntomas registrados en Salud: ${reportes} \xB7 d\xEDas con algo impulsivo: ${impulsivos} \xB7 d\xEDas con amigos: ${conMarca("social")} \xB7 d\xEDas de ejercicio: ${conMarca("gym")}`);
     cruce.filter((c) => c.diasCon > 0 && c.diasSin > 0).forEach((c) => {
       L.push(`Con ${c.label} (${c.diasCon} d) vs sin (${c.diasSin} d): energ\xEDa ${f9(c.con.energia)}/${f9(c.sin.energia)} \xB7 concentraci\xF3n ${f9(c.con.concentracion)}/${f9(c.sin.concentracion)} \xB7 \xE1nimo ${f9(c.con.animo)}/${f9(c.sin.animo)} \xB7 sue\xF1o de esa noche ${f9(c.con.suenoSig)}/${f9(c.sin.suenoSig)} h`);
@@ -17040,6 +17050,100 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   }
   function diasConEntrega(dayData, keys) {
     return keys.filter((k) => entregaHecha((dayData || {})[k])).length;
+  }
+  var SESION_MIN = 60;
+  var SESION_REPITE_MIN = 30;
+  var SESION_POSPONE_MIN = 10;
+  var SESION_DESCANSO_MIN = 10;
+  function sesionCfg(estado2) {
+    const m = estado2 && estado2.config && estado2.config.sesionMin;
+    return m === void 0 || m === null ? SESION_MIN : Number(m) || 0;
+  }
+  var sesionVacia = () => ({ inicio: null, ocultoDesde: null, proximo: null, ultimo: null });
+  function avanzarSesion(s, { visible, ahora, umbralMin, descansoMin = SESION_DESCANSO_MIN }) {
+    if (!umbralMin) return { s: sesionVacia(), avisar: false };
+    let n = { ...s || sesionVacia() };
+    const descanso = descansoMin * 6e4;
+    if (n.ultimo != null && ahora - n.ultimo >= descanso) n = sesionVacia();
+    n.ultimo = ahora;
+    if (!visible) {
+      if (n.ocultoDesde == null) n.ocultoDesde = ahora;
+      if (ahora - n.ocultoDesde >= descanso) return { s: { ...sesionVacia(), ultimo: ahora }, avisar: false };
+      return { s: n, avisar: false };
+    }
+    if (n.ocultoDesde != null) {
+      if (ahora - n.ocultoDesde >= descanso) n = { ...sesionVacia(), ultimo: ahora };
+      else n.ocultoDesde = null;
+    }
+    if (n.inicio == null) {
+      n.inicio = ahora;
+      n.proximo = ahora + umbralMin * 6e4;
+    }
+    return { s: n, avisar: ahora >= n.proximo };
+  }
+  function posponerSesion(s, ahora, min) {
+    return { ...s || sesionVacia(), proximo: ahora + min * 6e4 };
+  }
+  var ASEO_MUGRE = "vivir en la mugre \u{1F480}";
+  var ASEO_PROFUNDO = "aseo profundo \u{1FAE7}";
+  var ALERTA_MUGRE_DIAS = 7;
+  var ALERTA_PROFUNDO_DIAS = 30;
+  function alertaAseoCfg(estado2) {
+    const c = estado2 && estado2.config && estado2.config.alertaAseo || {};
+    const num4 = (v, d) => v === void 0 || v === null ? d : Number(v) || 0;
+    return { mugreOpt: c.mugreOpt || ASEO_MUGRE, profundoOpt: c.profundoOpt || ASEO_PROFUNDO, mugreDias: num4(c.mugreDias, ALERTA_MUGRE_DIAS), profundoDias: num4(c.profundoDias, ALERTA_PROFUNDO_DIAS) };
+  }
+  var aseoDe = (dayData, k) => ((dayData || {})[k] || {}).aseoMode || "";
+  var diasEntre2 = (a, b) => Math.round((/* @__PURE__ */ new Date(b + "T12:00:00") - /* @__PURE__ */ new Date(a + "T12:00:00")) / 864e5);
+  function rachaMugre(dayData, now, cfg) {
+    const keys = Object.keys(dayData || {}).sort();
+    if (!keys.length) return 0;
+    const hoy = fmtKey(now), finDia = now.getHours() * 60 + now.getMinutes() >= minDeHora(HORA_ENTREGA);
+    const am = aseoDe(dayData, hoy);
+    let n = 0;
+    if (am === cfg.mugreOpt || !am && finDia) n++;
+    else if (am) return 0;
+    for (let i = 1; i <= 90; i++) {
+      const d = new Date(now);
+      d.setDate(d.getDate() - i);
+      const k = fmtKey(d);
+      if (k < keys[0]) break;
+      const a = aseoDe(dayData, k);
+      if (a === cfg.mugreOpt || !a) n++;
+      else break;
+    }
+    return n;
+  }
+  function diasSinProfundo(dayData, now, cfg) {
+    const hoy = fmtKey(now);
+    const ks = Object.keys(dayData || {}).filter((k) => k <= hoy && aseoDe(dayData, k) === cfg.profundoOpt).sort();
+    if (ks.length) return { dias: diasEntre2(ks[ks.length - 1], hoy), ultimo: ks[ks.length - 1] };
+    const todos = Object.keys(dayData || {}).sort();
+    return { dias: null, ultimo: null, desde: todos.length ? diasEntre2(todos[0], hoy) : 0 };
+  }
+  function alertasAseo({ dayData, estado: estado2, now = /* @__PURE__ */ new Date() } = {}) {
+    const cfg = alertaAseoCfg(estado2), out = [];
+    if (cfg.mugreDias > 0) {
+      const n = rachaMugre(dayData, now, cfg);
+      if (n >= cfg.mugreDias) out.push({ id: "mugre", n, texto: `\u{1F9F9} ${n > 30 ? "+30" : n} d\xEDas seguidos en la mugre`, accion: "Aseo m\xEDnimo: 10 min, una sola zona" });
+    }
+    if (cfg.profundoDias > 0) {
+      const r = diasSinProfundo(dayData, now, cfg);
+      if (r.dias !== null && r.dias >= cfg.profundoDias) out.push({ id: "profundo", n: r.dias, texto: `\u{1FAE7} ${r.dias > 99 ? "+99" : r.dias} d\xEDas sin aseo profundo`, accion: "Aseo profundo: una zona (30 min)" });
+      else if (r.dias === null && r.desde >= cfg.profundoDias) out.push({ id: "profundo", n: r.desde, texto: "\u{1FAE7} sin aseo profundo registrado", accion: "Aseo profundo: una zona (30 min)" });
+    }
+    return out;
+  }
+  function ajustarConfig(estado2, clave, valor) {
+    const v = Math.max(0, Math.floor(Number(valor) || 0));
+    const cfg = { ...(estado2 || {}).config || {} };
+    if (clave === "sesionMin") cfg.sesionMin = v;
+    else if (clave === "mugreDias" || clave === "profundoDias") cfg.alertaAseo = { ...cfg.alertaAseo || {}, [clave]: v };
+    else return estado2;
+    return { ...estado2 || {}, config: cfg };
+  }
+  function silenciarSesionHoy(estado2, hoyKey) {
+    return { ...estado2 || {}, sesionSilencio: hoyKey };
   }
 
   // modules/espiritu/EntregaFlujo.jsx
@@ -17060,15 +17164,36 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   var ayuda = { fontFamily: F12, fontSize: 11, color: "#aaa", marginBottom: 12, lineHeight: 1.4 };
   var AYUDAS = {
     cuerpo: "Reserva (energ\xEDa, sue\xF1o) y exigencia (carga) por separado. Sin juicio: es una foto del d\xEDa.",
-    comida: "Describe el d\xEDa, no lo califica.",
+    comida: "C\xF3mo se resolvi\xF3 la comida, qu\xE9 comiste y el aseo: son los mismos del planner (Cocina & Aseo). Lo de abajo describe el d\xEDa, no lo califica.",
     toma: "La lista sale de Salud. Marca solo lo que ocurri\xF3: avanzar sin marcar = nada de esto; \xABsaltar\xBB = sin dato.",
     salud: "T\xFA y tu familia, como en Salud. Anota lo que pas\xF3 o lo que te reportaron; avanzar sin anotar = nada hoy.",
     hoy: "Lo que pas\xF3 hoy. Las marcas son las mismas del calendario.",
     bitacora: "Libre y opcional: es el resumen del d\xEDa. Lo que quieras guardar, tal cual sale."
   };
-  var TITULOS2 = { cuerpo: "c\xF3mo estuvo el d\xEDa", comida: "comida y agua", toma: "toma y consumo", salud: "salud", hoy: "hoy hubo", bitacora: "bit\xE1cora" };
+  var TITULOS2 = { cuerpo: "c\xF3mo estuvo el d\xEDa", comida: "comida, agua y aseo", toma: "toma y consumo", salud: "salud", hoy: "hoy hubo", bitacora: "bit\xE1cora" };
   function Fila2({ children, estilo }) {
     return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, ...estilo } }, children);
+  }
+  function AgregarOpcion({ onAdd }) {
+    const [t2, setT] = React.useState("");
+    const ok = () => {
+      if (t2.trim()) {
+        onAdd(t2.trim());
+        setT("");
+      }
+    };
+    return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, marginTop: 6 } }, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        value: t2,
+        onChange: (e) => setT(e.target.value),
+        onKeyDown: (e) => {
+          if (e.key === "Enter") ok();
+        },
+        placeholder: "+ opci\xF3n nueva",
+        style: { flex: 1, minWidth: 0, border: "none", borderBottom: "1px solid #ddd", background: "transparent", fontFamily: F12, fontSize: 12, outline: "none", padding: "3px 2px" }
+      }
+    ), t2.trim() && /* @__PURE__ */ React.createElement("button", { onClick: ok, style: chip5(false, { padding: "4px 10px", fontSize: 11 }) }, "ok"));
   }
   function ChipsLista({ items, editando, onQuitar, onAgregar, hijo, vacio }) {
     const [nuevo, setNuevo] = React.useState("");
@@ -17099,7 +17224,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       }
     ), /* @__PURE__ */ React.createElement("button", { onClick: agregar, style: chip5(false) }, "agregar")));
   }
-  function EntregaFlujo({ dk, day, updateDay, estado: estado2, saveEstado, humors, kh, saveKh, yoId, calMarks, onMarca, citasDia, ejercicioAuto, abrir: abrir2, onListo, onCambiarDia, etiquetaDia: etiquetaDia3 }) {
+  function EntregaFlujo({ dk, day, updateDay, estado: estado2, saveEstado, humors, kh, saveKh, yoId, calMarks, onMarca, citasDia, ejercicioAuto, abrir: abrir2, cookingOpts, aseoOpts, onAddOpt, onListo, onCambiarDia, etiquetaDia: etiquetaDia3 }) {
     const [i, setI] = React.useState(0);
     const [ent, setEnt] = React.useState(() => day.entrega || {});
     const [editando, setEditando] = React.useState(false);
@@ -17158,7 +17283,15 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     )))), (day.animo || 0) > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 10 } }, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "qu\xE9 sentiste (opcional)"), /* @__PURE__ */ React.createElement(Fila2, null, humors.map((h) => {
       const act = (day.humors || []).includes(h.id);
       return /* @__PURE__ */ React.createElement("button", { key: h.id, onClick: () => updateDay(dk, { humors: alternarLista(day.humors, h.id) }), style: chip5(act, { padding: "6px 10px" }) }, h.emoji, " ", h.label);
-    })))), paso === "comida" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "comida"), /* @__PURE__ */ React.createElement(Fila2, { estilo: { marginBottom: 16 } }, COMIDA.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, onClick: () => patch({ comida: ent.comida === o.id ? null : o.id }), style: chip5(ent.comida === o.id, { flex: 1, padding: "14px 0", fontSize: 15 }) }, o.label))), /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "agua"), /* @__PURE__ */ React.createElement(Fila2, null, AGUA.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, onClick: () => patch({ agua: ent.agua === o.id ? null : o.id }), style: chip5(ent.agua === o.id, { flex: 1, padding: "14px 0", fontSize: 15 }) }, o.label)))), paso === "toma" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "tratamiento", yoNombre ? " \xB7 " + yoNombre : ""), !yoId && /* @__PURE__ */ React.createElement("div", { style: { ...ayuda, marginBottom: 0 } }, "Primero agrega a la familia desde la pesta\xF1a Salud."), yoId && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Fila2, null, meds.map((m) => {
+    })))), paso === "comida" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "c\xF3mo se resolvi\xF3 la comida"), /* @__PURE__ */ React.createElement(Fila2, null, (cookingOpts || []).map((o) => /* @__PURE__ */ React.createElement("button", { key: o, onClick: () => updateDay(dk, { cookingMode: day.cookingMode === o ? "" : o }), style: chip5(day.cookingMode === o, { padding: "7px 12px" }) }, o))), /* @__PURE__ */ React.createElement(AgregarOpcion, { onAdd: (t2) => onAddOpt("cooking", t2) }), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        value: day.menu || "",
+        onChange: (e) => updateDay(dk, { menu: e.target.value }),
+        placeholder: "qu\xE9 comiste (una l\xEDnea, opcional)",
+        style: { width: "100%", boxSizing: "border-box", marginTop: 8, border: "none", borderBottom: "1.5px solid #ddd", background: "transparent", fontFamily: C7, fontSize: 17, outline: "none", padding: "4px 2px" }
+      }
+    ), /* @__PURE__ */ React.createElement("div", { style: { ...rotulo6, marginTop: 14 } }, "comida"), /* @__PURE__ */ React.createElement(Fila2, { estilo: { marginBottom: 14 } }, COMIDA.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, onClick: () => patch({ comida: ent.comida === o.id ? null : o.id }), style: chip5(ent.comida === o.id, { flex: 1, padding: "11px 0", fontSize: 14 }) }, o.label))), /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "agua"), /* @__PURE__ */ React.createElement(Fila2, { estilo: { marginBottom: 14 } }, AGUA.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, onClick: () => patch({ agua: ent.agua === o.id ? null : o.id }), style: chip5(ent.agua === o.id, { flex: 1, padding: "11px 0", fontSize: 14 }) }, o.label))), /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "aseo"), /* @__PURE__ */ React.createElement(Fila2, null, (aseoOpts || []).map((o) => /* @__PURE__ */ React.createElement("button", { key: o, onClick: () => updateDay(dk, { aseoMode: day.aseoMode === o ? "" : o }), style: chip5(day.aseoMode === o, { padding: "7px 12px" }) }, o))), /* @__PURE__ */ React.createElement(AgregarOpcion, { onAdd: (t2) => onAddOpt("aseo", t2) })), paso === "toma" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: rotulo6 }, "tratamiento", yoNombre ? " \xB7 " + yoNombre : ""), !yoId && /* @__PURE__ */ React.createElement("div", { style: { ...ayuda, marginBottom: 0 } }, "Primero agrega a la familia desde la pesta\xF1a Salud."), yoId && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Fila2, null, meds.map((m) => {
       const t2 = tomaDeDia(m, dk);
       return /* @__PURE__ */ React.createElement("button", { key: m.id, onClick: () => saveKh(marcarToma(kh, m.id, dk, t2 === null ? true : null)), style: chip5(t2 !== null) }, m.title);
     }), meds.length === 0 && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F12, fontSize: 12, color: "#bbb" } }, "No hay medicamentos activos en Salud para ti."), /* @__PURE__ */ React.createElement("button", { onClick: () => abrir2.salud({ type: "medicamento", personId: yoId, date: dk }), style: chip5(false, { color: "#888" }) }, "+ medicamento")), meds.filter((m) => tomaDeDia(m, dk) !== null).map((m) => {
@@ -17227,7 +17360,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
   var EntregaFlujo_default = EntregaFlujo;
 
   // modules/espiritu/EspritPage.jsx
-  function EspritPage({ dayData, calMarks, updateDay, kidsHealth, saveKidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega, onMarca, abrir: abrir2 }) {
+  function EspritPage({ dayData, calMarks, updateDay, kidsHealth, saveKidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega, onMarca, abrir: abrir2, cookingOpts, aseoOpts, onAddOpt, onEntregaAbierta }) {
     const fmtKey2 = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     const today = /* @__PURE__ */ new Date();
     const todayKey = fmtKey2(today);
@@ -17236,6 +17369,12 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     const view = abierto === "wrapped" ? "wrapped" : "registro";
     const [consultaDias, setConsultaDias] = React.useState(28);
     const [copiado, setCopiado] = React.useState(false);
+    React.useEffect(() => {
+      if (onEntregaAbierta) onEntregaAbierta(abierto === "entrega");
+      return () => {
+        if (onEntregaAbierta) onEntregaAbierta(false);
+      };
+    }, [abierto]);
     React.useEffect(() => {
       if (abrirEntrega) {
         setSelectedKey(diaEntrega(/* @__PURE__ */ new Date()));
@@ -17367,6 +17506,9 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
           citasDia: citasAgenda,
           ejercicioAuto: hizoEjercicio(selectedKey, calMarks, ejercicioLog),
           abrir: abrir2,
+          cookingOpts,
+          aseoOpts,
+          onAddOpt,
           etiquetaDia: esHoyE ? "hoy" : fmtShort(selectedKey),
           onCambiarDia: () => setCalPickOpen(true),
           onListo: () => setAbierto(null)
@@ -19401,7 +19543,7 @@ Toco reintentar ahora.`);
   var pad5 = (n) => String(n).padStart(2, "0");
   var claveDe2 = (d) => `${d.getFullYear()}-${pad5(d.getMonth() + 1)}-${pad5(d.getDate())}`;
   var aFecha2 = (k) => /* @__PURE__ */ new Date(k + "T12:00:00");
-  var diasEntre2 = (a, b) => Math.round((aFecha2(b) - aFecha2(a)) / 864e5);
+  var diasEntre3 = (a, b) => Math.round((aFecha2(b) - aFecha2(a)) / 864e5);
   var corta = (k) => {
     const d = aFecha2(k);
     return `${DIAS3[d.getDay()]} ${d.getDate()} ${MESES4[d.getMonth()]}`;
@@ -19416,7 +19558,7 @@ Toco reintentar ahora.`);
       { id: "luego", titulo: "M\xE1s adelante", items: [] }
     ];
     for (const e of eventos) {
-      const d = Math.max(0, diasEntre2(hoy, e.inicio));
+      const d = Math.max(0, diasEntre3(hoy, e.inicio));
       const g = d === 0 ? 0 : d === 1 ? 1 : d <= 7 ? 2 : d <= 21 ? 3 : 4;
       grupos[g].items.push({ ...e, _dias: d });
     }
@@ -19438,8 +19580,8 @@ Toco reintentar ahora.`);
       ["mes", "Pr\xF3ximo mes", 29]
     ];
     const visita = (e, n) => {
-      const desde = Math.max(0, diasEntre2(hoy, e.inicio));
-      const hasta = Math.min(n, diasEntre2(hoy, e.fin));
+      const desde = Math.max(0, diasEntre3(hoy, e.inicio));
+      const hasta = Math.min(n, diasEntre3(hoy, e.fin));
       if (desde > hasta || !Number.isFinite(desde + hasta)) return false;
       if (!Array.isArray(e.diasApertura) || !e.diasApertura.length) return true;
       for (let i = desde; i <= hasta; i++) {
@@ -19447,7 +19589,7 @@ Toco reintentar ahora.`);
       }
       return false;
     };
-    const largos = eventos.filter((e) => e.enCurso || diasEntre2(e.inicio, e.fin) >= 6);
+    const largos = eventos.filter((e) => e.enCurso || diasEntre3(e.inicio, e.fin) >= 6);
     const cortos = eventos.filter((e) => !largos.includes(e) && e.fin >= hoy);
     const porFin = (a, b) => a.fin.localeCompare(b.fin) || a.titulo.localeCompare(b.titulo, "es");
     const filas = ventanas.map(([id, titulo, n]) => ({
@@ -19456,11 +19598,11 @@ Toco reintentar ahora.`);
       items: [...cortos.filter((e) => visita(e, n)), ...largos.filter((e) => visita(e, n)).sort(porFin)]
     }));
     const cierres = largos.filter((e) => {
-      const falta = diasEntre2(hoy, e.fin);
+      const falta = diasEntre3(hoy, e.fin);
       return e.finPrecision !== "mes" && falta >= 0 && falta <= 7 && visita(e, 7);
     }).sort(porFin);
     filas.push({ id: "cierre", titulo: "Termina pronto", items: cierres });
-    filas.push({ id: "luego", titulo: "M\xE1s adelante", items: eventos.filter((e) => diasEntre2(hoy, e.inicio) > 29) });
+    filas.push({ id: "luego", titulo: "M\xE1s adelante", items: eventos.filter((e) => diasEntre3(hoy, e.inicio) > 29) });
     return { filas: filas.filter((f9) => f9.items.length), cierres };
   }
   function Etiqueta({ children, color: color2, fuerte }) {
@@ -19579,7 +19721,7 @@ ${url}`);
       const entradas = vigentes(seleccion, hoy);
       const todos = soloSel ? entradas.map((x) => frescos.get(x.ev.id) || x.ev) : delJson;
       const primerLote = delJson.reduce((m, e) => e.visto && e.visto < m ? e.visto : m, "9999-12-31");
-      const esNuevo2 = (e) => !!e.visto && e.visto > primerLote && diasEntre2(e.visto, hoy) <= 3;
+      const esNuevo2 = (e) => !!e.visto && e.visto > primerLote && diasEntre3(e.visto, hoy) <= 3;
       const comunas = [...new Set(todos.map((e) => e.comuna).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
       const pasa = (e) => (!soloGratis || e.gratis === true) && (!soloCupos || e.inscripcion === true || e.ventaOnline) && (!soloNuevos || esNuevo2(e)) && (!comuna || e.comuna === comuna);
       const filtrados = todos.filter(pasa);
@@ -21137,6 +21279,20 @@ ${enlace2}` : texto2);
     const p = pendientesDe(estado2);
     return /* @__PURE__ */ React.createElement("div", null, BLOQUES.map((b) => /* @__PURE__ */ React.createElement(Bloque, { key: b.tipo, ...b, lista: p[b.tipo], onPendiente })));
   }
+  function AjustesAvisos({ estado: estado2, onAjuste }) {
+    const a = alertaAseoCfg(estado2);
+    const fila = (clave, rotulo7, valor) => /* @__PURE__ */ React.createElement("label", { key: clave, style: { display: "flex", alignItems: "center", gap: 8, fontFamily: F13, fontSize: 12, color: "#aaa", padding: "2px 0" } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, rotulo7), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "number",
+        min: "0",
+        value: valor,
+        onChange: (e) => onAjuste(clave, e.target.value),
+        style: { width: 54, background: "transparent", border: "1px solid #444", color: "#fff", borderRadius: 6, fontFamily: F13, fontSize: 12, padding: "3px 6px" }
+      }
+    ));
+    return /* @__PURE__ */ React.createElement("div", { style: { marginTop: 8 } }, /* @__PURE__ */ React.createElement("div", { className: "dash-sec" }, "\u2699\uFE0E avisos (0 = apagado)"), fila("sesionMin", "minutos seguidos en Angst", sesionCfg(estado2)), fila("mugreDias", "d\xEDas en la mugre", a.mugreDias), fila("profundoDias", "d\xEDas sin aseo profundo", a.profundoDias));
+  }
   var PendientesVivos_default = PendientesVivos;
 
   // core/SemanaDashboard.jsx
@@ -21155,7 +21311,7 @@ ${enlace2}` : texto2);
   function aFecha3(k) {
     return /* @__PURE__ */ new Date(k + "T12:00:00");
   }
-  function diasEntre3(a, b) {
+  function diasEntre4(a, b) {
     return Math.round((aFecha3(b) - aFecha3(a)) / 864e5);
   }
   function sumarDias4(k, n) {
@@ -21244,7 +21400,7 @@ ${enlace2}` : texto2);
         ...ev,
         enCurso: enCurso2,
         terminado,
-        estado: enCurso2 ? "en curso" : terminado ? "termin\xF3" : cuando3(diasEntre3(todayKey, ev.start)),
+        estado: enCurso2 ? "en curso" : terminado ? "termin\xF3" : cuando3(diasEntre4(todayKey, ev.start)),
         finals: finalsKey ? DIA_LARGO[aFecha3(finalsKey).getDay()] : null
       };
     });
@@ -21287,7 +21443,7 @@ ${enlace2}` : texto2);
   function HoyLinea({ hoy }) {
     return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("b", null, "HOY"), " ", hoy.total === 0 ? "sin tareas" : hoy.proxima ? `${hoy.proxima.hora} ${hoy.proxima.texto}` : "sin horas pendientes", hoy.total > 0 && /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, " \xB7 ", hoy.hechas, "/", hoy.total, " \u2713"), hoy.ejercicio && /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, " \xB7 \u{1F3CB}\uFE0F \u2713"));
   }
-  function SemanaDashboard({ abierto, onToggle, onAbrirDia, navegacion, estadoEntrega, onPendiente, ...args }) {
+  function SemanaDashboard({ abierto, onToggle, onAbrirDia, navegacion, estadoEntrega, onPendiente, alertas, onAlerta, onAjuste, ...args }) {
     const abrir2 = (k) => {
       if (onAbrirDia) onAbrirDia(k);
     };
@@ -21306,17 +21462,21 @@ ${enlace2}` : texto2);
       /* @__PURE__ */ React.createElement(Aro, { score: c.score }, c.num),
       /* @__PURE__ */ React.createElement("span", { className: "dw-ic" }, iconosDia(c, 3)),
       /* @__PURE__ */ React.createElement("i", { className: "dw-kid" + (c.conNinos ? " on" : ""), title: c.conNinos ? "con los ni\xF1os" : "sin los ni\xF1os" })
-    ))), /* @__PURE__ */ React.createElement("div", { className: "dp-info" }, /* @__PURE__ */ React.createElement("div", { className: "dp-lineas" }, /* @__PURE__ */ React.createElement("div", { className: "dp-l1", onClick: r.proxima ? () => abrir2(r.proxima.dateKey) : void 0, style: r.proxima ? { cursor: "pointer" } : void 0 }, r.proxima ? /* @__PURE__ */ React.createElement(React.Fragment, null, r.proxima.icono, " ", cuando3(r.proxima.dias), " \xB7 ", DIA_LARGO[r.proxima.dow], " ", r.proxima.hora ? r.proxima.hora + " " : "", r.proxima.texto, r.proxima.extra > 0 ? ` +${r.proxima.extra}` : "") : r.hoy ? /* @__PURE__ */ React.createElement(HoyLinea, { hoy: r.hoy }) : /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, "sin balizas")), r.proxima && r.hoy && /* @__PURE__ */ React.createElement("div", { className: "dp-l2" }, /* @__PURE__ */ React.createElement(HoyLinea, { hoy: r.hoy })), onPendiente && /* @__PURE__ */ React.createElement("div", { className: "dp-l3", onClick: (e) => {
+    ))), /* @__PURE__ */ React.createElement("div", { className: "dp-info" }, /* @__PURE__ */ React.createElement("div", { className: "dp-lineas" }, /* @__PURE__ */ React.createElement("div", { className: "dp-l1", onClick: r.proxima ? () => abrir2(r.proxima.dateKey) : void 0, style: r.proxima ? { cursor: "pointer" } : void 0 }, r.proxima ? /* @__PURE__ */ React.createElement(React.Fragment, null, r.proxima.icono, " ", cuando3(r.proxima.dias), " \xB7 ", DIA_LARGO[r.proxima.dow], " ", r.proxima.hora ? r.proxima.hora + " " : "", r.proxima.texto, r.proxima.extra > 0 ? ` +${r.proxima.extra}` : "") : r.hoy ? /* @__PURE__ */ React.createElement(HoyLinea, { hoy: r.hoy }) : /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, "sin balizas")), r.proxima && r.hoy && /* @__PURE__ */ React.createElement("div", { className: "dp-l2" }, /* @__PURE__ */ React.createElement(HoyLinea, { hoy: r.hoy })), (alertas || []).map((a) => /* @__PURE__ */ React.createElement("div", { key: a.id, className: "dp-alerta", onClick: (e) => {
+      e.stopPropagation();
+      onToggle();
+    } }, a.texto)), onPendiente && /* @__PURE__ */ React.createElement("div", { className: "dp-l3", onClick: (e) => {
       e.stopPropagation();
       onToggle();
     }, style: { cursor: "pointer" } }, "\u{1F4CC} ", noOlv.length ? noOlv[0].t : /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, "nada que no olvidar"), noOlv.length > 1 && /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, " +", noOlv.length - 1), enCur.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, " \xB7 \u{1F504} ", enCur.length))), /* @__PURE__ */ React.createElement("button", { className: "min-btn", onClick: (e) => {
       e.stopPropagation();
       onToggle();
-    }, "aria-label": abierto ? "cerrar resumen" : "abrir resumen" }, abierto ? "\u25B4" : "\u25BE")), abierto && /* @__PURE__ */ React.createElement("div", { className: "dash-det" }, r.hoy && /* @__PURE__ */ React.createElement("div", { className: "dash-hoy" }, /* @__PURE__ */ React.createElement(HoyLinea, { hoy: r.hoy })), onPendiente && /* @__PURE__ */ React.createElement(PendientesVivos_default, { estado: estadoEntrega, onPendiente }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "dash-sec" }, "balizas", r.balizasSemana > 0 ? ` \xB7 ${r.balizasSemana} esta semana` : ""), r.agenda.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "dash-dim" }, r.proxima ? `la pr\xF3xima es ${cuando3(r.proxima.dias)}` : "sin balizas por delante") : r.agenda.map((d) => /* @__PURE__ */ React.createElement("div", { key: d.k, className: "dq-row" + (d.hoy ? " hoy" : ""), onClick: () => abrir2(d.k), style: { cursor: "pointer" } }, /* @__PURE__ */ React.createElement("span", { className: "dq-d" }, DIA_LARGO[d.dow], " ", d.num), /* @__PURE__ */ React.createElement("span", { className: "dq-t" }, d.balizas.map((b, i) => /* @__PURE__ */ React.createElement("span", { key: i }, b.icono, " ", b.hora ? /* @__PURE__ */ React.createElement("span", { className: "dq-h" }, b.hora, " ") : null, b.texto, b.detalle ? /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, " \xB7 ", b.detalle) : null)))))), r.eventos.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "dash-sec" }, "eventos"), r.eventos.slice(0, 3).map((ev, i) => /* @__PURE__ */ React.createElement("a", { key: i, className: "dash-ev", href: ev.url, target: "_blank", rel: "noopener", style: { opacity: ev.terminado ? 0.5 : 1 } }, /* @__PURE__ */ React.createElement("b", { style: { background: EVENTO_COLOR[ev.tipo] || "#888" } }), /* @__PURE__ */ React.createElement("span", { className: "dash-ev-n" }, ev.name), /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, ev.estado, ev.finals && !ev.terminado ? ` \xB7 finals ${ev.finals}` : ""))), r.eventos.length > 3 && /* @__PURE__ */ React.createElement("div", { className: "dash-dim" }, "+", r.eventos.length - 3, " m\xE1s")), r.feriados.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "dash-dim" }, "feriado: ", r.feriados.map((f9) => DIA_LARGO[f9.dow]).join(", "))));
+    }, "aria-label": abierto ? "cerrar resumen" : "abrir resumen" }, abierto ? "\u25B4" : "\u25BE")), abierto && /* @__PURE__ */ React.createElement("div", { className: "dash-det" }, r.hoy && /* @__PURE__ */ React.createElement("div", { className: "dash-hoy" }, /* @__PURE__ */ React.createElement(HoyLinea, { hoy: r.hoy })), (alertas || []).map((a) => /* @__PURE__ */ React.createElement("div", { key: a.id, style: { display: "flex", alignItems: "center", gap: 8, margin: "6px 0" } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1, color: "#e0a43a", fontSize: 13 } }, a.texto), onAlerta && /* @__PURE__ */ React.createElement("button", { onClick: () => onAlerta(a), style: { background: "transparent", border: "1px solid #e0a43a", color: "#e0a43a", borderRadius: 8, fontSize: 11, padding: "4px 10px", cursor: "pointer", whiteSpace: "nowrap" } }, "tarea de hoy"))), onPendiente && /* @__PURE__ */ React.createElement(PendientesVivos_default, { estado: estadoEntrega, onPendiente }), onAjuste && /* @__PURE__ */ React.createElement(AjustesAvisos, { estado: estadoEntrega, onAjuste }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "dash-sec" }, "balizas", r.balizasSemana > 0 ? ` \xB7 ${r.balizasSemana} esta semana` : ""), r.agenda.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "dash-dim" }, r.proxima ? `la pr\xF3xima es ${cuando3(r.proxima.dias)}` : "sin balizas por delante") : r.agenda.map((d) => /* @__PURE__ */ React.createElement("div", { key: d.k, className: "dq-row" + (d.hoy ? " hoy" : ""), onClick: () => abrir2(d.k), style: { cursor: "pointer" } }, /* @__PURE__ */ React.createElement("span", { className: "dq-d" }, DIA_LARGO[d.dow], " ", d.num), /* @__PURE__ */ React.createElement("span", { className: "dq-t" }, d.balizas.map((b, i) => /* @__PURE__ */ React.createElement("span", { key: i }, b.icono, " ", b.hora ? /* @__PURE__ */ React.createElement("span", { className: "dq-h" }, b.hora, " ") : null, b.texto, b.detalle ? /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, " \xB7 ", b.detalle) : null)))))), r.eventos.length > 0 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "dash-sec" }, "eventos"), r.eventos.slice(0, 3).map((ev, i) => /* @__PURE__ */ React.createElement("a", { key: i, className: "dash-ev", href: ev.url, target: "_blank", rel: "noopener", style: { opacity: ev.terminado ? 0.5 : 1 } }, /* @__PURE__ */ React.createElement("b", { style: { background: EVENTO_COLOR[ev.tipo] || "#888" } }), /* @__PURE__ */ React.createElement("span", { className: "dash-ev-n" }, ev.name), /* @__PURE__ */ React.createElement("span", { className: "dash-dim" }, ev.estado, ev.finals && !ev.terminado ? ` \xB7 finals ${ev.finals}` : ""))), r.eventos.length > 3 && /* @__PURE__ */ React.createElement("div", { className: "dash-dim" }, "+", r.eventos.length - 3, " m\xE1s")), r.feriados.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "dash-dim" }, "feriado: ", r.feriados.map((f9) => DIA_LARGO[f9.dow]).join(", "))));
   }
   var SemanaDashboard_default = SemanaDashboard;
 
   // core/App.jsx
+  var NOMBRES_PAGINA = ["Semana", "Presupuesto", "Emprendimientos", "mindfulness", "salud", "fadiman", "nutrici\xF3n", "ejercicio", "pok\xE9cripto", "feed", "vitrina", "rutinas", "m\xFAsica", "game enhanced", "panoramas", "tcgcrypto"];
   var { useState: useState48, useEffect: useEffect33, useRef: useRef25, useMemo: useMemo18, useCallback: useCallback7 } = React;
   async function localGet(key) {
     const val = localStorage.getItem(key);
@@ -21405,6 +21565,11 @@ ${enlace2}` : texto2);
     const gateRef = useRef25(false);
     const despuesRef = useRef25(0);
     const [abrirEntrega, setAbrirEntrega] = useState48(0);
+    const [sesionAviso, setSesionAviso] = useState48(null);
+    const sesionAvisoRef = useRef25(false);
+    const sesionRef = useRef25(sesionVacia());
+    const entregaAbiertaRef = useRef25(false);
+    const pageRefSes = useRef25(0);
     const [nutriLog, setNutriLog] = useState48({});
     const [ejercicioLog, setEjercicioLog] = useState48({});
     const nutriLogRef = useRef25({});
@@ -22594,6 +22759,46 @@ ${enlace2}` : texto2);
       document.addEventListener("visibilitychange", onVis);
       return () => document.removeEventListener("visibilitychange", onVis);
     }, [cargado]);
+    pageRefSes.current = page;
+    useEffect33(() => {
+      if (!cargado) return;
+      const tick = () => {
+        const est = entregaEstadoRef.current, ahora = Date.now();
+        const visible = document.visibilityState === "visible";
+        const r = avanzarSesion(sesionRef.current, { visible, ahora, umbralMin: sesionCfg(est) });
+        sesionRef.current = r.s;
+        if (!r.avisar || !visible) return;
+        if ((est || {}).sesionSilencio === fmtFull(/* @__PURE__ */ new Date())) return;
+        if (gateRef.current || entregaAbiertaRef.current || sesionAvisoRef.current) return;
+        sesionAvisoRef.current = true;
+        setSesionAviso({ min: Math.max(1, Math.round((ahora - (r.s.inicio || ahora)) / 6e4)) });
+        try {
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        } catch (e) {
+        }
+      };
+      tick();
+      const iv = setInterval(tick, 2e4);
+      document.addEventListener("visibilitychange", tick);
+      window.addEventListener("focus", tick);
+      return () => {
+        clearInterval(iv);
+        document.removeEventListener("visibilitychange", tick);
+        window.removeEventListener("focus", tick);
+      };
+    }, [cargado]);
+    function cerrarSesionAviso(accion) {
+      const ahora = Date.now();
+      if (accion === "entrega") {
+        sesionRef.current = posponerSesion(sesionRef.current, ahora, SESION_REPITE_MIN);
+        setPage(3);
+        setAbrirEntrega((n) => n + 1);
+      } else if (accion === "mas") sesionRef.current = posponerSesion(sesionRef.current, ahora, SESION_POSPONE_MIN);
+      else if (accion === "hoy-no") saveEntregaEstado(silenciarSesionHoy(entregaEstadoRef.current, fmtFull(/* @__PURE__ */ new Date())));
+      else sesionRef.current = posponerSesion(sesionRef.current, ahora, SESION_REPITE_MIN);
+      sesionAvisoRef.current = false;
+      setSesionAviso(null);
+    }
     function cerrarGate(despues) {
       if (despues) despuesRef.current = Date.now();
       gateRef.current = false;
@@ -23474,6 +23679,7 @@ ${enlace2}` : texto2);
         .dp-lineas{flex:1;min-width:0;}
         .dp-l1,.dp-l2{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
         .dp-l2{color:#999;}
+        .dp-alerta{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e0a43a;margin-top:2px;cursor:pointer;}
         .dp-l3{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ddd;margin-top:2px;}
         .dash-det{display:flex;flex-direction:column;gap:14px;padding-top:6px;}
         .dash-sec{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#777;font-weight:700;margin-bottom:6px;}
@@ -23674,7 +23880,10 @@ ${enlace2}` : texto2);
         conNinosEn: (k) => isWithKids(k, custody),
         ejercicioHoy: Object.values(ejercicioLog[fmtFull(/* @__PURE__ */ new Date())] || {}).some((v) => v === true || !!(v && v.done)),
         estadoEntrega: entregaEstado,
-        onPendiente
+        onPendiente,
+        alertas: alertasAseo({ dayData, estado: entregaEstado, now: /* @__PURE__ */ new Date() }),
+        onAlerta: (a) => agregarTareaRapida({ text: a.accion, date: fmtFull(/* @__PURE__ */ new Date()), urgent: false }),
+        onAjuste: (k, v) => saveEntregaEstado(ajustarConfig(entregaEstadoRef.current, k, v))
       }
     ), /* @__PURE__ */ React.createElement("div", { className: "grid semana-days" }, DAY_NAMES.map((dayName, di) => {
       const dayDate = addDays(weekStart, di);
@@ -23989,7 +24198,11 @@ ${enlace2}` : texto2);
         style: { background: "transparent", color: "#888", border: "none", padding: "8px", fontFamily: "'DM Sans',sans-serif", fontSize: 12, cursor: "pointer" }
       },
       "Hoy no"
-    )))), page === 1 && /* @__PURE__ */ React.createElement(BudgetPage_default, { budgets, onSaveBudget: updateBudgetForMonth }), carritoOpen && /* @__PURE__ */ React.createElement(CarritoModal, { dayData, hoy: fmtFull(/* @__PURE__ */ new Date()), budgets, api: comprasApi, onItem: updateComprasItem, onAdd: agregarCompraEn, onDelete: quitarCompraEn, onClose: () => setCarritoOpen(false) }), gastoOpen && /* @__PURE__ */ React.createElement(GastoModal, { arriba: true, permanecer: true, budgets, onSaveBudget: (...a) => {
+    )))), sesionAviso && (() => {
+      const ahoraD = /* @__PURE__ */ new Date(), hacerEntrega = enVentana(ahoraD) && !entregaHecha(dayData[diaEntrega(ahoraD)]);
+      const F14 = "'DM Sans',sans-serif";
+      return /* @__PURE__ */ React.createElement(Ventana, { onClose: () => cerrarSesionAviso("cierro"), ancho: 380, z: 1200 }, /* @__PURE__ */ React.createElement(VentanaCabecera, { titulo: "\u23F1\uFE0F " + sesionAviso.min + " min seguidos en Angst", sub: "est\xE1s en " + (NOMBRES_PAGINA[page] || "Angst"), onClose: () => cerrarSesionAviso("cierro"), grande: true }), /* @__PURE__ */ React.createElement("div", { style: { padding: "16px 18px 18px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F14, fontSize: 13, color: "#555", lineHeight: 1.5, marginBottom: 14 } }, "Un buen momento para parar un rato. T\xFA decides."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8 } }, hacerEntrega && /* @__PURE__ */ React.createElement("button", { onClick: () => cerrarSesionAviso("entrega"), style: { background: "#111", color: "#fff", border: "none", borderRadius: 10, padding: "12px", fontFamily: F14, fontSize: 14, cursor: "pointer" } }, "Hacer la entrega ahora"), /* @__PURE__ */ React.createElement("button", { onClick: () => cerrarSesionAviso("mas"), style: { background: "transparent", color: "#111", border: "1px dashed #999", borderRadius: 10, padding: "11px", fontFamily: F14, fontSize: 13, cursor: "pointer" } }, SESION_POSPONE_MIN, " min m\xE1s"), /* @__PURE__ */ React.createElement("button", { onClick: () => cerrarSesionAviso("cierro"), style: { background: hacerEntrega ? "transparent" : "#111", color: hacerEntrega ? "#111" : "#fff", border: hacerEntrega ? "1px dashed #999" : "none", borderRadius: 10, padding: "11px", fontFamily: F14, fontSize: 13, cursor: "pointer" } }, "Ya cierro"), /* @__PURE__ */ React.createElement("button", { onClick: () => cerrarSesionAviso("hoy-no"), style: { background: "transparent", color: "#888", border: "none", padding: "8px", fontFamily: F14, fontSize: 12, cursor: "pointer" } }, "Hoy no avisar"))));
+    })(), page === 1 && /* @__PURE__ */ React.createElement(BudgetPage_default, { budgets, onSaveBudget: updateBudgetForMonth }), carritoOpen && /* @__PURE__ */ React.createElement(CarritoModal, { dayData, hoy: fmtFull(/* @__PURE__ */ new Date()), budgets, api: comprasApi, onItem: updateComprasItem, onAdd: agregarCompraEn, onDelete: quitarCompraEn, onClose: () => setCarritoOpen(false) }), gastoOpen && /* @__PURE__ */ React.createElement(GastoModal, { arriba: true, permanecer: true, budgets, onSaveBudget: (...a) => {
       updateBudgetForMonth(...a);
       avisarRegistro("Gasto registrado \u2713");
     }, onClose: () => setGastoOpen(false) }), ingestaOpen && /* @__PURE__ */ React.createElement(
@@ -24037,7 +24250,19 @@ ${enlace2}` : texto2);
           setPage(8);
         }
       }
-    ), page === 2 && /* @__PURE__ */ React.createElement(NutriaPage_default, { data: nutria, saveData: updateNutria, budgets, onSaveBudget: updateBudgetForMonth }), page === 3 && /* @__PURE__ */ React.createElement(EspritPage_default, { dayData, calMarks, updateDay, kidsHealth, saveKidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega, onMarca: marcarDia, abrir: { salud: (init) => setSaludReg(init), gasto: () => setGastoOpen(true), cartas: () => setCartaOpen(true) } }), page === 4 && /* @__PURE__ */ React.createElement(SaludPage_default, { kidsHealth, saveKidsHealth, dayData, updateDay, calMarks, saveCalMarks: (nm) => {
+    ), page === 2 && /* @__PURE__ */ React.createElement(NutriaPage_default, { data: nutria, saveData: updateNutria, budgets, onSaveBudget: updateBudgetForMonth }), page === 3 && /* @__PURE__ */ React.createElement(EspritPage_default, { dayData, calMarks, updateDay, kidsHealth, saveKidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega, onMarca: marcarDia, cookingOpts, aseoOpts, onAddOpt: (k, o) => {
+      if (k === "cooking") {
+        const next = [...cookingOpts, o];
+        setCookingOpts(next);
+        saveToStorage({ cookingOpts: next });
+      } else {
+        const next = [...aseoOpts, o];
+        setAseoOpts(next);
+        saveToStorage({ aseoOpts: next });
+      }
+    }, onEntregaAbierta: (v) => {
+      entregaAbiertaRef.current = v;
+    }, abrir: { salud: (init) => setSaludReg(init), gasto: () => setGastoOpen(true), cartas: () => setCartaOpen(true) } }), page === 4 && /* @__PURE__ */ React.createElement(SaludPage_default, { kidsHealth, saveKidsHealth, dayData, updateDay, calMarks, saveCalMarks: (nm) => {
       setCalMarks(nm);
       calMarksRef.current = nm;
       saveToStorage({ calMarks: nm });

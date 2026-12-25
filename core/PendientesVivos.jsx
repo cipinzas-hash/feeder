@@ -2,7 +2,7 @@
 // Viven en el dashboard de Semana, que es lo que se mira en los días bajos. Un ítem cerrado conserva
 // su fecha de cierre (queda como registro de lo resuelto). Sin contadores de atraso ni colores de alarma.
 // Modelo y persistencia: modules/espiritu/entregaModel.js (clave entregaEstado).
-import { pendientesDe, abiertos } from "../modules/espiritu/entregaModel.js";
+import { pendientesDe, abiertos, sesionCfg, alertaAseoCfg } from "../modules/espiritu/entregaModel.js";
 
 const F = "'DM Sans',sans-serif";
 const BLOQUES = [{ tipo: "noOlvidar", titulo: "no olvidar", icono: "📌" }, { tipo: "enCurso", titulo: "en curso", icono: "🔄" }];
@@ -51,6 +51,27 @@ function Bloque({ tipo, titulo, icono, lista, onPendiente }) {
 function PendientesVivos({ estado, onPendiente }) {
   const p = pendientesDe(estado);
   return <div>{BLOQUES.map(b => <Bloque key={b.tipo} {...b} lista={p[b.tipo]} onPendiente={onPendiente} />)}</div>;
+}
+
+// Ajustes de avisos (todo dentro de entregaEstado.config; 0 apaga): minutos seguidos antes del aviso de uso y
+// días que disparan las alertas de aseo.
+export function AjustesAvisos({ estado, onAjuste }) {
+  const a = alertaAseoCfg(estado);
+  const fila = (clave, rotulo, valor) => (
+    <label key={clave} style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: F, fontSize: 12, color: "#aaa", padding: "2px 0" }}>
+      <span style={{ flex: 1 }}>{rotulo}</span>
+      <input type="number" min="0" value={valor} onChange={e => onAjuste(clave, e.target.value)}
+        style={{ width: 54, background: "transparent", border: "1px solid #444", color: "#fff", borderRadius: 6, fontFamily: F, fontSize: 12, padding: "3px 6px" }} />
+    </label>
+  );
+  return (
+    <div style={{ marginTop: 8 }}>
+      <div className="dash-sec">⚙︎ avisos (0 = apagado)</div>
+      {fila("sesionMin", "minutos seguidos en Angst", sesionCfg(estado))}
+      {fila("mugreDias", "días en la mugre", a.mugreDias)}
+      {fila("profundoDias", "días sin aseo profundo", a.profundoDias)}
+    </div>
+  );
 }
 
 export default PendientesVivos;

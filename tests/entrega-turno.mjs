@@ -6,6 +6,8 @@ import {
   conMarcaAlternada, estadoVacio, configDe, agregarItemConfig, quitarItemConfig, yoDe, pendientesDe, abiertos, agregarPendiente,
   cerrarPendiente, reabrirPendiente, quitarPendiente, primerNoOlvidar, hizoEjercicio, migrarEntregaV1, resumenConsulta, diasConEntrega,
   EFECTOS_DEFAULT, FRANJAS, PASOS,
+  avanzarSesion, posponerSesion, sesionVacia, sesionCfg, rachaMugre, diasSinProfundo, alertasAseo, alertaAseoCfg, ajustarConfig, silenciarSesionHoy,
+  ASEO_MUGRE, ASEO_PROFUNDO,
 } from "../modules/espiritu/entregaModel.js";
 import { medicamentosActivos, tomaDeDia, marcarToma, addSymptomEntry, eventLine, eventMatches } from "../modules/salud/saludModel.js";
 
@@ -150,4 +152,68 @@ assert.equal(res.cruce[0].con.energia, 3.5); assert.equal(res.cruce[0].sin.energ
 assert.equal(diasConEntrega(dd, ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"]), 3);
 assert.equal(/racha/i.test(res.texto), false);
 
-console.log("OK entrega-turno: ventana, aviso, una sola fuente (Salud/marcas/resumen), me lo reportó, migración v1 idempotente, resumen para la consulta");
+// ── Aviso de uso seguido (#59): 60 min CORRIDOS con la app visible; hueco ≥ 10 min = descanso ──
+const MIN = 60000, t0 = T("2026-12-19T18:00:00").getTime();
+const paso = (s, min, visible = true) => avanzarSesion(s, { visible, ahora: t0 + min * MIN, umbralMin: 60 });
+let ses = sesionVacia(), r0;
+for (let m = 0; m <= 59; m += 1) { r0 = paso(ses, m); ses = r0.s; assert.equal(r0.avisar, false, "antes de la hora no avisa (min " + m + ")"); }
+r0 = paso(ses, 60); assert.equal(r0.avisar, true, "a los 60 min corridos avisa"); ses = r0.s;
+ses = posponerSesion(ses, t0 + 60 * MIN, 10);
+assert.equal(paso(ses, 65).avisar, false, "pospuesto 10 min"); ses = paso(ses, 65).s;
+assert.equal(paso(ses, 70).avisar, true, "vuelve a avisar al terminar el aplazo");
+// ver videos = sin toques: el contador no mira interacción, solo visibilidad
+let sv = sesionVacia(); for (let m = 0; m <= 61; m += 2) sv = paso(sv, m).s; assert.equal(paso(sv, 62).avisar, true);
+// descanso real: oculta 10+ min reinicia la sesión; oculta menos no
+let sd = sesionVacia(); for (let m = 0; m <= 40; m += 5) sd = paso(sd, m).s;
+sd = paso(sd, 41, false).s; sd = paso(sd, 45, false).s;
+assert.equal(paso(sd, 48).avisar, false); sd = paso(sd, 48).s; assert.equal(sd.inicio, t0, "ocultar 7 min no reinicia");
+let sd2 = sesionVacia(); for (let m = 0; m <= 40; m += 5) sd2 = paso(sd2, m).s;
+sd2 = paso(sd2, 41, false).s; sd2 = paso(sd2, 52, false).s;
+assert.equal(paso(sd2, 53).s.inicio, t0 + 53 * MIN, "ocultar 11 min reinicia la sesión");
+// hueco sin ticks (tablet dormida): también es descanso
+let sg = sesionVacia(); for (let m = 0; m <= 20; m += 5) sg = paso(sg, m).s;
+assert.equal(paso(sg, 90).avisar, false, "tras un hueco de 70 min no avisa"); 
+assert.equal(avanzarSesion(sesionVacia(), { visible: true, ahora: t0, umbralMin: 0 }).avisar, false, "0 apaga el aviso");
+assert.equal(sesionCfg({}), 60); assert.equal(sesionCfg({ config: { sesionMin: 0 } }), 0); assert.equal(sesionCfg({ config: { sesionMin: 45 } }), 45);
+assert.equal(silenciarSesionHoy({}, "2026-12-19").sesionSilencio, "2026-12-19");
+
+// ── Alertas de aseo (#59): 7 días en mugre (sin registro = mugre) y 30 días sin aseo profundo ──
+const cfgA = alertaAseoCfg({});
+assert.deepEqual([cfgA.mugreDias, cfgA.profundoDias, cfgA.mugreOpt, cfgA.profundoOpt], [7, 30, ASEO_MUGRE, ASEO_PROFUNDO]);
+const dia = (n) => { const d = new Date("2026-12-19T12:00:00"); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+const base = {}; for (let i = 0; i <= 40; i++) base[dia(i)] = { tasks: [] };
+const nocheT = T("2026-12-19T22:00:00"), tardeT = T("2026-12-19T15:00:00");
+assert.equal(rachaMugre(base, nocheT, cfgA), 41, "sin registros: todos los días cuentan (hasta el primer día con datos)");
+assert.equal(rachaMugre(base, tardeT, cfgA), 40, "hoy sin registro antes de las 21:30 no cuenta ni corta");
+const conAseo = JSON.parse(JSON.stringify(base)); conAseo[dia(3)].aseoMode = "aseo básico 🧹";
+assert.equal(rachaMugre(conAseo, nocheT, cfgA), 3, "otro estado de aseo corta la cuenta (hoy, ayer y antes de ayer)");
+conAseo[dia(0)].aseoMode = ASEO_MUGRE; assert.equal(rachaMugre(conAseo, tardeT, cfgA), 3, "hoy marcado como mugre cuenta de día");
+conAseo[dia(0)].aseoMode = "mantenimiento 🧼"; assert.equal(rachaMugre(conAseo, nocheT, cfgA), 0, "hoy con otro estado: racha 0");
+assert.equal(rachaMugre({}, nocheT, cfgA), 0);
+// umbrales
+const mk = (extra) => { const o = JSON.parse(JSON.stringify(base)); Object.assign(o, extra); return o; };
+const a7 = alertasAseo({ dayData: mk({ [dia(7)]: { aseoMode: "aseo básico 🧹" } }), estado: {}, now: nocheT });  // racha = 7 (hoy..hace 6)
+assert.equal(a7.find(a => a.id === "mugre").n, 7, "7 días dispara");
+const a6 = alertasAseo({ dayData: mk({ [dia(6)]: { aseoMode: "aseo básico 🧹" } }), estado: {}, now: nocheT });
+assert.equal(a6.find(a => a.id === "mugre"), undefined, "6 días no dispara");
+assert.match(alertasAseo({ dayData: base, estado: {}, now: nocheT }).find(a => a.id === "mugre").texto, /\+30 días seguidos en la mugre/, "tope de visualización");
+// aseo profundo: 30 días
+const pr = (n) => mk({ [dia(n)]: { aseoMode: ASEO_PROFUNDO } });
+const d29 = diasSinProfundo(pr(29), nocheT, cfgA); assert.equal(d29.dias, 29);
+assert.equal(alertasAseo({ dayData: pr(29), estado: {}, now: nocheT }).some(a => a.id === "profundo"), false, "29 días no dispara");
+const a30 = alertasAseo({ dayData: pr(30), estado: {}, now: nocheT }).find(a => a.id === "profundo");
+assert.equal(a30.n, 30); assert.match(a30.texto, /30 días sin aseo profundo/); assert.match(a30.accion, /Aseo profundo/);
+assert.match(alertasAseo({ dayData: base, estado: {}, now: nocheT }).find(a => a.id === "profundo").texto, /sin aseo profundo registrado/, "nunca registrado, con 30+ días de datos");
+assert.equal(alertasAseo({ dayData: { [dia(0)]: {}, [dia(3)]: {} }, estado: {}, now: nocheT }).some(a => a.id === "profundo"), false, "pocos datos: no alerta de profundo");
+// editables y apagables
+const est2 = ajustarConfig(ajustarConfig({}, "mugreDias", 3), "profundoDias", 0);
+assert.equal(alertaAseoCfg(est2).mugreDias, 3); assert.equal(alertaAseoCfg(est2).profundoDias, 0);
+assert.equal(alertasAseo({ dayData: pr(40), estado: est2, now: nocheT }).some(a => a.id === "profundo"), false, "0 apaga la alerta");
+assert.equal(ajustarConfig({}, "cualquiera", 5).config, undefined, "clave desconocida no cambia nada");
+assert.equal(ajustarConfig({}, "sesionMin", "45.9").config.sesionMin, 45);
+// resumen para la consulta: cocina y aseo
+const dd2 = { "2026-12-18": { cookingMode: "sobras ♻️", aseoMode: ASEO_MUGRE, entrega: { hecha: "x" } }, "2026-12-19": { cookingMode: "sobras ♻️", aseoMode: "aseo básico 🧹", entrega: { hecha: "x" } } };
+const r2 = resumenConsulta({ dayData: dd2, calMarks: {}, kh: null, yoId: null }, "2026-12-19", 7);
+assert.match(r2.texto, /Cocina \(días\): sobras ♻️ 2 d/); assert.match(r2.texto, /Aseo \(días\): .*vivir en la mugre 💀 1 d/);
+
+console.log("OK entrega-turno: aviso de uso seguido, alertas de aseo, ventana, aviso, una sola fuente (Salud/marcas/resumen), me lo reportó, migración v1 idempotente, resumen para la consulta");

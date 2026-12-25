@@ -1,4 +1,4 @@
-# Entrega de turno (issues #54 y #56, 19/20-dic-2026)
+# Entrega de turno (issues #54, #56 y #59, 19/25-dic-2026)
 
 Registro diario de Espíritu rediseñado como una **entrega de turno a su yo del futuro**, pensado para el estado
 degradado (días bajos): un gesto por respuesta, saltar siempre disponible, sin veredictos, sin rachas, sin deuda.
@@ -14,7 +14,8 @@ su cuenta lo que no tiene casa en ninguna otra parte. (La v1 del #54 duplicaba v
 | Energía, concentración, sueño (h), emociones | `dayData[dk]` (`energy`, `concentration`, `sleep`, `humors`) |
 | Carga del día | `dayData[dk].workLevel` (relajado / normal / duro / libre — el nivel de trabajo de siempre) |
 | Ánimo 1-5 | `dayData[dk].animo` (único campo numérico nuevo) |
-| Comida y agua · consumo · efectos · avancé lo mío · algo impulsivo · "posible fragmento" | `dayData[dk].entrega{}` (sin casa previa) |
+| **Cómo se resolvió la comida · qué comiste · aseo** (pantalla 2) | **Planner (Cocina & Aseo)**: `dayData[dk].cookingMode`, `menu`, `aseoMode`, con las opciones compartidas `cookingOpts`/`aseoOpts` (agregar una desde la entrega la agrega al planner) |
+| Comida (poco/bien/de más) · agua · consumo · efectos · avancé lo mío · algo impulsivo · "posible fragmento" | `dayData[dk].entrega{}` (sin casa previa) |
 | Toma de medicamentos (+ franja mañana/mediodía/tarde/**noche**) | **Salud**: la lista es la de los eventos `medicamento` de la persona (sin lista paralela); el día se marca en `ev.tomas[dk]` (`true` o franja) |
 | Salud familiar (tú + hijos) | **Salud**: los chips salen de `kidsHealth.family`; tocar uno abre el registro de síntomas existente (`SaludRegistro`) con la fecha del día |
 | "Me lo reportó" | **Salud**: campos opcionales `reportadoPor` / `reportadoNombre` del evento `sintoma`; se ven en la línea de tiempo y la búsqueda global los encuentra (`eventMatches`, `eventLine`) |
@@ -26,7 +27,7 @@ su cuenta lo que no tiene casa en ninguna otra parte. (La v1 del #54 duplicaba v
 
 ## Qué hay
 - **Espíritu (3)** sobre `.app-fit` (4.6): franja de estado + filas expandibles de a una: **🌙 entrega** y **✨ wrapped**.
-- **Entrega, 6 pantallas** (`modules/espiritu/EntregaFlujo.jsx`): cuerpo · comida y agua · toma y consumo (con bloque **Efectos**
+- **Entrega, 6 pantallas** (`modules/espiritu/EntregaFlujo.jsx`): cuerpo · comida, agua y aseo · toma y consumo (con bloque **Efectos**
   propio) · salud · hoy hubo · bitácora. Avanzar sin marcar = "nada de eso" (`respondidas`); **saltar** = sin dato.
 - **Dashboard de Semana**: línea 📌 siempre visible; abierto, "no olvidar" y "en curso" con alta, cierre con un toque (conserva
   la fecha) y "resueltos" con ↺ reabrir.
@@ -36,6 +37,22 @@ su cuenta lo que no tiene casa en ninguna otra parte. (La v1 del #54 duplicaba v
   copiable) con promedios, toma por medicamento y por franja, consumo, efectos, síntomas registrados, impulsivos, amigos,
   ejercicio y cruce con/sin cada medicamento (energía, concentración, ánimo, sueño de esa noche).
 - **Archivados** (ocultos, claves intactas): Nutrición (6), Fadiman (5), Emprendimientos (2).
+
+## Avisos y alertas (issue #59)
+- **Aviso de uso seguido**: 60 minutos **corridos** con Angst visible (cuenta aunque solo se estén viendo videos; no mira toques).
+  Un hueco de 10 min o más (pantalla apagada, otra app, tablet dormida) cuenta como descanso y reinicia la cuenta. Popup con
+  *Hacer la entrega ahora* (solo de noche y con la entrega pendiente) / *10 min más* / *Ya cierro* / *Hoy no avisar*
+  (`entregaEstado.sesionSilencio`). Si sigues, repite cada 30 min; vibración corta si el dispositivo la tiene. No interrumpe la
+  entrega abierta ni el aviso de las 21:30. Lógica pura en `avanzarSesion` (probada con relojes simulados).
+  Limitación: con la pestaña cerrada o en segundo plano la web no puede avisar; para eso sirve un temporizador del reloj del teléfono.
+- **Alertas de aseo en el dashboard** (líneas ámbar sobre la 📌, solo cuando se cumplen; en el panel abierto, botón *tarea de hoy*
+  que agrega una tarea mínima con `agregarTareaRapida`):
+  · **7 días seguidos en "vivir en la mugre"; un día SIN registro cuenta como mugre.** Se cuenta hacia atrás desde hoy; hoy cuenta si
+    está marcado, o si ya pasaron las 21:30 sin registro (antes de esa hora no cuenta ni corta); no mira antes del primer día con datos;
+    otro estado de aseo corta la cuenta; tope de visualización "+30".
+  · **30 días sin "aseo profundo"** (días desde el último registrado; si nunca hubo y hay 30+ días de datos, "sin aseo profundo registrado").
+- **Ajustes** (en el panel abierto del dashboard; 0 apaga): `config.sesionMin` (60), `config.alertaAseo.{mugreDias (7), profundoDias (30),
+  mugreOpt, profundoOpt}`. Todo dentro de `entregaEstado.config`: sin claves nuevas ni migración.
 
 ## Datos (R8)
 - Clave nueva única: `entregaEstado` → `{ pendientes, config:{consumo[],efectos[]}, gate:{<día>:"hoy-no"}, yoId?, migradoV1? }`.

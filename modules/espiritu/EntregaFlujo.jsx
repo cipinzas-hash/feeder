@@ -1,6 +1,7 @@
 // Entrega de turno: 6 pantallas, un gesto por respuesta, saltar siempre disponible (issues #54 y #56).
 // UNA SOLA FUENTE DE DATOS: esta pantalla no guarda copias de lo que ya tiene casa.
 //   cuerpo → dayData (energía, concentración, sueño, emociones, workLevel) + animo
+//   comida y aseo → dayData.cookingMode / menu / aseoMode (el "Cocina & Aseo" del planner, con sus mismas opciones)
 //   toma   → Salud: medicamentos de la persona, la toma del día en ev.tomas (con franja)
 //   salud  → Salud: abre el registro de síntomas existente (con "me lo reportó")
 //   hoy    → marcas del calendario; citas de Salud (solo lectura); gasto y cartas abren sus formularios del ➕
@@ -23,15 +24,28 @@ const rotulo = { fontFamily: F, fontSize: 11, color: "#999", letterSpacing: 1.5,
 const ayuda = { fontFamily: F, fontSize: 11, color: "#aaa", marginBottom: 12, lineHeight: 1.4 };
 const AYUDAS = {
   cuerpo: "Reserva (energía, sueño) y exigencia (carga) por separado. Sin juicio: es una foto del día.",
-  comida: "Describe el día, no lo califica.",
+  comida: "Cómo se resolvió la comida, qué comiste y el aseo: son los mismos del planner (Cocina & Aseo). Lo de abajo describe el día, no lo califica.",
   toma: "La lista sale de Salud. Marca solo lo que ocurrió: avanzar sin marcar = nada de esto; «saltar» = sin dato.",
   salud: "Tú y tu familia, como en Salud. Anota lo que pasó o lo que te reportaron; avanzar sin anotar = nada hoy.",
   hoy: "Lo que pasó hoy. Las marcas son las mismas del calendario.",
   bitacora: "Libre y opcional: es el resumen del día. Lo que quieras guardar, tal cual sale.",
 };
-const TITULOS = { cuerpo: "cómo estuvo el día", comida: "comida y agua", toma: "toma y consumo", salud: "salud", hoy: "hoy hubo", bitacora: "bitácora" };
+const TITULOS = { cuerpo: "cómo estuvo el día", comida: "comida, agua y aseo", toma: "toma y consumo", salud: "salud", hoy: "hoy hubo", bitacora: "bitácora" };
 
 function Fila({ children, estilo }) { return <div style={{ display: "flex", flexWrap: "wrap", gap: 8, ...estilo }}>{children}</div>; }
+
+// Una opción nueva para una lista compartida con el planner (cookingOpts / aseoOpts).
+function AgregarOpcion({ onAdd }) {
+  const [t, setT] = React.useState("");
+  const ok = () => { if (t.trim()) { onAdd(t.trim()); setT(""); } };
+  return (
+    <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+      <input value={t} onChange={e => setT(e.target.value)} onKeyDown={e => { if (e.key === "Enter") ok(); }} placeholder="+ opción nueva"
+        style={{ flex: 1, minWidth: 0, border: "none", borderBottom: "1px solid #ddd", background: "transparent", fontFamily: F, fontSize: 12, outline: "none", padding: "3px 2px" }} />
+      {t.trim() && <button onClick={ok} style={chip(false, { padding: "4px 10px", fontSize: 11 })}>ok</button>}
+    </div>
+  );
+}
 
 // Lista de chips editable: toca para marcar; en modo edición muestra × y un campo para agregar.
 function ChipsLista({ items, editando, onQuitar, onAgregar, hijo, vacio }) {
@@ -61,7 +75,7 @@ function ChipsLista({ items, editando, onQuitar, onAgregar, hijo, vacio }) {
   );
 }
 
-function EntregaFlujo({ dk, day, updateDay, estado, saveEstado, humors, kh, saveKh, yoId, calMarks, onMarca, citasDia, ejercicioAuto, abrir, onListo, onCambiarDia, etiquetaDia }) {
+function EntregaFlujo({ dk, day, updateDay, estado, saveEstado, humors, kh, saveKh, yoId, calMarks, onMarca, citasDia, ejercicioAuto, abrir, cookingOpts, aseoOpts, onAddOpt, onListo, onCambiarDia, etiquetaDia }) {
   const [i, setI] = React.useState(0);
   const [ent, setEnt] = React.useState(() => day.entrega || {});
   const [editando, setEditando] = React.useState(false);
@@ -150,14 +164,26 @@ function EntregaFlujo({ dk, day, updateDay, estado, saveEstado, humors, kh, save
 
       {paso === "comida" && (
         <div>
-          <div style={rotulo}>comida</div>
-          <Fila estilo={{ marginBottom: 16 }}>
-            {COMIDA.map(o => <button key={o.id} onClick={() => patch({ comida: ent.comida === o.id ? null : o.id })} style={chip(ent.comida === o.id, { flex: 1, padding: "14px 0", fontSize: 15 })}>{o.label}</button>)}
+          <div style={rotulo}>cómo se resolvió la comida</div>
+          <Fila>
+            {(cookingOpts || []).map(o => <button key={o} onClick={() => updateDay(dk, { cookingMode: day.cookingMode === o ? "" : o })} style={chip(day.cookingMode === o, { padding: "7px 12px" })}>{o}</button>)}
+          </Fila>
+          <AgregarOpcion onAdd={t => onAddOpt("cooking", t)} />
+          <input value={day.menu || ""} onChange={e => updateDay(dk, { menu: e.target.value })} placeholder="qué comiste (una línea, opcional)"
+            style={{ width: "100%", boxSizing: "border-box", marginTop: 8, border: "none", borderBottom: "1.5px solid #ddd", background: "transparent", fontFamily: C, fontSize: 17, outline: "none", padding: "4px 2px" }} />
+          <div style={{ ...rotulo, marginTop: 14 }}>comida</div>
+          <Fila estilo={{ marginBottom: 14 }}>
+            {COMIDA.map(o => <button key={o.id} onClick={() => patch({ comida: ent.comida === o.id ? null : o.id })} style={chip(ent.comida === o.id, { flex: 1, padding: "11px 0", fontSize: 14 })}>{o.label}</button>)}
           </Fila>
           <div style={rotulo}>agua</div>
-          <Fila>
-            {AGUA.map(o => <button key={o.id} onClick={() => patch({ agua: ent.agua === o.id ? null : o.id })} style={chip(ent.agua === o.id, { flex: 1, padding: "14px 0", fontSize: 15 })}>{o.label}</button>)}
+          <Fila estilo={{ marginBottom: 14 }}>
+            {AGUA.map(o => <button key={o.id} onClick={() => patch({ agua: ent.agua === o.id ? null : o.id })} style={chip(ent.agua === o.id, { flex: 1, padding: "11px 0", fontSize: 14 })}>{o.label}</button>)}
           </Fila>
+          <div style={rotulo}>aseo</div>
+          <Fila>
+            {(aseoOpts || []).map(o => <button key={o} onClick={() => updateDay(dk, { aseoMode: day.aseoMode === o ? "" : o })} style={chip(day.aseoMode === o, { padding: "7px 12px" })}>{o}</button>)}
+          </Fila>
+          <AgregarOpcion onAdd={t => onAddOpt("aseo", t)} />
         </div>
       )}
 

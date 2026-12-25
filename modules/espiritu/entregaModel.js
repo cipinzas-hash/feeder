@@ -298,6 +298,9 @@ export function resumenConsulta(ctx, hastaKey, dias) {
   L.push(`Tratamiento (días con toma): ${cruce.filter(c => c.diasTomados).map(c => `${c.label} ${c.diasTomados} d`).join(" · ") || "—"}`);
   L.push(`Consumo (días): ${conteoTxt(consumoDias, cfg.consumo)}`);
   L.push(`Efectos (días): ${conteoTxt(efectosDias, cfg.efectos)}`);
+  const modoDias = campo => { const c = {}; dd.forEach(x => { const v = x.d[campo]; if (v) c[v] = (c[v] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a]).map(v => `${v} ${c[v]} d`).join(" · ") || "—"; };
+  L.push(`Cocina (días): ${modoDias("cookingMode")}`);
+  L.push(`Aseo (días): ${modoDias("aseoMode")}`);
   L.push(`Síntomas registrados en Salud: ${reportes} · días con algo impulsivo: ${impulsivos} · días con amigos: ${conMarca("social")} · días de ejercicio: ${conMarca("gym")}`);
   cruce.filter(c => c.diasCon > 0 && c.diasSin > 0).forEach(c => {
     L.push(`Con ${c.label} (${c.diasCon} d) vs sin (${c.diasSin} d): energía ${f(c.con.energia)}/${f(c.sin.energia)} · concentración ${f(c.con.concentracion)}/${f(c.sin.concentracion)} · ánimo ${f(c.con.animo)}/${f(c.sin.animo)} · sueño de esa noche ${f(c.con.suenoSig)}/${f(c.sin.suenoSig)} h`);
@@ -309,3 +312,91 @@ export function resumenConsulta(ctx, hastaKey, dias) {
 }
 
 export function diasConEntrega(dayData, keys) { return keys.filter(k => entregaHecha((dayData || {})[k])).length; }
+
+// ── Aviso de uso seguido (issue #59) ────────────────────────────────────────
+// 60 min CORRIDOS con la app visible (cuenta aunque solo se estén viendo videos). Se reinicia tras 10 min oculta/apagada.
+export const SESION_MIN = 60, SESION_REPITE_MIN = 30, SESION_POSPONE_MIN = 10, SESION_DESCANSO_MIN = 10;
+export function sesionCfg(estado) {
+  const m = estado && estado.config && estado.config.sesionMin;
+  return m === undefined || m === null ? SESION_MIN : (Number(m) || 0);   // 0 = apagado
+}
+export const sesionVacia = () => ({ inicio: null, ocultoDesde: null, proximo: null, ultimo: null });
+// Función pura: recibe el estado de la sesión y el instante; devuelve el nuevo estado y si hay que avisar.
+// Un hueco entre llamadas >= descanso (tablet dormida, pestaña congelada) cuenta como descanso real.
+export function avanzarSesion(s, { visible, ahora, umbralMin, descansoMin = SESION_DESCANSO_MIN }) {
+  if (!umbralMin) return { s: sesionVacia(), avisar: false };
+  let n = { ...(s || sesionVacia()) };
+  const descanso = descansoMin * 60000;
+  if (n.ultimo != null && ahora - n.ultimo >= descanso) n = sesionVacia();
+  n.ultimo = ahora;
+  if (!visible) {
+    if (n.ocultoDesde == null) n.ocultoDesde = ahora;
+    if (ahora - n.ocultoDesde >= descanso) return { s: { ...sesionVacia(), ultimo: ahora }, avisar: false };
+    return { s: n, avisar: false };
+  }
+  if (n.ocultoDesde != null) { if (ahora - n.ocultoDesde >= descanso) n = { ...sesionVacia(), ultimo: ahora }; else n.ocultoDesde = null; }
+  if (n.inicio == null) { n.inicio = ahora; n.proximo = ahora + umbralMin * 60000; }
+  return { s: n, avisar: ahora >= n.proximo };
+}
+export function posponerSesion(s, ahora, min) { return { ...(s || sesionVacia()), proximo: ahora + min * 60000 }; }
+
+// ── Alertas de aseo en el dashboard (issue #59) ─────────────────────────────
+// 1) días seguidos en "vivir en la mugre" — un día SIN registro cuenta como mugre — 2) días sin "aseo profundo".
+// Las dos opciones y los umbrales son editables (entregaEstado.config.alertaAseo); 0 apaga la alerta.
+export const ASEO_MUGRE = "vivir en la mugre 💀", ASEO_PROFUNDO = "aseo profundo 🫧";
+export const ALERTA_MUGRE_DIAS = 7, ALERTA_PROFUNDO_DIAS = 30;
+export function alertaAseoCfg(estado) {
+  const c = (estado && estado.config && estado.config.alertaAseo) || {};
+  const num = (v, d) => v === undefined || v === null ? d : (Number(v) || 0);
+  return { mugreOpt: c.mugreOpt || ASEO_MUGRE, profundoOpt: c.profundoOpt || ASEO_PROFUNDO, mugreDias: num(c.mugreDias, ALERTA_MUGRE_DIAS), profundoDias: num(c.profundoDias, ALERTA_PROFUNDO_DIAS) };
+}
+const aseoDe = (dayData, k) => ((dayData || {})[k] || {}).aseoMode || "";
+const diasEntre = (a, b) => Math.round((new Date(b + "T12:00:00") - new Date(a + "T12:00:00")) / 86400000);
+// Días seguidos (hacia atrás) en mugre o sin registro. Hoy cuenta si está marcado, o si ya pasaron las 21:30 sin registro;
+// antes de esa hora un hoy sin registro no cuenta ni corta. No mira antes del primer día con datos.
+export function rachaMugre(dayData, now, cfg) {
+  const keys = Object.keys(dayData || {}).sort();
+  if (!keys.length) return 0;
+  const hoy = fmtKey(now), finDia = now.getHours() * 60 + now.getMinutes() >= minDeHora(HORA_ENTREGA);
+  const am = aseoDe(dayData, hoy);
+  let n = 0;
+  if (am === cfg.mugreOpt || (!am && finDia)) n++; else if (am) return 0;
+  for (let i = 1; i <= 90; i++) {
+    const d = new Date(now); d.setDate(d.getDate() - i); const k = fmtKey(d);
+    if (k < keys[0]) break;
+    const a = aseoDe(dayData, k);
+    if (a === cfg.mugreOpt || !a) n++; else break;
+  }
+  return n;
+}
+// Días desde el último aseo profundo registrado (null = ninguno registrado; "desde" = primer día con datos).
+export function diasSinProfundo(dayData, now, cfg) {
+  const hoy = fmtKey(now);
+  const ks = Object.keys(dayData || {}).filter(k => k <= hoy && aseoDe(dayData, k) === cfg.profundoOpt).sort();
+  if (ks.length) return { dias: diasEntre(ks[ks.length - 1], hoy), ultimo: ks[ks.length - 1] };
+  const todos = Object.keys(dayData || {}).sort();
+  return { dias: null, ultimo: null, desde: todos.length ? diasEntre(todos[0], hoy) : 0 };
+}
+export function alertasAseo({ dayData, estado, now = new Date() } = {}) {
+  const cfg = alertaAseoCfg(estado), out = [];
+  if (cfg.mugreDias > 0) {
+    const n = rachaMugre(dayData, now, cfg);
+    if (n >= cfg.mugreDias) out.push({ id: "mugre", n, texto: `🧹 ${n > 30 ? "+30" : n} días seguidos en la mugre`, accion: "Aseo mínimo: 10 min, una sola zona" });
+  }
+  if (cfg.profundoDias > 0) {
+    const r = diasSinProfundo(dayData, now, cfg);
+    if (r.dias !== null && r.dias >= cfg.profundoDias) out.push({ id: "profundo", n: r.dias, texto: `🫧 ${r.dias > 99 ? "+99" : r.dias} días sin aseo profundo`, accion: "Aseo profundo: una zona (30 min)" });
+    else if (r.dias === null && r.desde >= cfg.profundoDias) out.push({ id: "profundo", n: r.desde, texto: "🫧 sin aseo profundo registrado", accion: "Aseo profundo: una zona (30 min)" });
+  }
+  return out;
+}
+// Ajustes editables de avisos y alertas (todo dentro de entregaEstado.config).
+export function ajustarConfig(estado, clave, valor) {
+  const v = Math.max(0, Math.floor(Number(valor) || 0));
+  const cfg = { ...((estado || {}).config || {}) };
+  if (clave === "sesionMin") cfg.sesionMin = v;
+  else if (clave === "mugreDias" || clave === "profundoDias") cfg.alertaAseo = { ...(cfg.alertaAseo || {}), [clave]: v };
+  else return estado;
+  return { ...(estado || {}), config: cfg };
+}
+export function silenciarSesionHoy(estado, hoyKey) { return { ...(estado || {}), sesionSilencio: hoyKey }; }

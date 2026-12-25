@@ -4,7 +4,7 @@ import { FilaSeccion } from "../fadiman/fadimanUi.jsx";
 import EntregaFlujo from "./EntregaFlujo.jsx";
 import { diaEntrega, entregaHecha, hizoEjercicio, resumenConsulta, diasConEntrega, yoDe } from "./entregaModel.js";
 
-function EspritPage({ dayData, calMarks, updateDay, kidsHealth, saveKidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega, onMarca, abrir }) {
+function EspritPage({ dayData, calMarks, updateDay, kidsHealth, saveKidsHealth, entregaEstado, saveEntregaEstado, ejercicioLog, abrirEntrega, onMarca, abrir, cookingOpts, aseoOpts, onAddOpt, onEntregaAbierta }) {
   const fmtKey = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const today = new Date();
   const todayKey = fmtKey(today);
@@ -13,6 +13,8 @@ function EspritPage({ dayData, calMarks, updateDay, kidsHealth, saveKidsHealth, 
   const view = abierto==="wrapped" ? "wrapped" : "registro";
   const [consultaDias, setConsultaDias] = React.useState(28);
   const [copiado, setCopiado] = React.useState(false);
+  // Para que el aviso de uso seguido (App.jsx) no interrumpa mientras se llena la entrega.
+  React.useEffect(()=>{ if(onEntregaAbierta) onEntregaAbierta(abierto==="entrega"); return ()=>{ if(onEntregaAbierta) onEntregaAbierta(false); }; },[abierto]);
   // El aviso de las 21:30 (App.jsx) abre la entrega del día que corresponde.
   React.useEffect(()=>{ if(abrirEntrega){ setSelectedKey(diaEntrega(new Date())); setAbierto("entrega"); } },[abrirEntrega]);
   const [cycleOff, setCycleOff] = React.useState(0);
@@ -149,7 +151,7 @@ function EspritPage({ dayData, calMarks, updateDay, kidsHealth, saveKidsHealth, 
                 humors={[...DEFAULT_HUMORS, ...(diaE.humorCustom||[])]}
                 kh={kidsHealth} saveKh={saveKidsHealth} yoId={yoDe(entregaEstado, (kidsHealth&&kidsHealth.family)||[])}
                 calMarks={calMarks} onMarca={onMarca} citasDia={citasAgenda}
-                ejercicioAuto={hizoEjercicio(selectedKey, calMarks, ejercicioLog)} abrir={abrir}
+                ejercicioAuto={hizoEjercicio(selectedKey, calMarks, ejercicioLog)} abrir={abrir} cookingOpts={cookingOpts} aseoOpts={aseoOpts} onAddOpt={onAddOpt}
                 etiquetaDia={esHoyE?"hoy":fmtShort(selectedKey)} onCambiarDia={()=>setCalPickOpen(true)}
                 onListo={()=>setAbierto(null)}/>
             </div>

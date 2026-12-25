@@ -13,7 +13,7 @@
 // (`panoramasDe`, solo la última semana antes del evento) entran igual con el ícono ⭐;
 // cuentan en la próxima baliza, en el total de la semana y en la agenda.
 import { fmtFull, getHoliday } from "./dates.js";
-import PendientesVivos from "./PendientesVivos.jsx";
+import PendientesVivos, { AjustesAvisos } from "./PendientesVivos.jsx";
 import { pendientesDe, abiertos } from "../modules/espiritu/entregaModel.js";
 
 const DIA_CORTO = ["D", "L", "M", "M", "J", "V", "S"];
@@ -170,7 +170,7 @@ function HoyLinea({ hoy }) {
 
 // Panel único: selector de semana (`navegacion`) + fechas con anillo de estrés e íconos
 // de marcas + una línea de lo importante. Ocupa el espacio que dejan los días colapsados.
-function SemanaDashboard({ abierto, onToggle, onAbrirDia, navegacion, estadoEntrega, onPendiente, ...args }) {
+function SemanaDashboard({ abierto, onToggle, onAbrirDia, navegacion, estadoEntrega, onPendiente, alertas, onAlerta, onAjuste, ...args }) {
   const abrir = k => { if (onAbrirDia) onAbrirDia(k); };
   const r = buildResumen(args);
   // Línea "📌": el primer "no olvidar" abierto (+ cuántos más) y cuántos "en curso". Siempre visible; tocarla abre el panel.
@@ -200,6 +200,9 @@ function SemanaDashboard({ abierto, onToggle, onAbrirDia, navegacion, estadoEntr
               : r.hoy ? <HoyLinea hoy={r.hoy} /> : <span className="dash-dim">sin balizas</span>}
           </div>
           {r.proxima && r.hoy && <div className="dp-l2"><HoyLinea hoy={r.hoy} /></div>}
+          {(alertas || []).map(a => (
+            <div key={a.id} className="dp-alerta" onClick={e => { e.stopPropagation(); onToggle(); }}>{a.texto}</div>
+          ))}
           {onPendiente && (
             <div className="dp-l3" onClick={e => { e.stopPropagation(); onToggle(); }} style={{ cursor: "pointer" }}>
               📌 {noOlv.length ? noOlv[0].t : <span className="dash-dim">nada que no olvidar</span>}
@@ -214,7 +217,14 @@ function SemanaDashboard({ abierto, onToggle, onAbrirDia, navegacion, estadoEntr
       {abierto && (
         <div className="dash-det">
           {r.hoy && <div className="dash-hoy"><HoyLinea hoy={r.hoy} /></div>}
+          {(alertas || []).map(a => (
+            <div key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, margin: "6px 0" }}>
+              <span style={{ flex: 1, color: "#e0a43a", fontSize: 13 }}>{a.texto}</span>
+              {onAlerta && <button onClick={() => onAlerta(a)} style={{ background: "transparent", border: "1px solid #e0a43a", color: "#e0a43a", borderRadius: 8, fontSize: 11, padding: "4px 10px", cursor: "pointer", whiteSpace: "nowrap" }}>tarea de hoy</button>}
+            </div>
+          ))}
           {onPendiente && <PendientesVivos estado={estadoEntrega} onPendiente={onPendiente} />}
+          {onAjuste && <AjustesAvisos estado={estadoEntrega} onAjuste={onAjuste} />}
           <div>
             <div className="dash-sec">balizas{r.balizasSemana > 0 ? ` · ${r.balizasSemana} esta semana` : ""}</div>
             {r.agenda.length === 0

@@ -42,7 +42,9 @@ import GameEnhancedPage from "../modules/gameenhanced/GameEnhancedPage.jsx";
 import TcgCryptoPage from "../modules/tcgcrypto/TcgCryptoPage.jsx";
 import SemanaDashboard from "./SemanaDashboard.jsx";
 import { Ventana, VentanaCabecera } from "../modules/shared/ui.jsx";
-import { debePedir, diaEntrega, marcarHoyNo, agregarPendiente, cerrarPendiente, reabrirPendiente, quitarPendiente, conMarcaAlternada, migrarEntregaV1 } from "../modules/espiritu/entregaModel.js";
+import { debePedir, diaEntrega, marcarHoyNo, agregarPendiente, cerrarPendiente, reabrirPendiente, quitarPendiente, conMarcaAlternada, migrarEntregaV1, avanzarSesion, posponerSesion, sesionVacia, sesionCfg, alertasAseo, ajustarConfig, silenciarSesionHoy, enVentana, entregaHecha, SESION_REPITE_MIN, SESION_POSPONE_MIN } from "../modules/espiritu/entregaModel.js";
+// Nombres de página para el aviso de uso seguido (mismo orden que TABS).
+const NOMBRES_PAGINA = ["Semana","Presupuesto","Emprendimientos","mindfulness","salud","fadiman","nutrición","ejercicio","pokécripto","feed","vitrina","rutinas","música","game enhanced","panoramas","tcgcrypto"];
 
 const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
@@ -122,6 +124,12 @@ function AngstApp() {
   const gateRef = useRef(false);
   const despuesRef = useRef(0);                        // último "Después" de esta sesión (ms)
   const [abrirEntrega, setAbrirEntrega] = useState(0); // contador: abre la entrega en Espíritu
+  // Aviso de uso seguido (#59): 60 min corridos con la app visible.
+  const [sesionAviso, setSesionAviso] = useState(null);   // null | { min }
+  const sesionAvisoRef = useRef(false);
+  const sesionRef = useRef(sesionVacia());
+  const entregaAbiertaRef = useRef(false);                // la entrega se está llenando: no interrumpir
+  const pageRefSes = useRef(0);
   const [nutriLog, setNutriLog] = useState({});
   const [ejercicioLog, setEjercicioLog] = useState({});
   const nutriLogRef = useRef({});
@@ -1195,6 +1203,36 @@ function AngstApp() {
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, [cargado]);
+  pageRefSes.current = page;
+  // Aviso de uso seguido: cuenta tiempo con la app VISIBLE (aunque solo se estén viendo videos); un hueco de 10 min o más
+  // (pantalla apagada, otra app) cuenta como descanso. No interrumpe la entrega ni el aviso de las 21:30.
+  useEffect(() => {
+    if (!cargado) return;
+    const tick = () => {
+      const est = entregaEstadoRef.current, ahora = Date.now();
+      const visible = document.visibilityState === "visible";
+      const r = avanzarSesion(sesionRef.current, { visible, ahora, umbralMin: sesionCfg(est) });
+      sesionRef.current = r.s;
+      if (!r.avisar || !visible) return;
+      if ((est || {}).sesionSilencio === fmtFull(new Date())) return;
+      if (gateRef.current || entregaAbiertaRef.current || sesionAvisoRef.current) return;
+      sesionAvisoRef.current = true;
+      setSesionAviso({ min: Math.max(1, Math.round((ahora - (r.s.inicio || ahora)) / 60000)) });
+      try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+    };
+    tick();
+    const iv = setInterval(tick, 20000);
+    document.addEventListener("visibilitychange", tick); window.addEventListener("focus", tick);
+    return () => { clearInterval(iv); document.removeEventListener("visibilitychange", tick); window.removeEventListener("focus", tick); };
+  }, [cargado]);
+  function cerrarSesionAviso(accion) {
+    const ahora = Date.now();
+    if (accion === "entrega") { sesionRef.current = posponerSesion(sesionRef.current, ahora, SESION_REPITE_MIN); setPage(3); setAbrirEntrega(n => n + 1); }
+    else if (accion === "mas") sesionRef.current = posponerSesion(sesionRef.current, ahora, SESION_POSPONE_MIN);
+    else if (accion === "hoy-no") saveEntregaEstado(silenciarSesionHoy(entregaEstadoRef.current, fmtFull(new Date())));
+    else sesionRef.current = posponerSesion(sesionRef.current, ahora, SESION_REPITE_MIN);
+    sesionAvisoRef.current = false; setSesionAviso(null);
+  }
   function cerrarGate(despues) { if (despues) despuesRef.current = Date.now(); gateRef.current = false; setGateOpen(false); }
 
   function sortTasks(tasks){
@@ -2013,6 +2051,7 @@ function AngstApp() {
         .dp-lineas{flex:1;min-width:0;}
         .dp-l1,.dp-l2{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
         .dp-l2{color:#999;}
+        .dp-alerta{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e0a43a;margin-top:2px;cursor:pointer;}
         .dp-l3{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ddd;margin-top:2px;}
         .dash-det{display:flex;flex-direction:column;gap:14px;padding-top:6px;}
         .dash-sec{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#777;font-weight:700;margin-bottom:6px;}
@@ -2214,6 +2253,7 @@ function AngstApp() {
                   conNinosEn={k=>isWithKids(k, custody)}
       ejercicioHoy={Object.values(ejercicioLog[fmtFull(new Date())]||{}).some(v=>v===true||!!(v&&v.done))}
       estadoEntrega={entregaEstado} onPendiente={onPendiente}
+      alertas={alertasAseo({dayData, estado:entregaEstado, now:new Date()})} onAlerta={a=>agregarTareaRapida({text:a.accion, date:fmtFull(new Date()), urgent:false})} onAjuste={(k,v)=>saveEntregaEstado(ajustarConfig(entregaEstadoRef.current,k,v))}
                 />
               <div className="grid semana-days">
 
@@ -2568,6 +2608,24 @@ function AngstApp() {
             </div>
           </Ventana>
         )}
+        {sesionAviso&&(()=>{
+          const ahoraD=new Date(), hacerEntrega=enVentana(ahoraD)&&!entregaHecha(dayData[diaEntrega(ahoraD)]);
+          const F="'DM Sans',sans-serif";
+          return (
+            <Ventana onClose={()=>cerrarSesionAviso("cierro")} ancho={380} z={1200}>
+              <VentanaCabecera titulo={"⏱️ "+sesionAviso.min+" min seguidos en Angst"} sub={"estás en "+(NOMBRES_PAGINA[page]||"Angst")} onClose={()=>cerrarSesionAviso("cierro")} grande/>
+              <div style={{padding:"16px 18px 18px"}}>
+                <div style={{fontFamily:F,fontSize:13,color:"#555",lineHeight:1.5,marginBottom:14}}>Un buen momento para parar un rato. Tú decides.</div>
+                <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                  {hacerEntrega&&<button onClick={()=>cerrarSesionAviso("entrega")} style={{background:"#111",color:"#fff",border:"none",borderRadius:10,padding:"12px",fontFamily:F,fontSize:14,cursor:"pointer"}}>Hacer la entrega ahora</button>}
+                  <button onClick={()=>cerrarSesionAviso("mas")} style={{background:"transparent",color:"#111",border:"1px dashed #999",borderRadius:10,padding:"11px",fontFamily:F,fontSize:13,cursor:"pointer"}}>{SESION_POSPONE_MIN} min más</button>
+                  <button onClick={()=>cerrarSesionAviso("cierro")} style={{background:hacerEntrega?"transparent":"#111",color:hacerEntrega?"#111":"#fff",border:hacerEntrega?"1px dashed #999":"none",borderRadius:10,padding:"11px",fontFamily:F,fontSize:13,cursor:"pointer"}}>Ya cierro</button>
+                  <button onClick={()=>cerrarSesionAviso("hoy-no")} style={{background:"transparent",color:"#888",border:"none",padding:"8px",fontFamily:F,fontSize:12,cursor:"pointer"}}>Hoy no avisar</button>
+                </div>
+              </div>
+            </Ventana>
+          );
+        })()}
         {page===1&&<BudgetPage budgets={budgets} onSaveBudget={updateBudgetForMonth}/>}
         {carritoOpen&&<CarritoModal dayData={dayData} hoy={fmtFull(new Date())} budgets={budgets} api={comprasApi} onItem={updateComprasItem} onAdd={agregarCompraEn} onDelete={quitarCompraEn} onClose={()=>setCarritoOpen(false)}/>}
         {gastoOpen&&<GastoModal arriba permanecer budgets={budgets} onSaveBudget={(...a)=>{updateBudgetForMonth(...a);avisarRegistro("Gasto registrado ✓");}} onClose={()=>setGastoOpen(false)}/>}
@@ -2581,7 +2639,7 @@ function AngstApp() {
           saveInventario={guardarInventario} permanecer onClose={()=>setCartaOpen(false)} onGuardado={avisarRegistro}
           onIrJuego={j=>{setCartaOpen(false);setPokeIr({juego:j,n:Date.now()});setPage(8);}}/>}
         {page===2&&<NutriaPage data={nutria} saveData={updateNutria} budgets={budgets} onSaveBudget={updateBudgetForMonth}/>}
-        {page===3&&<EspritPage dayData={dayData} calMarks={calMarks} updateDay={updateDay} kidsHealth={kidsHealth} saveKidsHealth={saveKidsHealth} entregaEstado={entregaEstado} saveEntregaEstado={saveEntregaEstado} ejercicioLog={ejercicioLog} abrirEntrega={abrirEntrega} onMarca={marcarDia} abrir={{salud:(init)=>setSaludReg(init), gasto:()=>setGastoOpen(true), cartas:()=>setCartaOpen(true)}}/>}
+        {page===3&&<EspritPage dayData={dayData} calMarks={calMarks} updateDay={updateDay} kidsHealth={kidsHealth} saveKidsHealth={saveKidsHealth} entregaEstado={entregaEstado} saveEntregaEstado={saveEntregaEstado} ejercicioLog={ejercicioLog} abrirEntrega={abrirEntrega} onMarca={marcarDia} cookingOpts={cookingOpts} aseoOpts={aseoOpts} onAddOpt={(k,o)=>{ if(k==="cooking"){const next=[...cookingOpts,o];setCookingOpts(next);saveToStorage({cookingOpts:next});} else {const next=[...aseoOpts,o];setAseoOpts(next);saveToStorage({aseoOpts:next});} }} onEntregaAbierta={v=>{entregaAbiertaRef.current=v;}} abrir={{salud:(init)=>setSaludReg(init), gasto:()=>setGastoOpen(true), cartas:()=>setCartaOpen(true)}}/>}
         {page===4&&<SaludPage kidsHealth={kidsHealth} saveKidsHealth={saveKidsHealth} dayData={dayData} updateDay={updateDay} calMarks={calMarks} saveCalMarks={(nm)=>{setCalMarks(nm);calMarksRef.current=nm;saveToStorage({calMarks:nm});}}/>}
         {page===5&&<FadimanPage data={fadimanData} saveData={d=>{setFadimanData(d);fadimanDataRef.current=d;saveToStorage({fadimanData:d});}}
           cruzFor={dk=>{
