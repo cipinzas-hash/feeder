@@ -5,12 +5,15 @@ const out = []; const log = s => { console.log(s); out.push(s); };
 async function pedir(u) { await pausa(2200); const r = await fetch(u, { headers: UA }); const t = await r.text(); log(`\n## ${u} → ${r.status}, ${t.length} car.`); return t; }
 const limpio = (h, n = 900) => h.replace(/\s+/g, " ").slice(0, n);
 try {
-  const d = await pedir("https://limitlesstcg.com/decks");
-  const forms = [...d.matchAll(/<select[^>]*name="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)];
-  for (const f of forms) log(`select ${f[1]}: ` + [...f[2].matchAll(/<option[^>]*value="([^"]*)"[^>]*>([^<]*)</g)].map(o => `${o[1]}=${o[2].trim()}`).slice(0, 40).join(" | "));
-  const inputs = [...d.matchAll(/<input[^>]*name="([^"]+)"[^>]*>/g)].map(m => m[1]); log("inputs: " + [...new Set(inputs)].join(","));
-  const links = [...new Set([...d.matchAll(/href="(\/decks\?[^"]+)"/g)].map(m => m[1]))].slice(0, 25); log("enlaces con filtros: " + links.join(" , "));
-  const nav = [...d.matchAll(/href="(\/[a-z]+[^"]*)"/g)].map(m => m[1]); log("menú: " + [...new Set(nav)].filter(x => !/cards|decks\//.test(x)).slice(0, 30).join(" "));
-  for (const q of ["/decks?format=standard&set=TEF", "/decks?time=2024-01-01"]) { const h = await pedir("https://limitlesstcg.com" + q); log("tabla: " + limpio((/<table[\s\S]{0,1400}/.exec(h) || [""])[0], 700)); }
+  for (const t of ["2526", "2425", "2324"]) {
+    const h = await pedir(`https://limitlesstcg.com/decks?time=${t}`);
+    const filas = [...h.matchAll(/<a href="\/decks\/(\d+)">([^<]*)(?:<span[^>]*>([^<]*)<\/span>)?[\s\S]*?<td>(\d+)<\/td>\s*<td>([\d.]+)%<\/td>/g)].map(m => `${m[2].trim()} ${(m[3]||"").trim()} ${m[5]}%`);
+    log(`temporada ${t}: ${filas.length} mazos; primeros: ${filas.slice(0, 8).join(" | ")}`);
+  }
+  for (const u of ["/decks/255?time=2425", "/decks/255", "/decks/255?time=2324"]) {
+    const h = await pedir("https://limitlesstcg.com" + u);
+    const core = [...h.matchAll(/<div class="core-card">[\s\S]*?href="\/cards\/([A-Z0-9]+)\/(\d+)[^"]*"[\s\S]*?data-tooltip="([\d.]+)% of decklist include (\d+) of this card"/g)].map(m => `${m[1]} ${m[2]} ${m[3]}% x${m[4]}`);
+    log(`${u}: <title> ${(/<title>([^<]*)/.exec(h) || [])[1]}; ${core.length} cartas core: ${core.slice(0, 10).join(", ")}`);
+  }
 } catch (e) { log("ERROR " + e.message); }
 fs.mkdirSync("docs", { recursive: true }); fs.writeFileSync("docs/prueba-fuentes.md", out.join("\n") + "\n");
