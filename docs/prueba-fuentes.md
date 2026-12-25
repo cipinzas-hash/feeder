@@ -1,18 +1,13 @@
 
-## https://limitlesstcg.com/decks?time=2526 → 200, 21054 car.
-temporada 2526: 0 mazos; primeros: 
+## https://limitlesstcg.com/tournaments?time=2425&type=regional&format=standard → 200, 43587 car.
+selects: type,time,type,format,region
+torneos enlazados: 27: /tournaments/570 /tournaments/586 /tournaments/587 /tournaments/497 /tournaments/498 /tournaments/475 /tournaments/466 /tournaments/474
+tabla: <table class="data-table striped completed-tournaments"> <tr> <th class="sort" data-sort="date">Date</th> <th class="sort" data-sort="country">Country</th> <th class="sort" data-sort="name">Name</th> <th class="sort" data-sort="format"></th> <th class="sort landscape-only" data-sort="players" data-type="number">Players</th> <th class="sort landscape-only" data-sort="winner">Winner</th> </tr> <tr data-date="2025-05-24" data-country="US" data-name="Regional Portland, OR" data-format="standard" data-players="1688" data-winner="US-Michael Davidson"> <td>24 May 25</td> <td><img class="flag" src="https://r2.limitlesstcg.net/flags/US.png" alt="US" data-tooltip="United States"></td> <td><a href="/tournaments/497">Regional Portland, OR</a></td> <td><img class="format" src="https://limitless3.nyc3.cdn.digitaloceanspaces.com/formats/standard.png" alt="standard" data-tooltip="Standard"></td> <td cla
 
-## https://limitlesstcg.com/decks?time=2425 → 200, 21054 car.
-temporada 2425: 0 mazos; primeros: 
+## https://limitlesstcg.com/tournaments/570 → 200, 37576 car.
+torneo 570: Champions League Chiba – Limitless
+enlaces a listas: 24: /tournaments/570/decklists /decks/list/31689 /decks/list/31690 /decks/list/31691
+fragmento de resultados: <table class="data-table striped"> <tr> <th class="sort" data-sort="rank" data-type="number" data-asc>#</th> <th class="sort" data-sort="name">Player</th> <th class="sort" data-sort="country">Country</th> <th class="sort" data-sort="deck">Deck</th> <th>List</th> </tr> <tr data-rank="1" data-name="Hiromu Sasaki" data-country="JP" data-deck="Dragapult" > <td>1</td> <td> <a href="/players/3704">Hiromu Sasaki</a> </td> <td> <img class="flag" src="https://r2.limitlesstcg.net/flags/JP.png" alt="JP" data-tooltip="Japan"> </td> <td><a href="/decks/284"><span data-tooltip="Dragapult"><img class="pokemon" src="https://r2.limitlesstcg.net/pokemon/gen9/dragapult.png" alt="dragapult"></span></a></td> <td> <a href="/decks/list/31689"><i class="far fa-lg fa-list-alt"></i></a> </td> </tr> <tr data-rank="2" data-name="Kanji Suzuki" data-country="JP" data-deck="Seaking Festival Lead" > <td>2</td> <td> <a href="/players/16563">Kanji Suzuki</a> </td> <td> <img class="flag" src="https://r2.limitlesstcg.net
 
-## https://limitlesstcg.com/decks?time=2324 → 200, 21054 car.
-temporada 2324: 0 mazos; primeros: 
-
-## https://limitlesstcg.com/decks/255?time=2425 → 200, 61147 car.
-/decks/255?time=2425: <title> Gardevoir - Deck Overview – Limitless; 11 cartas core: MEG 58 97.95% x3, MEG 59 94.87% x2, SVI 86 100% x2, TWM 95 99.49% x1, WHT 44 98.46% x1, JTG 56 100% x1, ASC 142 100% x1, MEG 119 99.49% x4, OBF 186 97.44% x4, PAR 163 98.46% x1
-
-## https://limitlesstcg.com/decks/255 → 200, 61147 car.
-/decks/255: <title> Gardevoir - Deck Overview – Limitless; 11 cartas core: MEG 58 97.95% x3, MEG 59 94.87% x2, SVI 86 100% x2, TWM 95 99.49% x1, WHT 44 98.46% x1, JTG 56 100% x1, ASC 142 100% x1, MEG 119 99.49% x4, OBF 186 97.44% x4, PAR 163 98.46% x1
-
-## https://limitlesstcg.com/decks/255?time=2324 → 200, 61147 car.
-/decks/255?time=2324: <title> Gardevoir - Deck Overview – Limitless; 11 cartas core: MEG 58 97.95% x3, MEG 59 94.87% x2, SVI 86 100% x2, TWM 95 99.49% x1, WHT 44 98.46% x1, JTG 56 100% x1, ASC 142 100% x1, MEG 119 99.49% x4, OBF 186 97.44% x4, PAR 163 98.46% x1
+## https://limitlesstcg.com/tournaments/570/decklists → 200, 1098192 car.
+lista: <body> <header> <div class="header-top" data-mini-bar> <div class="container top"> <div class="flex gap-4 items-center"> <div class="site-news"> Latest Updates: <a href="/tournaments/570">Chiba</a> • <a href="/tournaments/586">Stuttgart</a> • <a href="/tournaments/587">Vegas</a> </div> </div> <div class="site-settings"> <select class="language-switch" data-site-language> <option value="en_US" selected >English</option> <option value="jp_JP" >日本語</option> <option value="de_DE" >Deutsch</option> <option value="fr_FR" >Français</option> <option value="it_IT" >Italiano</option> <option value="es_ES" >Español (ES)</option> <option value="es_419" >Español (LA)</option> <option value="pt_BR" >Português</option> </select> <button class="darkmode-toggle" aria-label="darkmode toggle" data-site-theme data-tooltip="Toggle Darkmode"> <i class="fas fa-lg fa-moon" data-icon></i> </button> <div class="user-menu"> <button data-user-button> <i class="fas fa-lg fa-user"></i> </button> <div class="user-menu-dd" data-user-menu> <div class="username italic">not logged in</div> <div class="user-options"> <a href="https://account.limitlesstcg.com/login?redirect=https%3A%2F%2Flimitlesstcg.com"> <i class="f
