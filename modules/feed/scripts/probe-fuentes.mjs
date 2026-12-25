@@ -5,12 +5,13 @@ const out = []; const log = s => { console.log(s); out.push(s); };
 async function pedir(u, json) { await pausa(json ? 500 : 2200); const r = await fetch(u, { headers: UA }); const t = await r.text(); log(`\n## ${u} → ${r.status}, ${t.length} car.`); return t; }
 const limpio = (h, n = 900) => h.replace(/\s+/g, " ").slice(0, n);
 try {
-  const l = await pedir("https://limitlesstcg.com/decks/list/31689");
-  const i = l.indexOf("decklist"); log("lista individual: " + limpio(l.slice(Math.max(0, i - 200), i + 2200), 2200));
   const t = await pedir("https://limitlesstcg.com/tournaments/570/decklists");
-  const bloques = t.split(/<div class="decklist/).length - 1; log(`bloques decklist en la página del torneo: ${bloques}`);
-  const j = t.indexOf('<div class="decklist'); log("primer bloque: " + limpio(t.slice(j, j + 2500), 2500));
-  const sets = await pedir("https://api.pokemontcg.io/v2/sets?select=id,ptcgoCode,name,releaseDate&orderBy=-releaseDate&pageSize=12", true); log("sets: " + limpio(sets, 700));
-  const c = await pedir("https://api.pokemontcg.io/v2/cards?q=set.id:sv6&pageSize=2&select=id,name,regulationMark,set", true); log("cartas sv6: " + limpio(c, 500));
+  const j = t.indexOf('class="decklist-cards"'); const k = j > 0 ? j : t.indexOf("decklist-card");
+  log("zona de cartas: " + limpio(t.slice(k - 100, k + 1800), 1900));
+  const metaT = t.match(/<title>([^<]*)/); log("título: " + (metaT ? metaT[1] : ""));
+  for (const q of ["https://api.pokemontcg.io/v2/cards?q=set.id:sv6&pageSize=1&select=id,regulationMark", "https://api.pokemontcg.io/v2/cards?q=set.ptcgoCode:TWM&pageSize=1&select=id,regulationMark,name", "https://api.pokemontcg.io/v2/cards/sv6-128"]) { for (let i = 0; i < 3; i++) { const r = await pedir(q, true); log("→ " + limpio(r, 260)); if (r.includes("regulationMark")) break; await pausa(3000); } }
+  const lt = await pedir("https://limitlesstcg.com/tournaments?time=2526&type=special&format=standard"); log("special 2526: torneos " + [...new Set([...lt.matchAll(/href="(\/tournaments\/\d+)"/g)].map(m => m[1]))].length);
+  const lw = await pedir("https://limitlesstcg.com/tournaments?time=2526&type=worlds&format=standard"); log("worlds 2526: torneos " + [...new Set([...lw.matchAll(/href="(\/tournaments\/\d+)"/g)].map(m => m[1]))].length);
+  const li = await pedir("https://limitlesstcg.com/tournaments?time=2526&type=international&format=standard"); log("international 2526: torneos " + [...new Set([...li.matchAll(/href="(\/tournaments\/\d+)"/g)].map(m => m[1]))].length);
 } catch (e) { log("ERROR " + e.message); }
 fs.mkdirSync("docs", { recursive: true }); fs.writeFileSync("docs/prueba-fuentes.md", out.join("\n") + "\n");
