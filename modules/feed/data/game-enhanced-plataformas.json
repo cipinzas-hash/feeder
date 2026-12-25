@@ -1,7 +1,36 @@
 {
  "version": 1,
- "generatedAt": "2026-12-24T15:54:11.308Z",
+ "generatedAt": "2026-12-25T15:56:52.156Z",
  "plataformas": {
+  "Hero88go/melee-unlocked": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-12-22T16:06:45.232Z",
+   "sugerencias": []
+  },
+  "mstan/SuperMarioWorldRecomp": {
+   "v": 2,
+   "original": "SNES",
+   "actualizado": "2026-12-22T16:06:45.232Z",
+   "sugerencias": []
+  },
+  "ThreeToucansInATrenchcoat/catherinefullbody": {
+   "v": 2,
+   "original": "Switch",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "Aelzaire/catherinefullandroid",
+     "url": "https://github.com/Aelzaire/catherinefullandroid",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 6,
+     "pushed": "2026-12-20"
+    }
+   ]
+  },
   "bhuiyah/ff9-recomp-android": {
    "v": 2,
    "original": "Mobile",
@@ -35,6 +64,33 @@
     }
    ]
   },
+  "doldecomp/melee": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-12-22T16:06:45.232Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "2gifts/melee-3ds",
+     "url": "https://github.com/2gifts/melee-3ds",
+     "plataformas": [
+      "3DS"
+     ],
+     "estrellas": 144,
+     "pushed": "2026-12-22"
+    },
+    {
+     "tipo": "fork",
+     "nombre": "wize-logic/melee-wii",
+     "url": "https://github.com/wize-logic/melee-wii",
+     "plataformas": [
+      "Wii"
+     ],
+     "estrellas": 14,
+     "pushed": "2026-12-19"
+    }
+   ]
+  },
   "tmcleroy/soulcalibur2-recomp": {
    "v": 2,
    "original": "Arcade",
@@ -61,12 +117,6 @@
      "pushed": null
     }
    ]
-  },
-  "Hero88go/melee-unlocked": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-12-22T16:06:45.232Z",
-   "sugerencias": []
   },
   "mpolizel/DK1SNESRecomp": {
    "v": 2,
@@ -123,23 +173,6 @@
    "actualizado": "2026-12-22T16:06:45.232Z",
    "sugerencias": []
   },
-  "ThreeToucansInATrenchcoat/catherinefullbody": {
-   "v": 2,
-   "original": "Switch",
-   "actualizado": "2026-12-21T18:10:14.325Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "Aelzaire/catherinefullandroid",
-     "url": "https://github.com/Aelzaire/catherinefullandroid",
-     "plataformas": [
-      "Android"
-     ],
-     "estrellas": 6,
-     "pushed": "2026-12-20"
-    }
-   ]
-  },
   "YeOldPress/alttp-dx": {
    "v": 2,
    "original": "SNES",
@@ -155,12 +188,6 @@
   "metroidret/mf": {
    "v": 2,
    "original": "GBA",
-   "actualizado": "2026-12-22T16:06:45.232Z",
-   "sugerencias": []
-  },
-  "mstan/SuperMarioWorldRecomp": {
-   "v": 2,
-   "original": "SNES",
    "actualizado": "2026-12-22T16:06:45.232Z",
    "sugerencias": []
   },
@@ -288,12 +315,6 @@
    "actualizado": "2026-12-22T16:06:45.232Z",
    "sugerencias": []
   },
-  "st4rwhx/Resident-Evil-4-Native-Port": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-12-22T16:06:45.232Z",
-   "sugerencias": []
-  },
   "maurizi/ff9-decomp": {
    "v": 2,
    "original": "PS1",
@@ -317,33 +338,6 @@
    "original": "DOS",
    "actualizado": "2026-12-22T16:06:45.232Z",
    "sugerencias": []
-  },
-  "doldecomp/melee": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-12-22T16:06:45.232Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "2gifts/melee-3ds",
-     "url": "https://github.com/2gifts/melee-3ds",
-     "plataformas": [
-      "3DS"
-     ],
-     "estrellas": 144,
-     "pushed": "2026-12-22"
-    },
-    {
-     "tipo": "fork",
-     "nombre": "wize-logic/melee-wii",
-     "url": "https://github.com/wize-logic/melee-wii",
-     "plataformas": [
-      "Wii"
-     ],
-     "estrellas": 14,
-     "pushed": "2026-12-19"
-    }
-   ]
   },
   "EstebanPdN/zelda-alttp-3ds": {
    "v": 2,
@@ -492,12 +486,6 @@
   "TechProGabe/Melee-X": {
    "v": 2,
    "original": "GameCube",
-   "actualizado": "2026-12-22T16:06:45.232Z",
-   "sugerencias": []
-  },
-  "sonicfreak1337/SARecomp": {
-   "v": 2,
-   "original": "Dreamcast",
    "actualizado": "2026-12-22T16:06:45.232Z",
    "sugerencias": []
   },
@@ -787,79 +775,10 @@
    "actualizado": "2026-12-22T16:06:45.232Z",
    "sugerencias": []
   },
-  "GiZcesi/OpenTricky": {
+  "sal063/Ace-Combat-5-Static-recompilation": {
    "v": 2,
    "original": "PS2",
-   "actualizado": "2026-12-19T14:34:29.413Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "DevCrashDay/OpenTrickyNX",
-     "url": "https://github.com/DevCrashDay/OpenTrickyNX",
-     "plataformas": [
-      "Switch"
-     ],
-     "estrellas": 17,
-     "pushed": "2026-10-22"
-    }
-   ]
-  },
-  "HarvestMoon64Recomp/HarvestMoon64Recomp": {
-   "v": 2,
-   "original": "N64",
    "actualizado": "2026-12-22T16:06:45.232Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "igawa6/HarvestMoon64Recomp",
-     "url": "https://github.com/igawa6/HarvestMoon64Recomp",
-     "plataformas": [
-      "Android"
-     ],
-     "estrellas": 37,
-     "pushed": "2026-08-07"
-    }
-   ]
-  },
-  "mr-finster/vf3-recomp": {
-   "v": 2,
-   "original": "Arcade",
-   "actualizado": "2026-12-22T16:06:45.232Z",
-   "sugerencias": []
-  },
-  "mr-finster/vf2-recomp": {
-   "v": 2,
-   "original": "Arcade",
-   "actualizado": "2026-12-22T16:06:45.232Z",
-   "sugerencias": []
-  },
-  "mr-finster/vf1-recomp": {
-   "v": 2,
-   "original": "Arcade",
-   "actualizado": "2026-12-19T14:34:29.413Z",
-   "sugerencias": [
-    {
-     "tipo": "fork",
-     "nombre": "svera/model1-recomps",
-     "url": "https://github.com/svera/model1-recomps",
-     "plataformas": [
-      "Android"
-     ],
-     "estrellas": 16,
-     "pushed": "2026-12-16"
-    }
-   ]
-  },
-  "Destinity13/TimeSplitters-2-Native-Recomp-Windows-Linux-SteamDeck": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-12-21T18:10:14.325Z",
-   "sugerencias": []
-  },
-  "sonicdcer/MarioKart64Recomp": {
-   "v": 2,
-   "original": "N64",
-   "actualizado": "2026-12-24T15:54:11.308Z",
    "sugerencias": []
   },
   "UNDERdecoded/Gen2Recomped": {
@@ -884,6 +803,120 @@
      "pushed": "2026-12-18"
     }
    ]
+  },
+  "GiZcesi/OpenTricky": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-25T15:56:52.156Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "DevCrashDay/OpenTrickyNX",
+     "url": "https://github.com/DevCrashDay/OpenTrickyNX",
+     "plataformas": [
+      "Switch"
+     ],
+     "estrellas": 18,
+     "pushed": "2026-10-22"
+    }
+   ]
+  },
+  "HarvestMoon64Recomp/HarvestMoon64Recomp": {
+   "v": 2,
+   "original": "N64",
+   "actualizado": "2026-12-22T16:06:45.232Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "igawa6/HarvestMoon64Recomp",
+     "url": "https://github.com/igawa6/HarvestMoon64Recomp",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 37,
+     "pushed": "2026-08-07"
+    }
+   ]
+  },
+  "imyourhuckleberryponcho/Pokemon-XD-PC-Port": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "sugerencias": []
+  },
+  "mr-finster/vf3-recomp": {
+   "v": 2,
+   "original": "Arcade",
+   "actualizado": "2026-12-22T16:06:45.232Z",
+   "sugerencias": []
+  },
+  "mr-finster/vf2-recomp": {
+   "v": 2,
+   "original": "Arcade",
+   "actualizado": "2026-12-22T16:06:45.232Z",
+   "sugerencias": []
+  },
+  "Snaity-CORE/pe2-pc-port": {
+   "v": 2,
+   "original": "PS1",
+   "actualizado": "2026-12-22T16:06:45.232Z",
+   "sugerencias": []
+  },
+  "mr-finster/vf1-recomp": {
+   "v": 2,
+   "original": "Arcade",
+   "actualizado": "2026-12-25T15:56:52.156Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "svera/model1-recomps",
+     "url": "https://github.com/svera/model1-recomps",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 22,
+     "pushed": "2026-12-24"
+    }
+   ]
+  },
+  "Destinity13/TimeSplitters-2-Native-Recomp-Windows-Linux-SteamDeck": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-21T18:10:14.325Z",
+   "sugerencias": []
+  },
+  "RAC-Native/rac1-native-game": {
+   "v": 2,
+   "original": "PS2",
+   "actualizado": "2026-12-25T15:56:52.156Z",
+   "sugerencias": [
+    {
+     "tipo": "rama",
+     "nombre": "port/android",
+     "url": "https://github.com/RAC-Native/rac1-native-game/tree/port/android",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 0,
+     "pushed": null
+    },
+    {
+     "tipo": "rama",
+     "nombre": "port/wiiu",
+     "url": "https://github.com/RAC-Native/rac1-native-game/tree/port/wiiu",
+     "plataformas": [
+      "Wii U"
+     ],
+     "estrellas": 0,
+     "pushed": null
+    }
+   ]
+  },
+  "sonicdcer/MarioKart64Recomp": {
+   "v": 2,
+   "original": "N64",
+   "actualizado": "2026-12-24T15:54:11.308Z",
+   "sugerencias": []
   },
   "DahSidiAbdallah/ConkerBFDReloaded": {
    "v": 2,
@@ -950,15 +983,15 @@
     }
    ]
   },
-  "RAC-Native/rac1-native-game": {
+  "sxdot/GT4-SpecII-Revisited": {
    "v": 2,
    "original": "PS2",
-   "actualizado": "2026-12-19T14:34:29.413Z",
+   "actualizado": "2026-12-25T15:56:52.156Z",
    "sugerencias": [
     {
      "tipo": "rama",
-     "nombre": "port/android",
-     "url": "https://github.com/RAC-Native/rac1-native-game/tree/port/android",
+     "nombre": "android-armv7-gles",
+     "url": "https://github.com/sxdot/GT4-SpecII-Revisited/tree/android-armv7-gles",
      "plataformas": [
       "Android"
      ],
@@ -967,10 +1000,10 @@
     },
     {
      "tipo": "rama",
-     "nombre": "wiiu/engine",
-     "url": "https://github.com/RAC-Native/rac1-native-game/tree/wiiu/engine",
+     "nombre": "specii-psp-music-disc",
+     "url": "https://github.com/sxdot/GT4-SpecII-Revisited/tree/specii-psp-music-disc",
      "plataformas": [
-      "Wii U"
+      "PSP"
      ],
      "estrellas": 0,
      "pushed": null
@@ -1058,12 +1091,6 @@
     }
    ]
   },
-  "imyourhuckleberryponcho/Pokemon-XD-PC-Port": {
-   "v": 2,
-   "original": "GameCube",
-   "actualizado": "2026-12-21T18:10:14.325Z",
-   "sugerencias": []
-  },
   "OpenGP-dev/OpenGP": {
    "v": 2,
    "original": "Arcade",
@@ -1081,6 +1108,23 @@
    "original": "PS1",
    "actualizado": "2026-12-21T18:10:14.325Z",
    "sugerencias": []
+  },
+  "projectarchangelrecomped/RecompHeroes": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-12-25T15:56:52.156Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "Ayaanyx7/RecompHeroesAndroid",
+     "url": "https://github.com/Ayaanyx7/RecompHeroesAndroid",
+     "plataformas": [
+      "Android"
+     ],
+     "estrellas": 3,
+     "pushed": "2026-12-25"
+    }
+   ]
   },
   "bryanthaboi/gen1recomp": {
    "v": 2,
@@ -1317,7 +1361,7 @@
   "batinium/gta-sa-ps2-recompiled": {
    "v": 2,
    "original": "PS2",
-   "actualizado": "2026-12-19T14:34:29.413Z",
+   "actualizado": "2026-12-25T15:56:52.156Z",
    "sugerencias": []
   },
   "tmcleroy/cps2recomp": {
@@ -1366,12 +1410,6 @@
   "cheviman/tmnt-port": {
    "v": 2,
    "original": "Arcade",
-   "actualizado": "2026-12-22T16:06:45.232Z",
-   "sugerencias": []
-  },
-  "Snaity-CORE/pe2-pc-port": {
-   "v": 2,
-   "original": "PS1",
    "actualizado": "2026-12-22T16:06:45.232Z",
    "sugerencias": []
   },
@@ -1822,6 +1860,33 @@
    "actualizado": "2026-12-22T16:06:45.232Z",
    "sugerencias": []
   },
+  "flyngmt/Nookery": {
+   "v": 2,
+   "original": "GameCube",
+   "actualizado": "2026-12-25T15:56:52.156Z",
+   "sugerencias": [
+    {
+     "tipo": "fork",
+     "nombre": "Brendonm17/ACGC-Vita-Port",
+     "url": "https://github.com/Brendonm17/ACGC-Vita-Port",
+     "plataformas": [
+      "PS Vita"
+     ],
+     "estrellas": 214,
+     "pushed": "2026-09-28"
+    },
+    {
+     "tipo": "fork",
+     "nombre": "paaime/ac-3ds",
+     "url": "https://github.com/paaime/ac-3ds",
+     "plataformas": [
+      "3DS"
+     ],
+     "estrellas": 139,
+     "pushed": "2026-12-02"
+    }
+   ]
+  },
   "Jorge262007/FFTARecomp": {
    "v": 2,
    "original": "GBA",
@@ -1890,12 +1955,6 @@
    "v": 2,
    "original": "PS1",
    "actualizado": "2026-12-20T14:47:09.009Z",
-   "sugerencias": []
-  },
-  "sal063/Ace-Combat-5-Static-recompilation": {
-   "v": 2,
-   "original": "PS2",
-   "actualizado": "2026-12-22T16:06:45.232Z",
    "sugerencias": []
   },
   "Kitrinx/Ultima7_Decomp": {
@@ -2027,7 +2086,7 @@
   "elyosh/OpenTIE": {
    "v": 2,
    "original": "DOS",
-   "actualizado": "2026-12-19T14:34:29.413Z",
+   "actualizado": "2026-12-25T15:56:52.156Z",
    "sugerencias": []
   },
   "andrebrumdev/gow2-recomp": {
@@ -2056,7 +2115,7 @@
   "elyosh/OpenXW": {
    "v": 2,
    "original": "DOS",
-   "actualizado": "2026-12-19T14:34:29.413Z",
+   "actualizado": "2026-12-25T15:56:52.156Z",
    "sugerencias": []
   },
   "Team-Beef-Studios/QuakeQuest": {
@@ -2085,7 +2144,7 @@
   "skynettx/raptor": {
    "v": 2,
    "original": "DOS",
-   "actualizado": "2026-12-19T14:34:29.413Z",
+   "actualizado": "2026-12-25T15:56:52.156Z",
    "sugerencias": [
     {
      "tipo": "fork",
