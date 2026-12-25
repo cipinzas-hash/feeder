@@ -1,13 +1,34 @@
 
-## https://limitlesstcg.com/decks/list/31689 → 200, 57840 car.
-lista individual: a charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Dragapult by Hiromu Sasaki – Limitless</title> <meta name="description" content="Dragapult decklist by Hiromu Sasaki - 1st Place Champions League Chiba - 22nd November 2026"> <meta property="og:title" content="Dragapult by Hiromu Sasaki – Limitless"> <meta property="og:description" content="Dragapult decklist by Hiromu Sasaki - 1st Place Champions League Chiba - 22nd November 2026"> <meta property="og:image" content="https://s3.limitlesstcg.com/decklists/31689.png"> <meta property="og:type" content="website"> <meta property="og:site_name" content="Limitless TCG"> <meta name="twitter:card" content="summary"> <meta name="twitter:site" content="@LimitlessTCG"> <meta name="twitter:title" content="Dragapult by Hiromu Sasaki – Limitless"> <meta name="twitter:description" content="Dragapult decklist by Hiromu Sasaki - 1st Place Champions League Chiba - 22nd November 2026"> <meta name="twitter:image" content="https://s3.limitlesstcg.com/decklists/31689.png"> <link rel="manifest" href="/app.webmanifest"> <!-- Global site tag (gtag.js) - Google Analytics --> <script async src="https://www.googletagmanager.com/gtag/js?id=UA-102651668-1"></script> <script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'UA-102651668-1', { 'anonymize_ip': true }); </script> <script data-cfasync="false"> window.ramp = window.ramp || {}; window.ramp.que = window.ramp.que || []; window.ramp.forcePath = 'side-rail-on'; </script> <style> #pw-oop-bottom_rail, .bh-div-wrapper, .celtra-banner { z-index: 10 !important; box-sizing: content-box; } @media print { #pw-oop-bottom_rail, .bh-div-wrapper, .celtra-banner, #pw-oop-left_rail { display: none !important; } } </style> <link rel="preload" as="style" href="https://limitlesstcg.com/build/assets/main-e0d0bec1.css" /><link rel="modulepreload" href="https://limitlesstcg.com/build/assets/main-f2a9237c.js" /><link rel="modulepreload" href="https://limitlesstcg.com/build/assets/dom-4b85ebf8.js" /><link rel="modulepreload" href="https://limitlesstcg.com/build/assets
-
 ## https://limitlesstcg.com/tournaments/570/decklists → 200, 1098192 car.
-bloques decklist en la página del torneo: 1778
-primer bloque: <div class="decklist-toggle" data-toggle data-target="decklist-1">1st Hiromu Sasaki</div> <div class="hidden" data-name="decklist-1"> <div class="decklist" data-id="1" data-title="Dragapult" data-lang="en" data-label="Hiromu Sasaki, Champions League Chiba" > <div class="decklist-top"> <div class="decklist-title"> Dragapult <a class="decklist-price card-price usd external" href="https://partner.tcgplayer.com/LIMITLESS?u=https%3A%2F%2Fwww.tcgplayer.com%2Fmassentry%3Fproductline%3DPokemon%26c%3D4-550172%7C%7C4-550173%7C%7C3-550174%7C%7C2-550139%7C%7C2-675828%7C%7C1-675954%7C%7C1-684340%7C%7C1-662201%7C%7C4-654458%7C%7C3-654453%7C%7C2-567390%7C%7C1-684390%7C%7C1-684323%7C%7C1-660414%7C%7C4-684325%7C%7C4-542659%7C%7C4-684332%7C%7C4-654470%7C%7C3-676008%7C%7C1-550209%7C%7C2-654466%7C%7C3-713252%7C%7C3-713249%7C%7C2-713254" target="_blank" data-tooltip="Buy on TCGplayer"> 38.73$ <img class="md-only" src="https://limitless3.nyc3.cdn.digitaloceanspaces.com/markets/icons/tcgplayer.png"> </a> <span class="decklist-price card-price eur hidden">29.38€</span> </div> <div class="decklist-options"> <div class="vv-buttons"> <div class="vv-export hidden"> <button data-export data-tooltip="Copy to Clipboard"><i data-copy class="far fa-copy"></i><i data-success class="hidden fas fa-check"></i></button> <button class="builder" data-tooltip="Open in Builder"><i class="fas fa-tools"></i></button> </div> <div class="vv-deckdiff"> <button data-deckdiff-toggle data-tooltip="Add to or remove from deck comparison"><i class="fas fa-columns"></i></button> <a href="/tools/deckdiff" data-deckdiff-link data-tooltip="Open Comparison"><span data-count>0</span></a> </div> </div> <div class="flex gap-1 decklist-toggles"> <div class="decklist-option-toggle" data-currency-select> <div class="decklist-option-toggle-tab usd active">USD</div> <div class="decklist-option-toggle-tab eur">EUR</div> </div> <div class="decklist-option-toggle" data-view-select> <div class="decklist-option-toggle-tab wide acti
+zona de cartas:  </div> <div data-text-decklist> <div class="decklist-main"> <div class="decklist-cards layout1"> <div class="decklist-column"> <div class="decklist-column-heading">Pokémon (18)</div> <div class="decklist-card" data-id="9249" data-set="TWM" data-number="128" data-lang="en" data-type="pokemon" data-name="Dreepy" data-image="https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_128_R_EN_XS.png" > <a class="card-link" href="/cards/TWM/128"> <span class="card-count">4</span> <span class="card-name">Dreepy</span> <img class="set" alt="TWM" src="https://s3.limitlesstcg.com/sets/en/TWM_SM.png" data-tooltip="Twilight Masquerade"> </a> <a class="card-price usd" href="https://partner.tcgplayer.com/LIMITLESS?u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F550172%2Fpokemon-sv06-twilight-masquerade-dreepy" target="_blank">$0.68</a> <a class="card-price eur hidden" href="https://www.cardmarket.com/en/Pokemon/Products/Singles/Twilight-Masquerade/Dreepy-TWM128?utm_source=limitlesstcg&utm_medium=text&utm_campaign=card_prices" target="_blank">0.24€</a> </div> <div class="decklist-card" data-id="9250" data-set="TWM" data-number="129" data-lang="en" data-type="pokemon" data-name="Drakloak" data-image="https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/TWM/TWM_129_R_EN_XS.png" > <a class="card-link" href="/cards/TWM/129"> <span class="card-count">4</span> <span class="card-name">Drakloak</span> <img class="set" alt="TWM" src="https://s3.limitlesstcg.com/sets/en/TWM_SM.png" data-tooltip="Twilight Masquerade"> </a> <a class="card-pric
+título: Champions League Chiba - Decklists – Limitless
 
-## https://api.pokemontcg.io/v2/sets?select=id,ptcgoCode,name,releaseDate&orderBy=-releaseDate&pageSize=12 → 200, 1075 car.
-sets: {"data":[{"id":"me6","name":"Delta Reign","ptcgoCode":"DLR","releaseDate":"2026/11/06"},{"id":"me55c","name":"30th Celebration: Classic Collection","ptcgoCode":"30C","releaseDate":"2026/09/16"},{"id":"me55","name":"30th Celebration","ptcgoCode":"30C","releaseDate":"2026/09/16"},{"id":"me5","name":"Pitch Black","ptcgoCode":"PBL","releaseDate":"2026/07/17"},{"id":"me4","name":"Chaos Rising","ptcgoCode":"CRI","releaseDate":"2026/05/22"},{"id":"me3","name":"Perfect Order","ptcgoCode":"POR","releaseDate":"2026/03/27"},{"id":"me2pt5","name":"Ascended Heroes","ptcgoCode":"ASC","releaseDate":"2026/01/30"},{"id":"me2","name":"Phantasmal Flames","ptcgoCode":"PFL","releaseDate":"2025/11/14"},{"id":"me1
+## https://api.pokemontcg.io/v2/cards?q=set.id:sv6&pageSize=1&select=id,regulationMark → 200, 95 car.
+→ {"data":[{"id":"sv6-1","regulationMark":"H"}],"page":1,"pageSize":1,"count":1,"totalCount":226}
 
-## https://api.pokemontcg.io/v2/cards?q=set.id:sv6&pageSize=2&select=id,name,regulationMark,set → 500, 0 car.
-cartas sv6: 
+## https://api.pokemontcg.io/v2/cards?q=set.ptcgoCode:TWM&pageSize=1&select=id,regulationMark,name → 500, 0 car.
+→ 
+
+## https://api.pokemontcg.io/v2/cards?q=set.ptcgoCode:TWM&pageSize=1&select=id,regulationMark,name → 502, 6418 car.
+→ <!DOCTYPE html> <!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]--> <!--[if IE 7]> <html class="no-js ie7 oldie" lang="en-US"> <![endif]--> <!--[if IE 8]> <html class="no-js ie8 oldie" lang="en-US"> <![endif]--> <!--[if gt IE 8]><!--> <h
+
+## https://api.pokemontcg.io/v2/cards?q=set.ptcgoCode:TWM&pageSize=1&select=id,regulationMark,name → 500, 0 car.
+→ 
+
+## https://api.pokemontcg.io/v2/cards/sv6-128 → 500, 0 car.
+→ 
+
+## https://api.pokemontcg.io/v2/cards/sv6-128 → 500, 0 car.
+→ 
+
+## https://api.pokemontcg.io/v2/cards/sv6-128 → 502, 6418 car.
+→ <!DOCTYPE html> <!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]--> <!--[if IE 7]> <html class="no-js ie7 oldie" lang="en-US"> <![endif]--> <!--[if IE 8]> <html class="no-js ie8 oldie" lang="en-US"> <![endif]--> <!--[if gt IE 8]><!--> <h
+
+## https://limitlesstcg.com/tournaments?time=2526&type=special&format=standard → 200, 27245 car.
+special 2526: torneos 10
+
+## https://limitlesstcg.com/tournaments?time=2526&type=worlds&format=standard → 200, 21430 car.
+worlds 2526: torneos 4
+
+## https://limitlesstcg.com/tournaments?time=2526&type=international&format=standard → 200, 23379 car.
+international 2526: torneos 6
