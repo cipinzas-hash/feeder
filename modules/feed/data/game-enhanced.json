@@ -1,18 +1,20 @@
 {
  "version": 1,
- "generatedAt": "2026-12-25T15:56:52.156Z",
+ "generatedAt": "2026-12-26T15:13:09.715Z",
  "fuentes": {
   "decomps": {
-   "ok": true,
+   "ok": false,
    "actualizado": "2026-12-25T15:56:52.156Z",
    "generadoPorLaFuente": "2026-12-25T11:02:31Z",
    "proyectosEnLaFuente": 3594,
    "proyectos": 84,
-   "ports": 119
+   "ports": 119,
+   "error": "games.json HTTP 503",
+   "intento": "2026-12-26T15:13:09.715Z"
   },
   "igdb": {
    "ok": true,
-   "actualizado": "2026-12-25T15:56:52.156Z",
+   "actualizado": "2026-12-26T15:13:09.715Z",
    "fichas": 78,
    "jugadosConDesarrolladora": 75,
    "estudios": 58,
@@ -23,34 +25,34 @@
   },
   "readmes": {
    "ok": true,
-   "actualizado": "2026-12-25T15:56:52.156Z",
-   "pedidos": 14,
-   "reutilizados": 188,
+   "actualizado": "2026-12-26T15:13:09.715Z",
+   "pedidos": 72,
+   "reutilizados": 130,
    "sinReadme": 4,
    "fallos": 0,
    "conReadme": 198,
-   "conEstado": 50
+   "conEstado": 51
   },
   "plataformas": {
    "ok": true,
-   "actualizado": "2026-12-25T15:56:52.156Z",
+   "actualizado": "2026-12-26T15:13:09.715Z",
    "repos": 195,
-   "pedidos": 10,
-   "reutilizados": 185,
+   "pedidos": 13,
+   "reutilizados": 182,
    "fallos": 0,
    "conSugerencias": 55,
    "sugerencias": 93
   },
   "portadas": {
    "ok": true,
-   "actualizado": "2026-12-25T15:56:52.156Z",
+   "actualizado": "2026-12-26T15:13:09.715Z",
    "proyectos": 203,
    "conPortadaIgdb": 184,
    "soloImagenDelRepo": 3,
    "sinImagen": 16,
-   "consultados": 5,
+   "consultados": 3,
    "fallos": 0,
-   "llamadas": 5
+   "llamadas": 3
   }
  },
  "semilla": [
@@ -4408,7 +4410,7 @@
    "estudio": "Tose",
    "relacion": "terminado",
    "tuJuego": "Final Fantasy (Remaster)",
-   "dias": 23
+   "dias": 24
   },
   {
    "id": "e-427396",
@@ -4437,7 +4439,7 @@
    "estudio": "FreakZone Games",
    "relacion": "terminado",
    "tuJuego": "The Angry Video Game Nerd Adventures",
-   "dias": 54
+   "dias": 55
   },
   {
    "id": "e-417186",
@@ -4467,7 +4469,7 @@
    "estudio": "HAL Laboratory",
    "relacion": "terminado",
    "tuJuego": "Kirby’s Dream Land 2",
-   "dias": -68
+   "dias": -67
   },
   {
    "id": "e-424071",
@@ -4495,7 +4497,7 @@
    "estudio": "Nintendo",
    "relacion": "terminado",
    "tuJuego": "Rhythm Heaven Megamix",
-   "dias": 82
+   "dias": 83
   },
   {
    "id": "e-176043",
@@ -4523,7 +4525,7 @@
    "estudio": "Nintendo R&D1",
    "relacion": "terminado",
    "tuJuego": "Super Mario Land 2: 6 Golden Coins",
-   "dias": 144
+   "dias": 145
   },
   {
    "id": "e-347662",
@@ -4551,7 +4553,7 @@
    "estudio": "Drinkbox Studios",
    "relacion": "terminado",
    "tuJuego": "Guacamelee!",
-   "dias": -186
+   "dias": -185
   },
   {
    "id": "e-325611",
@@ -4582,7 +4584,7 @@
    "estudio": "Naughty Dog",
    "relacion": "terminado",
    "tuJuego": "Crash Team Racing",
-   "dias": -370
+   "dias": -369
   },
   {
    "id": "e-417647",
@@ -4610,7 +4612,7 @@
    "estudio": "Blizzard Entertainment",
    "relacion": "terminado",
    "tuJuego": "StarCraft II: Heart of the Swarm",
-   "dias": -826
+   "dias": -825
   }
  ]
 }
