@@ -28,13 +28,14 @@ console.log(`Temporadas ${temporadas.join(", ")} (${temporadas.map(t => total[t]
 
 // 2) Impresiones de cada carta con su letra (pokemontcg.io), guardadas para no repetir
 const ARCH_M = path.join(DIR, "marcas-por-nombre.json"); let marcas = fs.existsSync(ARCH_M) ? JSON.parse(fs.readFileSync(ARCH_M, "utf8")) : {};
-if (!marcas.version || marcas.version < 2) marcas = { version: 2, nombres: {} };
+if (!marcas.version || marcas.version < 3) marcas = { version: 3, nombres: {} };
+const SET_ID = { SVI: "sv1", PAL: "sv2", OBF: "sv3", MEW: "sv3pt5", PAR: "sv4", PAF: "sv4pt5", TEF: "sv5", TWM: "sv6", SFA: "sv6pt5", SCR: "sv7", SSP: "sv8", PRE: "sv8pt5", JTG: "sv9", DRI: "sv10", MEG: "me1", PFL: "me2", ASC: "me2pt5" };   // códigos que pokemontcg.io no trae en los sets base
 let consultas = 0, fallidas = 0;
 for (const c of elegidas) {
   const id = norm(c.nombre); if (marcas.nombres[id]) continue;
-  const r = await json(`https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(`name:"${c.nombre.replace(/"/g, "")}"`)}&pageSize=100&select=id,number,supertype,regulationMark,set`, 6);
+  const r = await json(`https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(`name:"${c.nombre.replace(/"/g, "")}"`)}&pageSize=100&select=id,name,number,supertype,regulationMark,set`, 6);
   consultas++; if (!r) { fallidas++; continue; }
-  marcas.nombres[id] = r.data.map(x => [x.set?.ptcgoCode || "", x.number, x.supertype, x.regulationMark || ""]);
+  marcas.nombres[id] = r.data.filter(x => norm(x.name) === id).map(x => [x.set?.ptcgoCode || "", x.number, x.supertype, x.regulationMark || "", x.set?.id || ""]);
 }
 fs.writeFileSync(ARCH_M, JSON.stringify(marcas));
 console.log(`Impresiones por nombre: ${consultas} consultas, ${fallidas} fallidas, ${Object.keys(marcas.nombres).length} guardadas`);
@@ -44,7 +45,7 @@ function estado(c) {
   const todas = [...new Set(lista.map(x => x[3]).filter(Boolean))].sort(), esPokemon = lista.every(x => x[2] === "Pokémon");
   if (!esPokemon) return { marcas: todas, rotada: !todas.some(m => LEGALES.includes(m)) };
   const dominante = Object.entries(c.prints).sort((x, y) => Math.max(...Object.values(y[1])) - Math.max(...Object.values(x[1])))[0][0].split("|");
-  const propia = lista.find(x => x[0] === dominante[0] && normNum(x[1]) === normNum(dominante[1]));
+  const propia = lista.find(x => (x[0] === dominante[0] || (SET_ID[dominante[0]] && x[4] === SET_ID[dominante[0]])) && normNum(x[1]) === normNum(dominante[1]));
   if (!propia || !propia[3]) return { marcas: todas, rotada: null };
   return { marcas: [propia[3]], rotada: !LEGALES.includes(propia[3]) };
 }
