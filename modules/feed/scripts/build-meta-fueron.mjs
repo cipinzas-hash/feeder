@@ -26,17 +26,28 @@ const usoDe = c => { const u = {}; for (const t of temporadas) u[t] = Math.max(0
 const elegidas = [...cartas.values()].map(c => ({ ...c, uso: usoDe(c) })).filter(c => Math.max(...Object.values(c.uso)) >= UMBRAL && !/^(basic .* energy|.* energy)$/i.test(c.nombre));
 console.log(`Temporadas ${temporadas.join(", ")} (${temporadas.map(t => total[t]).join(" / ")} listas). Cartas con uso ≥ ${UMBRAL * 100}% en alguna temporada: ${elegidas.length}`);
 
-// 2) Letras de regulación por nombre (pokemontcg.io); se guarda para no repetir
-const ARCH_M = path.join(DIR, "marcas-por-nombre.json"), marcas = fs.existsSync(ARCH_M) ? JSON.parse(fs.readFileSync(ARCH_M, "utf8")) : {};
+// 2) Impresiones de cada carta con su letra (pokemontcg.io), guardadas para no repetir
+const ARCH_M = path.join(DIR, "marcas-por-nombre.json"); let marcas = fs.existsSync(ARCH_M) ? JSON.parse(fs.readFileSync(ARCH_M, "utf8")) : {};
+if (!marcas.version || marcas.version < 2) marcas = { version: 2, nombres: {} };
 let consultas = 0, fallidas = 0;
 for (const c of elegidas) {
-  const id = norm(c.nombre); if (marcas[id]) continue;
-  const r = await json(`https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(`name:"${c.nombre.replace(/"/g, "")}"`)}&pageSize=100&select=id,regulationMark,set`, 6);
+  const id = norm(c.nombre); if (marcas.nombres[id]) continue;
+  const r = await json(`https://api.pokemontcg.io/v2/cards?q=${encodeURIComponent(`name:"${c.nombre.replace(/"/g, "")}"`)}&pageSize=100&select=id,number,supertype,regulationMark,set`, 6);
   consultas++; if (!r) { fallidas++; continue; }
-  marcas[id] = [...new Set(r.data.map(x => x.regulationMark).filter(Boolean))].sort();
+  marcas.nombres[id] = r.data.map(x => [x.set?.ptcgoCode || "", x.number, x.supertype, x.regulationMark || ""]);
 }
 fs.writeFileSync(ARCH_M, JSON.stringify(marcas));
-console.log(`Letras por nombre: ${consultas} consultas, ${fallidas} fallidas, ${Object.keys(marcas).length} guardadas`);
+console.log(`Impresiones por nombre: ${consultas} consultas, ${fallidas} fallidas, ${Object.keys(marcas.nombres).length} guardadas`);
+// Entrenadores y energías: una carta rota solo si ninguna de sus impresiones es legal (las reimpresiones valen). Pokémon: se juzga la impresión exacta que juegan los mazos (otra carta con el mismo nombre no cuenta).
+function estado(c) {
+  const lista = marcas.nombres[norm(c.nombre)]; if (!lista || !lista.length) return { marcas: null, rotada: null };
+  const todas = [...new Set(lista.map(x => x[3]).filter(Boolean))].sort(), esPokemon = lista.every(x => x[2] === "Pokémon");
+  if (!esPokemon) return { marcas: todas, rotada: !todas.some(m => LEGALES.includes(m)) };
+  const dominante = Object.entries(c.prints).sort((x, y) => Math.max(...Object.values(y[1])) - Math.max(...Object.values(x[1])))[0][0].split("|");
+  const propia = lista.find(x => x[0] === dominante[0] && normNum(x[1]) === normNum(dominante[1]));
+  if (!propia || !propia[3]) return { marcas: todas, rotada: null };
+  return { marcas: [propia[3]], rotada: !LEGALES.includes(propia[3]) };
+}
 
 // 3) Impresiones de rareza alta de cada carta (tcgcsv, en sets desde Sword & Shield)
 const ESPECIAL = /(ultra rare|illustration rare|special illustration|hyper rare|secret rare|shiny|rainbow|alternate art|amazing rare|radiant|ace spec)/i;
@@ -56,10 +67,10 @@ for (const g of new Set(hallazgos.map(h => h[0]))) { const pc = (await json(`htt
 // 4) Salida
 const salida = [];
 for (const c of elegidas.sort((a, b) => Math.max(...Object.values(b.uso)) - Math.max(...Object.values(a.uso)))) {
-  const ms = marcas[norm(c.nombre)] || null, rotada = ms ? !ms.some(m => LEGALES.includes(m)) : null;
+  const { marcas: ms, rotada } = estado(c), pico = Math.max(...Object.values(c.uso)), actual = c.uso[temporadas[temporadas.length - 1]], fuera = rotada === false && actual < pico * 0.25;
   const imps = hallazgos.filter(h => h[2] === c).flatMap(([g, p]) => (precios.get(p.productId) || [{ subTypeName: "" }]).map(x => ({ pid: p.productId, sub: x.subTypeName || "", numero: ext(p, "Number"), rareza: ext(p, "Rarity"), set: g.name, grupo: g.groupId, market: r2(x.marketPrice), low: r2(x.lowPrice), high: r2(x.highPrice) })));
-  salida.push({ nombre: c.nombre, uso: Object.fromEntries(Object.entries(c.uso).map(([t, v]) => [t, Math.round(v * 1000) / 1000])), marcas: ms, rotada, impresiones: imps });
+  salida.push({ nombre: c.nombre, uso: Object.fromEntries(Object.entries(c.uso).map(([t, v]) => [t, Math.round(v * 1000) / 1000])), marcas: ms, rotada, fueraDelMeta: fuera, impresiones: imps });
 }
 fs.writeFileSync(path.join(DIR, "fueron-meta.json"), JSON.stringify({ generado: new Date().toISOString(), umbral: UMBRAL, legales: LEGALES, temporadas, listas: total, cartas: salida }));
-const rot = salida.filter(c => c.rotada === true), vig = salida.filter(c => c.rotada === false), ign = salida.filter(c => c.rotada === null);
-console.log(`Fueron meta: ${salida.length} cartas · rotadas ${rot.length} · vigentes ${vig.length} · sin letra ${ign.length} · con impresión de rareza alta ${salida.filter(c => c.impresiones.length).length} (${salida.reduce((n, c) => n + c.impresiones.length, 0)} variantes)`);
+const rot = salida.filter(c => c.rotada === true), vig = salida.filter(c => c.rotada === false), fuera = salida.filter(c => c.fueraDelMeta), ign = salida.filter(c => c.rotada === null);
+console.log(`Fueron meta: ${salida.length} cartas · rotadas ${rot.length} · vigentes ${vig.length} (de ellas ${fuera.length} ya fuera del meta) · sin letra ${ign.length} · con impresión de rareza alta ${salida.filter(c => c.impresiones.length).length} (${salida.reduce((n, c) => n + c.impresiones.length, 0)} variantes)`);
