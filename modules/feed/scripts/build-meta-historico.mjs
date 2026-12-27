@@ -43,21 +43,28 @@ if (sinFecha) console.log("Fila de ejemplo sin fecha: " + JSON.stringify([...lis
 let leidos = 0, saltados = 0;
 for (const t of [...lista.values()].sort((a, b) => b.id - a.id)) {
   const archivo = path.join(DIR, "torneos", `${t.id}.json`);
-  if (fs.existsSync(archivo)) { saltados++; continue; }
+  if (fs.existsSync(archivo) && (JSON.parse(fs.readFileSync(archivo, "utf8")).version || 1) >= 2) { saltados++; continue; }   // versión 2 = con puestos y arquetipos
   if (leidos >= MAX_TORNEOS) break;
   try {
+    // Puestos y arquetipos: la página del torneo lista a cada jugador (puesto, mazo, enlace a su lista); las listas vienen en el mismo orden
+    const pos = await bajar(`https://limitlesstcg.com/tournaments/${t.id}`);
+    const filas = [...pos.matchAll(/<tr data-rank="(\d+)"[^>]*data-deck="([^"]*)"[^>]*>([\s\S]*?)<\/tr>/g)].map(m => ({ rank: Number(m[1]), deck: decodificar(m[2]) || "?", lista: /\/decks\/list\/\d+/.test(m[3]) })).filter(f => f.lista);
     const h = await bajar(`https://limitlesstcg.com/tournaments/${t.id}/decklists`), partes = h.split('<div class="decklist-main">').slice(1);
-    const cartas = {}; let listas = 0, conPid = 0;
-    for (const parte of partes) {
+    const alineado = filas.length === partes.length; if (!alineado) console.log(`Torneo ${t.id}: ${partes.length} listas pero ${filas.length} filas con lista en los puestos; se guardan sin puestos`);
+    const cartas = {}, arquetipos = {}; let listas = 0, conPid = 0;
+    for (const [i, parte] of partes.entries()) {
       const vistas = new Set(); listas++;
-      for (const m of parte.matchAll(/<div class="decklist-card"[^>]*data-set="([^"]+)"[^>]*data-number="([^"]+)"[^>]*data-name="([^"]*)"[\s\S]*?<span class="card-count">(\d+)<\/span>[\s\S]*?(?:product%2F(\d+)%2F|\/product\/(\d+)\/)?/g)) {
+      const rank = alineado ? filas[i].rank : null, deck = alineado ? filas[i].deck : null;
+      if (deck) { const a = arquetipos[deck] ||= [0, 0, 0]; a[0]++; if (rank <= 8) a[1]++; if (rank <= 32) a[2]++; }
+      for (const m of parte.matchAll(/<div class="decklist-card"[^>]*data-set="([^"]+)"[^>]*data-number="([^"]+)"[^>]*data-name="([^"]*)"[\s\S]*?<span class="card-count">(\d+)<\/span>/g)) {
         const k = `${m[1]}|${m[2]}`; if (vistas.has(k)) { cartas[k][1] += Number(m[4]); continue; } vistas.add(k);
-        const c = cartas[k] ||= [0, 0, decodificar(m[3]), null]; c[0]++; c[1] += Number(m[4]);
+        const c = cartas[k] ||= [0, 0, decodificar(m[3]), null, 0, 0, {}]; c[0]++; c[1] += Number(m[4]);
+        if (rank != null) { if (rank <= 8) c[4]++; if (rank <= 32) c[5]++; if (deck) c[6][deck] = (c[6][deck] || 0) + 1; }
       }
       for (const m of parte.matchAll(/data-set="([^"]+)" data-number="([^"]+)"[\s\S]*?product%2F(\d+)%2F/g)) { const c = cartas[`${m[1]}|${m[2]}`]; if (c && !c[3]) { c[3] = Number(m[3]); conPid++; } }
     }
     if (listas < 8) { console.log(`Torneo ${t.id} (${t.nombre}): solo ${listas} listas; se omite`); continue; }
-    fs.writeFileSync(archivo, JSON.stringify({ ...t, listas, cartas }));
+    fs.writeFileSync(archivo, JSON.stringify({ ...t, version: 2, listas, arquetipos, cartas }));
     leidos++; console.log(`Torneo ${t.id} · ${t.fecha || "sin fecha"} · ${t.tipo} · ${t.nombre}: ${listas} listas, ${Object.keys(cartas).length} cartas distintas, ${conPid} con producto`);
   } catch (e) { console.log(`Torneo ${t.id}: ${e.message}`); }
 }
