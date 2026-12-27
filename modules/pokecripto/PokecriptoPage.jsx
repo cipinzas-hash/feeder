@@ -710,6 +710,8 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   React.useEffect(()=>{ if(juego!=="pokemon") return; let v=true; fetchJsonSafe(tcgmatchUrl("oficial")).then(d=>{ if(v&&d&&d.items) setTcgOficial(d); }); return ()=>{v=false;}; },[]);
   const [tcgmatch,setTcgmatch]=React.useState(null);   // precios locales (TCGmatch) de las cartas de Price Watch
   React.useEffect(()=>{ let v=true; fetchJsonSafe(tcgmatchUrl("watch")).then(d=>{ if(v&&d&&d.items) setTcgmatch(d); }); return ()=>{v=false;}; },[]);
+  const [dkEstMeta,setDkEstMeta]=React.useState(null);   // Fueron meta: rotada | fuera | vigente
+  const [dkCerca,setDkCerca]=React.useState(false);   // solo variantes a ≤ 15% de su mínimo histórico
   const [dkEnergias,setDkEnergias]=React.useState(false);   // energías y Code Cards ocultas de entrada
   const [dkSerie,setDkSerie]=React.useState(null);   // subfiltro de serie de Prize Pack
   const [dkSoloEsp,setDkSoloEsp]=React.useState(true);   // Price Watch: oculta comunes, poco comunes y reverse de la distribución oficial
@@ -2211,7 +2213,9 @@ React.useEffect(()=>{
                   {carta&&marcaViejo(carta,10)}
                   {dd.codigo&&<div data-t="codigo" style={{...f,fontSize:10,fontWeight:700,letterSpacing:1,color:"#aaa"}}>{dd.codigo}</div>}
                   {(lowV||highV)&&<div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:1}}>rango {lowV?fmtUSD(lowV):"—"} – {highV?fmtUSD(highV):"—"}</div>}
-              {detalle.meta&&<div data-t="meta" style={{...f,fontSize:11,marginTop:4,color:"#9ad0a0"}}>🏆 Meta: {Math.round(detalle.meta.uso*100)}% de los mazos la juegan · hasta {detalle.meta.copias} copias · {detalle.meta.mazos.map(m=>`${m.nombre} ${Math.round(m.pct)}%`).join(", ")}</div>}
+              {detalle.fm&&<div data-t="fueron-meta" style={{...f,fontSize:11,marginTop:4,color:detalle.fm.estado==="rotada"?"#d9a066":"#9ad0a0"}}>🏆 {detalle.fm.porResultados?"Meta por resultados":"Fue meta"} · pico {Math.round(detalle.fm.pico*100)}%{detalle.fm.temporada?` (${detalle.fm.temporada.slice(0,2)}–${detalle.fm.temporada.slice(2)})`:""} · top 8 en {Math.max(0,...Object.values(detalle.fm.top8||{}))} listas · {detalle.fm.estado==="rotada"?`rotó (letra ${(detalle.fm.marcas||[]).join("/")||"?"})`:detalle.fm.estado==="fuera"?"legal pero fuera del meta":detalle.fm.estado==="vigente"?"en el meta actual":"sin letra"}</div>}
+{detalle.fm&&detalle.fm.min!=null&&<div data-t="minimo" style={{...f,fontSize:11,marginTop:4,color:detalle.fm.sobreMin!=null&&detalle.fm.sobreMin<=0.15?"#7fe08a":"#9aa"}}>📉 mínimo histórico ${detalle.fm.min.toFixed(2)} ({detalle.fm.minMes}) · hoy {detalle.fm.sobreMin==null?"—":(detalle.fm.sobreMin>=0?"+":"")+Math.round(detalle.fm.sobreMin*100)+"%"}{detalle.fm.sobreMin!=null&&detalle.fm.sobreMin<=0.15?" · cerca del mínimo":""}</div>}
+{detalle.meta&&<div data-t="meta" style={{...f,fontSize:11,marginTop:4,color:"#9ad0a0"}}>🏆 Meta: {Math.round(detalle.meta.uso*100)}% de los mazos la juegan · hasta {detalle.meta.copias} copias · {detalle.meta.mazos.map(m=>`${m.nombre} ${Math.round(m.pct)}%`).join(", ")}</div>}
 {(()=>{   // TCGmatch para todo Pokécripto: precio local por variante (solo la principal es exacta; las demás se estiman) y enlace a su página para confirmar
   const par=detalle.tcgcsvPid?[String(detalle.tcgcsvPid),detalle.tcgcsvSub]:(detalle.precioProd?String(detalle.precioProd).split("|"):null);
   if(!par||!tcgOficial||!tcgOficial.items) return null;
@@ -2879,7 +2883,7 @@ React.useEffect(()=>{
       const faltantes=cardIdsOrdenados.map(id=>mergedPorId.get(id)).filter(d=>d&&getEstadoDark(d)!=="conseguida");
     // Grilla visible: respeta el filtro "sin precio" cuando está prendido.
     const qDk=normName(dkTexto);
-    const catParaGrid=catEntradas.filter(d=>(!soloSinPrecio||d.tcgMarket==null)&&(!esMisc||!dkFamilia||d.familia===dkFamilia)&&(!esMisc||dkEnergias||!d.extra)&&(!esMisc||!dkSerie||seriesPP(d.varianteEtiqueta).includes(dkSerie))&&(!esMisc||!dkSoloEsp||d.familia==="Staples y meta"||!(/^(common|uncommon)$/i.test(String(d.rarity||""))||d.tcgcsvSub==="Reverse Holofoil"))
+    const catParaGrid=catEntradas.filter(d=>(!soloSinPrecio||d.tcgMarket==null)&&(!esMisc||!dkFamilia||d.familia===dkFamilia||(dkFamilia==="Fueron meta"&&d.fm))&&(!esMisc||!dkEstMeta||(d.fm&&d.fm.estado===dkEstMeta))&&(!esMisc||!dkCerca||(d.fm&&d.fm.sobreMin!=null&&d.fm.sobreMin<=0.15))&&(!esMisc||dkEnergias||!d.extra)&&(!esMisc||!dkSerie||seriesPP(d.varianteEtiqueta).includes(dkSerie))&&(!esMisc||!dkSoloEsp||d.familia==="Staples y meta"||!(/^(common|uncommon)$/i.test(String(d.rarity||""))||d.tcgcsvSub==="Reverse Holofoil"))
       &&(!qDk||(d.impresiones||[d]).some(x=>normName(`${x.name} ${x.number}`).includes(qDk)))
       &&(dkModo==="todas"||(dkModo==="tengo")===(getEstadoDark(d)==="conseguida"))
       &&(!dkSello||(d.impresiones||[d]).some(x=>selloIds.has(x.cardId))));
@@ -2952,9 +2956,13 @@ React.useEffect(()=>{
           );
         })()}
         {esMisc&&<div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}}>
-          {[null,...FAMILIAS].map(fa=><ChipHerramienta key={fa||"todas"} activo={dkFamilia===fa} onClick={()=>{setDkFamilia(fa);if(fa!=="Prize Pack")setDkSerie(null);}}>{fa||"Todas"}</ChipHerramienta>)}
+          {[null,...FAMILIAS].map(fa=><ChipHerramienta key={fa||"todas"} activo={dkFamilia===fa} onClick={()=>{setDkFamilia(fa);if(fa!=="Prize Pack")setDkSerie(null);if(fa!=="Fueron meta"){setDkEstMeta(null);setDkCerca(false);}}}>{fa||"Todas"}</ChipHerramienta>)}
           <ChipHerramienta activo={dkEnergias} onClick={()=>setDkEnergias(v=>!v)} title="Muestra las energías y las Code Cards, ocultas de entrada">Energías y códigos</ChipHerramienta>
           <ChipHerramienta activo={dkSoloEsp} onClick={()=>setDkSoloEsp(v=>!v)} title="Oculta las cartas Common y Uncommon y las Reverse Holofoil de la distribución oficial">Sin comunes ni reverse</ChipHerramienta>
+        </div>}
+        {esMisc&&dkFamilia==="Fueron meta"&&<div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}}>
+          {[[null,"Todas"],["rotada","Rotadas"],["fuera","Legales fuera del meta"],["vigente","En meta"]].map(([k,l])=><ChipHerramienta key={l} activo={dkEstMeta===k} onClick={()=>setDkEstMeta(k)}>{l}</ChipHerramienta>)}
+          <ChipHerramienta activo={dkCerca} onClick={()=>setDkCerca(v=>!v)} title="Variantes cuyo precio está a un 15% o menos de su mínimo desde febrero de 2024">Cerca del mínimo</ChipHerramienta>
         </div>}
         {esMisc&&dkFamilia==="Prize Pack"&&<div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}}>
           {[null,1,2,3,4,5,6,7,8,9].map(n=><ChipHerramienta key={n||"todas"} activo={dkSerie===n} onClick={()=>setDkSerie(n)}>{n?`Serie ${n}`:"Todas las series"}</ChipHerramienta>)}

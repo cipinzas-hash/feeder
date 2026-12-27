@@ -1,11 +1,11 @@
 // Price Watch · distribución oficial (antes «Misceláneos», 16-dic-2026): UNA colección con todas las ediciones no principales; cada edición es un set dentro de la vista de colección.
-import { pokemonVariantesUrl, fetchJsonSafe, staplesUrl } from "../shared/constants.js";
+import { pokemonVariantesUrl, fetchJsonSafe, staplesUrl, metaUrl } from "../shared/constants.js";
 import { PLANTILLA_IMAGEN_POKEMON } from "./lib/imagen-variante.mjs";
 import { rutaHist, histMesDeShard, CAT_JUEGO } from "./lib/historial-pool.mjs";
 const { useState, useEffect } = React;
 let memoria = null; // catálogo ya cargado en esta sesión
 
-export const FAMILIAS = ["Staples y meta", "Prize Pack", "McDonald's", "Liga y torneos", "Promos", "Eventos", "Mazos y productos"];
+export const FAMILIAS = ["Fueron meta", "Staples y meta", "Prize Pack", "McDonald's", "Liga y torneos", "Promos", "Eventos", "Mazos y productos"];
 // Energías y Code Cards: se ocultan de entrada para navegar mejor (hay un interruptor para verlas)
 export const tipoExtra = n => /code card/i.test(n) ? "codigo" : (/(^|\s)energy$/i.test(n) && !/^energy /i.test(n)) ? "energia" : "";
 // Números de serie de Prize Pack que dice una variante («Prize Pack Series 7, 8» → [7, 8])
@@ -58,16 +58,38 @@ function staplesDe(st, fechas) {   // cartas del meta competitivo (Limitless), u
   });
 }
 
+// «Fueron meta»: cartas que fueron meta en alguna temporada (por uso o por llegar al top 8), con su estado de rotación y sus impresiones de rareza alta
+function fueronDe(fm, fechas) {
+  const hoy = new Date().toISOString().slice(0, 10), temps = fm.temporadas || [];
+  return (fm.cartas || []).flatMap(c => {
+    const pico = Math.max(0, ...Object.values(c.uso || {})), tp = temps.find(t => c.uso && c.uso[t] === pico) || "";
+    const estado = c.rotada === true ? "rotada" : c.rotada === null ? "sin letra" : c.fueraDelMeta ? "fuera" : "vigente";
+    return (c.impresiones || []).map(i => {
+      const image = PLANTILLA_IMAGEN_POKEMON.replace("{id}", i.pid);
+      return {
+        cardId: `misc-${i.pid}|${i.sub}`, name: c.nombre, setName: limpiaSet(i.set), setId: `misc-fm-${i.grupo}`, releaseDate: fechas.get(String(i.grupo)) || "", carpeta: "misc:todas", familia: "Fueron meta", extra: "",
+        number: String(i.numero).split("/")[0], numeroCompleto: i.numero, rarity: i.rareza, artist: "", image, imageHd: image.replace("_200w", "_in_1000x1000"),
+        tcgcsvKey: `${i.pid}|${i.sub}`, tcgcsvGrupo: i.grupo, tcgcsvPid: i.pid, tcgcsvSub: i.sub, varianteEtiqueta: [i.rareza, i.sub].filter(Boolean).join(" · "),
+        tcgMarket: i.market ?? null, tcgLow: i.low ?? null, tcgHigh: i.high ?? null, tcgUpdated: i.market != null ? hoy : null,
+        priceHistory: i.market != null ? [{ date: hoy, market: i.market, low: i.low ?? null, high: i.high ?? null, tid: String(i.pid), var: i.sub || null }] : [],
+        fm: { pico, temporada: tp, uso: c.uso, top8: c.top8, amplitud: c.amplitud, porResultados: !!c.porResultados, estado, marcas: c.marcas, min: i.min ?? null, minMes: i.minMes ?? null, sobreMin: i.sobreMin ?? null },
+      };
+    });
+  });
+}
+// une las listas: si una impresión ya está (p. ej. como staple), solo se le agrega la información de «fueron meta»
+function unir(base, fm) { const por = new Map(base.map(e => [e.cardId, e])); for (const e of fm) { const x = por.get(e.cardId); if (x) x.fm = e.fm; else { por.set(e.cardId, e); base.push(e); } } return base; }
+
 export function Miscelaneos({ volver, onAbrir }) {
   const [avance, setAvance] = useState("Cargando…");
   useEffect(() => {
     let vivo = true;
     (async () => {
       if (memoria) return onAbrir(memoria);
-      const [datos, st, indice] = await Promise.all([fetchJsonSafe(pokemonVariantesUrl("miscelaneos")), fetchJsonSafe(staplesUrl()), fetchJsonSafe(pokemonVariantesUrl("index"))]);
+      const [datos, st, indice, fm] = await Promise.all([fetchJsonSafe(pokemonVariantesUrl("miscelaneos")), fetchJsonSafe(staplesUrl()), fetchJsonSafe(pokemonVariantesUrl("index")), fetchJsonSafe(metaUrl("fueron-meta"))]);
       if (!vivo) return;
       const fechas = new Map(((indice && indice.grupos) || []).map(g => [String(g.id), g.fecha || ""]));
-      const lista = datos ? ordenar([...datos.grupos.flatMap(printsDe), ...(st ? staplesDe(st, fechas) : [])]) : [];
+      const lista = datos ? ordenar(unir([...datos.grupos.flatMap(printsDe), ...(st ? staplesDe(st, fechas) : [])], fm ? fueronDe(fm, fechas) : [])) : [];
       if (!lista.length) return setAvance("No se pudo cargar el catálogo.");
       memoria = lista;
       onAbrir(lista);

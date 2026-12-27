@@ -4649,6 +4649,7 @@ ${linea}`, url: ev.url };
   var GAME_ENHANCED_READMES_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/game-enhanced-readmes.json";
   var tcgcryptoJsonUrl = (tcg) => `https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/tcgcrypto-${tcg}.json`;
   var pokemonVariantesUrl = (archivo) => `https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/pokemon-variantes/${archivo}.json`;
+  var metaUrl = (archivo) => `https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/meta/${archivo}.json`;
   var staplesUrl = () => `https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/staples.json`;
   var tcgmatchUrl = (archivo) => `https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/tcgmatch/${archivo}.json`;
   var PANORAMAS_JSON_URL = "https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/panoramas.json";
@@ -5209,7 +5210,7 @@ ${linea}`, url: ev.url };
   // modules/pokecripto/Miscelaneos.jsx
   var { useState: useState8, useEffect: useEffect6 } = React;
   var memoria = null;
-  var FAMILIAS = ["Staples y meta", "Prize Pack", "McDonald's", "Liga y torneos", "Promos", "Eventos", "Mazos y productos"];
+  var FAMILIAS = ["Fueron meta", "Staples y meta", "Prize Pack", "McDonald's", "Liga y torneos", "Promos", "Eventos", "Mazos y productos"];
   var tipoExtra = (n) => /code card/i.test(n) ? "codigo" : /(^|\s)energy$/i.test(n) && !/^energy /i.test(n) ? "energia" : "";
   var seriesPP = (etiqueta) => {
     const m = /series ([\d, ]+)/i.exec(String(etiqueta || ""));
@@ -5301,16 +5302,65 @@ ${linea}`, url: ev.url };
       };
     });
   }
+  function fueronDe(fm, fechas) {
+    const hoy = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), temps = fm.temporadas || [];
+    return (fm.cartas || []).flatMap((c) => {
+      const pico = Math.max(0, ...Object.values(c.uso || {})), tp = temps.find((t2) => c.uso && c.uso[t2] === pico) || "";
+      const estado2 = c.rotada === true ? "rotada" : c.rotada === null ? "sin letra" : c.fueraDelMeta ? "fuera" : "vigente";
+      return (c.impresiones || []).map((i) => {
+        const image = PLANTILLA_IMAGEN_POKEMON.replace("{id}", i.pid);
+        return {
+          cardId: `misc-${i.pid}|${i.sub}`,
+          name: c.nombre,
+          setName: limpiaSet(i.set),
+          setId: `misc-fm-${i.grupo}`,
+          releaseDate: fechas.get(String(i.grupo)) || "",
+          carpeta: "misc:todas",
+          familia: "Fueron meta",
+          extra: "",
+          number: String(i.numero).split("/")[0],
+          numeroCompleto: i.numero,
+          rarity: i.rareza,
+          artist: "",
+          image,
+          imageHd: image.replace("_200w", "_in_1000x1000"),
+          tcgcsvKey: `${i.pid}|${i.sub}`,
+          tcgcsvGrupo: i.grupo,
+          tcgcsvPid: i.pid,
+          tcgcsvSub: i.sub,
+          varianteEtiqueta: [i.rareza, i.sub].filter(Boolean).join(" \xB7 "),
+          tcgMarket: i.market ?? null,
+          tcgLow: i.low ?? null,
+          tcgHigh: i.high ?? null,
+          tcgUpdated: i.market != null ? hoy : null,
+          priceHistory: i.market != null ? [{ date: hoy, market: i.market, low: i.low ?? null, high: i.high ?? null, tid: String(i.pid), var: i.sub || null }] : [],
+          fm: { pico, temporada: tp, uso: c.uso, top8: c.top8, amplitud: c.amplitud, porResultados: !!c.porResultados, estado: estado2, marcas: c.marcas, min: i.min ?? null, minMes: i.minMes ?? null, sobreMin: i.sobreMin ?? null }
+        };
+      });
+    });
+  }
+  function unir(base, fm) {
+    const por = new Map(base.map((e) => [e.cardId, e]));
+    for (const e of fm) {
+      const x = por.get(e.cardId);
+      if (x) x.fm = e.fm;
+      else {
+        por.set(e.cardId, e);
+        base.push(e);
+      }
+    }
+    return base;
+  }
   function Miscelaneos({ volver, onAbrir }) {
     const [avance, setAvance] = useState8("Cargando\u2026");
     useEffect6(() => {
       let vivo = true;
       (async () => {
         if (memoria) return onAbrir(memoria);
-        const [datos, st, indice] = await Promise.all([fetchJsonSafe(pokemonVariantesUrl("miscelaneos")), fetchJsonSafe(staplesUrl()), fetchJsonSafe(pokemonVariantesUrl("index"))]);
+        const [datos, st, indice, fm] = await Promise.all([fetchJsonSafe(pokemonVariantesUrl("miscelaneos")), fetchJsonSafe(staplesUrl()), fetchJsonSafe(pokemonVariantesUrl("index")), fetchJsonSafe(metaUrl("fueron-meta"))]);
         if (!vivo) return;
         const fechas = new Map((indice && indice.grupos || []).map((g) => [String(g.id), g.fecha || ""]));
-        const lista = datos ? ordenar([...datos.grupos.flatMap(printsDe), ...st ? staplesDe(st, fechas) : []]) : [];
+        const lista = datos ? ordenar(unir([...datos.grupos.flatMap(printsDe), ...st ? staplesDe(st, fechas) : []], fm ? fueronDe(fm, fechas) : [])) : [];
         if (!lista.length) return setAvance("No se pudo cargar el cat\xE1logo.");
         memoria = lista;
         onAbrir(lista);
@@ -7423,6 +7473,8 @@ ${item.link}`);
         v = false;
       };
     }, []);
+    const [dkEstMeta, setDkEstMeta] = React.useState(null);
+    const [dkCerca, setDkCerca] = React.useState(false);
     const [dkEnergias, setDkEnergias] = React.useState(false);
     const [dkSerie, setDkSerie] = React.useState(null);
     const [dkSoloEsp, setDkSoloEsp] = React.useState(true);
@@ -8756,7 +8808,7 @@ ${item.link}`);
             }
           }
         ), etq && /* @__PURE__ */ React.createElement("div", { title: "TCGplayer usa la misma foto para estas variantes", style: { position: "absolute", left: 4, right: 4, bottom: 6, textAlign: "center", pointerEvents: "none", ...f9, fontSize: 9, fontWeight: 700, color: "#fff", background: "rgba(0,0,0,0.72)", borderRadius: 99, padding: "2px 6px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "\u2728 ", etq));
-      })(), nav && flechaLado(1, "\u203A")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } }, detalle.name), /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 10, color: "#777", lineHeight: 1.3 } }, "#", detalle.number, " \xB7 ", etiquetaSet(detalle.setName || detalle.set, detalle.releaseDate), colLabel ? ` \xB7 ${colLabel}` : ""), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { style: { ...f9, fontSize: 9, background: est.bg, color: est.color, borderRadius: 20, padding: "2px 9px", fontWeight: 600 } }, est.label)), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 2 } }, /* @__PURE__ */ React.createElement("div", { style: lbl4 }, "mercado", conVar ? ` \xB7 ${vSelPoke.etiqueta}` : ""), mkt ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 28, fontWeight: 700, color: "#5c9cff", lineHeight: 1 } }, fmtUSD3(mkt)) : /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 12, color: dd.precioSinRef ? "#d9a441" : "rgba(255,255,255,0.3)" } }, dd.precioSinRef ? "sin precio confiable" : "sin precio a\xFAn"), carta && marcaViejo(carta, 10), dd.codigo && /* @__PURE__ */ React.createElement("div", { "data-t": "codigo", style: { ...f9, fontSize: 10, fontWeight: 700, letterSpacing: 1, color: "#aaa" } }, dd.codigo), (lowV || highV) && /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 1 } }, "rango ", lowV ? fmtUSD3(lowV) : "\u2014", " \u2013 ", highV ? fmtUSD3(highV) : "\u2014"), detalle.meta && /* @__PURE__ */ React.createElement("div", { "data-t": "meta", style: { ...f9, fontSize: 11, marginTop: 4, color: "#9ad0a0" } }, "\u{1F3C6} Meta: ", Math.round(detalle.meta.uso * 100), "% de los mazos la juegan \xB7 hasta ", detalle.meta.copias, " copias \xB7 ", detalle.meta.mazos.map((m) => `${m.nombre} ${Math.round(m.pct)}%`).join(", ")), (() => {
+      })(), nav && flechaLado(1, "\u203A")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } }, detalle.name), /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 10, color: "#777", lineHeight: 1.3 } }, "#", detalle.number, " \xB7 ", etiquetaSet(detalle.setName || detalle.set, detalle.releaseDate), colLabel ? ` \xB7 ${colLabel}` : ""), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { style: { ...f9, fontSize: 9, background: est.bg, color: est.color, borderRadius: 20, padding: "2px 9px", fontWeight: 600 } }, est.label)), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 2 } }, /* @__PURE__ */ React.createElement("div", { style: lbl4 }, "mercado", conVar ? ` \xB7 ${vSelPoke.etiqueta}` : ""), mkt ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 28, fontWeight: 700, color: "#5c9cff", lineHeight: 1 } }, fmtUSD3(mkt)) : /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 12, color: dd.precioSinRef ? "#d9a441" : "rgba(255,255,255,0.3)" } }, dd.precioSinRef ? "sin precio confiable" : "sin precio a\xFAn"), carta && marcaViejo(carta, 10), dd.codigo && /* @__PURE__ */ React.createElement("div", { "data-t": "codigo", style: { ...f9, fontSize: 10, fontWeight: 700, letterSpacing: 1, color: "#aaa" } }, dd.codigo), (lowV || highV) && /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 1 } }, "rango ", lowV ? fmtUSD3(lowV) : "\u2014", " \u2013 ", highV ? fmtUSD3(highV) : "\u2014"), detalle.fm && /* @__PURE__ */ React.createElement("div", { "data-t": "fueron-meta", style: { ...f9, fontSize: 11, marginTop: 4, color: detalle.fm.estado === "rotada" ? "#d9a066" : "#9ad0a0" } }, "\u{1F3C6} ", detalle.fm.porResultados ? "Meta por resultados" : "Fue meta", " \xB7 pico ", Math.round(detalle.fm.pico * 100), "%", detalle.fm.temporada ? ` (${detalle.fm.temporada.slice(0, 2)}\u2013${detalle.fm.temporada.slice(2)})` : "", " \xB7 top 8 en ", Math.max(0, ...Object.values(detalle.fm.top8 || {})), " listas \xB7 ", detalle.fm.estado === "rotada" ? `rot\xF3 (letra ${(detalle.fm.marcas || []).join("/") || "?"})` : detalle.fm.estado === "fuera" ? "legal pero fuera del meta" : detalle.fm.estado === "vigente" ? "en el meta actual" : "sin letra"), detalle.fm && detalle.fm.min != null && /* @__PURE__ */ React.createElement("div", { "data-t": "minimo", style: { ...f9, fontSize: 11, marginTop: 4, color: detalle.fm.sobreMin != null && detalle.fm.sobreMin <= 0.15 ? "#7fe08a" : "#9aa" } }, "\u{1F4C9} m\xEDnimo hist\xF3rico $", detalle.fm.min.toFixed(2), " (", detalle.fm.minMes, ") \xB7 hoy ", detalle.fm.sobreMin == null ? "\u2014" : (detalle.fm.sobreMin >= 0 ? "+" : "") + Math.round(detalle.fm.sobreMin * 100) + "%", detalle.fm.sobreMin != null && detalle.fm.sobreMin <= 0.15 ? " \xB7 cerca del m\xEDnimo" : ""), detalle.meta && /* @__PURE__ */ React.createElement("div", { "data-t": "meta", style: { ...f9, fontSize: 11, marginTop: 4, color: "#9ad0a0" } }, "\u{1F3C6} Meta: ", Math.round(detalle.meta.uso * 100), "% de los mazos la juegan \xB7 hasta ", detalle.meta.copias, " copias \xB7 ", detalle.meta.mazos.map((m) => `${m.nombre} ${Math.round(m.pct)}%`).join(", ")), (() => {
         const par = detalle.tcgcsvPid ? [String(detalle.tcgcsvPid), detalle.tcgcsvSub] : detalle.precioProd ? String(detalle.precioProd).split("|") : null;
         if (!par || !tcgOficial || !tcgOficial.items) return null;
         const tm = tcgOficial.items[par[0]], clp = (n) => n == null ? "\u2014" : "$" + Math.round(n).toLocaleString("es-CL"), estilo = { ...f9, fontSize: 11, marginTop: 4 }, sub2 = par[1];
@@ -9251,7 +9303,7 @@ ${item.link}`);
       const mergedPorId = new Map(catMerged.map((d) => [d.cardId, d]));
       const faltantes = cardIdsOrdenados.map((id) => mergedPorId.get(id)).filter((d) => d && getEstadoDark(d) !== "conseguida");
       const qDk = normName(dkTexto);
-      const catParaGrid = catEntradas.filter((d) => (!soloSinPrecio || d.tcgMarket == null) && (!esMisc || !dkFamilia || d.familia === dkFamilia) && (!esMisc || dkEnergias || !d.extra) && (!esMisc || !dkSerie || seriesPP(d.varianteEtiqueta).includes(dkSerie)) && (!esMisc || !dkSoloEsp || d.familia === "Staples y meta" || !(/^(common|uncommon)$/i.test(String(d.rarity || "")) || d.tcgcsvSub === "Reverse Holofoil")) && (!qDk || (d.impresiones || [d]).some((x) => normName(`${x.name} ${x.number}`).includes(qDk))) && (dkModo === "todas" || dkModo === "tengo" === (getEstadoDark(d) === "conseguida")) && (!dkSello || (d.impresiones || [d]).some((x) => selloIds.has(x.cardId))));
+      const catParaGrid = catEntradas.filter((d) => (!soloSinPrecio || d.tcgMarket == null) && (!esMisc || !dkFamilia || d.familia === dkFamilia || dkFamilia === "Fueron meta" && d.fm) && (!esMisc || !dkEstMeta || d.fm && d.fm.estado === dkEstMeta) && (!esMisc || !dkCerca || d.fm && d.fm.sobreMin != null && d.fm.sobreMin <= 0.15) && (!esMisc || dkEnergias || !d.extra) && (!esMisc || !dkSerie || seriesPP(d.varianteEtiqueta).includes(dkSerie)) && (!esMisc || !dkSoloEsp || d.familia === "Staples y meta" || !(/^(common|uncommon)$/i.test(String(d.rarity || "")) || d.tcgcsvSub === "Reverse Holofoil")) && (!qDk || (d.impresiones || [d]).some((x) => normName(`${x.name} ${x.number}`).includes(qDk))) && (dkModo === "todas" || dkModo === "tengo" === (getEstadoDark(d) === "conseguida")) && (!dkSello || (d.impresiones || [d]).some((x) => selloIds.has(x.cardId))));
       const hayFiltroDk = !!qDk || dkModo !== "todas" || dkSello;
       const porSet = {};
       catParaGrid.forEach((d) => {
@@ -9280,7 +9332,11 @@ ${item.link}`);
       })(), esMisc && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 } }, [null, ...FAMILIAS].map((fa) => /* @__PURE__ */ React.createElement(ChipHerramienta, { key: fa || "todas", activo: dkFamilia === fa, onClick: () => {
         setDkFamilia(fa);
         if (fa !== "Prize Pack") setDkSerie(null);
-      } }, fa || "Todas")), /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: dkEnergias, onClick: () => setDkEnergias((v) => !v), title: "Muestra las energ\xEDas y las Code Cards, ocultas de entrada" }, "Energ\xEDas y c\xF3digos"), /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: dkSoloEsp, onClick: () => setDkSoloEsp((v) => !v), title: "Oculta las cartas Common y Uncommon y las Reverse Holofoil de la distribuci\xF3n oficial" }, "Sin comunes ni reverse")), esMisc && dkFamilia === "Prize Pack" && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 } }, [null, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => /* @__PURE__ */ React.createElement(ChipHerramienta, { key: n || "todas", activo: dkSerie === n, onClick: () => setDkSerie(n) }, n ? `Serie ${n}` : "Todas las series"))), dkPanel && /* @__PURE__ */ React.createElement("div", { "data-t": "dk-panel", style: { background: "#151515", borderRadius: 10, padding: "8px 12px", marginBottom: 10, display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ React.createElement("input", { value: dkTextoIn, onChange: (e) => setDkTextoIn(e.target.value), placeholder: "nombre o n\xFAmero", style: { width: "100%", background: "#111", border: "1px dashed #444", borderRadius: 8, padding: "7px 10px", fontSize: 14, color: "#fff", fontFamily: "'DM Sans',sans-serif", outline: "none", boxSizing: "border-box" } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, !esMisc && [["todas", "todas"], ["faltan", "me faltan"], ["tengo", "las tengo"]].map(([k, l]) => /* @__PURE__ */ React.createElement("button", { key: k, onClick: () => setDkModo(k), style: { flex: 1, fontFamily: "'DM Sans',sans-serif", fontSize: 11, padding: "5px 4px", borderRadius: 8, border: "1px dashed " + (dkModo === k ? "#fff" : "#444"), background: dkModo === k ? "#fff" : "transparent", color: dkModo === k ? "#111" : "#999", cursor: "pointer" } }, l))), hayFiltroDk && /* @__PURE__ */ React.createElement("button", { onClick: () => {
+        if (fa !== "Fueron meta") {
+          setDkEstMeta(null);
+          setDkCerca(false);
+        }
+      } }, fa || "Todas")), /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: dkEnergias, onClick: () => setDkEnergias((v) => !v), title: "Muestra las energ\xEDas y las Code Cards, ocultas de entrada" }, "Energ\xEDas y c\xF3digos"), /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: dkSoloEsp, onClick: () => setDkSoloEsp((v) => !v), title: "Oculta las cartas Common y Uncommon y las Reverse Holofoil de la distribuci\xF3n oficial" }, "Sin comunes ni reverse")), esMisc && dkFamilia === "Fueron meta" && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 } }, [[null, "Todas"], ["rotada", "Rotadas"], ["fuera", "Legales fuera del meta"], ["vigente", "En meta"]].map(([k, l]) => /* @__PURE__ */ React.createElement(ChipHerramienta, { key: l, activo: dkEstMeta === k, onClick: () => setDkEstMeta(k) }, l)), /* @__PURE__ */ React.createElement(ChipHerramienta, { activo: dkCerca, onClick: () => setDkCerca((v) => !v), title: "Variantes cuyo precio est\xE1 a un 15% o menos de su m\xEDnimo desde febrero de 2024" }, "Cerca del m\xEDnimo")), esMisc && dkFamilia === "Prize Pack" && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 } }, [null, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => /* @__PURE__ */ React.createElement(ChipHerramienta, { key: n || "todas", activo: dkSerie === n, onClick: () => setDkSerie(n) }, n ? `Serie ${n}` : "Todas las series"))), dkPanel && /* @__PURE__ */ React.createElement("div", { "data-t": "dk-panel", style: { background: "#151515", borderRadius: 10, padding: "8px 12px", marginBottom: 10, display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ React.createElement("input", { value: dkTextoIn, onChange: (e) => setDkTextoIn(e.target.value), placeholder: "nombre o n\xFAmero", style: { width: "100%", background: "#111", border: "1px dashed #444", borderRadius: 8, padding: "7px 10px", fontSize: 14, color: "#fff", fontFamily: "'DM Sans',sans-serif", outline: "none", boxSizing: "border-box" } }), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6 } }, !esMisc && [["todas", "todas"], ["faltan", "me faltan"], ["tengo", "las tengo"]].map(([k, l]) => /* @__PURE__ */ React.createElement("button", { key: k, onClick: () => setDkModo(k), style: { flex: 1, fontFamily: "'DM Sans',sans-serif", fontSize: 11, padding: "5px 4px", borderRadius: 8, border: "1px dashed " + (dkModo === k ? "#fff" : "#444"), background: dkModo === k ? "#fff" : "transparent", color: dkModo === k ? "#111" : "#999", cursor: "pointer" } }, l))), hayFiltroDk && /* @__PURE__ */ React.createElement("button", { onClick: () => {
         setDkTexto("");
         setDkTextoIn("");
         setDkModo("todas");
