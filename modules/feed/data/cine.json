@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T08:21:44.431Z",
+  "generatedAt": "2026-12-27T16:50:11.333Z",
   "categories": [
     {
       "cat": "Películas",
@@ -354,7 +354,7 @@
             "imdb": null,
             "rt": null,
             "metascore": null,
-            "tmdb": 7.9
+            "tmdb": 7.6
           },
           "status": "Released",
           "nextEpisodeDate": null,
@@ -580,7 +580,7 @@
               "order": 10
             }
           ],
-          "trending": false
+          "trending": true
         },
         {
           "guid": "tmdb-movie-508",
@@ -1076,6 +1076,87 @@
           "trending": true
         },
         {
+          "guid": "tmdb-movie-1567605",
+          "title": "Scrooge y los fantasmas de la Navidad",
+          "link": "https://www.themoviedb.org/movie/1567605",
+          "summary": "Reimaginación del clásico literario, una historia de fantasmas ambientada en el Londres de Dickens que sigue el viaje sobrenatural de un hombre para enfrentarse a su pasado, presente y futuro y luchar por una segunda oportunidad.",
+          "image": "https://image.tmdb.org/t/p/w500/gnG15MkiNeObCoPbHcLUX4zrNWh.jpg",
+          "pubDate": "2026-11-11",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-12-12T03:04:13.194Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 7.2,
+            "rt": 55,
+            "metascore": 46,
+            "tmdb": 7.5
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "D-n-lqKVr78",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Johnny Depp",
+              "character": "Ebenezer Scrooge",
+              "order": 0
+            },
+            {
+              "name": "Rupert Grint",
+              "character": "Bob Cratchit",
+              "order": 1
+            },
+            {
+              "name": "Daisy Ridley",
+              "character": "Clara",
+              "order": 2
+            },
+            {
+              "name": "Ian McKellen",
+              "character": "Jacob Marley",
+              "order": 3
+            },
+            {
+              "name": "Andrea Riseborough",
+              "character": "Ghost of Christmas Past",
+              "order": 4
+            },
+            {
+              "name": "Sam Claflin",
+              "character": "Fred",
+              "order": 5
+            },
+            {
+              "name": "Tramell Tillman",
+              "character": "Ghost of Christmas Present",
+              "order": 6
+            },
+            {
+              "name": "Arthur Conti",
+              "character": "Young Ebenezer",
+              "order": 7
+            },
+            {
+              "name": "Ellie Bamber",
+              "character": "Belle",
+              "order": 8
+            },
+            {
+              "name": "Henry Lloyd-Hughes",
+              "character": "Topper",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
           "guid": "tmdb-movie-1368337",
           "title": "La Odisea",
           "link": "https://www.themoviedb.org/movie/1368337",
@@ -1245,87 +1326,6 @@
           "trending": true
         },
         {
-          "guid": "tmdb-movie-1117898",
-          "title": "El gato con sombrero",
-          "link": "https://www.themoviedb.org/movie/1117898",
-          "summary": "Un astuto gato lleva el caos con sus travesuras a la vida de un par de hermanos que lidian con su mudanza a una nueva ciudad.",
-          "image": "https://image.tmdb.org/t/p/w500/8TW5oOMZbxaMFVgletpW0bxd2Aa.jpg",
-          "pubDate": "2026-10-31",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-12-04T09:31:57.558Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 6.7,
-            "rt": null,
-            "metascore": 47,
-            "tmdb": 7.4
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "tkZpcypT8Z4",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Bill Hader",
-              "character": "Cat in the Hat (voice)",
-              "order": 0
-            },
-            {
-              "name": "Xochitl Gomez",
-              "character": "Gabby (voice)",
-              "order": 1
-            },
-            {
-              "name": "Tiago Martinez",
-              "character": "Sebastian (voice)",
-              "order": 2
-            },
-            {
-              "name": "Matt Berry",
-              "character": "Waffles (voice)",
-              "order": 3
-            },
-            {
-              "name": "Quinta Brunson",
-              "character": "Sherrie from HR (voice)",
-              "order": 4
-            },
-            {
-              "name": "Bowen Yang",
-              "character": "Gary (voice)",
-              "order": 5
-            },
-            {
-              "name": "America Ferrera",
-              "character": "Mom (Carmen) (voice)",
-              "order": 6
-            },
-            {
-              "name": "Paula Pell",
-              "character": "Patty (voice)",
-              "order": 7
-            },
-            {
-              "name": "Tituss Burgess",
-              "character": "The Psychic Narwhal (voice)",
-              "order": 8
-            },
-            {
-              "name": "Giancarlo Esposito",
-              "character": "Mr. Hoogeboom (voice)",
-              "order": 9
-            }
-          ],
-          "trending": true
-        },
-        {
           "guid": "tmdb-movie-1585239",
           "title": "Club Kid",
           "link": "https://www.themoviedb.org/movie/1585239",
@@ -1421,7 +1421,7 @@
             "imdb": null,
             "rt": null,
             "metascore": null,
-            "tmdb": 7.2
+            "tmdb": 7.1
           },
           "status": "Released",
           "nextEpisodeDate": null,
@@ -1486,6 +1486,87 @@
             }
           ],
           "trending": true
+        },
+        {
+          "guid": "tmdb-movie-1117898",
+          "title": "El gato con sombrero",
+          "link": "https://www.themoviedb.org/movie/1117898",
+          "summary": "Un astuto gato lleva el caos con sus travesuras a la vida de un par de hermanos que lidian con su mudanza a una nueva ciudad.",
+          "image": "https://image.tmdb.org/t/p/w500/8TW5oOMZbxaMFVgletpW0bxd2Aa.jpg",
+          "pubDate": "2026-10-31",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-12-04T09:31:57.558Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 6.7,
+            "rt": null,
+            "metascore": 47,
+            "tmdb": 7.4
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "tkZpcypT8Z4",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Bill Hader",
+              "character": "Cat in the Hat (voice)",
+              "order": 0
+            },
+            {
+              "name": "Xochitl Gomez",
+              "character": "Gabby (voice)",
+              "order": 1
+            },
+            {
+              "name": "Tiago Martinez",
+              "character": "Sebastian (voice)",
+              "order": 2
+            },
+            {
+              "name": "Matt Berry",
+              "character": "Waffles (voice)",
+              "order": 3
+            },
+            {
+              "name": "Quinta Brunson",
+              "character": "Sherrie from HR (voice)",
+              "order": 4
+            },
+            {
+              "name": "Bowen Yang",
+              "character": "Gary (voice)",
+              "order": 5
+            },
+            {
+              "name": "America Ferrera",
+              "character": "Mom (Carmen) (voice)",
+              "order": 6
+            },
+            {
+              "name": "Paula Pell",
+              "character": "Patty (voice)",
+              "order": 7
+            },
+            {
+              "name": "Tituss Burgess",
+              "character": "The Psychic Narwhal (voice)",
+              "order": 8
+            },
+            {
+              "name": "Giancarlo Esposito",
+              "character": "Mr. Hoogeboom (voice)",
+              "order": 9
+            }
+          ],
+          "trending": false
         },
         {
           "guid": "tmdb-movie-1300926",
@@ -1566,7 +1647,7 @@
               "order": 9
             }
           ],
-          "trending": true
+          "trending": false
         },
         {
           "guid": "tmdb-movie-1579433",
@@ -2218,87 +2299,6 @@
             {
               "name": "Rob Brown",
               "character": "Sammy, An Orderly",
-              "order": 9
-            }
-          ],
-          "trending": false
-        },
-        {
-          "guid": "tmdb-movie-1567605",
-          "title": "Scrooge y los fantasmas de la Navidad",
-          "link": "https://www.themoviedb.org/movie/1567605",
-          "summary": "Reimaginación del clásico literario, una historia de fantasmas ambientada en el Londres de Dickens que sigue el viaje sobrenatural de un hombre para enfrentarse a su pasado, presente y futuro y luchar por una segunda oportunidad.",
-          "image": "https://image.tmdb.org/t/p/w500/gnG15MkiNeObCoPbHcLUX4zrNWh.jpg",
-          "pubDate": "2026-11-11",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-12-12T03:04:13.194Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 7.2,
-            "rt": 55,
-            "metascore": 46,
-            "tmdb": 7.5
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "D-n-lqKVr78",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Johnny Depp",
-              "character": "Ebenezer Scrooge",
-              "order": 0
-            },
-            {
-              "name": "Rupert Grint",
-              "character": "Bob Cratchit",
-              "order": 1
-            },
-            {
-              "name": "Daisy Ridley",
-              "character": "Clara",
-              "order": 2
-            },
-            {
-              "name": "Ian McKellen",
-              "character": "Jacob Marley",
-              "order": 3
-            },
-            {
-              "name": "Andrea Riseborough",
-              "character": "Ghost of Christmas Past",
-              "order": 4
-            },
-            {
-              "name": "Sam Claflin",
-              "character": "Fred",
-              "order": 5
-            },
-            {
-              "name": "Tramell Tillman",
-              "character": "Ghost of Christmas Present",
-              "order": 6
-            },
-            {
-              "name": "Arthur Conti",
-              "character": "Young Ebenezer",
-              "order": 7
-            },
-            {
-              "name": "Ellie Bamber",
-              "character": "Belle",
-              "order": 8
-            },
-            {
-              "name": "Henry Lloyd-Hughes",
-              "character": "Topper",
               "order": 9
             }
           ],
@@ -3540,7 +3540,7 @@
             "imdb": null,
             "rt": null,
             "metascore": null,
-            "tmdb": 8.8
+            "tmdb": 8.9
           },
           "status": "Returning Series",
           "nextEpisodeDate": "2026-12-29",
@@ -3999,102 +3999,6 @@
           "cast": []
         },
         {
-          "guid": "tmdb-tv-72879",
-          "title": "Demain nous appartient",
-          "link": "https://www.themoviedb.org/tv/72879",
-          "summary": "The story revolves around the people of Sète, France. Their lives are punctuated by family rivalries, romance and scenes from daily life, but also by plots involving police investigations, secrets and betrayals.",
-          "image": "https://image.tmdb.org/t/p/w500/zd4wQCN8rOC8zNd12IU2PLiRACx.jpg",
-          "pubDate": "2017-07-17",
-          "source": "TMDb",
-          "categoria": "Series",
-          "firstSeenAt": "2026-12-16T19:48:39.852Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 5.1,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 6.1
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-16",
-          "numberOfSeasons": 3,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 2020,
-              "fechaEstreno": "2017-07-17"
-            },
-            {
-              "numero": 2,
-              "episodios": 260,
-              "fechaEstreno": "2025-09-01"
-            },
-            {
-              "numero": 3,
-              "episodios": 85,
-              "fechaEstreno": "2026-08-31"
-            }
-          ],
-          "currentSeason": 3,
-          "reviews": null,
-          "trailer": {
-            "key": "fjNxHqcn0rU",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Ingrid Chauvin",
-              "character": "Chloé Delcourt",
-              "order": 0
-            },
-            {
-              "name": "Charlotte Valandrey",
-              "character": "Laurence",
-              "order": 1
-            },
-            {
-              "name": "Alexandre Brasseur",
-              "character": "Alex Bertrand",
-              "order": 2
-            },
-            {
-              "name": "Lorie Pester",
-              "character": "Lucie Salducci",
-              "order": 3
-            },
-            {
-              "name": "Samy Gharbi",
-              "character": "Karim Saeed",
-              "order": 4
-            },
-            {
-              "name": "Solène Hébert",
-              "character": "Victoire Lazzari",
-              "order": 5
-            },
-            {
-              "name": "Clément Remiens",
-              "character": "Maxime Delcourt",
-              "order": 6
-            },
-            {
-              "name": "Juliette Tresanini",
-              "character": "Sandrine Lazzari",
-              "order": 7
-            },
-            {
-              "name": "Cyril Garnier",
-              "character": "Thomas Delcourt",
-              "order": 8
-            },
-            {
-              "name": "Luce Mouchel",
-              "character": "Marianne Delcourt",
-              "order": 9
-            }
-          ]
-        },
-        {
           "guid": "tmdb-tv-2661",
           "title": "Kamen Rider",
           "link": "https://www.themoviedb.org/tv/2661",
@@ -4311,6 +4215,178 @@
           "trending": false
         },
         {
+          "guid": "tmdb-tv-72879",
+          "title": "Demain nous appartient",
+          "link": "https://www.themoviedb.org/tv/72879",
+          "summary": "The story revolves around the people of Sète, France. Their lives are punctuated by family rivalries, romance and scenes from daily life, but also by plots involving police investigations, secrets and betrayals.",
+          "image": "https://image.tmdb.org/t/p/w500/zd4wQCN8rOC8zNd12IU2PLiRACx.jpg",
+          "pubDate": "2017-07-17",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-16T19:48:39.852Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 5.1,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 6.1
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2026-12-16",
+          "numberOfSeasons": 3,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 2020,
+              "fechaEstreno": "2017-07-17"
+            },
+            {
+              "numero": 2,
+              "episodios": 260,
+              "fechaEstreno": "2025-09-01"
+            },
+            {
+              "numero": 3,
+              "episodios": 85,
+              "fechaEstreno": "2026-08-31"
+            }
+          ],
+          "currentSeason": 3,
+          "reviews": null,
+          "trailer": {
+            "key": "fjNxHqcn0rU",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Ingrid Chauvin",
+              "character": "Chloé Delcourt",
+              "order": 0
+            },
+            {
+              "name": "Charlotte Valandrey",
+              "character": "Laurence",
+              "order": 1
+            },
+            {
+              "name": "Alexandre Brasseur",
+              "character": "Alex Bertrand",
+              "order": 2
+            },
+            {
+              "name": "Lorie Pester",
+              "character": "Lucie Salducci",
+              "order": 3
+            },
+            {
+              "name": "Samy Gharbi",
+              "character": "Karim Saeed",
+              "order": 4
+            },
+            {
+              "name": "Solène Hébert",
+              "character": "Victoire Lazzari",
+              "order": 5
+            },
+            {
+              "name": "Clément Remiens",
+              "character": "Maxime Delcourt",
+              "order": 6
+            },
+            {
+              "name": "Juliette Tresanini",
+              "character": "Sandrine Lazzari",
+              "order": 7
+            },
+            {
+              "name": "Cyril Garnier",
+              "character": "Thomas Delcourt",
+              "order": 8
+            },
+            {
+              "name": "Luce Mouchel",
+              "character": "Marianne Delcourt",
+              "order": 9
+            }
+          ]
+        },
+        {
+          "guid": "tmdb-tv-107113",
+          "title": "Solo asesinatos en el edificio",
+          "link": "https://www.themoviedb.org/tv/107113",
+          "summary": "Tres extraños que comparten la obsesión por los crímenes reales y de repente se ven envueltos en uno al investigar la misteriosa muerte de un vecino en su edificio de Nueva York.",
+          "image": "https://image.tmdb.org/t/p/w500/fOEiX00L6uw4GSYKD0JrxRr7Zrc.jpg",
+          "pubDate": "2021-08-31",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-20T15:34:47.791Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 8,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 8.4
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2026-12-22",
+          "numberOfSeasons": 6,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 10,
+              "fechaEstreno": "2021-08-31"
+            },
+            {
+              "numero": 2,
+              "episodios": 10,
+              "fechaEstreno": "2022-06-28"
+            },
+            {
+              "numero": 3,
+              "episodios": 10,
+              "fechaEstreno": "2023-08-08"
+            },
+            {
+              "numero": 4,
+              "episodios": 10,
+              "fechaEstreno": "2024-08-27"
+            },
+            {
+              "numero": 5,
+              "episodios": 10,
+              "fechaEstreno": "2025-09-09"
+            },
+            {
+              "numero": 6,
+              "episodios": 10,
+              "fechaEstreno": "2026-12-08"
+            }
+          ],
+          "currentSeason": 6,
+          "reviews": null,
+          "trailer": {
+            "key": "JRgyBaTulbs",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Steve Martin",
+              "character": "Charles-Haden Savage",
+              "order": 0
+            },
+            {
+              "name": "Martin Short",
+              "character": "Oliver Putnam",
+              "order": 1
+            },
+            {
+              "name": "Selena Gómez",
+              "character": "Mabel Mora",
+              "order": 2
+            }
+          ]
+        },
+        {
           "guid": "tmdb-tv-206559",
           "title": "Binnelanders",
           "link": "https://www.themoviedb.org/tv/206559",
@@ -4492,78 +4568,93 @@
           ]
         },
         {
-          "guid": "tmdb-tv-107113",
-          "title": "Solo asesinatos en el edificio",
-          "link": "https://www.themoviedb.org/tv/107113",
-          "summary": "Tres extraños que comparten la obsesión por los crímenes reales y de repente se ven envueltos en uno al investigar la misteriosa muerte de un vecino en su edificio de Nueva York.",
-          "image": "https://image.tmdb.org/t/p/w500/fOEiX00L6uw4GSYKD0JrxRr7Zrc.jpg",
-          "pubDate": "2021-08-31",
+          "guid": "tmdb-tv-259909",
+          "title": "Dexter: Resurrección",
+          "link": "https://www.themoviedb.org/tv/259909",
+          "summary": "Dexter Morgan despierta de un coma de diez semanas y, mientras comienza una dolorosa recuperación, se entera de que su hijo Harrison Morgan ha huido a Nueva York. Tanto el padre como el hijo se sienten más cerca de enfrentarse a la oscuridad de la que han intentado escapar.",
+          "image": "https://image.tmdb.org/t/p/w500/9g3aBbdil24htceqmx7xLdFISOj.jpg",
+          "pubDate": "2025-07-13",
           "source": "TMDb",
           "categoria": "Series",
-          "firstSeenAt": "2026-12-20T15:34:47.791Z",
+          "firstSeenAt": "2026-12-26T08:16:31.710Z",
           "fullText": null,
           "rating": {
-            "imdb": 8,
+            "imdb": 9,
             "rt": null,
             "metascore": null,
-            "tmdb": 8.4
+            "tmdb": 8.6
           },
           "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-22",
-          "numberOfSeasons": 6,
+          "nextEpisodeDate": "2026-12-27",
+          "numberOfSeasons": 2,
           "seasons": [
             {
               "numero": 1,
               "episodios": 10,
-              "fechaEstreno": "2021-08-31"
+              "fechaEstreno": "2025-07-13"
             },
             {
               "numero": 2,
               "episodios": 10,
-              "fechaEstreno": "2022-06-28"
-            },
-            {
-              "numero": 3,
-              "episodios": 10,
-              "fechaEstreno": "2023-08-08"
-            },
-            {
-              "numero": 4,
-              "episodios": 10,
-              "fechaEstreno": "2024-08-27"
-            },
-            {
-              "numero": 5,
-              "episodios": 10,
-              "fechaEstreno": "2025-09-09"
-            },
-            {
-              "numero": 6,
-              "episodios": 10,
-              "fechaEstreno": "2026-12-08"
+              "fechaEstreno": "2026-11-01"
             }
           ],
-          "currentSeason": 6,
+          "currentSeason": 2,
           "reviews": null,
           "trailer": {
-            "key": "JRgyBaTulbs",
+            "key": "84o1Q6fB20k",
             "site": "YouTube"
           },
           "cast": [
             {
-              "name": "Steve Martin",
-              "character": "Charles-Haden Savage",
+              "name": "Michael C. Hall",
+              "character": "Dexter Morgan",
               "order": 0
             },
             {
-              "name": "Martin Short",
-              "character": "Oliver Putnam",
+              "name": "Uma Thurman",
+              "character": "Charley Brown",
               "order": 1
             },
             {
-              "name": "Selena Gómez",
-              "character": "Mabel Mora",
+              "name": "Jack Alcott",
+              "character": "Harrison Morgan",
               "order": 2
+            },
+            {
+              "name": "Dan Stevens",
+              "character": "The Five Borough Killer",
+              "order": 4
+            },
+            {
+              "name": "Bokeem Woodbine",
+              "character": "Captain Mixon",
+              "order": 5
+            },
+            {
+              "name": "Ntare Guma Mbaho Mwine",
+              "character": "Blessing Kamara",
+              "order": 6
+            },
+            {
+              "name": "Kadia Saraf",
+              "character": "Claudette Wallace",
+              "order": 7
+            },
+            {
+              "name": "Dominic Fumusa",
+              "character": "Melvin Oliva",
+              "order": 8
+            },
+            {
+              "name": "Desmond Harrington",
+              "character": "Joseph Quinn",
+              "order": 9
+            },
+            {
+              "name": "Nona Parker Johnson",
+              "character": "Fiona Mixon",
+              "order": 11
             }
           ]
         },
@@ -4773,93 +4864,609 @@
           "cast": []
         },
         {
-          "guid": "tmdb-tv-259909",
-          "title": "Dexter: Resurrección",
-          "link": "https://www.themoviedb.org/tv/259909",
-          "summary": "Dexter Morgan despierta de un coma de diez semanas y, mientras comienza una dolorosa recuperación, se entera de que su hijo Harrison Morgan ha huido a Nueva York. Tanto el padre como el hijo se sienten más cerca de enfrentarse a la oscuridad de la que han intentado escapar.",
-          "image": "https://image.tmdb.org/t/p/w500/9g3aBbdil24htceqmx7xLdFISOj.jpg",
-          "pubDate": "2025-07-13",
+          "guid": "tmdb-tv-112470",
+          "title": "Aquí todo empieza",
+          "link": "https://www.themoviedb.org/tv/112470",
+          "summary": "Aquí empieza todo nos traslada hasta el prestigioso instituto gastronómico Auguste Armand, en la Camarga francesa. Allí, los alumnos del instituto, los profesores y el personal deberán hacer frente a la dura competencia de la escuela, los problemas, vidas y relaciones de cada uno.",
+          "image": "https://image.tmdb.org/t/p/w500/klq78nWeO12aUVzKIn1Az2vfIAF.jpg",
+          "pubDate": "2020-11-02",
           "source": "TMDb",
           "categoria": "Series",
-          "firstSeenAt": "2026-12-26T08:16:31.710Z",
+          "firstSeenAt": "2026-12-21T19:41:34.007Z",
           "fullText": null,
           "rating": {
-            "imdb": 9,
+            "imdb": 6.3,
             "rt": null,
             "metascore": null,
-            "tmdb": 8.6
+            "tmdb": 6.7
           },
           "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-27",
-          "numberOfSeasons": 2,
+          "nextEpisodeDate": "2026-12-21",
+          "numberOfSeasons": 3,
           "seasons": [
             {
               "numero": 1,
-              "episodios": 10,
-              "fechaEstreno": "2025-07-13"
+              "episodios": 1252,
+              "fechaEstreno": "2020-11-02"
             },
             {
               "numero": 2,
-              "episodios": 10,
-              "fechaEstreno": "2026-11-01"
+              "episodios": 260,
+              "fechaEstreno": "2025-09-01"
+            },
+            {
+              "numero": 3,
+              "episodios": 85,
+              "fechaEstreno": "2026-08-31"
             }
           ],
-          "currentSeason": 2,
+          "currentSeason": 3,
           "reviews": null,
           "trailer": {
-            "key": "84o1Q6fB20k",
+            "key": "q6r3tw-1Z_s",
             "site": "YouTube"
           },
           "cast": [
             {
-              "name": "Michael C. Hall",
-              "character": "Dexter Morgan",
+              "name": "Aurélie Pons",
+              "character": "Salomé Dekens",
               "order": 0
             },
             {
-              "name": "Uma Thurman",
-              "character": "Charley Brown",
+              "name": "Julie Sassoust",
+              "character": "Anaïs Grimbert",
               "order": 1
             },
             {
-              "name": "Jack Alcott",
-              "character": "Harrison Morgan",
+              "name": "Rébecca Benhamour",
+              "character": "Célia Gaissac",
               "order": 2
             },
             {
-              "name": "Dan Stevens",
-              "character": "The Five Borough Killer",
+              "name": "Nicolas Anselmo",
+              "character": "Eliott Prevost",
+              "order": 3
+            },
+            {
+              "name": "Catherine Davydzenka",
+              "character": "Hortense Rochemont",
               "order": 4
             },
             {
-              "name": "Bokeem Woodbine",
-              "character": "Captain Mixon",
+              "name": "Alizée Bochet",
+              "character": "Ludivine Rivière",
               "order": 5
             },
             {
-              "name": "Ntare Guma Mbaho Mwine",
-              "character": "Blessing Kamara",
+              "name": "Sidney Cadot-Sambosi",
+              "character": "Louane Rivière",
               "order": 6
             },
             {
-              "name": "Kadia Saraf",
-              "character": "Claudette Wallace",
+              "name": "Marvin Pellegrino",
+              "character": "Mehdi Mabsoute",
               "order": 7
             },
             {
-              "name": "Dominic Fumusa",
-              "character": "Melvin Oliva",
+              "name": "Pola Petrenko",
+              "character": "Charlène Teyssier",
               "order": 8
             },
             {
-              "name": "Desmond Harrington",
-              "character": "Joseph Quinn",
+              "name": "Sarah Fitri",
+              "character": "Marta Guéraud",
+              "order": 9
+            }
+          ]
+        },
+        {
+          "guid": "tmdb-tv-3034",
+          "title": "Tatort",
+          "link": "https://www.themoviedb.org/tv/3034",
+          "summary": "La serie policiaca más longeva y famosa de Alemania, un clásico que lleva desde los años setenta enganchando a varias generaciones.",
+          "image": "https://image.tmdb.org/t/p/w500/j73WOp6ArCy8vK4vreIdSunoXAr.jpg",
+          "pubDate": "1970-11-29",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-27T16:50:10.709Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 7,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 6.2
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2026-12-27",
+          "numberOfSeasons": 58,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 2,
+              "fechaEstreno": "1970-11-29"
+            },
+            {
+              "numero": 2,
+              "episodios": 11,
+              "fechaEstreno": "1971-01-10"
+            },
+            {
+              "numero": 3,
+              "episodios": 11,
+              "fechaEstreno": "1972-01-09"
+            },
+            {
+              "numero": 4,
+              "episodios": 11,
+              "fechaEstreno": "1973-01-07"
+            },
+            {
+              "numero": 5,
+              "episodios": 11,
+              "fechaEstreno": "1974-01-20"
+            },
+            {
+              "numero": 6,
+              "episodios": 12,
+              "fechaEstreno": "1975-01-19"
+            },
+            {
+              "numero": 7,
+              "episodios": 11,
+              "fechaEstreno": "1976-01-18"
+            },
+            {
+              "numero": 8,
+              "episodios": 13,
+              "fechaEstreno": "1977-01-02"
+            },
+            {
+              "numero": 9,
+              "episodios": 12,
+              "fechaEstreno": "1978-01-01"
+            },
+            {
+              "numero": 10,
+              "episodios": 13,
+              "fechaEstreno": "1979-01-14"
+            },
+            {
+              "numero": 11,
+              "episodios": 12,
+              "fechaEstreno": "1980-01-13"
+            },
+            {
+              "numero": 12,
+              "episodios": 12,
+              "fechaEstreno": "1981-01-11"
+            },
+            {
+              "numero": 13,
+              "episodios": 12,
+              "fechaEstreno": "1982-01-10"
+            },
+            {
+              "numero": 14,
+              "episodios": 9,
+              "fechaEstreno": "1983-01-09"
+            },
+            {
+              "numero": 15,
+              "episodios": 12,
+              "fechaEstreno": "1984-01-08"
+            },
+            {
+              "numero": 16,
+              "episodios": 12,
+              "fechaEstreno": "1985-01-06"
+            },
+            {
+              "numero": 17,
+              "episodios": 12,
+              "fechaEstreno": "1986-01-26"
+            },
+            {
+              "numero": 18,
+              "episodios": 12,
+              "fechaEstreno": "1987-01-25"
+            },
+            {
+              "numero": 19,
+              "episodios": 14,
+              "fechaEstreno": "1988-01-24"
+            },
+            {
+              "numero": 20,
+              "episodios": 12,
+              "fechaEstreno": "1989-01-22"
+            },
+            {
+              "numero": 21,
+              "episodios": 11,
+              "fechaEstreno": "1990-01-21"
+            },
+            {
+              "numero": 22,
+              "episodios": 15,
+              "fechaEstreno": "1991-01-01"
+            },
+            {
+              "numero": 23,
+              "episodios": 15,
+              "fechaEstreno": "1992-01-19"
+            },
+            {
+              "numero": 24,
+              "episodios": 18,
+              "fechaEstreno": "1993-01-03"
+            },
+            {
+              "numero": 25,
+              "episodios": 15,
+              "fechaEstreno": "1994-01-23"
+            },
+            {
+              "numero": 26,
+              "episodios": 22,
+              "fechaEstreno": "1995-01-01"
+            },
+            {
+              "numero": 27,
+              "episodios": 27,
+              "fechaEstreno": "1996-01-01"
+            },
+            {
+              "numero": 28,
+              "episodios": 27,
+              "fechaEstreno": "1997-01-12"
+            },
+            {
+              "numero": 29,
+              "episodios": 26,
+              "fechaEstreno": "1998-01-18"
+            },
+            {
+              "numero": 30,
+              "episodios": 29,
+              "fechaEstreno": "1999-01-10"
+            },
+            {
+              "numero": 31,
+              "episodios": 29,
+              "fechaEstreno": "2000-01-02"
+            },
+            {
+              "numero": 32,
+              "episodios": 29,
+              "fechaEstreno": "2001-01-07"
+            },
+            {
+              "numero": 33,
+              "episodios": 31,
+              "fechaEstreno": "2002-01-06"
+            },
+            {
+              "numero": 34,
+              "episodios": 33,
+              "fechaEstreno": "2003-01-05"
+            },
+            {
+              "numero": 35,
+              "episodios": 30,
+              "fechaEstreno": "2004-01-04"
+            },
+            {
+              "numero": 36,
+              "episodios": 35,
+              "fechaEstreno": "2005-01-02"
+            },
+            {
+              "numero": 37,
+              "episodios": 32,
+              "fechaEstreno": "2006-01-01"
+            },
+            {
+              "numero": 38,
+              "episodios": 35,
+              "fechaEstreno": "2007-01-01"
+            },
+            {
+              "numero": 39,
+              "episodios": 31,
+              "fechaEstreno": "2008-01-06"
+            },
+            {
+              "numero": 40,
+              "episodios": 34,
+              "fechaEstreno": "2009-01-04"
+            },
+            {
+              "numero": 41,
+              "episodios": 35,
+              "fechaEstreno": "2010-01-03"
+            },
+            {
+              "numero": 42,
+              "episodios": 36,
+              "fechaEstreno": "2011-01-02"
+            },
+            {
+              "numero": 43,
+              "episodios": 35,
+              "fechaEstreno": "2012-01-01"
+            },
+            {
+              "numero": 44,
+              "episodios": 36,
+              "fechaEstreno": "2013-01-01"
+            },
+            {
+              "numero": 45,
+              "episodios": 36,
+              "fechaEstreno": "2014-01-01"
+            },
+            {
+              "numero": 46,
+              "episodios": 40,
+              "fechaEstreno": "2015-01-01"
+            },
+            {
+              "numero": 47,
+              "episodios": 37,
+              "fechaEstreno": "2016-01-01"
+            },
+            {
+              "numero": 48,
+              "episodios": 35,
+              "fechaEstreno": "2017-01-08"
+            },
+            {
+              "numero": 49,
+              "episodios": 37,
+              "fechaEstreno": "2018-01-01"
+            },
+            {
+              "numero": 50,
+              "episodios": 37,
+              "fechaEstreno": "2019-01-01"
+            },
+            {
+              "numero": 51,
+              "episodios": 36,
+              "fechaEstreno": "2020-01-01"
+            },
+            {
+              "numero": 52,
+              "episodios": 33,
+              "fechaEstreno": "2021-01-01"
+            },
+            {
+              "numero": 53,
+              "episodios": 36,
+              "fechaEstreno": "2022-01-01"
+            },
+            {
+              "numero": 54,
+              "episodios": 35,
+              "fechaEstreno": "2023-01-01"
+            },
+            {
+              "numero": 55,
+              "episodios": 32,
+              "fechaEstreno": "2024-01-01"
+            },
+            {
+              "numero": 56,
+              "episodios": 36,
+              "fechaEstreno": "2025-01-01"
+            },
+            {
+              "numero": 57,
+              "episodios": 30,
+              "fechaEstreno": "2026-01-01"
+            },
+            {
+              "numero": 58,
+              "episodios": 7,
+              "fechaEstreno": "2027-01-01"
+            }
+          ],
+          "currentSeason": 57,
+          "reviews": null,
+          "trailer": {
+            "key": "Zw5vD-ozqnU",
+            "site": "YouTube"
+          },
+          "cast": []
+        },
+        {
+          "guid": "tmdb-tv-40663",
+          "title": "相棒",
+          "link": "https://www.themoviedb.org/tv/40663",
+          "summary": "Detective Ukyo Sugishita confronts crime on the basis of his own convictions. He has a partner that works for him in the Special Task Unit. For the first 7 seasons, Ukyo’s first partner is Kaoru Kameyama. He is a good-natured, hot-tempered, straightforward and somewhat scattered detective. Beginning in Season 8, Takeru Kanbe replaces Kameyama. Contrary to his predecessor, Takeru is a lanky, cool, conceited and confident detective. From Season 11 to Season 13, Ukyo’s partner is a young detective Toru Kai. Toru is a son of Deputy Director-General of The National Police Agency. But he became a detective by his own effort. And starting with Season 14, Ukyo’s current partner is Wataru Kaburagi, an elite bureaucrat who came to the Metropolitan Police Department on temporary assignment. As the first partner without any career of a police officer, he will face challenging cases together with Ukyo.",
+          "image": "https://image.tmdb.org/t/p/w500/lahVy2ZYCDrVc5Rhgj1qqq4WIau.jpg",
+          "pubDate": "2002-10-09",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-14T16:58:07.943Z",
+          "fullText": null,
+          "rating": {
+            "imdb": null,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 7.5
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2027-01-01",
+          "numberOfSeasons": 25,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 12,
+              "fechaEstreno": "2002-10-09"
+            },
+            {
+              "numero": 2,
+              "episodios": 21,
+              "fechaEstreno": "2003-10-08"
+            },
+            {
+              "numero": 3,
+              "episodios": 19,
+              "fechaEstreno": "2004-10-13"
+            },
+            {
+              "numero": 4,
+              "episodios": 21,
+              "fechaEstreno": "2005-10-12"
+            },
+            {
+              "numero": 5,
+              "episodios": 20,
+              "fechaEstreno": "2006-10-11"
+            },
+            {
+              "numero": 6,
+              "episodios": 19,
+              "fechaEstreno": "2007-10-24"
+            },
+            {
+              "numero": 7,
+              "episodios": 19,
+              "fechaEstreno": "2008-10-22"
+            },
+            {
+              "numero": 8,
+              "episodios": 19,
+              "fechaEstreno": "2009-10-14"
+            },
+            {
+              "numero": 9,
+              "episodios": 18,
+              "fechaEstreno": "2010-10-20"
+            },
+            {
+              "numero": 10,
+              "episodios": 19,
+              "fechaEstreno": "2011-10-19"
+            },
+            {
+              "numero": 11,
+              "episodios": 19,
+              "fechaEstreno": "2012-10-10"
+            },
+            {
+              "numero": 12,
+              "episodios": 19,
+              "fechaEstreno": "2013-10-16"
+            },
+            {
+              "numero": 13,
+              "episodios": 19,
+              "fechaEstreno": "2014-10-15"
+            },
+            {
+              "numero": 14,
+              "episodios": 20,
+              "fechaEstreno": "2015-10-14"
+            },
+            {
+              "numero": 15,
+              "episodios": 18,
+              "fechaEstreno": "2016-10-12"
+            },
+            {
+              "numero": 16,
+              "episodios": 20,
+              "fechaEstreno": "2017-10-18"
+            },
+            {
+              "numero": 17,
+              "episodios": 20,
+              "fechaEstreno": "2018-10-17"
+            },
+            {
+              "numero": 18,
+              "episodios": 20,
+              "fechaEstreno": "2019-10-09"
+            },
+            {
+              "numero": 19,
+              "episodios": 20,
+              "fechaEstreno": "2020-10-14"
+            },
+            {
+              "numero": 20,
+              "episodios": 20,
+              "fechaEstreno": "2021-10-13"
+            },
+            {
+              "numero": 21,
+              "episodios": 21,
+              "fechaEstreno": "2022-10-12"
+            },
+            {
+              "numero": 22,
+              "episodios": 20,
+              "fechaEstreno": "2023-10-18"
+            },
+            {
+              "numero": 23,
+              "episodios": 19,
+              "fechaEstreno": "2024-10-16"
+            },
+            {
+              "numero": 24,
+              "episodios": 19,
+              "fechaEstreno": "2025-10-15"
+            },
+            {
+              "numero": 25,
+              "episodios": 9,
+              "fechaEstreno": "2026-10-21"
+            }
+          ],
+          "currentSeason": 25,
+          "reviews": null,
+          "trailer": {
+            "key": "O2OgVzyXdlQ",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "水谷豊",
+              "character": "杉下右京(Ukyō Sugishita)",
+              "order": 0
+            },
+            {
+              "name": "山中崇史",
+              "character": "芹泽庆二(Keiji Serizawa)",
+              "order": 2
+            },
+            {
+              "name": "川原和久",
+              "character": "伊丹宪一(Kenichi Itami)",
+              "order": 8
+            },
+            {
+              "name": "山西惇",
+              "character": "角田六郎(Rokuro Kakuta)",
               "order": 9
             },
             {
-              "name": "Nona Parker Johnson",
-              "character": "Fiona Mixon",
-              "order": 11
+              "name": "片桐竜次",
+              "character": "内村完尔(Kanji Uchimura)",
+              "order": 13
+            },
+            {
+              "name": "小野了",
+              "character": "中园照生(Teruo Nakazono)",
+              "order": 14
+            },
+            {
+              "name": "Mitsuhiro Oikawa",
+              "character": "神户尊(Takeru Kambe)",
+              "order": 18
             }
           ]
         },
@@ -5237,294 +5844,8 @@
               "character": "Brody Michaelis",
               "order": 192
             }
-          ]
-        },
-        {
-          "guid": "tmdb-tv-112470",
-          "title": "Aquí todo empieza",
-          "link": "https://www.themoviedb.org/tv/112470",
-          "summary": "Aquí empieza todo nos traslada hasta el prestigioso instituto gastronómico Auguste Armand, en la Camarga francesa. Allí, los alumnos del instituto, los profesores y el personal deberán hacer frente a la dura competencia de la escuela, los problemas, vidas y relaciones de cada uno.",
-          "image": "https://image.tmdb.org/t/p/w500/klq78nWeO12aUVzKIn1Az2vfIAF.jpg",
-          "pubDate": "2020-11-02",
-          "source": "TMDb",
-          "categoria": "Series",
-          "firstSeenAt": "2026-12-21T19:41:34.007Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 6.3,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 6.7
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-21",
-          "numberOfSeasons": 3,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 1252,
-              "fechaEstreno": "2020-11-02"
-            },
-            {
-              "numero": 2,
-              "episodios": 260,
-              "fechaEstreno": "2025-09-01"
-            },
-            {
-              "numero": 3,
-              "episodios": 85,
-              "fechaEstreno": "2026-08-31"
-            }
           ],
-          "currentSeason": 3,
-          "reviews": null,
-          "trailer": {
-            "key": "q6r3tw-1Z_s",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Aurélie Pons",
-              "character": "Salomé Dekens",
-              "order": 0
-            },
-            {
-              "name": "Julie Sassoust",
-              "character": "Anaïs Grimbert",
-              "order": 1
-            },
-            {
-              "name": "Rébecca Benhamour",
-              "character": "Célia Gaissac",
-              "order": 2
-            },
-            {
-              "name": "Nicolas Anselmo",
-              "character": "Eliott Prevost",
-              "order": 3
-            },
-            {
-              "name": "Catherine Davydzenka",
-              "character": "Hortense Rochemont",
-              "order": 4
-            },
-            {
-              "name": "Alizée Bochet",
-              "character": "Ludivine Rivière",
-              "order": 5
-            },
-            {
-              "name": "Sidney Cadot-Sambosi",
-              "character": "Louane Rivière",
-              "order": 6
-            },
-            {
-              "name": "Marvin Pellegrino",
-              "character": "Mehdi Mabsoute",
-              "order": 7
-            },
-            {
-              "name": "Pola Petrenko",
-              "character": "Charlène Teyssier",
-              "order": 8
-            },
-            {
-              "name": "Sarah Fitri",
-              "character": "Marta Guéraud",
-              "order": 9
-            }
-          ]
-        },
-        {
-          "guid": "tmdb-tv-40663",
-          "title": "相棒",
-          "link": "https://www.themoviedb.org/tv/40663",
-          "summary": "Detective Ukyo Sugishita confronts crime on the basis of his own convictions. He has a partner that works for him in the Special Task Unit. For the first 7 seasons, Ukyo’s first partner is Kaoru Kameyama. He is a good-natured, hot-tempered, straightforward and somewhat scattered detective. Beginning in Season 8, Takeru Kanbe replaces Kameyama. Contrary to his predecessor, Takeru is a lanky, cool, conceited and confident detective. From Season 11 to Season 13, Ukyo’s partner is a young detective Toru Kai. Toru is a son of Deputy Director-General of The National Police Agency. But he became a detective by his own effort. And starting with Season 14, Ukyo’s current partner is Wataru Kaburagi, an elite bureaucrat who came to the Metropolitan Police Department on temporary assignment. As the first partner without any career of a police officer, he will face challenging cases together with Ukyo.",
-          "image": "https://image.tmdb.org/t/p/w500/lahVy2ZYCDrVc5Rhgj1qqq4WIau.jpg",
-          "pubDate": "2002-10-09",
-          "source": "TMDb",
-          "categoria": "Series",
-          "firstSeenAt": "2026-12-14T16:58:07.943Z",
-          "fullText": null,
-          "rating": {
-            "imdb": null,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 7.5
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2027-01-01",
-          "numberOfSeasons": 25,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 12,
-              "fechaEstreno": "2002-10-09"
-            },
-            {
-              "numero": 2,
-              "episodios": 21,
-              "fechaEstreno": "2003-10-08"
-            },
-            {
-              "numero": 3,
-              "episodios": 19,
-              "fechaEstreno": "2004-10-13"
-            },
-            {
-              "numero": 4,
-              "episodios": 21,
-              "fechaEstreno": "2005-10-12"
-            },
-            {
-              "numero": 5,
-              "episodios": 20,
-              "fechaEstreno": "2006-10-11"
-            },
-            {
-              "numero": 6,
-              "episodios": 19,
-              "fechaEstreno": "2007-10-24"
-            },
-            {
-              "numero": 7,
-              "episodios": 19,
-              "fechaEstreno": "2008-10-22"
-            },
-            {
-              "numero": 8,
-              "episodios": 19,
-              "fechaEstreno": "2009-10-14"
-            },
-            {
-              "numero": 9,
-              "episodios": 18,
-              "fechaEstreno": "2010-10-20"
-            },
-            {
-              "numero": 10,
-              "episodios": 19,
-              "fechaEstreno": "2011-10-19"
-            },
-            {
-              "numero": 11,
-              "episodios": 19,
-              "fechaEstreno": "2012-10-10"
-            },
-            {
-              "numero": 12,
-              "episodios": 19,
-              "fechaEstreno": "2013-10-16"
-            },
-            {
-              "numero": 13,
-              "episodios": 19,
-              "fechaEstreno": "2014-10-15"
-            },
-            {
-              "numero": 14,
-              "episodios": 20,
-              "fechaEstreno": "2015-10-14"
-            },
-            {
-              "numero": 15,
-              "episodios": 18,
-              "fechaEstreno": "2016-10-12"
-            },
-            {
-              "numero": 16,
-              "episodios": 20,
-              "fechaEstreno": "2017-10-18"
-            },
-            {
-              "numero": 17,
-              "episodios": 20,
-              "fechaEstreno": "2018-10-17"
-            },
-            {
-              "numero": 18,
-              "episodios": 20,
-              "fechaEstreno": "2019-10-09"
-            },
-            {
-              "numero": 19,
-              "episodios": 20,
-              "fechaEstreno": "2020-10-14"
-            },
-            {
-              "numero": 20,
-              "episodios": 20,
-              "fechaEstreno": "2021-10-13"
-            },
-            {
-              "numero": 21,
-              "episodios": 21,
-              "fechaEstreno": "2022-10-12"
-            },
-            {
-              "numero": 22,
-              "episodios": 20,
-              "fechaEstreno": "2023-10-18"
-            },
-            {
-              "numero": 23,
-              "episodios": 19,
-              "fechaEstreno": "2024-10-16"
-            },
-            {
-              "numero": 24,
-              "episodios": 19,
-              "fechaEstreno": "2025-10-15"
-            },
-            {
-              "numero": 25,
-              "episodios": 9,
-              "fechaEstreno": "2026-10-21"
-            }
-          ],
-          "currentSeason": 25,
-          "reviews": null,
-          "trailer": {
-            "key": "O2OgVzyXdlQ",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "水谷豊",
-              "character": "杉下右京(Ukyō Sugishita)",
-              "order": 0
-            },
-            {
-              "name": "山中崇史",
-              "character": "芹泽庆二(Keiji Serizawa)",
-              "order": 2
-            },
-            {
-              "name": "川原和久",
-              "character": "伊丹宪一(Kenichi Itami)",
-              "order": 8
-            },
-            {
-              "name": "山西惇",
-              "character": "角田六郎(Rokuro Kakuta)",
-              "order": 9
-            },
-            {
-              "name": "片桐竜次",
-              "character": "内村完尔(Kanji Uchimura)",
-              "order": 13
-            },
-            {
-              "name": "小野了",
-              "character": "中园照生(Teruo Nakazono)",
-              "order": 14
-            },
-            {
-              "name": "Mitsuhiro Oikawa",
-              "character": "神户尊(Takeru Kambe)",
-              "order": 18
-            }
-          ]
+          "trending": false
         },
         {
           "guid": "tmdb-tv-16807",
@@ -7823,6 +8144,97 @@
       "cat": "Animación",
       "items": [
         {
+          "guid": "tmdb-tv-57775",
+          "title": "ちびまる子ちゃん",
+          "link": "https://www.themoviedb.org/tv/57775",
+          "summary": "Meet Maruko, a sweet schoolgirl with a hefty dose of curiosity (and occasional laziness!). She sails through life in a cozy town alongside her loving parents, grandparents, and sister. Maruko has a band of loyal friends, including her closest pal, Tama-chan, but her playful and doting grandpa is at the heart of it all. Life is never dull in this charming series.",
+          "image": "https://image.tmdb.org/t/p/w500/auruoMM9a9c4diotHvI5v7dKFbF.jpg",
+          "pubDate": "1990-01-07",
+          "source": "TMDb",
+          "categoria": "Animación",
+          "firstSeenAt": "2026-12-23T17:03:43.285Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 8,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 7.7
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2026-12-27",
+          "numberOfSeasons": 2,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 142,
+              "fechaEstreno": "1990-01-07"
+            },
+            {
+              "numero": 2,
+              "episodios": 1562,
+              "fechaEstreno": "1995-01-08"
+            }
+          ],
+          "currentSeason": 2,
+          "reviews": null,
+          "trailer": {
+            "key": "QhYZOyOiHKI",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "TARAKO",
+              "character": "Momoko 'Maruko' Sakura (voice)",
+              "order": 0
+            },
+            {
+              "name": "水谷優子",
+              "character": "Sakiko Sakura (voice)",
+              "order": 1
+            },
+            {
+              "name": "Yūsaku Yara",
+              "character": "Hiroshi Sakura (voice)",
+              "order": 2
+            },
+            {
+              "name": "一龍斎貞友",
+              "character": "Sumire Sakura (voice)",
+              "order": 3
+            },
+            {
+              "name": "Takeshi Aono",
+              "character": "Tomozo Sakura (voice)",
+              "order": 5
+            },
+            {
+              "name": "佐々木優子",
+              "character": "Kotake Sakura (voice)",
+              "order": 6
+            },
+            {
+              "name": "Naoko Watanabe",
+              "character": "Tamae Honami (voice)",
+              "order": 7
+            },
+            {
+              "name": "Masami Kikuchi",
+              "character": "Kazuhiko Hanawa (voice)",
+              "order": 8
+            },
+            {
+              "name": "Nobuo Tobita",
+              "character": "Sueo Maruo / Ichiro (voice)",
+              "order": 9
+            },
+            {
+              "name": "山本圭子",
+              "character": "Shota Yamada (voice)",
+              "order": 11
+            }
+          ]
+        },
+        {
           "guid": "tmdb-tv-456",
           "title": "Los Simpson",
           "link": "https://www.themoviedb.org/tv/456",
@@ -8072,184 +8484,6 @@
               "order": 5
             }
           ]
-        },
-        {
-          "guid": "tmdb-tv-57775",
-          "title": "ちびまる子ちゃん",
-          "link": "https://www.themoviedb.org/tv/57775",
-          "summary": "Meet Maruko, a sweet schoolgirl with a hefty dose of curiosity (and occasional laziness!). She sails through life in a cozy town alongside her loving parents, grandparents, and sister. Maruko has a band of loyal friends, including her closest pal, Tama-chan, but her playful and doting grandpa is at the heart of it all. Life is never dull in this charming series.",
-          "image": "https://image.tmdb.org/t/p/w500/auruoMM9a9c4diotHvI5v7dKFbF.jpg",
-          "pubDate": "1990-01-07",
-          "source": "TMDb",
-          "categoria": "Animación",
-          "firstSeenAt": "2026-12-23T17:03:43.285Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 8,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 7.7
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-27",
-          "numberOfSeasons": 2,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 142,
-              "fechaEstreno": "1990-01-07"
-            },
-            {
-              "numero": 2,
-              "episodios": 1562,
-              "fechaEstreno": "1995-01-08"
-            }
-          ],
-          "currentSeason": 2,
-          "reviews": null,
-          "trailer": {
-            "key": "QhYZOyOiHKI",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "TARAKO",
-              "character": "Momoko 'Maruko' Sakura (voice)",
-              "order": 0
-            },
-            {
-              "name": "水谷優子",
-              "character": "Sakiko Sakura (voice)",
-              "order": 1
-            },
-            {
-              "name": "Yūsaku Yara",
-              "character": "Hiroshi Sakura (voice)",
-              "order": 2
-            },
-            {
-              "name": "一龍斎貞友",
-              "character": "Sumire Sakura (voice)",
-              "order": 3
-            },
-            {
-              "name": "Takeshi Aono",
-              "character": "Tomozo Sakura (voice)",
-              "order": 5
-            },
-            {
-              "name": "佐々木優子",
-              "character": "Kotake Sakura (voice)",
-              "order": 6
-            },
-            {
-              "name": "Naoko Watanabe",
-              "character": "Tamae Honami (voice)",
-              "order": 7
-            },
-            {
-              "name": "Masami Kikuchi",
-              "character": "Kazuhiko Hanawa (voice)",
-              "order": 8
-            },
-            {
-              "name": "Nobuo Tobita",
-              "character": "Sueo Maruo / Ichiro (voice)",
-              "order": 9
-            },
-            {
-              "name": "山本圭子",
-              "character": "Shota Yamada (voice)",
-              "order": 11
-            }
-          ]
-        },
-        {
-          "guid": "tmdb-tv-65733",
-          "title": "Doraemon, el gato cósmico",
-          "link": "https://www.themoviedb.org/tv/65733",
-          "summary": "Doraemon es un gato robot cósmico que viene del futuro, es amigo de Novita, un niño muy despistado y algo torpe, al cual ayudara con sus grandiosos inventos futuristas los cuales saca de su bolsillo mágico, de este modo tratara de evitar los problemas que él ha provocado en el futuro.",
-          "image": "https://image.tmdb.org/t/p/w500/9YqdMXlPTQGLIG67vqZdsPdPC4T.jpg",
-          "pubDate": "2005-04-22",
-          "source": "TMDb",
-          "categoria": "Animación",
-          "firstSeenAt": "2026-11-27T10:36:48.746Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 8.4,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 8.1
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2026-11-28",
-          "numberOfSeasons": 1,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 1551,
-              "fechaEstreno": "2005-04-22"
-            }
-          ],
-          "currentSeason": 1,
-          "reviews": null,
-          "trailer": {
-            "key": "DgmGALXIsgA",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "大原めぐみ",
-              "character": "Nobita Nobi (voice)",
-              "order": 0
-            },
-            {
-              "name": "Wasabi Mizuta",
-              "character": "Doraemon (voice)",
-              "order": 1
-            },
-            {
-              "name": "かかずゆみ",
-              "character": "Shizuka Minamoto (voice)",
-              "order": 2
-            },
-            {
-              "name": "Tomokazu Seki",
-              "character": "Suneo Honekawa (voice)",
-              "order": 3
-            },
-            {
-              "name": "Subaru Kimura",
-              "character": "Takeshi Gouda (voice)",
-              "order": 4
-            },
-            {
-              "name": "千秋",
-              "character": "Dorami (voice)",
-              "order": 5
-            },
-            {
-              "name": "Kotono Mitsuishi",
-              "character": "Tamako Nobi (voice)",
-              "order": 6
-            },
-            {
-              "name": "Yasunori Matsumoto",
-              "character": "Nobisuke Nobi (voice)",
-              "order": 7
-            },
-            {
-              "name": "萩野志保子",
-              "character": "Hidetoshi Dekisugi (voice)",
-              "order": 8
-            },
-            {
-              "name": "Wataru Takagi",
-              "character": "Sensei (voice)",
-              "order": 9
-            }
-          ],
-          "trending": false
         },
         {
           "guid": "tmdb-tv-1877",
