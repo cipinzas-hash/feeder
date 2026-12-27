@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { normNum } from "../../pokecripto/lib/pricing.mjs";
+import { minHistorico } from "../../pokecripto/lib/min-historico.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const DIR = path.join(RAIZ, "modules", "feed", "data", "meta");
@@ -14,17 +15,28 @@ const pausa = ms => new Promise(r => setTimeout(r, ms));
 const norm = s => String(s).toLowerCase().replace(/&/g, " and ").replace(/[’'.:]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 async function json(url, reint = 1) { for (let i = 0; i < reint; i++) { await pausa(i ? 3000 : 600); try { const r = await fetch(url, { headers: UA }); if (r.ok) return r.json(); } catch {} } return null; }
 
-// 1) Uso por temporada y por carta
+// 1) Uso, top 8 y amplitud por temporada y por carta. «Meta» = la juega mucha gente (uso ≥ umbral) O aparece en listas que llegaron al top 8 aunque la usen pocos.
 const torneos = fs.readdirSync(path.join(DIR, "torneos")).map(f => JSON.parse(fs.readFileSync(path.join(DIR, "torneos", f), "utf8")));
-const total = {}, cartas = new Map();   // nombre normalizado → { nombre, temporadas: {t: listas}, prints: Set }
+const TOP8 = Number(process.env.META_TOP8 || 2);
+const total = {}, arqTotal = {}, cartas = new Map();   // nombre normalizado → { nombre, prints: { "SET|num": { temporada: {n, t8, arqs} } } }
 for (const t of torneos) {
   total[t.temporada] = (total[t.temporada] || 0) + t.listas;
-  for (const [k, [n, , nom]] of Object.entries(t.cartas)) { const id = norm(nom), c = cartas.get(id) || cartas.set(id, { nombre: nom, prints: {} }).get(id); (c.prints[k] ||= {})[t.temporada] = (c.prints[k][t.temporada] || 0) + n; }
+  for (const [a, [n]] of Object.entries(t.arquetipos || {})) { const o = arqTotal[t.temporada] ||= {}; o[a] = (o[a] || 0) + n; }
+  for (const [k, c] of Object.entries(t.cartas)) {
+    const [n, , nom, , t8 = 0, , arqs = {}] = c, id = norm(nom), x = cartas.get(id) || cartas.set(id, { nombre: nom, prints: {} }).get(id);
+    const p = ((x.prints[k] ||= {})[t.temporada] ||= { n: 0, t8: 0, arqs: {} }); p.n += n; p.t8 += t8; for (const [a, v] of Object.entries(arqs)) p.arqs[a] = (p.arqs[a] || 0) + v;
+  }
 }
 const temporadas = Object.keys(total).sort();
-const usoDe = c => { const u = {}; for (const t of temporadas) u[t] = Math.max(0, ...Object.values(c.prints).map(p => (p[t] || 0) / total[t])); return u; };
-const elegidas = [...cartas.values()].map(c => ({ ...c, uso: usoDe(c) })).filter(c => Math.max(...Object.values(c.uso)) >= UMBRAL && !/^(basic .* energy|.* energy)$/i.test(c.nombre));
-console.log(`Temporadas ${temporadas.join(", ")} (${temporadas.map(t => total[t]).join(" / ")} listas). Cartas con uso ≥ ${UMBRAL * 100}% en alguna temporada: ${elegidas.length}`);
+const maxPor = (c, f) => Object.fromEntries(temporadas.map(t => [t, Math.max(0, ...Object.values(c.prints).map(p => f(p[t] || null, t)))]));
+const metricas = c => ({
+  uso: maxPor(c, (p, t) => p ? p.n / total[t] : 0),
+  top8: maxPor(c, p => p ? p.t8 : 0),
+  amplitud: maxPor(c, (p, t) => p ? Object.entries(p.arqs).filter(([a, v]) => (arqTotal[t]?.[a] || 0) >= 20 && v / arqTotal[t][a] >= 0.5).length : 0),
+});
+const energia = n => /^(basic .* energy|.* energy)$/i.test(n);
+const elegidas = [...cartas.values()].map(c => ({ ...c, ...metricas(c) })).filter(c => !energia(c.nombre) && (Math.max(...Object.values(c.uso)) >= UMBRAL || Math.max(...Object.values(c.top8)) >= TOP8));
+console.log(`Temporadas ${temporadas.join(", ")} (${temporadas.map(t => total[t]).join(" / ")} listas). Cartas meta: ${elegidas.length} (${elegidas.filter(c => Math.max(...Object.values(c.uso)) < UMBRAL).length} solo por resultados: top 8 en ≥ ${TOP8} listas con uso < ${UMBRAL * 100}%)`);
 
 // 2) Impresiones de cada carta con su letra (pokemontcg.io), guardadas para no repetir
 const ARCH_M = path.join(DIR, "marcas-por-nombre.json"); let marcas = fs.existsSync(ARCH_M) ? JSON.parse(fs.readFileSync(ARCH_M, "utf8")) : {};
@@ -66,11 +78,11 @@ const precios = new Map();
 for (const g of new Set(hallazgos.map(h => h[0]))) { const pc = (await json(`https://tcgcsv.com/tcgplayer/3/${g.groupId}/prices`, 3))?.results || []; for (const x of pc) (precios.get(x.productId) || precios.set(x.productId, []).get(x.productId)).push(x); }
 
 // 4) Salida
-const salida = [];
-for (const c of elegidas.sort((a, b) => Math.max(...Object.values(b.uso)) - Math.max(...Object.values(a.uso)))) {
-  const { marcas: ms, rotada } = estado(c), pico = Math.max(...Object.values(c.uso)), actual = c.uso[temporadas[temporadas.length - 1]], fuera = rotada === false && actual < pico * 0.25;
-  const imps = hallazgos.filter(h => h[2] === c).flatMap(([g, p]) => (precios.get(p.productId) || [{ subTypeName: "" }]).map(x => ({ pid: p.productId, sub: x.subTypeName || "", numero: ext(p, "Number"), rareza: ext(p, "Rarity"), set: g.name, grupo: g.groupId, market: r2(x.marketPrice), low: r2(x.lowPrice), high: r2(x.highPrice) })));
-  salida.push({ nombre: c.nombre, uso: Object.fromEntries(Object.entries(c.uso).map(([t, v]) => [t, Math.round(v * 1000) / 1000])), marcas: ms, rotada, fueraDelMeta: fuera, impresiones: imps });
+const salida = [], histCache = new Map(), shardHist = g => { if (!histCache.has(g)) { const f = path.join(RAIZ, "modules", "feed", "data", "tcgcrypto-hist", "3", `${g}.json`); histCache.set(g, fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null); } return histCache.get(g); };
+for (const c of elegidas.sort((a, b) => Math.max(...Object.values(b.uso)) - Math.max(...Object.values(a.uso)) || Math.max(...Object.values(b.top8)) - Math.max(...Object.values(a.top8)))) {
+  const { marcas: ms, rotada } = estado(c), pico = Math.max(...Object.values(c.uso)), actual = c.uso[temporadas[temporadas.length - 1]], fuera = rotada === false && actual < Math.max(pico, 0.05) * 0.25 && !(c.top8[temporadas[temporadas.length - 1]] >= TOP8);
+  const imps = hallazgos.filter(h => h[2] === c).flatMap(([g, p]) => (precios.get(p.productId) || [{ subTypeName: "" }]).map(x => { const mk = r2(x.marketPrice), mh = minHistorico(shardHist(g.groupId), `${p.productId}|${x.subTypeName || ""}`); return { pid: p.productId, sub: x.subTypeName || "", numero: ext(p, "Number"), rareza: ext(p, "Rarity"), set: g.name, grupo: g.groupId, market: mk, low: r2(x.lowPrice), high: r2(x.highPrice), ...(mh ? { min: mh.min, minMes: mh.mes, sobreMin: mk != null && mh.min > 0 ? Math.round((mk / mh.min - 1) * 1000) / 1000 : null } : {}) }; }));
+  salida.push({ nombre: c.nombre, uso: Object.fromEntries(Object.entries(c.uso).map(([t, v]) => [t, Math.round(v * 1000) / 1000])), top8: c.top8, amplitud: c.amplitud, porResultados: pico < UMBRAL, marcas: ms, rotada, fueraDelMeta: fuera, impresiones: imps });
 }
 fs.writeFileSync(path.join(DIR, "fueron-meta.json"), JSON.stringify({ generado: new Date().toISOString(), umbral: UMBRAL, legales: LEGALES, temporadas, listas: total, cartas: salida }));
 const rot = salida.filter(c => c.rotada === true), vig = salida.filter(c => c.rotada === false), fuera = salida.filter(c => c.fueraDelMeta), ign = salida.filter(c => c.rotada === null);
