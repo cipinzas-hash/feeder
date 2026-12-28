@@ -40,11 +40,12 @@ import MusicaPage from "../modules/musica/MusicaPage.jsx";
 import PanoramasPage from "../modules/panoramas/PanoramasPage.jsx";
 import GameEnhancedPage from "../modules/gameenhanced/GameEnhancedPage.jsx";
 import TcgCryptoPage from "../modules/tcgcrypto/TcgCryptoPage.jsx";
+import ManagerPage from "../modules/manager/ManagerPage.jsx";
 import SemanaDashboard from "./SemanaDashboard.jsx";
 import { Ventana, VentanaCabecera } from "../modules/shared/ui.jsx";
 import { debePedir, diaEntrega, marcarHoyNo, agregarPendiente, cerrarPendiente, reabrirPendiente, quitarPendiente, conMarcaAlternada, migrarEntregaV1, avanzarSesion, posponerSesion, sesionVacia, sesionCfg, alertasAseo, ajustarConfig, silenciarSesionHoy, enVentana, entregaHecha, SESION_REPITE_MIN, SESION_POSPONE_MIN } from "../modules/espiritu/entregaModel.js";
 // Nombres de página para el aviso de uso seguido (mismo orden que TABS).
-const NOMBRES_PAGINA = ["Semana","Presupuesto","Emprendimientos","mindfulness","salud","fadiman","nutrición","ejercicio","pokécripto","feed","vitrina","rutinas","música","game enhanced","panoramas","tcgcrypto"];
+const NOMBRES_PAGINA = ["Semana","Presupuesto","Emprendimientos","mindfulness","salud","fadiman","nutrición","ejercicio","pokécripto","feed","vitrina","rutinas","música","game enhanced","panoramas","tcgcrypto","manager"];
 
 const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
@@ -2109,7 +2110,7 @@ function AngstApp() {
       {familiaOpen&&<FamiliaInboxModal items={familiaPend} onImport={familiaPasar} onIgnore={familiaIgnorar} onImportAll={familiaPasarTodos} onIgnoreAll={familiaIgnorarTodos} onRefresh={()=>cargarFamilia(true)} onClose={()=>setFamiliaOpen(false)} cargando={familiaBusy} mensaje={familiaMsg} generadoEn={familiaData?.generatedAt}/>}
       {calOpen&&<CalendarModal weekStart={weekStart} marks={calMarksView} onMark={handleMark} dayData={dayData} calMarks={calMarksView} kidsHealth={kidsHealth} onWeekSelect={date=>{const dow=date.getDay();const mon=addDays(date,-(dow===0?6:dow-1));const diff=Math.round((mon-BASE_DATE)/(7*86400000));updateWeekOffset(diff);}} onClose={()=>setCalOpen(false)}/>}
 
-      <div className={"app"+((page===0||page===1||page===3||page===4||page===5||page===7||page===8||page===9||page===10||page===11||page===12||page===13||page===14||page===15)?" app-fit":"")}>
+      <div className={"app"+((page===0||page===1||page===3||page===4||page===5||page===7||page===8||page===9||page===10||page===11||page===12||page===13||page===14||page===15||page===16)?" app-fit":"")}>
         <div className="hdr">
           <div className="hdr-title" style={{whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>angstapp</div>
           <div style={{display:"flex",alignItems:"center",gap:8,flexShrink:0}}>
@@ -2208,9 +2209,9 @@ function AngstApp() {
         </div>
 
         {(()=>{
-          const TABS=[{label:"📅 Semana",emoji:"📅"},{label:"💵 Presupuesto",emoji:"💵"},{label:"📒 Emprendimientos",emoji:"📒"},{label:"🧠 mindfulness",emoji:"🧠"},{label:"🩺 salud",emoji:"🩺"},{label:"🍄 fadiman",emoji:"🍄"},{label:"🥗 nutrición",emoji:"🥗"},{label:"🏋️ ejercicio",emoji:"🏋️"},{label:"🃏 pokécripto",emoji:"🃏"},{label:"📰 feed",emoji:"📰"},{label:"🎬 vitrina",emoji:"🎬"},{label:"🌱 rutinas",emoji:"🌱"},{label:"🎧 música",emoji:"🎧"},{label:"🎮 game enhanced",emoji:"🎮"},{label:"🗓️ panoramas",emoji:"🗓️"},{label:"🎴 tcgcrypto",emoji:"🎴"}];
+          const TABS=[{label:"📅 Semana",emoji:"📅"},{label:"💵 Presupuesto",emoji:"💵"},{label:"📒 Emprendimientos",emoji:"📒"},{label:"🧠 mindfulness",emoji:"🧠"},{label:"🩺 salud",emoji:"🩺"},{label:"🍄 fadiman",emoji:"🍄"},{label:"🥗 nutrición",emoji:"🥗"},{label:"🏋️ ejercicio",emoji:"🏋️"},{label:"🃏 pokécripto",emoji:"🃏"},{label:"📰 feed",emoji:"📰"},{label:"🎬 vitrina",emoji:"🎬"},{label:"🌱 rutinas",emoji:"🌱"},{label:"🎧 música",emoji:"🎧"},{label:"🎮 game enhanced",emoji:"🎮"},{label:"🗓️ panoramas",emoji:"🗓️"},{label:"🎴 tcgcrypto",emoji:"🎴"},{label:"👪 manager",emoji:"👪"}];
           // Orden visual: Rutinas va justo después de Semana, Música (id 12) justo después de Feed y Game enhanced (id 13) al final. Los ids de página (índice en TABS) no se renumeran.
-          const ORDER=[0,11,1,3,4,7,8,9,12,14,10,13];   // archivados (ocultos, datos intactos): 2 Emprendimientos, 5 Fadiman, 6 Nutrición (issue #54)   // tcgcrypto (id 15) ya no tiene pestaña: sus juegos viven dentro de Pokécripto (unificación 22-nov-2026)
+          const ORDER=[0,11,1,3,4,7,8,9,12,14,10,13,16];   // archivados (ocultos, datos intactos): 2 Emprendimientos, 5 Fadiman, 6 Nutrición (issue #54)   // tcgcrypto (id 15) ya no tiene pestaña: sus juegos viven dentro de Pokécripto (unificación 22-nov-2026)
           return (
             <div className="tabs" ref={tabsRef} data-edge={tabsEdge} style={{userSelect:"none"}}>
               {ORDER.map(ti=>{
@@ -2688,6 +2689,7 @@ function AngstApp() {
         {page===12&&<MusicaPage/>}
         {page===13&&<GameEnhancedPage/>}
         {page===15&&<TcgCryptoPage/>}
+        {page===16&&<ManagerPage/>}
         {page===14&&<PanoramasPage onCrearTarea={crearTareaPanorama} tareaExiste={tareaPanoramaExiste}/>}
         {page===11&&<RoutinesPage routines={routines} onSave={saveRoutines} onAddToDay={(name,emoji)=>{const tk=fmtFull(new Date());const nid=Date.now();const dd=dayDataRef.current||{};const d=dd[tk]||makeEmptyDay();const nx={...dd,[tk]:{...d,tasks:[...d.tasks,{id:nid,text:(emoji?emoji+" ":"")+name,fixed:false,done:false}]}};setDayData(nx);dayDataRef.current=nx;saveToStorage({dayData:nx});}}/>}
 

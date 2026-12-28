@@ -924,10 +924,10 @@ var __angst = (() => {
     }
     if (porHasta.has(hasta)) return porHasta.get(hasta);
     const meses = {}, prestamos = [];
-    const mov = (m, clave, campo9, v) => {
+    const mov = (m, clave, campo10, v) => {
       meses[m] = meses[m] || {};
       meses[m][clave] = meses[m][clave] || { pres: 0, dado: 0, pag: 0, rec: 0 };
-      meses[m][clave][campo9] += v;
+      meses[m][clave][campo10] += v;
     };
     let k = claves[0];
     for (let i = 0; k <= hasta && i < 600; i++, k = claveSiguiente(k)) {
@@ -1038,7 +1038,7 @@ var __angst = (() => {
   function estadoFila(budgets, periodo, sec, row) {
     const items = bolsillosDe(sec, row).map((b) => ({ ...b, estado: estadoBolsillo(budgets, periodo, sec, row.id, b.subId) }));
     if (items.some((i) => !i.estado)) return null;
-    const suma = (campo9) => items.reduce((s, i) => s + i.estado[campo9], 0);
+    const suma = (campo10) => items.reduce((s, i) => s + i.estado[campo10], 0);
     return { items, saldo: suma("saldo"), gastado: suma("gastado"), debiaHaber: suma("debiaHaber"), inicial: suma("inicial"), asignado: suma("asignado"), devPagada: suma("devPagada"), devRecibida: suma("devRecibida"), prestamoRecibido: suma("prestamoRecibido"), prestamoDado: suma("prestamoDado") };
   }
   function datosRueda(budgets, periodo) {
@@ -3047,42 +3047,42 @@ var __angst = (() => {
   function validarPayloadExport(payload) {
     const problemas = [];
     if (!payload || typeof payload !== "object") return ["payload vac\xEDo"];
-    for (const [campo9, tipo] of Object.entries(CORE_EXPORT_FIELDS)) {
-      const v = payload[campo9];
+    for (const [campo10, tipo] of Object.entries(CORE_EXPORT_FIELDS)) {
+      const v = payload[campo10];
       if (tipo === "nullable") {
-        if (v === void 0) problemas.push(`${campo9}: falta`);
+        if (v === void 0) problemas.push(`${campo10}: falta`);
         continue;
       }
       if (v === void 0 || v === null) {
-        problemas.push(`${campo9}: falta`);
+        problemas.push(`${campo10}: falta`);
         continue;
       }
-      if (!TIPOS_OK[tipo](v)) problemas.push(`${campo9}: se esperaba ${tipo}`);
+      if (!TIPOS_OK[tipo](v)) problemas.push(`${campo10}: se esperaba ${tipo}`);
     }
-    for (const campo9 of Object.keys(LOCAL_KEY_FIELDS)) {
-      if (!(campo9 in payload)) problemas.push(`${campo9}: falta`);
+    for (const campo10 of Object.keys(LOCAL_KEY_FIELDS)) {
+      if (!(campo10 in payload)) problemas.push(`${campo10}: falta`);
     }
     return problemas;
   }
   function leerCamposLocales(storage = globalThis.localStorage) {
     const out = {};
-    for (const [campo9, clave] of Object.entries(LOCAL_KEY_FIELDS)) {
+    for (const [campo10, clave] of Object.entries(LOCAL_KEY_FIELDS)) {
       try {
         const v = storage.getItem(clave);
-        out[campo9] = v ? JSON.parse(v) : null;
+        out[campo10] = v ? JSON.parse(v) : null;
       } catch (e) {
-        out[campo9] = null;
+        out[campo10] = null;
       }
     }
     return out;
   }
   function escribirCamposLocales(payload, storage = globalThis.localStorage) {
     const escritos = [];
-    for (const [campo9, clave] of Object.entries(LOCAL_KEY_FIELDS)) {
-      if (payload?.[campo9] == null) continue;
+    for (const [campo10, clave] of Object.entries(LOCAL_KEY_FIELDS)) {
+      if (payload?.[campo10] == null) continue;
       try {
-        storage.setItem(clave, JSON.stringify(payload[campo9]));
-        escritos.push(campo9);
+        storage.setItem(clave, JSON.stringify(payload[campo10]));
+        escritos.push(campo10);
       } catch (e) {
       }
     }
@@ -4087,7 +4087,7 @@ var __angst = (() => {
     const porTcg = { ...obj(cache4.cartas[tcg]) };
     const porColec = { ...obj(porTcg[colec]) };
     const m = { ...porColec[k] || {}, ...parche };
-    for (const campo9 of Object.keys(m)) if (m[campo9] === void 0 || m[campo9] === null || m[campo9] === "" || m[campo9] === 0) delete m[campo9];
+    for (const campo10 of Object.keys(m)) if (m[campo10] === void 0 || m[campo10] === null || m[campo10] === "" || m[campo10] === 0) delete m[campo10];
     if (esVacia(m)) delete porColec[k];
     else porColec[k] = m;
     porTcg[colec] = porColec;
@@ -5474,7 +5474,7 @@ ${linea}`, url: ev.url };
     const prev = inv.find((f9) => f9.id === id) || null;
     const m = { ...prev ? { ...marcaDeFila(prev), e: void 0 } : {}, ...parche };
     delete m.e;
-    for (const campo9 of Object.keys(m)) if (m[campo9] === void 0 || m[campo9] === null || m[campo9] === "" || m[campo9] === 0) delete m[campo9];
+    for (const campo10 of Object.keys(m)) if (m[campo10] === void 0 || m[campo10] === null || m[campo10] === "" || m[campo10] === 0) delete m[campo10];
     if (marcaVacia(m) && !forzar) return prev ? inv.filter((f9) => f9.id !== id) : inv;
     const market = precioVersion(v);
     const p = market != null ? { market, low: v[6] != null ? v[6] : null, high: v[7] != null ? v[7] : null, tid: String(v[0]), variant: v[1] || null } : null;
@@ -11140,14 +11140,14 @@ ${item.link}`);
       dias: d && d.dias || {}
     };
   }
-  function conCampo(diario, clave, campo9, valor, protocolo) {
+  function conCampo(diario, clave, campo10, valor, protocolo) {
     const previo = diario.dias[clave];
-    const entrada2 = { ...previo || {}, [campo9]: valor };
+    const entrada2 = { ...previo || {}, [campo10]: valor };
     if (!previo && protocolo != null) entrada2.protocolo = !!protocolo;
     return { ...diario, dias: { ...diario.dias, [clave]: entrada2 } };
   }
-  function conBase(diario, campo9, valor) {
-    return { ...diario, base: { ...diario.base || {}, [campo9]: valor } };
+  function conBase(diario, campo10, valor) {
+    return { ...diario, base: { ...diario.base || {}, [campo10]: valor } };
   }
   function alternarEfecto(entrada2, clave) {
     const actual = entrada2 && entrada2.efectos || [];
@@ -11543,9 +11543,9 @@ ${item.link}`);
     });
     const save = (updates) => saveData({ ...data, ...updates });
     const guardar6 = (nuevo) => save({ fadimanDiario: nuevo });
-    const set = (campo9, valor) => guardar6(conCampo(diario, fecha2, campo9, valor, esProtocolo));
-    const setNum = (campo9, txt) => set(campo9, txt === "" ? null : parseFloat(txt));
-    const setBase = (campo9, valor) => guardar6(conBase(diario, campo9, valor));
+    const set = (campo10, valor) => guardar6(conCampo(diario, fecha2, campo10, valor, esProtocolo));
+    const setNum = (campo10, txt) => set(campo10, txt === "" ? null : parseFloat(txt));
+    const setBase = (campo10, valor) => guardar6(conBase(diario, campo10, valor));
     const setMg = (txt) => guardar6({ ...diario, cfg: { ...diario.cfg, mg: txt === "" ? 10 : parseFloat(txt) } });
     function marcarToma2() {
       if (e.tomo) {
@@ -15883,8 +15883,8 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     };
     const lista = base.filter((m) => (!sobre || `${m.sec}|${m.rowId}` === sobre) && (!q.trim() || `${m.nota || ""} ${m.categoria || ""} ${nombreDe(m)}`.toLowerCase().includes(q.trim().toLowerCase())));
     const total = lista.reduce((t2, m) => t2 + m.monto, 0);
-    const campo9 = { border: "1px dashed #999", borderRadius: 8, padding: "8px 10px", fontSize: 13, fontFamily: F7, background: "#fff", color: "#111", outline: "none", boxSizing: "border-box" };
-    return /* @__PURE__ */ React.createElement(Ventana, { onClose, ancho: 440 }, /* @__PURE__ */ React.createElement(VentanaCabecera, { titulo: "Todos los movimientos", sub: /* @__PURE__ */ React.createElement(React.Fragment, null, anual ? "12 meses" : periodLabel), onClose }), /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 14px 6px", display: "flex", gap: 6 } }, /* @__PURE__ */ React.createElement("input", { value: q, onChange: (e) => setQ(e.target.value), placeholder: "Buscar por nota, categor\xEDa o sobre", style: { ...campo9, flex: 1, minWidth: 0 } }), /* @__PURE__ */ React.createElement("select", { value: sobre, onChange: (e) => setSobre(e.target.value), style: { ...campo9, maxWidth: 130 } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Todos"), filas.map((f9) => /* @__PURE__ */ React.createElement("option", { key: f9.sec + f9.row.id, value: `${f9.sec}|${f9.row.id}` }, f9.row.emoji, " ", f9.row.label)))), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, overflowY: "auto", padding: "0 14px" } }, lista.length === 0 && /* @__PURE__ */ React.createElement("div", { style: { color: "#aaa", fontSize: 13, textAlign: "center", padding: "26px 0" } }, "Sin movimientos con ese filtro."), lista.map((m) => /* @__PURE__ */ React.createElement("div", { key: m.id, style: { display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, padding: "8px 0", borderBottom: "1px dashed #ddd" } }, /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0 } }, m.nota || "(sin nota)", /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#777" } }, fechaCorta5(m.fecha), " \xB7 ", nombreDe(m), m.categoria ? ` \xB7 ${m.categoria}` : "")), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 500, whiteSpace: "nowrap" } }, fmtCLP(m.monto))))), /* @__PURE__ */ React.createElement("div", { style: { borderTop: "1px dashed #bbb", padding: "10px 16px", fontSize: 13, display: "flex", justifyContent: "space-between" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#777" } }, lista.length, " movimiento", lista.length === 1 ? "" : "s"), /* @__PURE__ */ React.createElement("b", null, fmtCLP(total))));
+    const campo10 = { border: "1px dashed #999", borderRadius: 8, padding: "8px 10px", fontSize: 13, fontFamily: F7, background: "#fff", color: "#111", outline: "none", boxSizing: "border-box" };
+    return /* @__PURE__ */ React.createElement(Ventana, { onClose, ancho: 440 }, /* @__PURE__ */ React.createElement(VentanaCabecera, { titulo: "Todos los movimientos", sub: /* @__PURE__ */ React.createElement(React.Fragment, null, anual ? "12 meses" : periodLabel), onClose }), /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 14px 6px", display: "flex", gap: 6 } }, /* @__PURE__ */ React.createElement("input", { value: q, onChange: (e) => setQ(e.target.value), placeholder: "Buscar por nota, categor\xEDa o sobre", style: { ...campo10, flex: 1, minWidth: 0 } }), /* @__PURE__ */ React.createElement("select", { value: sobre, onChange: (e) => setSobre(e.target.value), style: { ...campo10, maxWidth: 130 } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Todos"), filas.map((f9) => /* @__PURE__ */ React.createElement("option", { key: f9.sec + f9.row.id, value: `${f9.sec}|${f9.row.id}` }, f9.row.emoji, " ", f9.row.label)))), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, overflowY: "auto", padding: "0 14px" } }, lista.length === 0 && /* @__PURE__ */ React.createElement("div", { style: { color: "#aaa", fontSize: 13, textAlign: "center", padding: "26px 0" } }, "Sin movimientos con ese filtro."), lista.map((m) => /* @__PURE__ */ React.createElement("div", { key: m.id, style: { display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, padding: "8px 0", borderBottom: "1px dashed #ddd" } }, /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0 } }, m.nota || "(sin nota)", /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#777" } }, fechaCorta5(m.fecha), " \xB7 ", nombreDe(m), m.categoria ? ` \xB7 ${m.categoria}` : "")), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 500, whiteSpace: "nowrap" } }, fmtCLP(m.monto))))), /* @__PURE__ */ React.createElement("div", { style: { borderTop: "1px dashed #bbb", padding: "10px 16px", fontSize: 13, display: "flex", justifyContent: "space-between" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#777" } }, lista.length, " movimiento", lista.length === 1 ? "" : "s"), /* @__PURE__ */ React.createElement("b", null, fmtCLP(total))));
   }
 
   // modules/presupuesto/tortaDatos.js
@@ -17039,7 +17039,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     }
     const dd = keys.map((k) => ({ k, d: dayData[k] || {} }));
     const conEntrega = dd.filter((x) => entregaHecha(x.d));
-    const serie2 = (campo9) => prom2(dd.map((x) => x.d[campo9]).filter((v) => v > 0));
+    const serie2 = (campo10) => prom2(dd.map((x) => x.d[campo10]).filter((v) => v > 0));
     const nombre = (lista, id) => (lista.find((i) => i.id === id) || { label: id }).label;
     const contar = (sel) => {
       const c = {};
@@ -17061,7 +17061,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       const tomadas = keys.filter((k) => (m.tomas || {})[k] !== void 0);
       const con = [], sin = [];
       conEntrega.forEach((x) => ((m.tomas || {})[x.k] !== void 0 ? con : sin).push(x));
-      const med = (arr, campo9) => prom2(arr.map((x) => x.d[campo9]).filter((v) => v > 0));
+      const med = (arr, campo10) => prom2(arr.map((x) => x.d[campo10]).filter((v) => v > 0));
       const sig = (arr) => prom2(arr.map((x) => (dayData[diaSig(x.k)] || {}).sleep).filter((v) => v > 0));
       const franjas = FRANJAS.map((fr) => {
         const ds = tomadas.filter((k) => m.tomas[k] === fr.id).map((k) => ({ k, d: dayData[k] || {} }));
@@ -17085,10 +17085,10 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     L.push(`Tratamiento (d\xEDas con toma): ${cruce.filter((c) => c.diasTomados).map((c) => `${c.label} ${c.diasTomados} d`).join(" \xB7 ") || "\u2014"}`);
     L.push(`Consumo (d\xEDas): ${conteoTxt(consumoDias, cfg.consumo)}`);
     L.push(`Efectos (d\xEDas): ${conteoTxt(efectosDias, cfg.efectos)}`);
-    const modoDias = (campo9) => {
+    const modoDias = (campo10) => {
       const c = {};
       dd.forEach((x) => {
-        const v = x.d[campo9];
+        const v = x.d[campo10];
         if (v) c[v] = (c[v] || 0) + 1;
       });
       return Object.keys(c).sort((a, b) => c[b] - c[a]).map((v) => `${v} ${c[v]} d`).join(" \xB7 ") || "\u2014";
@@ -20516,12 +20516,12 @@ ${enlace2}` : texto2);
     const [fecha2, setFecha] = useState46("");
     const id = idRegistro(titulo.trim());
     const previo = id ? existentes[id] : null;
-    const campo9 = { width: "100%", boxSizing: "border-box", minHeight: 44, padding: "10px 12px", borderRadius: 8, border: "1px dashed #111", background: "#fff", color: "#111", fontFamily: FUENTE3, fontSize: 15 };
+    const campo10 = { width: "100%", boxSizing: "border-box", minHeight: 44, padding: "10px 12px", borderRadius: 8, border: "1px dashed #111", background: "#fff", color: "#111", fontFamily: FUENTE3, fontSize: 15 };
     const etiq = { display: "flex", flexDirection: "column", gap: 4, fontSize: 12, color: "#555" };
     return /* @__PURE__ */ React.createElement(Ventana, { onClose: onCancelar, ancho: 420 }, /* @__PURE__ */ React.createElement(VentanaCabecera, { titulo: "Agregar juego", onClose: onCancelar }), /* @__PURE__ */ React.createElement("div", { style: { padding: 16, display: "flex", flexDirection: "column", gap: 12, overflowY: "auto" } }, /* @__PURE__ */ React.createElement("label", { style: etiq }, "T\xEDtulo", /* @__PURE__ */ React.createElement("input", { type: "text", value: titulo, maxLength: 120, onChange: (e) => {
       setTitulo(e.target.value);
       if (elegido && elegido.nombre !== e.target.value.trim()) setElegido(null);
-    }, style: campo9 })), elegido && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#555" } }, "\u2713 De IGDB", elegido.anio ? ` \xB7 ${elegido.anio}` : "", elegido.plataformas && elegido.plataformas.length ? ` \xB7 ${elegido.plataformas.join(" \xB7 ")}` : ""), buscando && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#777" } }, "Buscando en IGDB\u2026"), sugeridos && sugeridos.length > 0 && /* @__PURE__ */ React.createElement("div", { role: "listbox", "aria-label": "Resultados de IGDB", style: { display: "flex", flexDirection: "column", border: "1px dashed #888", borderRadius: 8, overflow: "hidden" } }, sugeridos.map((r) => /* @__PURE__ */ React.createElement("button", { key: r.igdbId, role: "option", onClick: () => elegir(r), style: { display: "flex", alignItems: "center", gap: 10, minHeight: 52, padding: "6px 10px", border: 0, borderBottom: "1px dashed #ccc", background: "#fff", color: "#111", fontFamily: FUENTE3, fontSize: 14, textAlign: "left", cursor: "pointer" } }, /* @__PURE__ */ React.createElement(Miniatura, { fuentes: [portadaUrl(r.portada, "t_cover_small")].filter(Boolean), emoji: "\u{1F3AE}", lado: 36, alto: 48 }), /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0, display: "flex", flexDirection: "column", gap: 2 } }, /* @__PURE__ */ React.createElement("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, r.nombre), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 11, color: "#666", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, [r.anio, (r.plataformas || []).join(" \xB7 ")].filter(Boolean).join(" \xB7 ")))))), sugeridos && sugeridos.length === 0 && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#777" } }, "IGDB no encontr\xF3 \xAB", titulo.trim(), "\xBB: se agrega con el t\xEDtulo que escribiste."), falloBusqueda && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#777" } }, "No pude consultar IGDB ahora: puedes agregarlo igual por t\xEDtulo."), !conAuth && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#777" } }, "Para buscar en IGDB y sincronizar el registro falta conectar el Worker. ", /* @__PURE__ */ React.createElement("button", { onClick: conectar, style: { ...reset, textDecoration: "underline", color: "#111", minHeight: 44 } }, "Conectar")), /* @__PURE__ */ React.createElement(ChipsEstado, { valor: estado2, onElegir: setEstado, claro: true }), /* @__PURE__ */ React.createElement("label", { style: etiq }, "Plataforma (opcional)", /* @__PURE__ */ React.createElement("input", { type: "text", value: plataforma, maxLength: 60, onChange: (e) => setPlataforma(e.target.value), style: campo9 })), (estado2 === "terminado" || estado2 === "jugando" || estado2 === "inconcluso") && /* @__PURE__ */ React.createElement("label", { style: etiq }, estado2 === "terminado" ? "Terminado el (opcional)" : "Empezado el (opcional)", /* @__PURE__ */ React.createElement("input", { type: "date", value: fecha2, onChange: (e) => setFecha(e.target.value), style: campo9 })), previo && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#555" } }, "Ya est\xE1 en tu registro como \xAB", ESTADOS_INFO[previo.estado].etiqueta, "\xBB: se actualizar\xE1 su estado."), /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#777" } }, elegido ? "La portada se ve al instante; el resumen y los g\xE9neros llegan con la pr\xF3xima actualizaci\xF3n diaria." : "La portada y el resumen llegan con la pr\xF3xima actualizaci\xF3n diaria."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10, justifyContent: "flex-end" } }, /* @__PURE__ */ React.createElement("button", { onClick: onCancelar, style: { minHeight: 44, padding: "0 16px", borderRadius: 8, background: "#fff", color: "#111", border: "1px dashed #888", fontFamily: FUENTE3, fontSize: 13, cursor: "pointer" } }, "Cancelar"), /* @__PURE__ */ React.createElement("button", { onClick: () => titulo.trim() && onAgregar({ titulo: titulo.trim(), estado: estado2, plataforma: plataforma.trim() || void 0, fecha: estado2 === "terminado" && fecha2 ? fecha2 : void 0, ...elegido ? { igdbId: elegido.igdbId, portada: elegido.portada || void 0, lanzamiento: elegido.lanzamiento || void 0 } : {}, empezado: (estado2 === "jugando" || estado2 === "inconcluso") && fecha2 ? fecha2 : void 0 }), disabled: !titulo.trim(), style: { minHeight: 44, padding: "0 16px", borderRadius: 8, background: "#111", color: "#fff", border: 0, fontFamily: FUENTE3, fontSize: 13, fontWeight: 500, cursor: titulo.trim() ? "pointer" : "default", opacity: titulo.trim() ? 1 : 0.4 } }, "Agregar"))));
+    }, style: campo10 })), elegido && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#555" } }, "\u2713 De IGDB", elegido.anio ? ` \xB7 ${elegido.anio}` : "", elegido.plataformas && elegido.plataformas.length ? ` \xB7 ${elegido.plataformas.join(" \xB7 ")}` : ""), buscando && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#777" } }, "Buscando en IGDB\u2026"), sugeridos && sugeridos.length > 0 && /* @__PURE__ */ React.createElement("div", { role: "listbox", "aria-label": "Resultados de IGDB", style: { display: "flex", flexDirection: "column", border: "1px dashed #888", borderRadius: 8, overflow: "hidden" } }, sugeridos.map((r) => /* @__PURE__ */ React.createElement("button", { key: r.igdbId, role: "option", onClick: () => elegir(r), style: { display: "flex", alignItems: "center", gap: 10, minHeight: 52, padding: "6px 10px", border: 0, borderBottom: "1px dashed #ccc", background: "#fff", color: "#111", fontFamily: FUENTE3, fontSize: 14, textAlign: "left", cursor: "pointer" } }, /* @__PURE__ */ React.createElement(Miniatura, { fuentes: [portadaUrl(r.portada, "t_cover_small")].filter(Boolean), emoji: "\u{1F3AE}", lado: 36, alto: 48 }), /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0, display: "flex", flexDirection: "column", gap: 2 } }, /* @__PURE__ */ React.createElement("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, r.nombre), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 11, color: "#666", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, [r.anio, (r.plataformas || []).join(" \xB7 ")].filter(Boolean).join(" \xB7 ")))))), sugeridos && sugeridos.length === 0 && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#777" } }, "IGDB no encontr\xF3 \xAB", titulo.trim(), "\xBB: se agrega con el t\xEDtulo que escribiste."), falloBusqueda && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#777" } }, "No pude consultar IGDB ahora: puedes agregarlo igual por t\xEDtulo."), !conAuth && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#777" } }, "Para buscar en IGDB y sincronizar el registro falta conectar el Worker. ", /* @__PURE__ */ React.createElement("button", { onClick: conectar, style: { ...reset, textDecoration: "underline", color: "#111", minHeight: 44 } }, "Conectar")), /* @__PURE__ */ React.createElement(ChipsEstado, { valor: estado2, onElegir: setEstado, claro: true }), /* @__PURE__ */ React.createElement("label", { style: etiq }, "Plataforma (opcional)", /* @__PURE__ */ React.createElement("input", { type: "text", value: plataforma, maxLength: 60, onChange: (e) => setPlataforma(e.target.value), style: campo10 })), (estado2 === "terminado" || estado2 === "jugando" || estado2 === "inconcluso") && /* @__PURE__ */ React.createElement("label", { style: etiq }, estado2 === "terminado" ? "Terminado el (opcional)" : "Empezado el (opcional)", /* @__PURE__ */ React.createElement("input", { type: "date", value: fecha2, onChange: (e) => setFecha(e.target.value), style: campo10 })), previo && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#555" } }, "Ya est\xE1 en tu registro como \xAB", ESTADOS_INFO[previo.estado].etiqueta, "\xBB: se actualizar\xE1 su estado."), /* @__PURE__ */ React.createElement("p", { style: { margin: 0, fontSize: 12, color: "#777" } }, elegido ? "La portada se ve al instante; el resumen y los g\xE9neros llegan con la pr\xF3xima actualizaci\xF3n diaria." : "La portada y el resumen llegan con la pr\xF3xima actualizaci\xF3n diaria."), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 10, justifyContent: "flex-end" } }, /* @__PURE__ */ React.createElement("button", { onClick: onCancelar, style: { minHeight: 44, padding: "0 16px", borderRadius: 8, background: "#fff", color: "#111", border: "1px dashed #888", fontFamily: FUENTE3, fontSize: 13, cursor: "pointer" } }, "Cancelar"), /* @__PURE__ */ React.createElement("button", { onClick: () => titulo.trim() && onAgregar({ titulo: titulo.trim(), estado: estado2, plataforma: plataforma.trim() || void 0, fecha: estado2 === "terminado" && fecha2 ? fecha2 : void 0, ...elegido ? { igdbId: elegido.igdbId, portada: elegido.portada || void 0, lanzamiento: elegido.lanzamiento || void 0 } : {}, empezado: (estado2 === "jugando" || estado2 === "inconcluso") && fecha2 ? fecha2 : void 0 }), disabled: !titulo.trim(), style: { minHeight: 44, padding: "0 16px", borderRadius: 8, background: "#111", color: "#fff", border: 0, fontFamily: FUENTE3, fontSize: 13, fontWeight: 500, cursor: titulo.trim() ? "pointer" : "default", opacity: titulo.trim() ? 1 : 0.4 } }, "Agregar"))));
   }
   function GameEnhancedPage() {
     const estado2 = useEstado();
@@ -21291,6 +21291,36 @@ ${enlace2}` : texto2);
     return /* @__PURE__ */ React.createElement("div", { className: "tcgc", style: { background: FONDO } }, /* @__PURE__ */ React.createElement("div", { ref: bodyRef, className: "tcgc-body", "data-expandido": expandido ? "true" : "false", "data-ficha": fichaSel ? "true" : "false", style: ancho }, cuerpo2), zoom && datos && /* @__PURE__ */ React.createElement(Zoom, { zoom, datos, onIdx: (idx) => setZoom((z) => ({ ...z, idx })), onCerrar: () => setZoom(null) }));
   }
 
+  // modules/manager/ManagerPage.jsx
+  var { useState: useState48 } = React;
+  var WORKER = "https://angst-sync.angst-66394c52.workers.dev";
+  var CLAVE = "angst-simkl-auth-v1";
+  var campo9 = { fontFamily: "'DM Sans',sans-serif", fontSize: 16, padding: "10px 12px", border: "2px dashed #111", borderRadius: 8, width: "100%", boxSizing: "border-box" };
+  function ManagerPage() {
+    const [usuario, setUsuario] = useState48("");
+    const [pin, setPin] = useState48("");
+    const [msg, setMsg] = useState48("");
+    async function guardar6() {
+      let clave = localStorage.getItem(CLAVE);
+      if (!clave) {
+        clave = window.prompt("Clave de Angst");
+        if (!clave) return;
+        localStorage.setItem(CLAVE, clave);
+      }
+      setMsg("guardando\u2026");
+      try {
+        const r = await fetch(WORKER + "/kids/admin/usuario", { method: "POST", headers: { "Content-Type": "application/json", "X-Angst-Auth": clave }, body: JSON.stringify({ usuario, pin }) });
+        const d = await r.json();
+        if (r.status === 401) localStorage.removeItem(CLAVE);
+        setMsg(r.ok ? "\u2713 PIN guardado para " + usuario : d.error);
+        if (r.ok) setPin("");
+      } catch (e) {
+        setMsg("sin conexi\xF3n");
+      }
+    }
+    return /* @__PURE__ */ React.createElement("div", { style: { maxWidth: 420, margin: "0 auto", padding: 16, display: "flex", flexDirection: "column", gap: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 26, fontWeight: 700 } }, "\u{1F46A} usuarios y PIN"), /* @__PURE__ */ React.createElement("input", { style: campo9, placeholder: "usuario (solo letras)", autoCapitalize: "none", value: usuario, onChange: (e) => setUsuario(e.target.value.toLowerCase().replace(/[^a-z]/g, "")) }), /* @__PURE__ */ React.createElement("input", { style: campo9, placeholder: "PIN de 6 d\xEDgitos", type: "password", inputMode: "numeric", value: pin, onChange: (e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6)) }), /* @__PURE__ */ React.createElement("button", { style: { ...campo9, background: "#111", color: "#fff", cursor: "pointer" }, disabled: usuario.length < 2 || pin.length !== 6, onClick: guardar6 }, "crear o cambiar PIN"), /* @__PURE__ */ React.createElement("div", { role: "status", style: { minHeight: 20 } }, msg));
+  }
+
   // core/PendientesVivos.jsx
   var F13 = "'DM Sans',sans-serif";
   var BLOQUES = [{ tipo: "noOlvidar", titulo: "no olvidar", icono: "\u{1F4CC}" }, { tipo: "enCurso", titulo: "en curso", icono: "\u{1F504}" }];
@@ -21532,8 +21562,8 @@ ${enlace2}` : texto2);
   var SemanaDashboard_default = SemanaDashboard;
 
   // core/App.jsx
-  var NOMBRES_PAGINA = ["Semana", "Presupuesto", "Emprendimientos", "mindfulness", "salud", "fadiman", "nutrici\xF3n", "ejercicio", "pok\xE9cripto", "feed", "vitrina", "rutinas", "m\xFAsica", "game enhanced", "panoramas", "tcgcrypto"];
-  var { useState: useState48, useEffect: useEffect33, useRef: useRef25, useMemo: useMemo18, useCallback: useCallback7 } = React;
+  var NOMBRES_PAGINA = ["Semana", "Presupuesto", "Emprendimientos", "mindfulness", "salud", "fadiman", "nutrici\xF3n", "ejercicio", "pok\xE9cripto", "feed", "vitrina", "rutinas", "m\xFAsica", "game enhanced", "panoramas", "tcgcrypto", "manager"];
+  var { useState: useState49, useEffect: useEffect33, useRef: useRef25, useMemo: useMemo18, useCallback: useCallback7 } = React;
   async function localGet(key) {
     const val = localStorage.getItem(key);
     if (val === null) return null;
@@ -21595,53 +21625,53 @@ ${enlace2}` : texto2);
     "el tiempo es el \xFAnico activo que no se recupera."
   ];
   function AngstApp() {
-    const [page, setPage] = useState48(0);
-    const [gastoOpen, setGastoOpen] = useState48(false);
-    const [carritoOpen, setCarritoOpen] = useState48(false);
-    const [menuDatosOpen, setMenuDatosOpen] = useState48(false);
-    const [menuRegOpen, setMenuRegOpen] = useState48(false);
-    const [ingestaOpen, setIngestaOpen] = useState48(false);
-    const [cartaOpen, setCartaOpen] = useState48(false);
-    const [pokeIr, setPokeIr] = useState48(null);
-    const [saludReg, setSaludReg] = useState48(null);
-    const [registroTipo, setRegistroTipo] = useState48(null);
-    const [regMsg, setRegMsg] = useState48(null);
+    const [page, setPage] = useState49(0);
+    const [gastoOpen, setGastoOpen] = useState49(false);
+    const [carritoOpen, setCarritoOpen] = useState49(false);
+    const [menuDatosOpen, setMenuDatosOpen] = useState49(false);
+    const [menuRegOpen, setMenuRegOpen] = useState49(false);
+    const [ingestaOpen, setIngestaOpen] = useState49(false);
+    const [cartaOpen, setCartaOpen] = useState49(false);
+    const [pokeIr, setPokeIr] = useState49(null);
+    const [saludReg, setSaludReg] = useState49(null);
+    const [registroTipo, setRegistroTipo] = useState49(null);
+    const [regMsg, setRegMsg] = useState49(null);
     const regMsgTimer = useRef25(null);
     const cargarInputRef = useRef25(null);
-    const [dayData, setDayData] = useState48({});
-    const [weekOffset, setWeekOffset] = useState48(0);
-    const [budgets, setBudgets] = useState48({});
-    const [nutria, setNutria] = useState48(makeDefaultNutria());
-    const [fadimanData, setFadimanData] = useState48({});
+    const [dayData, setDayData] = useState49({});
+    const [weekOffset, setWeekOffset] = useState49(0);
+    const [budgets, setBudgets] = useState49({});
+    const [nutria, setNutria] = useState49(makeDefaultNutria());
+    const [fadimanData, setFadimanData] = useState49({});
     const fadimanDataRef = useRef25({});
-    const [entregaEstado, setEntregaEstado] = useState48({});
+    const [entregaEstado, setEntregaEstado] = useState49({});
     const entregaEstadoRef = useRef25({});
-    const [cargado, setCargado] = useState48(false);
-    const [gateOpen, setGateOpen] = useState48(false);
+    const [cargado, setCargado] = useState49(false);
+    const [gateOpen, setGateOpen] = useState49(false);
     const gateRef = useRef25(false);
     const despuesRef = useRef25(0);
-    const [abrirEntrega, setAbrirEntrega] = useState48(0);
-    const [sesionAviso, setSesionAviso] = useState48(null);
+    const [abrirEntrega, setAbrirEntrega] = useState49(0);
+    const [sesionAviso, setSesionAviso] = useState49(null);
     const sesionAvisoRef = useRef25(false);
     const sesionRef = useRef25(sesionVacia());
     const entregaAbiertaRef = useRef25(false);
     const pageRefSes = useRef25(0);
-    const [nutriLog, setNutriLog] = useState48({});
-    const [ejercicioLog, setEjercicioLog] = useState48({});
+    const [nutriLog, setNutriLog] = useState49({});
+    const [ejercicioLog, setEjercicioLog] = useState49({});
     const nutriLogRef = useRef25({});
-    const [customFoods, setCustomFoods] = useState48({});
+    const [customFoods, setCustomFoods] = useState49({});
     const customFoodsRef = useRef25({});
-    const [foodOverrides, setFoodOverrides] = useState48({});
+    const [foodOverrides, setFoodOverrides] = useState49({});
     const foodOverridesRef = useRef25({});
-    const [customEjercicios, setCustomEjercicios] = useState48({});
+    const [customEjercicios, setCustomEjercicios] = useState49({});
     const customEjerciciosRef = useRef25({});
     const ejercicioLogRef = useRef25({});
-    const [ejercicioDecks, setEjercicioDecks] = useState48([]);
+    const [ejercicioDecks, setEjercicioDecks] = useState49([]);
     const ejercicioDecksRef = useRef25([]);
-    const [calMarks, setCalMarks] = useState48({});
-    const [meleeMajors, setMeleeMajors] = useState48([]);
+    const [calMarks, setCalMarks] = useState49({});
+    const [meleeMajors, setMeleeMajors] = useState49([]);
     const selPanoramas = useSeleccion();
-    const [custody, setCustody] = useState48({ baseDate: "2026-04-28", withKids: true, overrides: {} });
+    const [custody, setCustody] = useState49({ baseDate: "2026-04-28", withKids: true, overrides: {} });
     const POKEMON_EVENTS = [
       { name: "Lima Special Championships \u{1F1F5}\u{1F1EA}", start: "2026-05-23", end: "2026-05-24", url: "https://www.pokemon.com/us/play-pokemon/pokemon-events/find-a-pokemon-event/" },
       { name: "NAIC \u2014 North America Internationals \u{1F1FA}\u{1F1F8}", start: "2026-06-12", end: "2026-06-14", url: "https://www.pokemon.com/us/play-pokemon/pokemon-events/find-a-pokemon-event/" },
@@ -21652,22 +21682,22 @@ ${enlace2}` : texto2);
     const SC2_EVENTS = [
       { name: "BlizzCon \u2014 Blizzard Classic Cup (SC2) \u{1F3AE}", start: "2026-09-12", end: "2026-09-13", url: "https://blizzcon.com" }
     ];
-    const [editingTask, setEditingTask] = useState48(null);
-    const [editText, setEditText] = useState48("");
-    const [clockOpen, setClockOpen] = useState48(null);
-    const [notifClockOpen, setNotifClockOpen] = useState48(null);
-    const [calOpen, setCalOpen] = useState48(false);
-    const [minimized, setMinimized] = useState48({});
-    const [loaded, setLoaded] = useState48(false);
-    const [notifGranted, setNotifGranted] = useState48(false);
-    const [saved, setSaved] = useState48(false);
-    const [footerIdx, setFooterIdx] = useState48(() => Math.floor(Math.random() * STOIC_PHRASES.length));
-    const [exportOk, setExportOk] = useState48(null);
-    const [loadMsg, setLoadMsg] = useState48(null);
+    const [editingTask, setEditingTask] = useState49(null);
+    const [editText, setEditText] = useState49("");
+    const [clockOpen, setClockOpen] = useState49(null);
+    const [notifClockOpen, setNotifClockOpen] = useState49(null);
+    const [calOpen, setCalOpen] = useState49(false);
+    const [minimized, setMinimized] = useState49({});
+    const [loaded, setLoaded] = useState49(false);
+    const [notifGranted, setNotifGranted] = useState49(false);
+    const [saved, setSaved] = useState49(false);
+    const [footerIdx, setFooterIdx] = useState49(() => Math.floor(Math.random() * STOIC_PHRASES.length));
+    const [exportOk, setExportOk] = useState49(null);
+    const [loadMsg, setLoadMsg] = useState49(null);
     const PODCAST_WORKER_URL = "https://angst-sync.angst-66394c52.workers.dev";
     const PODCAST_AUTH_KEY = "angst-simkl-auth-v1";
-    const [podcastLatest, setPodcastLatest] = useState48(null);
-    const [podcastDispatched, setPodcastDispatched] = useState48(() => {
+    const [podcastLatest, setPodcastLatest] = useState49(null);
+    const [podcastDispatched, setPodcastDispatched] = useState49(() => {
       try {
         const v = localStorage.getItem("angst-podcast-dispatched-v1");
         return v ? JSON.parse(v) : [];
@@ -21675,16 +21705,16 @@ ${enlace2}` : texto2);
         return [];
       }
     });
-    const [nowPlaying, setNowPlaying] = useState48(null);
-    const [podcastMenuOpen, setPodcastMenuOpen] = useState48(false);
-    const [activeShowIdx, setActiveShowIdx] = useState48(0);
-    const [podcastPlaying, setPodcastPlaying] = useState48(false);
-    const [podcastProgress, setPodcastProgress] = useState48({ current: 0, duration: 0 });
-    const [newPodcastNombre, setNewPodcastNombre] = useState48("");
-    const [newPodcastUrl, setNewPodcastUrl] = useState48("");
-    const [addPodcastBusy, setAddPodcastBusy] = useState48(false);
-    const [addPodcastMsg, setAddPodcastMsg] = useState48(null);
-    const [playerPos, setPlayerPos] = useState48(() => {
+    const [nowPlaying, setNowPlaying] = useState49(null);
+    const [podcastMenuOpen, setPodcastMenuOpen] = useState49(false);
+    const [activeShowIdx, setActiveShowIdx] = useState49(0);
+    const [podcastPlaying, setPodcastPlaying] = useState49(false);
+    const [podcastProgress, setPodcastProgress] = useState49({ current: 0, duration: 0 });
+    const [newPodcastNombre, setNewPodcastNombre] = useState49("");
+    const [newPodcastUrl, setNewPodcastUrl] = useState49("");
+    const [addPodcastBusy, setAddPodcastBusy] = useState49(false);
+    const [addPodcastMsg, setAddPodcastMsg] = useState49(null);
+    const [playerPos, setPlayerPos] = useState49(() => {
       try {
         const v = localStorage.getItem("angst-podcast-player-pos-v1");
         if (v) return JSON.parse(v);
@@ -21913,41 +21943,41 @@ ${enlace2}` : texto2);
     const weekOffsetRef = useRef25(0);
     const budgetRef = useRef25({});
     const memoriaRef = useRef25({});
-    const [comprasMemoria, setComprasMemoria] = useState48({});
+    const [comprasMemoria, setComprasMemoria] = useState49({});
     const nutriaRef = useRef25(makeDefaultNutria());
     const calMarksRef = useRef25({});
     const routinesRef = useRef25([]);
     const recurringRef = useRef25([]);
     const lastRolloverRef = useRef25(null);
-    const [routines, setRoutines] = useState48([]);
-    const [recurring, setRecurring] = useState48([]);
-    const [lastRollover, setLastRollover] = useState48(null);
-    const [cookingOpts, setCookingOpts] = useState48([...DEFAULT_COOKING_OPTS]);
-    const [aseoOpts, setAseoOpts] = useState48([...DEFAULT_ASEO_OPTS]);
-    const [comprasOpen, setComprasOpen] = useState48(null);
-    const [searchOpen, setSearchOpen] = useState48(false);
-    const [scheduleOpen, setScheduleOpen] = useState48(null);
-    const [liftedTask, setLiftedTask] = useState48(null);
-    const [taskDragTarget, setTaskDragTarget] = useState48(null);
+    const [routines, setRoutines] = useState49([]);
+    const [recurring, setRecurring] = useState49([]);
+    const [lastRollover, setLastRollover] = useState49(null);
+    const [cookingOpts, setCookingOpts] = useState49([...DEFAULT_COOKING_OPTS]);
+    const [aseoOpts, setAseoOpts] = useState49([...DEFAULT_ASEO_OPTS]);
+    const [comprasOpen, setComprasOpen] = useState49(null);
+    const [searchOpen, setSearchOpen] = useState49(false);
+    const [scheduleOpen, setScheduleOpen] = useState49(null);
+    const [liftedTask, setLiftedTask] = useState49(null);
+    const [taskDragTarget, setTaskDragTarget] = useState49(null);
     const holdTimerRef = useRef25(null);
     const taskTouchX = useRef25(0);
     const taskTouchY = useRef25(0);
-    const [openFMenu, setOpenFMenu] = useState48(null);
-    const [kidsHealth, setKidsHealth] = useState48(emptyKidsHealth);
+    const [openFMenu, setOpenFMenu] = useState49(null);
+    const [kidsHealth, setKidsHealth] = useState49(emptyKidsHealth);
     const kidsHealthRef = useRef25(null);
     if (kidsHealthRef.current === null) kidsHealthRef.current = emptyKidsHealth();
     const calMarksView = useMemo18(() => effectiveMarks(calMarks, kidsHealth.events), [calMarks, kidsHealth]);
-    const [pokeInventario, setPokeInventario] = useState48([]);
+    const [pokeInventario, setPokeInventario] = useState49([]);
     const pokeInventarioRef = useRef25([]);
     const invEnIDBRef = useRef25(false);
-    const [pokeCarpetas, setPokeCarpetas] = useState48([...CARPETAS_DEFAULT]);
+    const [pokeCarpetas, setPokeCarpetas] = useState49([...CARPETAS_DEFAULT]);
     const pokeCarpetasRef = useRef25([...CARPETAS_DEFAULT]);
-    const [pokeDarkCatalogo, setPokeDarkCatalogo] = useState48([]);
+    const [pokeDarkCatalogo, setPokeDarkCatalogo] = useState49([]);
     const pokeDarkCatalogoRef = useRef25([]);
-    const [pokePriceCache, setPokePriceCache] = useState48({});
+    const [pokePriceCache, setPokePriceCache] = useState49({});
     const pokePriceCacheRef = useRef25({});
     const TCG_KEY_STORAGE = "angst-tcg-price-key";
-    const [pokeApiKey, setPokeApiKey] = useState48(() => {
+    const [pokeApiKey, setPokeApiKey] = useState49(() => {
       try {
         return localStorage.getItem(TCG_KEY_STORAGE) || "";
       } catch (e) {
@@ -21961,15 +21991,15 @@ ${enlace2}` : texto2);
       }
       setPokeApiKey(k);
     }
-    const [nutriDecks, setNutriDecks] = useState48([]);
+    const [nutriDecks, setNutriDecks] = useState49([]);
     const nutriDecksRef = useRef25([]);
     const ANGST_STATE_WORKER_URL = "https://angst-sync.angst-66394c52.workers.dev";
     const ANGST_STATE_AUTH_KEY = "angst-simkl-auth-v1";
-    const [familiaData, setFamiliaData] = useState48(null);
-    const [familiaOpen, setFamiliaOpen] = useState48(false);
-    const [familiaBusy, setFamiliaBusy] = useState48(false);
-    const [familiaMsg, setFamiliaMsg] = useState48(null);
-    const [familiaVer, setFamiliaVer] = useState48(0);
+    const [familiaData, setFamiliaData] = useState49(null);
+    const [familiaOpen, setFamiliaOpen] = useState49(false);
+    const [familiaBusy, setFamiliaBusy] = useState49(false);
+    const [familiaMsg, setFamiliaMsg] = useState49(null);
+    const [familiaVer, setFamiliaVer] = useState49(0);
     const familiaLastRef = useRef25(0);
     async function cargarFamilia(force) {
       const auth = localStorage.getItem(ANGST_STATE_AUTH_KEY);
@@ -22050,7 +22080,7 @@ ${enlace2}` : texto2);
     }
     const ANGST_STATE_PATH = "angst-full-state.json";
     const ANGST_STATE_BRANCH = "state-sync";
-    const [stateSyncMsg, setStateSyncMsg] = useState48(null);
+    const [stateSyncMsg, setStateSyncMsg] = useState49(null);
     function markLocalEdit() {
       marcarEdicionLocal();
     }
@@ -22262,7 +22292,7 @@ ${enlace2}` : texto2);
     const weekStart = addDays(BASE_DATE, weekOffset * 7);
     const semanaBodyRef = useRef25(null);
     const tabsRef = useRef25(null);
-    const [tabsEdge, setTabsEdge] = useState48("");
+    const [tabsEdge, setTabsEdge] = useState49("");
     useEffect33(() => {
       const el = tabsRef.current;
       if (!el) return;
@@ -22297,8 +22327,8 @@ ${enlace2}` : texto2);
     }, [page]);
     const semanaKeys = Array.from({ length: 7 }, (_, k) => fmtFull(addDays(weekStart, k)));
     const hayDiaAbierto = semanaKeys.some((k) => !minimized[k]);
-    const [semanaValvula, setSemanaValvula] = useState48(false);
-    const [dashAbierto, setDashAbierto] = useState48(false);
+    const [semanaValvula, setSemanaValvula] = useState49(false);
+    const [dashAbierto, setDashAbierto] = useState49(false);
     const hayAbierto = hayDiaAbierto || dashAbierto;
     function toggleDash() {
       if (!dashAbierto) {
@@ -23804,7 +23834,7 @@ ${enlace2}` : texto2);
       const mon = addDays(date, -(dow === 0 ? 6 : dow - 1));
       const diff = Math.round((mon - BASE_DATE) / (7 * 864e5));
       updateWeekOffset(diff);
-    }, onClose: () => setCalOpen(false) }), /* @__PURE__ */ React.createElement("div", { className: "app" + (page === 0 || page === 1 || page === 3 || page === 4 || page === 5 || page === 7 || page === 8 || page === 9 || page === 10 || page === 11 || page === 12 || page === 13 || page === 14 || page === 15 ? " app-fit" : "") }, /* @__PURE__ */ React.createElement("div", { className: "hdr" }, /* @__PURE__ */ React.createElement("div", { className: "hdr-title", style: { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "angstapp"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, flexShrink: 0 } }, regMsg && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", color: regMsg.includes("\u2713") ? "#4caf50" : "#c00", fontSize: 14 } }, regMsg), saved && !regMsg && /* @__PURE__ */ React.createElement("span", { className: "saved-msg" }, "guardado \u2713"), loadMsg && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", color: loadMsg.startsWith("\u2713") ? "#4caf50" : loadMsg.startsWith("\u26A0") ? "#f0a000" : "#c00", fontSize: 13, maxWidth: 220 } }, loadMsg), exportOk === true && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", color: "#4caf50", fontSize: 13 } }, "descargado \u2713"), exportOk === false && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", color: "#c00", fontSize: 13 } }, "error al exportar"), typeof exportOk === "string" && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", color: "#c00", fontSize: 13 } }, exportOk), /* @__PURE__ */ React.createElement("input", { ref: cargarInputRef, type: "file", accept: ".xlsx,.xls,.json", onChange: handleLoad, style: { display: "none" } }), (menuDatosOpen || menuRegOpen) && /* @__PURE__ */ React.createElement("div", { onClick: cerrarMenus, style: { position: "fixed", inset: 0, zIndex: 590 } }), (() => {
+    }, onClose: () => setCalOpen(false) }), /* @__PURE__ */ React.createElement("div", { className: "app" + (page === 0 || page === 1 || page === 3 || page === 4 || page === 5 || page === 7 || page === 8 || page === 9 || page === 10 || page === 11 || page === 12 || page === 13 || page === 14 || page === 15 || page === 16 ? " app-fit" : "") }, /* @__PURE__ */ React.createElement("div", { className: "hdr" }, /* @__PURE__ */ React.createElement("div", { className: "hdr-title", style: { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "angstapp"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, flexShrink: 0 } }, regMsg && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", color: regMsg.includes("\u2713") ? "#4caf50" : "#c00", fontSize: 14 } }, regMsg), saved && !regMsg && /* @__PURE__ */ React.createElement("span", { className: "saved-msg" }, "guardado \u2713"), loadMsg && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", color: loadMsg.startsWith("\u2713") ? "#4caf50" : loadMsg.startsWith("\u26A0") ? "#f0a000" : "#c00", fontSize: 13, maxWidth: 220 } }, loadMsg), exportOk === true && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", color: "#4caf50", fontSize: 13 } }, "descargado \u2713"), exportOk === false && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", color: "#c00", fontSize: 13 } }, "error al exportar"), typeof exportOk === "string" && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'Caveat',cursive", color: "#c00", fontSize: 13 } }, exportOk), /* @__PURE__ */ React.createElement("input", { ref: cargarInputRef, type: "file", accept: ".xlsx,.xls,.json", onChange: handleLoad, style: { display: "none" } }), (menuDatosOpen || menuRegOpen) && /* @__PURE__ */ React.createElement("div", { onClick: cerrarMenus, style: { position: "fixed", inset: 0, zIndex: 590 } }), (() => {
       const itemMenu = { display: "block", width: "100%", textAlign: "left", background: "transparent", border: "none", borderBottom: "1px dashed #333", color: "#fff", padding: "10px 12px", fontSize: 13, cursor: "pointer", fontFamily: "'DM Sans',sans-serif" };
       const caja = { position: "absolute", top: "calc(100% + 4px)", right: 0, width: 230, background: "#222", border: "1px dashed #444", borderRadius: 4, zIndex: 600 };
       return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { className: "disk-btn", onClick: () => {
@@ -23901,8 +23931,8 @@ ${enlace2}` : texto2);
         addPodcastBusy ? "agregando..." : "+ agregar podcast"
       ), addPodcastMsg && /* @__PURE__ */ React.createElement("span", { style: { fontSize: 10, color: addPodcastMsg.startsWith("\u2713") ? "#4caf50" : "#f0a000" } }, addPodcastMsg)));
     })()))), (() => {
-      const TABS2 = [{ label: "\u{1F4C5} Semana", emoji: "\u{1F4C5}" }, { label: "\u{1F4B5} Presupuesto", emoji: "\u{1F4B5}" }, { label: "\u{1F4D2} Emprendimientos", emoji: "\u{1F4D2}" }, { label: "\u{1F9E0} mindfulness", emoji: "\u{1F9E0}" }, { label: "\u{1FA7A} salud", emoji: "\u{1FA7A}" }, { label: "\u{1F344} fadiman", emoji: "\u{1F344}" }, { label: "\u{1F957} nutrici\xF3n", emoji: "\u{1F957}" }, { label: "\u{1F3CB}\uFE0F ejercicio", emoji: "\u{1F3CB}\uFE0F" }, { label: "\u{1F0CF} pok\xE9cripto", emoji: "\u{1F0CF}" }, { label: "\u{1F4F0} feed", emoji: "\u{1F4F0}" }, { label: "\u{1F3AC} vitrina", emoji: "\u{1F3AC}" }, { label: "\u{1F331} rutinas", emoji: "\u{1F331}" }, { label: "\u{1F3A7} m\xFAsica", emoji: "\u{1F3A7}" }, { label: "\u{1F3AE} game enhanced", emoji: "\u{1F3AE}" }, { label: "\u{1F5D3}\uFE0F panoramas", emoji: "\u{1F5D3}\uFE0F" }, { label: "\u{1F3B4} tcgcrypto", emoji: "\u{1F3B4}" }];
-      const ORDER = [0, 11, 1, 3, 4, 7, 8, 9, 12, 14, 10, 13];
+      const TABS2 = [{ label: "\u{1F4C5} Semana", emoji: "\u{1F4C5}" }, { label: "\u{1F4B5} Presupuesto", emoji: "\u{1F4B5}" }, { label: "\u{1F4D2} Emprendimientos", emoji: "\u{1F4D2}" }, { label: "\u{1F9E0} mindfulness", emoji: "\u{1F9E0}" }, { label: "\u{1FA7A} salud", emoji: "\u{1FA7A}" }, { label: "\u{1F344} fadiman", emoji: "\u{1F344}" }, { label: "\u{1F957} nutrici\xF3n", emoji: "\u{1F957}" }, { label: "\u{1F3CB}\uFE0F ejercicio", emoji: "\u{1F3CB}\uFE0F" }, { label: "\u{1F0CF} pok\xE9cripto", emoji: "\u{1F0CF}" }, { label: "\u{1F4F0} feed", emoji: "\u{1F4F0}" }, { label: "\u{1F3AC} vitrina", emoji: "\u{1F3AC}" }, { label: "\u{1F331} rutinas", emoji: "\u{1F331}" }, { label: "\u{1F3A7} m\xFAsica", emoji: "\u{1F3A7}" }, { label: "\u{1F3AE} game enhanced", emoji: "\u{1F3AE}" }, { label: "\u{1F5D3}\uFE0F panoramas", emoji: "\u{1F5D3}\uFE0F" }, { label: "\u{1F3B4} tcgcrypto", emoji: "\u{1F3B4}" }, { label: "\u{1F46A} manager", emoji: "\u{1F46A}" }];
+      const ORDER = [0, 11, 1, 3, 4, 7, 8, 9, 12, 14, 10, 13, 16];
       return /* @__PURE__ */ React.createElement("div", { className: "tabs", ref: tabsRef, "data-edge": tabsEdge, style: { userSelect: "none" } }, ORDER.map((ti) => {
         const tab = TABS2[ti];
         const isActive = ti === page;
@@ -24421,7 +24451,7 @@ ${enlace2}` : texto2);
         apiKey: pokeApiKey,
         saveApiKey: savePokeApiKey
       }
-    ), page === 9 && /* @__PURE__ */ React.createElement(FeedPage_default, null), page === 10 && /* @__PURE__ */ React.createElement(VitrinaPage_default, null), page === 12 && /* @__PURE__ */ React.createElement(MusicaPage, null), page === 13 && /* @__PURE__ */ React.createElement(GameEnhancedPage, null), page === 15 && /* @__PURE__ */ React.createElement(TcgCryptoPage, null), page === 14 && /* @__PURE__ */ React.createElement(PanoramasPage, { onCrearTarea: crearTareaPanorama, tareaExiste: tareaPanoramaExiste }), page === 11 && /* @__PURE__ */ React.createElement(RoutinesPage_default, { routines, onSave: saveRoutines, onAddToDay: (name, emoji) => {
+    ), page === 9 && /* @__PURE__ */ React.createElement(FeedPage_default, null), page === 10 && /* @__PURE__ */ React.createElement(VitrinaPage_default, null), page === 12 && /* @__PURE__ */ React.createElement(MusicaPage, null), page === 13 && /* @__PURE__ */ React.createElement(GameEnhancedPage, null), page === 15 && /* @__PURE__ */ React.createElement(TcgCryptoPage, null), page === 16 && /* @__PURE__ */ React.createElement(ManagerPage, null), page === 14 && /* @__PURE__ */ React.createElement(PanoramasPage, { onCrearTarea: crearTareaPanorama, tareaExiste: tareaPanoramaExiste }), page === 11 && /* @__PURE__ */ React.createElement(RoutinesPage_default, { routines, onSave: saveRoutines, onAddToDay: (name, emoji) => {
       const tk = fmtFull(/* @__PURE__ */ new Date());
       const nid2 = Date.now();
       const dd = dayDataRef.current || {};

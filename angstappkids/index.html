@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Angst Kids</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Sans&display=swap" rel="stylesheet"/>
+<script crossorigin="anonymous" src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin="anonymous" src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+</head>
+<body style="margin:0;background:#fff">
+<div id="root"></div>
+<script>
+var __kids = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // kids/core/App.jsx
+  var App_exports = {};
+  __export(App_exports, {
+    default: () => KidsApp
+  });
+  var { useState, useEffect } = React;
+  var WORKER = "https://angst-sync.angst-66394c52.workers.dev";
+  var TOKEN = "kids-token";
+  var leer = () => {
+    try {
+      return localStorage.getItem(TOKEN);
+    } catch (e) {
+      return null;
+    }
+  };
+  var guardarToken = (t) => {
+    try {
+      t ? localStorage.setItem(TOKEN, t) : localStorage.removeItem(TOKEN);
+    } catch (e) {
+    }
+  };
+  var caja = { fontFamily: "'DM Sans',sans-serif", fontSize: 18, padding: "14px 16px", border: "2px dashed #111", borderRadius: 12, width: "100%", boxSizing: "border-box", background: "#fff", color: "#111" };
+  var titulo = { fontFamily: "'Caveat',cursive", fontSize: 40, fontWeight: 700, textAlign: "center" };
+  function Ingreso({ onListo }) {
+    const [usuario, setUsuario] = useState("");
+    const [pin, setPin] = useState("");
+    const [msg, setMsg] = useState("");
+    async function entrar() {
+      setMsg("entrando\u2026");
+      try {
+        const r = await fetch(WORKER + "/kids/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usuario, pin }) });
+        const d = await r.json();
+        if (d.token) {
+          guardarToken(d.token);
+          onListo(d.token);
+          return;
+        }
+        setPin("");
+        setMsg(d.error === "bloqueado" ? "Muchos intentos. Espera 10 minutos." : r.status === 401 ? "Nombre o PIN incorrecto." : "Intenta otra vez.");
+      } catch (e) {
+        setMsg("No hay internet.");
+      }
+    }
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: titulo }, "Angst Kids"), /* @__PURE__ */ React.createElement("input", { style: caja, placeholder: "tu nombre", autoCapitalize: "none", value: usuario, onChange: (e) => setUsuario(e.target.value.toLowerCase().replace(/[^a-z]/g, "")) }), /* @__PURE__ */ React.createElement("input", { style: caja, placeholder: "tu PIN", type: "password", inputMode: "numeric", value: pin, onChange: (e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6)) }), /* @__PURE__ */ React.createElement("button", { style: { ...caja, background: "#111", color: "#fff" }, disabled: !usuario || pin.length !== 6, onClick: entrar }, "entrar"), /* @__PURE__ */ React.createElement("div", { role: "status", style: { textAlign: "center", minHeight: 24 } }, msg));
+  }
+  function KidsApp() {
+    const [token, setToken] = useState(leer);
+    const [estado, setEstado] = useState("cargando tu semana\u2026");
+    const salir = () => {
+      guardarToken(null);
+      setToken(null);
+    };
+    useEffect(() => {
+      if (!token) return;
+      fetch(WORKER + "/kids/archivo?path=semana.json", { headers: { "X-Angst-Auth": token } }).then((r) => {
+        if (r.status === 401) {
+          salir();
+          return null;
+        }
+        return r.json();
+      }).then((d) => d && setEstado(d.found === false ? "Tu semana todav\xEDa no est\xE1 lista." : "Tu semana ya lleg\xF3.")).catch(() => setEstado("No hay internet."));
+    }, [token]);
+    return /* @__PURE__ */ React.createElement("main", { style: { maxWidth: 420, margin: "0 auto", padding: 20, display: "flex", flexDirection: "column", gap: 14, fontFamily: "'DM Sans',sans-serif", color: "#111" } }, !token ? /* @__PURE__ */ React.createElement(Ingreso, { onListo: setToken }) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: titulo }, "\xA1Hola!"), /* @__PURE__ */ React.createElement("div", { style: caja }, estado), /* @__PURE__ */ React.createElement("button", { style: { ...caja, fontSize: 14 }, onClick: salir }, "salir")));
+  }
+  return __toCommonJS(App_exports);
+})();
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(__kids.default));
+</script>
+</body>
+</html>
