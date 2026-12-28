@@ -9,7 +9,7 @@
 //   modules/feed/data/pokemon-variantes/index.json    { generado, grupos: [{id, nombre, abrev, fecha, n}] }   (fecha = publishedOn: la app muestra el año del set)
 //   modules/feed/data/pokemon-variantes/<groupId>.json { g, cartas: { "<num>|<nombre>": [ [pid, sub, sufijo, market, low, high, grupoSello|0, rareza] … ] } }
 // Los precios son los del día de la corrida (el catálogo se regenera cada semana): el precio vigente de cada carta sigue viniendo del bot diario.
-import { esMiscelanea } from "../../pokecripto/lib/miscelaneos.mjs";
+import { esMiscelanea, esDistribucionNueva } from "../../pokecripto/lib/miscelaneos.mjs";
 import { fechasMarcador } from "../../pokecripto/lib/anios-sets.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -143,7 +143,9 @@ for (const g of grupos) {
   indice.push({ id: g.groupId, nombre: g.name, abrev: g.abbreviation || "", fecha: marcador.has(String(g.publishedOn || "").slice(0, 10)) ? "" : String(g.publishedOn || "").slice(0, 10), n: Object.keys(cartas).length });
 }
 // Misceláneos: exactamente lo que TCGplayer lista en cada edición no principal (sin sellos ni reimpresiones traídos de otros sets).
-const misc = grupos.filter(g => esMiscelanea(g.name)).map(g => ({ id: g.groupId, nombre: g.name, fecha: marcador.has(String(g.publishedOn || "").slice(0, 10)) ? "" : String(g.publishedOn || "").slice(0, 10),
+const nuevasAuto = grupos.filter(g => !esMiscelanea(g.name) && esDistribucionNueva(g.name, g.publishedOn));
+if (nuevasAuto.length) console.log(`Ediciones nuevas incluidas solas en la distribución oficial: ${nuevasAuto.map(g => g.name).join(" | ")}`);
+const misc = grupos.filter(g => esMiscelanea(g.name) || esDistribucionNueva(g.name, g.publishedOn)).map(g => ({ id: g.groupId, nombre: g.name, fecha: marcador.has(String(g.publishedOn || "").slice(0, 10)) ? "" : String(g.publishedOn || "").slice(0, 10),
   cartas: productos.filter(p => p.grupo === g.groupId).flatMap(p => (precios.get(p.pid)?.length ? precios.get(p.pid) : [{ sub: "", market: null, low: null, high: null }]).map(r => [p.pid, r.sub, p.nombre.replace(/\s*[([].*$/, "").replace(/\s+-\s+[\w/]+$/, ""), p.numero || "", p.rareza || "", p.sufijo || "", r2(r.market), r2(r.low), r2(r.high)])) })).filter(g => g.cartas.length);
 fs.writeFileSync(path.join(SALIDA, "miscelaneos.json"), JSON.stringify({ generado: new Date().toISOString(), grupos: misc }));
 console.log(`Misceláneos: ${misc.length} ediciones, ${misc.reduce((n, g) => n + g.cartas.length, 0)} entradas`);

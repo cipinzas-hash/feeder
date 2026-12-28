@@ -1,0 +1,43 @@
+name: Meta semanal (torneos nuevos, fueron meta y lanzamientos)
+on:
+  schedule:
+    - cron: "0 9 * * 1"   # lunes 09:00 UTC
+  workflow_dispatch: {}
+permissions: { contents: write, issues: write }
+concurrency: { group: meta-historico, cancel-in-progress: false }
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: 1) Torneos nuevos (solo lee los que faltan)
+        env: { META_MAX_TORNEOS: "60" }
+        run: |
+          set -o pipefail
+          node modules/feed/scripts/build-meta-historico.mjs 2>&1 | tee "$RUNNER_TEMP/meta.log"
+          cp "$RUNNER_TEMP/meta.log" modules/feed/data/meta/registro.txt
+      - name: 2) Cartas que fueron meta
+        run: |
+          set -o pipefail
+          node modules/feed/scripts/build-meta-fueron.mjs 2>&1 | tee "$RUNNER_TEMP/fueron.log"
+          cp "$RUNNER_TEMP/fueron.log" modules/feed/data/meta/fueron-registro.txt
+      - name: 3) Efecto de cada lanzamiento
+        run: |
+          set -o pipefail
+          node modules/feed/scripts/build-meta-lanzamientos.mjs 2>&1 | tee "$RUNNER_TEMP/lanz.log"
+          cp "$RUNNER_TEMP/lanz.log" modules/feed/data/meta/lanzamientos-registro.txt
+      - name: Guardar
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modules/feed/data/meta
+          git diff --cached --quiet || { git commit -m "Meta semanal: torneos, fueron meta y lanzamientos"; for i in 1 2 3; do git pull --rebase -q && git push && break || sleep 5; done; }
+      - name: Avisar si falló
+        if: failure()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          { echo "El meta semanal falló: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"; echo '```'; tail -n 15 "$RUNNER_TEMP/meta.log" "$RUNNER_TEMP/fueron.log" "$RUNNER_TEMP/lanz.log" 2>/dev/null; echo '```'; } > "$RUNNER_TEMP/issue.md"
+          gh issue create --title "Meta semanal: el bot falló" --body-file "$RUNNER_TEMP/issue.md"
