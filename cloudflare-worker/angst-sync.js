@@ -222,10 +222,95 @@ async function amendCommit(path, branch, payloadStr, ghHeaders) {
   return { ok: true };
 }
 
+// ─── Angst Kids ─────────────────────────────────────────────────────────────
+// /kids/login, /kids/archivo (token por niño) y /kids/admin/usuario (AUTH_SECRET).
+// El token solo alcanza kids/<usuario>/. Los nombres viven en Angst-data, no acá.
+const KIDS_USUARIOS = "kids/_usuarios.json";
+const KIDS_LEE = /^(semana|config|rutinas-propias|colegio)\.json$|^(dias|revision)\/\d{4}-\d{2}-\d{2}\.json$/;
+const KIDS_ESCRIBE = /^(rutinas-propias|colegio)\.json$/;
+const enc = new TextEncoder();
+const b64u = s => btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function firma(env, texto) {
+  const k = await crypto.subtle.importKey("raw", enc.encode("kids:" + env.AUTH_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64u(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(texto)))));
+}
+async function leerJson(path, h) {
+  const r = await gh(`/contents/${path}?ref=${DEFAULT_BRANCH}`, h);
+  if (r.status === 404) return { data: null };
+  if (!r.ok) throw new Error(`lectura ${r.status}`);
+  const d = await r.json();
+  const b64 = d.encoding === "base64" && d.content ? d.content : (await (await gh(`/git/blobs/${d.sha}`, h)).json()).content;
+  return { data: JSON.parse(decodeURIComponent(escape(atob(b64.replace(/\s+/g, ""))))), sha: d.sha };
+}
+async function escribirJson(path, data, sha, h) {
+  const r = await gh(`/contents/${path}`, h, { method: "PUT", headers: { ...h, "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "kids: actualización", content: btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2)))), sha, branch: DEFAULT_BRANCH }) });
+  return r.ok;
+}
+const diaChile = (atras) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date(Date.now() - atras * 86400000));
+
+async function manejarKids(request, url, env, h) {
+  const body = request.method === "POST" ? await request.json().catch(() => null) : null;
+  if (request.method === "POST" && !body) return jsonResp({ error: "JSON inválido" }, 400);
+  const usuarios = await leerJson(KIDS_USUARIOS, h);
+  const lista = usuarios.data || {};
+  const existe = n => typeof n === "string" && Object.prototype.hasOwnProperty.call(lista, n);
+
+  if (url.pathname === "/kids/admin/usuario" && body) {
+    if (request.headers.get("X-Angst-Auth") !== env.AUTH_SECRET) return jsonResp({ error: "no autorizado" }, 401);
+    const { usuario, pin } = body;
+    if (!/^[a-z]{2,20}$/.test(usuario || "") || !/^\d{6}$/.test(pin || "")) return jsonResp({ error: "usuario (a-z) y PIN de 6 dígitos" }, 400);
+    const sal = crypto.randomUUID();
+    lista[usuario] = { sal, hash: await firma(env, `${sal}:${pin}`), v: (existe(usuario) ? lista[usuario].v : 0) + 1, fallos: 0, hasta: 0 };
+    return (await escribirJson(KIDS_USUARIOS, lista, usuarios.sha, h)) ? jsonResp({ ok: true }) : jsonResp({ error: "reintenta" }, 409);
+  }
+
+  if (url.pathname === "/kids/login" && body) {
+    if (!existe(body.usuario)) return jsonResp({ error: "datos incorrectos" }, 401);
+    const u = lista[body.usuario];
+    if (u.hasta > Date.now()) return jsonResp({ error: "bloqueado", hasta: u.hasta }, 429);
+    const ok = (await firma(env, `${u.sal}:${body.pin}`)) === u.hash;
+    u.fallos = ok ? 0 : u.fallos + 1;
+    if (u.fallos >= 5) { u.hasta = Date.now() + 10 * 60000; u.fallos = 0; }
+    // El intento se anota antes de responder: en paralelo, solo uno logra escribir.
+    if (!(await escribirJson(KIDS_USUARIOS, lista, usuarios.sha, h))) return jsonResp({ error: "reintenta" }, 429);
+    if (!ok) return jsonResp({ error: "datos incorrectos" }, 401);
+    const cuerpo = b64u(JSON.stringify({ u: body.usuario, v: u.v, exp: Date.now() + 180 * 86400000 }));
+    return jsonResp({ token: `${cuerpo}.${await firma(env, cuerpo)}` });
+  }
+
+  if (url.pathname !== "/kids/archivo") return jsonResp({ error: "no existe" }, 404);
+  const [cuerpo, f] = (request.headers.get("X-Angst-Auth") || "").split(".");
+  let t = null;
+  if (cuerpo && f === await firma(env, cuerpo)) t = JSON.parse(atob(cuerpo.replace(/-/g, "+").replace(/_/g, "/")));
+  if (!t || t.exp < Date.now() || !existe(t.u) || lista[t.u].v !== t.v) return jsonResp({ error: "no autorizado" }, 401);
+
+  const path = String((body ? body.path : url.searchParams.get("path")) || "");
+  if (!KIDS_LEE.test(path)) return jsonResp({ error: "archivo no permitido" }, 403);
+  const destino = `kids/${t.u}/${path}`;
+  if (!body) {
+    const r = await leerJson(destino, h);
+    return jsonResp(r.data === null ? { found: false } : r.data);
+  }
+  // Escribe solo lo suyo; en días, solo hoy y ayer (hora de Chile).
+  const editable = KIDS_ESCRIBE.test(path) || [0, 1].some(n => path === `dias/${diaChile(n)}.json`);
+  if (!editable || typeof body.payload !== "object" || body.payload === null) return jsonResp({ error: "no editable" }, 403);
+  if (JSON.stringify(body.payload).length > 200000) return jsonResp({ error: "demasiado grande" }, 413);
+  const actual = await leerJson(destino, h);
+  return (await escribirJson(destino, body.payload, actual.sha, h)) ? jsonResp({ ok: true }) : jsonResp({ error: "reintenta" }, 409);
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    const ruta = new URL(request.url);
+    if (ruta.pathname.startsWith("/kids/")) {
+      const hk = { Authorization: `Bearer ${env.GITHUB_PAT}`, Accept: "application/vnd.github+json", "User-Agent": "angst-sync-worker" };
+      try { return await manejarKids(request, ruta, env, hk); }
+      catch (e) { return jsonResp({ error: "no se pudo completar" }, 502); }
     }
 
     const auth = request.headers.get("X-Angst-Auth");
