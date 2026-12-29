@@ -18,7 +18,7 @@ const legal = {};
 for (const t of torneos) {
   const porSet = {};
   for (const [k, c] of Object.entries(t.cartas)) { const s = k.split("|")[0]; (porSet[s] ||= []).push(c[0]); }
-  for (const [s, v] of Object.entries(porSet)) if (!legal[s] && !ESPECIALES.has(s) && v.length >= 2 && Math.max(...v) / t.listas >= 0.005) legal[s] = t.fecha;
+  for (const [s, v] of Object.entries(porSet)) if (!legal[s] && !ESPECIALES.has(s) && v.length >= 2 && Math.max(...v) / t.listas >= 0.005 && t.fecha >= String(marcas[s]?.lanzamiento || "0000").replace(/\//g, "-")) legal[s] = t.fecha;   // nunca antes de la venta: Limitless junta las reimpresiones bajo el set más nuevo
 }
 const sets = Object.entries(legal).filter(([s, d]) => marcas[s] && marcas[s].lanzamiento >= DESDE.replace(/-/g, "/") || (marcas[s] && String(marcas[s].lanzamiento).replace(/\//g, "-") >= DESDE)).map(([s, d]) => ({ set: s, nombre: marcas[s].set, lanzamiento: String(marcas[s].lanzamiento).replace(/\//g, "-"), legal: d })).sort((a, b) => a.legal.localeCompare(b.legal));
 const base = torneos[0].fecha;   // los sets ya legales cuando empezaron los datos no tienen ventana propia
