@@ -4,6 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Angst Kids</title>
+<link rel="manifest" href="manifest.webmanifest"/>
+<meta name="theme-color" content="#ffffff"/>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=DM+Sans&display=swap" rel="stylesheet"/>
 <script crossorigin="anonymous" src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
 <script crossorigin="anonymous" src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -75,24 +77,52 @@ var __kids = (() => {
     }
     return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: titulo }, "Angst Kids"), /* @__PURE__ */ React.createElement("input", { style: caja, placeholder: "tu nombre", autoCapitalize: "none", value: usuario, onChange: (e) => setUsuario(e.target.value.toLowerCase().replace(/[^a-z]/g, "")) }), /* @__PURE__ */ React.createElement("input", { style: caja, placeholder: "tu PIN", type: "password", inputMode: "numeric", value: pin, onChange: (e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6)) }), /* @__PURE__ */ React.createElement("button", { style: { ...caja, background: "#111", color: "#fff" }, disabled: !usuario || pin.length !== 6, onClick: entrar }, "entrar"), /* @__PURE__ */ React.createElement("div", { role: "status", style: { textAlign: "center", minHeight: 24 } }, msg));
   }
+  var SEMANA = "kids-semana";
+  var copia = () => {
+    try {
+      return JSON.parse(localStorage.getItem(SEMANA));
+    } catch (e) {
+      return null;
+    }
+  };
+  var nombreDia = (f) => new Intl.DateTimeFormat("es-CL", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).format(/* @__PURE__ */ new Date(f + "T12:00:00Z"));
+  function Semana({ datos }) {
+    const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(/* @__PURE__ */ new Date());
+    const porDia = {};
+    for (const e of datos.eventos) if (e.date >= hoy) (porDia[e.date] = porDia[e.date] || []).push(e);
+    const dias = Object.keys(porDia).sort().slice(0, 7);
+    if (!dias.length) return /* @__PURE__ */ React.createElement("div", { style: caja }, "No hay nada anotado.");
+    return dias.map((d) => /* @__PURE__ */ React.createElement("section", { key: d, style: caja }, /* @__PURE__ */ React.createElement("b", { style: { textTransform: "capitalize" } }, d === hoy ? "Hoy" : nombreDia(d)), porDia[d].map((e) => /* @__PURE__ */ React.createElement("div", { key: e.key, style: { marginTop: 6 } }, e.kind === "marcador" ? "\u{1F6A8} " : "", e.allDay ? "" : `${String(e.h).padStart(2, "0")}:${String(e.m).padStart(2, "0")} \xB7 `, e.summary))));
+  }
   function KidsApp() {
     const [token, setToken] = useState(leer);
+    const [datos, setDatos] = useState(copia);
     const [estado, setEstado] = useState("cargando tu semana\u2026");
     const salir = () => {
       guardarToken(null);
+      try {
+        localStorage.removeItem(SEMANA);
+      } catch (e) {
+      }
+      setDatos(null);
       setToken(null);
     };
     useEffect(() => {
       if (!token) return;
-      fetch(WORKER + "/kids/archivo?path=semana.json", { headers: { "X-Angst-Auth": token } }).then((r) => {
-        if (r.status === 401) {
-          salir();
-          return null;
+      fetch(WORKER + "/kids/archivo?path=semana.json", { headers: { "X-Angst-Auth": token } }).then(async (r) => {
+        if (r.status === 401) return salir();
+        if (!r.ok) throw new Error();
+        const d = await r.json();
+        if (!d.eventos) return setEstado("Tu semana todav\xEDa no est\xE1 lista.");
+        setDatos(d);
+        setEstado("");
+        try {
+          localStorage.setItem(SEMANA, JSON.stringify(d));
+        } catch (e) {
         }
-        return r.json();
-      }).then((d) => d && setEstado(d.found === false ? "Tu semana todav\xEDa no est\xE1 lista." : "Tu semana ya lleg\xF3.")).catch(() => setEstado("No hay internet."));
+      }).catch(() => setEstado("Sin internet: esto es lo \xFAltimo que lleg\xF3."));
     }, [token]);
-    return /* @__PURE__ */ React.createElement("main", { style: { maxWidth: 420, margin: "0 auto", padding: 20, display: "flex", flexDirection: "column", gap: 14, fontFamily: "'DM Sans',sans-serif", color: "#111" } }, !token ? /* @__PURE__ */ React.createElement(Ingreso, { onListo: setToken }) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: titulo }, "\xA1Hola!"), /* @__PURE__ */ React.createElement("div", { style: caja }, estado), /* @__PURE__ */ React.createElement("button", { style: { ...caja, fontSize: 14 }, onClick: salir }, "salir")));
+    return /* @__PURE__ */ React.createElement("main", { style: { maxWidth: 420, margin: "0 auto", padding: 20, display: "flex", flexDirection: "column", gap: 14, fontFamily: "'DM Sans',sans-serif", color: "#111" } }, !token ? /* @__PURE__ */ React.createElement(Ingreso, { onListo: setToken }) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: titulo }, "Mi semana"), estado && /* @__PURE__ */ React.createElement("div", { style: { textAlign: "center" } }, estado), datos && /* @__PURE__ */ React.createElement(Semana, { datos }), /* @__PURE__ */ React.createElement("button", { style: { ...caja, fontSize: 14 }, onClick: salir }, "salir")));
   }
   return __toCommonJS(App_exports);
 })();

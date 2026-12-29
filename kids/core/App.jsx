@@ -31,23 +31,53 @@ function Ingreso({ onListo }) {
   );
 }
 
+const SEMANA = "kids-semana";
+const copia = () => { try { return JSON.parse(localStorage.getItem(SEMANA)); } catch (e) { return null; } };
+const nombreDia = f => new Intl.DateTimeFormat("es-CL", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(f + "T12:00:00Z"));
+
+function Semana({ datos }) {
+  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date());
+  const porDia = {};
+  for (const e of datos.eventos) if (e.date >= hoy) (porDia[e.date] = porDia[e.date] || []).push(e);
+  const dias = Object.keys(porDia).sort().slice(0, 7);
+  if (!dias.length) return <div style={caja}>No hay nada anotado.</div>;
+  return dias.map(d => (
+    <section key={d} style={caja}>
+      <b style={{ textTransform: "capitalize" }}>{d === hoy ? "Hoy" : nombreDia(d)}</b>
+      {porDia[d].map(e => (
+        <div key={e.key} style={{ marginTop: 6 }}>
+          {e.kind === "marcador" ? "🚨 " : ""}{e.allDay ? "" : `${String(e.h).padStart(2, "0")}:${String(e.m).padStart(2, "0")} · `}{e.summary}
+        </div>
+      ))}
+    </section>
+  ));
+}
+
 export default function KidsApp() {
   const [token, setToken] = useState(leer);
+  const [datos, setDatos] = useState(copia);
   const [estado, setEstado] = useState("cargando tu semana…");
-  const salir = () => { guardarToken(null); setToken(null); };
+  const salir = () => { guardarToken(null); try { localStorage.removeItem(SEMANA); } catch (e) { /* nada */ } setDatos(null); setToken(null); };
   useEffect(() => {
     if (!token) return;
     fetch(WORKER + "/kids/archivo?path=semana.json", { headers: { "X-Angst-Auth": token } })
-      .then(r => { if (r.status === 401) { salir(); return null; } return r.json(); })
-      .then(d => d && setEstado(d.found === false ? "Tu semana todavía no está lista." : "Tu semana ya llegó."))
-      .catch(() => setEstado("No hay internet."));
+      .then(async r => {
+        if (r.status === 401) return salir();
+        if (!r.ok) throw new Error();
+        const d = await r.json();
+        if (!d.eventos) return setEstado("Tu semana todavía no está lista.");
+        setDatos(d); setEstado("");
+        try { localStorage.setItem(SEMANA, JSON.stringify(d)); } catch (e) { /* nada */ }
+      })
+      .catch(() => setEstado("Sin internet: esto es lo último que llegó."));
   }, [token]);
   return (
     <main style={{ maxWidth: 420, margin: "0 auto", padding: 20, display: "flex", flexDirection: "column", gap: 14, fontFamily: "'DM Sans',sans-serif", color: "#111" }}>
       {!token ? <Ingreso onListo={setToken} /> : (
         <>
-          <div style={titulo}>¡Hola!</div>
-          <div style={caja}>{estado}</div>
+          <div style={titulo}>Mi semana</div>
+          {estado && <div style={{ textAlign: "center" }}>{estado}</div>}
+          {datos && <Semana datos={datos} />}
           <button style={{ ...caja, fontSize: 14 }} onClick={salir}>salir</button>
         </>
       )}

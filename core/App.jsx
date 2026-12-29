@@ -40,6 +40,7 @@ import MusicaPage from "../modules/musica/MusicaPage.jsx";
 import PanoramasPage from "../modules/panoramas/PanoramasPage.jsx";
 import GameEnhancedPage from "../modules/gameenhanced/GameEnhancedPage.jsx";
 import TcgCryptoPage from "../modules/tcgcrypto/TcgCryptoPage.jsx";
+import { buildDesired, todayIn, addDays as sumarDias } from "../modules/feed/scripts/gcal-sync-lib.mjs";
 import ManagerPage from "../modules/manager/ManagerPage.jsx";
 import SemanaDashboard from "./SemanaDashboard.jsx";
 import { Ventana, VentanaCabecera } from "../modules/shared/ui.jsx";
@@ -620,7 +621,16 @@ function AngstApp() {
         const backupResp = await post(auth, { path: `state-backups/angst-full-state-${dateKey}.json`, amend: false });
         backupOk = backupResp.ok;
       }catch(e){ backupOk = false; }
-      setStateSyncMsg(backupOk ? "✓ guardado en el repo (con historial)" : "✓ guardado -- backup con historial falló");
+      // Angst Kids: la misma regla que el calendario Familia (buildDesired), una semana hacia adelante.
+      let kidsOk = true;
+      try{
+        const hoyK = todayIn("America/Santiago");
+        const r = await fetch(new URL("/kids/admin/semana", ANGST_STATE_WORKER_URL), { method:"POST",
+          headers:{ "X-Angst-Auth": auth, "Content-Type":"application/json" },
+          body: JSON.stringify({ eventos: buildDesired(payload, { from: hoyK, to: sumarDias(hoyK, 13) }) }) });
+        kidsOk = r.ok;
+      }catch(e){ kidsOk = false; }
+      setStateSyncMsg((backupOk ? "✓ guardado en el repo (con historial)" : "✓ guardado -- backup con historial falló") + (kidsOk ? "" : " · la semana de Kids no se envió"));
     }catch(e){
       setStateSyncMsg(`✗ ${e.message}`);
     }

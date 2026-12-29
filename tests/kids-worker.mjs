@@ -32,4 +32,7 @@ for (let i = 0; i < 5; i++) assert.equal((await call("/kids/login", null, { usua
 assert.equal((await call("/kids/login", null, { usuario: "dos", pin: "123456" })).status, 429);
 await call("/kids/admin/usuario", "admin", { usuario: "uno", pin: "654321" });
 assert.equal((await call(`/kids/archivo?path=semana.json`, token)).status, 401, "cambiar el PIN cierra la sesión");
+assert.equal((await call("/kids/admin/semana", token, { eventos: [] })).status, 401);
+assert.equal((await call("/kids/admin/semana", "admin", { eventos: [{ date: hoy, summary: "x" }] })).status, 200);
+assert.ok(files["kids/uno/semana.json"] && files["kids/dos/semana.json"]);
 console.log("OK kids-worker");

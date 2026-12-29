@@ -265,6 +265,17 @@ async function manejarKids(request, url, env, h) {
     return (await escribirJson(KIDS_USUARIOS, lista, usuarios.sha, h)) ? jsonResp({ ok: true }) : jsonResp({ error: "reintenta" }, 409);
   }
 
+  if (url.pathname === "/kids/admin/semana" && body) {
+    if (request.headers.get("X-Angst-Auth") !== env.AUTH_SECRET) return jsonResp({ error: "no autorizado" }, 401);
+    if (!Array.isArray(body.eventos)) return jsonResp({ error: "faltan eventos" }, 400);
+    for (const u of Object.keys(lista)) {
+      const destino = `kids/${u}/semana.json`;
+      const actual = await leerJson(destino, h);
+      if (!(await escribirJson(destino, { generado: new Date().toISOString(), eventos: body.eventos }, actual.sha, h))) return jsonResp({ error: "reintenta" }, 409);
+    }
+    return jsonResp({ ok: true });
+  }
+
   if (url.pathname === "/kids/login" && body) {
     if (!existe(body.usuario)) return jsonResp({ error: "datos incorrectos" }, 401);
     const u = lista[body.usuario];
