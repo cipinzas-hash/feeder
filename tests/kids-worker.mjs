@@ -35,4 +35,10 @@ assert.equal((await call(`/kids/archivo?path=semana.json`, token)).status, 401, 
 assert.equal((await call("/kids/admin/semana", token, { eventos: [] })).status, 401);
 assert.equal((await call("/kids/admin/semana", "admin", { eventos: [{ date: hoy, summary: "x" }] })).status, 200);
 assert.ok(files["kids/uno/semana.json"] && files["kids/dos/semana.json"]);
+assert.equal((await call("/kids/admin/resumen", token)).status, 401);
+const { hijos } = await (await call("/kids/admin/resumen", "admin")).json();
+assert.equal(hijos.find(x => x.usuario === "uno").fecha, hoy);
+assert.equal((await call("/kids/admin/revision", "admin", { usuario: "uno", fecha: hoy, tipo: "orden" })).status, 200);
+const { pendientes } = await import("../modules/manager/atencion.mjs");
+assert.deepEqual(pendientes([{ usuario: "uno", fecha: hoy, dia: { cama: true, orden: true, dolor: "guata", ultimoBano: "2026-01-01" }, revision: { orden: true } }], "2026-01-04").map(p => p.tipo), ["dolor", "bano"]);
 console.log("OK kids-worker");

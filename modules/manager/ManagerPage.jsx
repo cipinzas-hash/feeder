@@ -1,3 +1,4 @@
+import { PorAtender } from "./ManagerKids.jsx";
 const { useState } = React;
 const WORKER = "https://angst-sync.angst-66394c52.workers.dev";
 const CLAVE = "angst-simkl-auth-v1";
@@ -21,6 +22,7 @@ export default function ManagerPage() {
   }
   return (
     <div style={{ maxWidth: 420, margin: "0 auto", padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+      <PorAtender />
       <div style={{ fontFamily: "'Caveat',cursive", fontSize: 26, fontWeight: 700 }}>👪 usuarios y PIN</div>
       <input style={campo} placeholder="usuario (solo letras)" autoCapitalize="none" value={usuario} onChange={e => setUsuario(e.target.value.toLowerCase().replace(/[^a-z]/g, ""))} />
       <input style={campo} placeholder="PIN de 6 dígitos" type="password" inputMode="numeric" value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} />

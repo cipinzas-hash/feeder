@@ -803,17 +803,17 @@ var __angst = (() => {
   function claveMes(anio, mes0) {
     return `${anio}-${String(mes0 + 1).padStart(2, "0")}`;
   }
-  function partes(clave) {
-    const [a, m] = clave.split("-").map(Number);
+  function partes(clave2) {
+    const [a, m] = clave2.split("-").map(Number);
     return [a, m - 1];
   }
-  function claveAnterior(clave) {
-    const [a, m] = partes(clave);
+  function claveAnterior(clave2) {
+    const [a, m] = partes(clave2);
     const d = new Date(a, m - 1, 1);
     return claveMes(d.getFullYear(), d.getMonth());
   }
-  function claveSiguiente(clave) {
-    const [a, m] = partes(clave);
+  function claveSiguiente(clave2) {
+    const [a, m] = partes(clave2);
     const d = new Date(a, m + 1, 1);
     return claveMes(d.getFullYear(), d.getMonth());
   }
@@ -854,9 +854,9 @@ var __angst = (() => {
     });
     return copia;
   }
-  function resolverPeriodo(budgets, clave) {
-    if (budgets && budgets[clave]) return budgets[clave];
-    let k = clave;
+  function resolverPeriodo(budgets, clave2) {
+    if (budgets && budgets[clave2]) return budgets[clave2];
+    let k = clave2;
     for (let i = 0; i < 24; i++) {
       k = claveAnterior(k);
       if (budgets && budgets[k]) return limpiarParaNuevoPeriodo(budgets[k]);
@@ -890,9 +890,9 @@ var __angst = (() => {
     return (a ?? null) === (b ?? null);
   }
   function asignadoDe(budget, sec, rowId, subId) {
-    const fila = (budget[sec] || []).find((r) => r.id === rowId);
-    if (!fila) return 0;
-    const b = bolsillosDe(sec, fila).find((x) => mismoSub(x.subId, subId));
+    const fila2 = (budget[sec] || []).find((r) => r.id === rowId);
+    if (!fila2) return 0;
+    const b = bolsillosDe(sec, fila2).find((x) => mismoSub(x.subId, subId));
     return b ? b.asignado : 0;
   }
   function gastosDe(budget, sec, rowId, subId) {
@@ -924,10 +924,10 @@ var __angst = (() => {
     }
     if (porHasta.has(hasta)) return porHasta.get(hasta);
     const meses = {}, prestamos = [];
-    const mov = (m, clave, campo10, v) => {
+    const mov = (m, clave2, campo10, v) => {
       meses[m] = meses[m] || {};
-      meses[m][clave] = meses[m][clave] || { pres: 0, dado: 0, pag: 0, rec: 0 };
-      meses[m][clave][campo10] += v;
+      meses[m][clave2] = meses[m][clave2] || { pres: 0, dado: 0, pag: 0, rec: 0 };
+      meses[m][clave2][campo10] += v;
     };
     let k = claves[0];
     for (let i = 0; k <= hasta && i < 600; i++, k = claveSiguiente(k)) {
@@ -940,8 +940,8 @@ var __angst = (() => {
       });
       deudoras.forEach((lista) => {
         const { sec, rowId } = lista[0].destino;
-        const fila = (b[sec] || []).find((r) => r.id === rowId);
-        let cupo = fila ? Math.floor((fila.monto || 0) * TOPE_DEVOLUCION) : 0;
+        const fila2 = (b[sec] || []).find((r) => r.id === rowId);
+        let cupo = fila2 ? Math.floor((fila2.monto || 0) * TOPE_DEVOLUCION) : 0;
         let total = 0;
         lista.sort((x, y) => x.orden - y.orden).forEach((p) => {
           const pago = Math.min(p.pendiente, cupo);
@@ -956,7 +956,7 @@ var __angst = (() => {
           });
         });
         if (total > 0) {
-          const bol = bolsillosDe(sec, fila);
+          const bol = bolsillosDe(sec, fila2);
           repartir(total, bol.map((x) => x.asignado)).forEach((v, idx) => mov(k, claveBolsillo(sec, rowId, bol[idx].subId), "pag", v));
         }
       });
@@ -992,9 +992,9 @@ var __angst = (() => {
   function ajusteArqueo(budgets, k, sec, rowId) {
     const b = resolverPeriodo(budgets, k);
     const f9 = b.arqueo && Array.isArray(b.arqueo.filas) ? b.arqueo.filas.find((x) => x.sec === sec && x.rowId === rowId) : null;
-    const fila = (b[sec] || []).find((r) => r.id === rowId);
-    if (!f9 || !fila || !Number.isFinite(f9.contado)) return null;
-    const items = bolsillosDe(sec, fila).map((bo) => ({ subId: bo.subId, libre: bo.libre, saldo: (estadoBolsillo(budgets, k, sec, rowId, bo.subId) || { saldo: 0 }).saldo }));
+    const fila2 = (b[sec] || []).find((r) => r.id === rowId);
+    if (!f9 || !fila2 || !Number.isFinite(f9.contado)) return null;
+    const items = bolsillosDe(sec, fila2).map((bo) => ({ subId: bo.subId, libre: bo.libre, saldo: (estadoBolsillo(budgets, k, sec, rowId, bo.subId) || { saldo: 0 }).saldo }));
     const esperado = items.reduce((t2, i) => t2 + i.saldo, 0);
     const dif = f9.contado - esperado;
     const delta = new Map(items.map((i) => [i.subId, 0]));
@@ -1017,16 +1017,16 @@ var __angst = (() => {
   function calcularEstado(budgets, periodo, sec, rowId, subId) {
     const inicio = inicioSobres(budgets);
     if (!inicio || periodo < inicio) return null;
-    const clave = claveBolsillo(sec, rowId, subId);
+    const clave2 = claveBolsillo(sec, rowId, subId);
     const sim = simular(budgets, periodo);
     let previo = 0, estado2 = null, k = inicio;
     for (let i = 0; k <= periodo && i < 600; i++, k = claveSiguiente(k)) {
       const b = resolverPeriodo(budgets, k);
-      const ap = b.apertura && typeof b.apertura === "object" ? b.apertura[clave] : void 0;
+      const ap = b.apertura && typeof b.apertura === "object" ? b.apertura[clave2] : void 0;
       const inicial = ap !== void 0 ? ap : k === inicio ? 0 : previo;
       const asignado = asignadoDe(b, sec, rowId, subId);
       const gastado = gastadoDe(b, sec, rowId, subId);
-      const m = sim.meses[k] && sim.meses[k][clave] || SIN_MOV;
+      const m = sim.meses[k] && sim.meses[k][clave2] || SIN_MOV;
       const debiaHaber = inicial + asignado - m.pag + m.rec;
       const saldo = debiaHaber + m.pres - m.dado - gastado;
       estado2 = { inicial, asignado, devPagada: m.pag, devRecibida: m.rec, debiaHaber, prestamoRecibido: m.pres, prestamoDado: m.dado, gastado, saldo };
@@ -1202,14 +1202,14 @@ var __angst = (() => {
     const bk = budgets && budgets[per];
     const base = resolverPeriodo(budgets, per);
     const gastos = (bk && bk.gastos || []).filter((g) => g.fecha === f9).map((g) => {
-      const fila = buscarFila(base, g.rowId, SECCIONES);
-      const sub2 = fila && g.subId ? (fila.row.subs || []).find((s) => s.id === g.subId) : null;
+      const fila2 = buscarFila(base, g.rowId, SECCIONES);
+      const sub2 = fila2 && g.subId ? (fila2.row.subs || []).find((s) => s.id === g.subId) : null;
       return {
         id: g.id,
         monto: g.monto || 0,
         nota: g.nota || "",
         categoria: g.categoria || "",
-        cartera: fila ? `${fila.row.emoji || ""} ${fila.row.label}`.trim() : ETIQUETA_DESTINO[g.rowId] || g.rowId,
+        cartera: fila2 ? `${fila2.row.emoji || ""} ${fila2.row.label}`.trim() : ETIQUETA_DESTINO[g.rowId] || g.rowId,
         sub: sub2 ? sub2.label : "",
         prestamo: !!g.prestamoId
       };
@@ -1748,7 +1748,7 @@ var __angst = (() => {
   var F2 = "'DM Sans',sans-serif";
   var enlace = { background: "transparent", border: "none", color: "#999", fontFamily: F2, fontSize: 11, cursor: "pointer", padding: "6px 0 0", textDecoration: "underline" };
   var nuevoId = () => Date.now().toString() + Math.random().toString(36).slice(2, 5);
-  function NuevaCompra({ api, onAdd, autoFocus, pendientes: pendientes2 }) {
+  function NuevaCompra({ api, onAdd, autoFocus, pendientes: pendientes3 }) {
     const [texto2, setTexto] = useState2("");
     const [abierto, setAbierto] = useState2(false);
     const [cant, setCant] = useState2("1");
@@ -1764,7 +1764,7 @@ var __angst = (() => {
     const q = texto2.trim();
     const sugs = q && api.sugerir ? api.sugerir(q) : [];
     const exacto = sugs.length && sugs[0].score >= 3 ? sugs[0].m : null;
-    const dup = q ? (pendientes2 || []).find((x) => !x.done && claveNombre(x.text) === claveNombre(q)) : null;
+    const dup = q ? (pendientes3 || []).find((x) => !x.done && claveNombre(x.text) === claveNombre(q)) : null;
     const limpiar2 = () => {
       setTexto("");
       setCant("1");
@@ -1803,7 +1803,7 @@ var __angst = (() => {
       }
     }
     function usar(m) {
-      if ((pendientes2 || []).some((x) => !x.done && claveNombre(x.text) === claveNombre(m.n))) {
+      if ((pendientes3 || []).some((x) => !x.done && claveNombre(x.text) === claveNombre(m.n))) {
         setErr(`\xAB${m.n}\xBB ya est\xE1 en la lista.`);
         return;
       }
@@ -3066,9 +3066,9 @@ var __angst = (() => {
   }
   function leerCamposLocales(storage = globalThis.localStorage) {
     const out = {};
-    for (const [campo10, clave] of Object.entries(LOCAL_KEY_FIELDS)) {
+    for (const [campo10, clave2] of Object.entries(LOCAL_KEY_FIELDS)) {
       try {
-        const v = storage.getItem(clave);
+        const v = storage.getItem(clave2);
         out[campo10] = v ? JSON.parse(v) : null;
       } catch (e) {
         out[campo10] = null;
@@ -3078,10 +3078,10 @@ var __angst = (() => {
   }
   function escribirCamposLocales(payload, storage = globalThis.localStorage) {
     const escritos = [];
-    for (const [campo10, clave] of Object.entries(LOCAL_KEY_FIELDS)) {
+    for (const [campo10, clave2] of Object.entries(LOCAL_KEY_FIELDS)) {
       if (payload?.[campo10] == null) continue;
       try {
-        storage.setItem(clave, JSON.stringify(payload[campo10]));
+        storage.setItem(clave2, JSON.stringify(payload[campo10]));
         escritos.push(campo10);
       } catch (e) {
       }
@@ -3133,21 +3133,21 @@ var __angst = (() => {
     });
     return dbPromesa;
   }
-  async function idbGet(clave) {
+  async function idbGet(clave2) {
     const db = await abrir();
     return new Promise((res, rej) => {
       const tx = db.transaction(STORE, "readonly");
-      const rq = tx.objectStore(STORE).get(clave);
+      const rq = tx.objectStore(STORE).get(clave2);
       rq.onsuccess = () => res(rq.result === void 0 ? null : rq.result);
       rq.onerror = () => rej(rq.error);
       tx.onabort = () => rej(tx.error || new Error("lectura abortada"));
     });
   }
-  async function idbSet(clave, valor) {
+  async function idbSet(clave2, valor) {
     const db = await abrir();
     return new Promise((res, rej) => {
       const tx = db.transaction(STORE, "readwrite");
-      tx.objectStore(STORE).put(valor, clave);
+      tx.objectStore(STORE).put(valor, clave2);
       tx.oncomplete = () => res(true);
       tx.onerror = () => rej(tx.error || new Error("escritura fallida"));
       tx.onabort = () => rej(tx.error || new Error("escritura abortada (\xBFsin espacio?)"));
@@ -3301,7 +3301,7 @@ var __angst = (() => {
       if (o && o.v) vistos.add(k);
       else vistos.delete(k);
     }
-    let total = 0, emitidos = 0, vistosCount = 0, pendientes2 = 0;
+    let total = 0, emitidos = 0, vistosCount = 0, pendientes3 = 0;
     let siguiente = null, proximo = null;
     const temporadas = [...entry.temporadas || []].sort((a, b) => a.n - b.n).map((t2) => {
       const eps = t2.eps.map(([e, nombre, fecha2]) => {
@@ -3311,7 +3311,7 @@ var __angst = (() => {
         if (emitido) emitidos++;
         if (visto) vistosCount++;
         if (emitido && !visto) {
-          pendientes2++;
+          pendientes3++;
           if (!siguiente) siguiente = { t: t2.n, e, nombre, fecha: fecha2 };
         }
         if (!emitido && !proximo) proximo = { t: t2.n, e, nombre, fecha: fecha2 };
@@ -3325,7 +3325,7 @@ var __angst = (() => {
         pendientes: eps.filter((x) => x.emitido && !x.visto).length
       };
     });
-    return { temporadas, total, emitidos, vistos: vistosCount, pendientes: pendientes2, siguiente, proximo };
+    return { temporadas, total, emitidos, vistos: vistosCount, pendientes: pendientes3, siguiente, proximo };
   }
   function restarOps(actual, enviado) {
     const yaEnviado = /* @__PURE__ */ new Map();
@@ -3338,18 +3338,18 @@ var __angst = (() => {
   function avanceEfectivo(entry, overlayShow) {
     const remotos = epMapToSet(entry.ep);
     let vistos = entry.vistos ?? 0;
-    let pendientes2 = entry.pendientes ?? 0;
+    let pendientes3 = entry.pendientes ?? 0;
     for (const [k, o] of Object.entries(overlayShow || {})) {
       const estabaVisto = remotos.has(k);
       if (o && o.v && !estabaVisto) {
         vistos++;
-        pendientes2 = Math.max(pendientes2 - 1, 0);
+        pendientes3 = Math.max(pendientes3 - 1, 0);
       } else if (o && !o.v && estabaVisto) {
         vistos = Math.max(vistos - 1, 0);
-        pendientes2++;
+        pendientes3++;
       }
     }
-    return { vistos, pendientes: pendientes2 };
+    return { vistos, pendientes: pendientes3 };
   }
 
   // modules/vitrina/simkl.js
@@ -4626,9 +4626,9 @@ ${linea}`, url: ev.url };
       return [p.agg && malo(p.high) ? { ...p, high: p.market } : p];
     });
   }
-  function historialConMensual(fila) {
-    const h = fila && Array.isArray(fila.priceHistory) ? fila.priceHistory : [];
-    const pre = expandirHistMes(fila && fila.histMes);
+  function historialConMensual(fila2) {
+    const h = fila2 && Array.isArray(fila2.priceHistory) ? fila2.priceHistory : [];
+    const pre = expandirHistMes(fila2 && fila2.histMes);
     if (!pre.length) return sinAbsurdos(h);
     const primero = h.filter((x) => x && x.date && x.market > 0).map((x) => x.date).sort()[0] || "9999-12-31";
     return marcarCortes(sinAbsurdos([...pre.filter((x) => x.date.slice(0, 7) < primero.slice(0, 7)), ...h]));
@@ -4992,7 +4992,7 @@ ${linea}`, url: ev.url };
     if (pid != null && ETIQUETAS_MANUALES[pid]) sufijo = [ETIQUETAS_MANUALES[pid], sufijo].filter(Boolean).join(" \xB7 ");
     const partes3 = [];
     const txt = norm2(`${sufijo} ${grupo}`);
-    let tipo = "base", clave = "base", icono = "\u25CB";
+    let tipo = "base", clave2 = "base", icono = "\u25CB";
     const textoGrupo = /(league|championship|prerelease|staff|stamp|promo)/.test(norm2(grupo)) ? norm2(grupo) : "";
     const sello3 = busca(SELLOS, norm2(sufijo)) || (textoGrupo ? busca(SELLOS, textoGrupo) : null);
     let patron = busca(PATRONES, norm2(sufijo));
@@ -5005,19 +5005,19 @@ ${linea}`, url: ev.url };
     const edicion = busca(EDICIONES, norm2(sub2));
     if (sello3) {
       tipo = "sello";
-      clave = sello3.id;
+      clave2 = sello3.id;
       icono = sello3.ico;
       partes3.push(sello3.largo);
     } else if (fueraDeSet && grupo && !patron && !sufijo) {
       tipo = "sello";
-      clave = "grp-" + norm2(grupo).replace(/\s+/g, "-").slice(0, 24);
+      clave2 = "grp-" + norm2(grupo).replace(/\s+/g, "-").slice(0, 24);
       icono = "\u{1F381}";
       partes3.push(grupoCorto(grupo));
     }
     if (patron) {
       if (tipo === "base") {
         tipo = "patron";
-        clave = patron.id;
+        clave2 = patron.id;
         icono = patron.ico;
       }
       partes3.push(patron.largo);
@@ -5025,21 +5025,21 @@ ${linea}`, url: ev.url };
     if (simbolo) {
       if (tipo === "base") {
         tipo = "patron";
-        clave = "simbolo";
+        clave2 = "simbolo";
         icono = "\u{1F523}";
       }
       partes3.push(`S\xEDmbolo ${simbolo}`);
     }
     if (juego === "digimon" && sufijo && tipo === "base" && !partes3.length) {
       tipo = "patron";
-      clave = "arte-" + norm2(sufijo).replace(/\s+/g, "-").slice(0, 24);
+      clave2 = "arte-" + norm2(sufijo).replace(/\s+/g, "-").slice(0, 24);
       icono = "\u25C8";
       partes3.push(sufijo);
     }
     if (acabado && !(acabado.id === "normal" && partes3.length)) {
       if (tipo === "base") {
         tipo = acabado.id === "normal" ? "base" : "acabado";
-        clave = acabado.id;
+        clave2 = acabado.id;
         icono = acabado.ico;
       }
       partes3.push(acabado.largo);
@@ -5053,7 +5053,7 @@ ${linea}`, url: ev.url };
         const nombreSello = txtSello || (ge ? ge.largo : "");
         if (tipo === "base" || tipo === "acabado") {
           tipo = "sello";
-          clave = ge ? ge.id : sello3 ? sello3.id : "evento";
+          clave2 = ge ? ge.id : sello3 ? sello3.id : "evento";
           icono = ge ? ge.ico : sello3 ? sello3.ico : "\u{1F3AB}";
         }
         const i = partes3.findIndex((p) => p === "Evento" || p === "Pok\xE9ween");
@@ -5075,7 +5075,7 @@ ${linea}`, url: ev.url };
     if (juego === "yugioh" && ab) {
       if (tipo === "base") {
         tipo = "rareza";
-        clave = "r-" + ab;
+        clave2 = "r-" + ab;
         icono = "\u25C6";
       }
       partes3.unshift(ab);
@@ -5083,7 +5083,7 @@ ${linea}`, url: ev.url };
     if (edicion) {
       if (tipo === "base") {
         tipo = "edicion";
-        clave = edicion.id;
+        clave2 = edicion.id;
         icono = edicion.ico;
       }
       partes3.push(edicion.largo);
@@ -5091,7 +5091,7 @@ ${linea}`, url: ev.url };
     if (!partes3.length) partes3.push(sufijo || sub2 || "Normal");
     const etiqueta = [...new Set(partes3)].join(" \xB7 ");
     const corta3 = [...new Set(partes3.map((p) => juego === "pokemon" && rareza && p === String(rareza).trim() ? abreviarRareza(rareza) : p === "1\xAA Edici\xF3n" ? "1\xAA" : p === "Reverse Holo" ? "Rev" : p === "Master Ball" ? "Master" : p === "Pok\xE9 Ball" ? "Ball" : p === "Logo de tipo" ? "Tipo" : p === "Unlimited" ? "Unl" : p === "Limited" ? "Ltd" : /^prize pack series (\d+)$/i.test(p) ? "PP" + p.match(/(\d+)$/)[1] : p))].slice(0, 2).join(" ");
-    return { tipo, clave, icono, etiqueta, corta: corta3, color: TIPOS[tipo].color, orden: TIPOS[tipo].orden, sub: sub2, rareza, sufijo, pid, market, low, high, esSello: tipo === "sello" };
+    return { tipo, clave: clave2, icono, etiqueta, corta: corta3, color: TIPOS[tipo].color, orden: TIPOS[tipo].orden, sub: sub2, rareza, sufijo, pid, market, low, high, esSello: tipo === "sello" };
   }
   function ordenarVariantes(vs) {
     return [...vs].sort((a, b) => a.orden - b.orden || (b.market ?? -1) - (a.market ?? -1) || String(a.etiqueta).localeCompare(String(b.etiqueta)));
@@ -5179,25 +5179,25 @@ ${linea}`, url: ev.url };
     const u = shard.u && shard.u[k];
     return u ? { pid: u[0], sub: u[1], grupoId: shard.g } : null;
   }
-  async function productoDeFila(fila, cargar2, juego = "pokemon") {
+  async function productoDeFila(fila2, cargar2, juego = "pokemon") {
     const cat = CAT_JUEGO[juego];
-    const m = /^(\d+)\|(.*)$/.exec(fila && fila.tcgcsvKey || "");
-    if (m && fila.tcgcsvGrupo) return { cat, pid: Number(m[1]), sub: m[2], grupoId: fila.tcgcsvGrupo };
-    if (juego !== "pokemon" || !fila || !fila.set || !fila.number || !fila.name) return null;
+    const m = /^(\d+)\|(.*)$/.exec(fila2 && fila2.tcgcsvKey || "");
+    if (m && fila2.tcgcsvGrupo) return { cat, pid: Number(m[1]), sub: m[2], grupoId: fila2.tcgcsvGrupo };
+    if (juego !== "pokemon" || !fila2 || !fila2.set || !fila2.number || !fila2.name) return null;
     const indice = await cargar2("pokemon-variantes/index.json");
-    const g = grupoDeSet(indice, fila.set);
+    const g = grupoDeSet(indice, fila2.set);
     if (!g) return null;
-    const p = productoBasePoke(await cargar2(`pokemon-variantes/${g.id}.json`), indice, fila.number, fila.name);
+    const p = productoBasePoke(await cargar2(`pokemon-variantes/${g.id}.json`), indice, fila2.number, fila2.name);
     return p ? { cat, ...p } : null;
   }
-  async function histMesDeFila(fila, cargar2, juego = "pokemon") {
-    const p = await productoDeFila(fila, cargar2, juego);
+  async function histMesDeFila(fila2, cargar2, juego = "pokemon") {
+    const p = await productoDeFila(fila2, cargar2, juego);
     if (!p) return null;
     const shard = await cargar2(rutaHist(p.cat, p.grupoId));
     if (!shard) return null;
     const hm = histMesDeShard(shard, `${p.pid}|${p.sub}`);
     if (!hm) return null;
-    return { histMes: mezclarHistMes(hm, fila.histMes), ...p };
+    return { histMes: mezclarHistMes(hm, fila2.histMes), ...p };
   }
   function diasParaHistorial(hoyISO5) {
     const d = /* @__PURE__ */ new Date(hoyISO5 + "T12:00:00Z");
@@ -5205,7 +5205,7 @@ ${linea}`, url: ev.url };
     const hastaDomingo = dow === 0 ? 7 : 7 - dow;
     return hastaDomingo + 1;
   }
-  var avisoHistorial = (fila, hoyISO5) => fila && !fila.histMes && fila.histPend && !fila.histSin ? `\u23F3 historial llega en ~${diasParaHistorial(hoyISO5)} d\xEDas` : null;
+  var avisoHistorial = (fila2, hoyISO5) => fila2 && !fila2.histMes && fila2.histPend && !fila2.histSin ? `\u23F3 historial llega en ~${diasParaHistorial(hoyISO5)} d\xEDas` : null;
 
   // modules/pokecripto/Miscelaneos.jsx
   var { useState: useState8, useEffect: useEffect6 } = React;
@@ -5455,7 +5455,7 @@ ${linea}`, url: ev.url };
     if (market == null) return null;
     return { market, low: v[6] != null ? v[6] : null, high: v[7] != null ? v[7] : null, tid: String(v[0]), variant: v[1] || null, version: v };
   }
-  var precioDeFila = (datos, fila) => precioDeCarta(cartaDe(datos, fila.cardId), marcaDeFila(fila));
+  var precioDeFila = (datos, fila2) => precioDeCarta(cartaDe(datos, fila2.cardId), marcaDeFila(fila2));
   function conSnapshot(historial, p, hoy) {
     if (!p) return historial || [];
     return compactarHistorial(marcarCortes(addSnapshot(historial, p.market, p.low, p.high, hoy, "csv", extrasSnapshot({ tid: p.tid, variant: p.variant }))), hoy);
@@ -5480,7 +5480,7 @@ ${linea}`, url: ev.url };
     const p = market != null ? { market, low: v[6] != null ? v[6] : null, high: v[7] != null ? v[7] : null, tid: String(v[0]), variant: v[1] || null } : null;
     const tiene = !!m.c;
     const estado2 = tiene ? prev && filaTiene(prev) ? prev.estado : "en_mano" : "hunting";
-    const fila = {
+    const fila2 = {
       ...prev || {},
       id,
       juego,
@@ -5517,7 +5517,7 @@ ${linea}`, url: ev.url };
       ...m.cp ? { costoPreguntado: true } : {},
       ...extra || {}
     };
-    return prev ? inv.map((f9) => f9.id === id ? fila : f9) : [...inv, fila];
+    return prev ? inv.map((f9) => f9.id === id ? fila2 : f9) : [...inv, fila2];
   }
   function variantesDeImpresion(datos, carta, setIdx, numero, juego = "yugioh") {
     const vs = carta.v.filter((v) => v[2] === setIdx && (v[3] || "") === (numero || ""));
@@ -5570,9 +5570,9 @@ ${linea}`, url: ev.url };
   function pendientesDeCambio(antes, despues) {
     const a = new Map((antes || []).map((f9) => [f9.id, f9])), d = new Map((despues || []).map((f9) => [f9.id, f9]));
     const out = [];
-    for (const [id, fila] of d) {
+    for (const [id, fila2] of d) {
       const p = a.get(id);
-      if (!p || p !== fila && JSON.stringify(p) !== JSON.stringify(fila)) out.push(fila);
+      if (!p || p !== fila2 && JSON.stringify(p) !== JSON.stringify(fila2)) out.push(fila2);
     }
     for (const id of a.keys()) if (!d.has(id)) out.push({ id, _baja: true });
     return out;
@@ -5582,35 +5582,35 @@ ${linea}`, url: ev.url };
   var esFilaVariante = (f9) => !!f9 && !!f9.tcgcsvKey && juegoDe(f9) === "pokemon";
   var cardIdRaiz = (f9) => f9 && (f9.baseCardId || f9.cardId) || null;
   var CAMPOS_VARIANTE = ["tcgcsvKey", "tcgcsvGrupo", "tcgcsvPid", "tcgcsvSub", "varianteEtiqueta", "varianteTipo", "variantePromovida"];
-  function hermanasDe(inv, fila) {
-    if (!fila) return [];
-    const raiz = cardIdRaiz(fila);
-    return (inv || []).filter((r) => r && juegoDe(r) === "pokemon" && cardIdRaiz(r) === raiz && r.carpeta === fila.carpeta && r.estado !== "vendida");
+  function hermanasDe(inv, fila2) {
+    if (!fila2) return [];
+    const raiz = cardIdRaiz(fila2);
+    return (inv || []).filter((r) => r && juegoDe(r) === "pokemon" && cardIdRaiz(r) === raiz && r.carpeta === fila2.carpeta && r.estado !== "vendida");
   }
   var baseSinVariante = (hermanas) => hermanas.find((r) => !r.tcgcsvKey && !r.baseCardId) || null;
   var filaDeVariante = (hermanas, key) => hermanas.find((r) => r.tcgcsvKey === key) || null;
   var precioDe = (v) => v && v.market != null ? { market: v.market, low: v.low != null ? v.low : null, high: v.high != null ? v.high : null, tid: String(v.pid), variant: v.sub || null } : null;
   var datosVariante = (v) => ({ tcgcsvKey: v.key, tcgcsvGrupo: v.grupoId || null, tcgcsvPid: v.pid, tcgcsvSub: v.sub || "", varianteEtiqueta: v.etiqueta, varianteTipo: v.tipo });
-  function conVariante(fila, v, hoy, extra = {}) {
+  function conVariante(fila2, v, hoy, extra = {}) {
     const p = precioDe(v);
     return {
-      ...fila,
+      ...fila2,
       ...datosVariante(v),
       ...extra,
-      ...p ? { tcgMarket: p.market, tcgLow: p.low, tcgHigh: p.high, tcgUpdated: hoy, priceHistory: conSnapshot((fila.priceHistory || []).filter((h) => String(h.tid) === p.tid && (!h.var || h.var === p.variant)), p, hoy) } : { tcgMarket: null, tcgLow: null, tcgHigh: null, priceHistory: [] }
+      ...p ? { tcgMarket: p.market, tcgLow: p.low, tcgHigh: p.high, tcgUpdated: hoy, priceHistory: conSnapshot((fila2.priceHistory || []).filter((h) => String(h.tid) === p.tid && (!h.var || h.var === p.variant)), p, hoy) } : { tcgMarket: null, tcgLow: null, tcgHigh: null, priceHistory: [] }
     };
   }
-  var sinVariante = (fila) => {
-    const o = { ...fila, tcgMarket: null, tcgLow: null, tcgHigh: null, tcgUpdated: null, priceHistory: [] };
+  var sinVariante = (fila2) => {
+    const o = { ...fila2, tcgMarket: null, tcgLow: null, tcgHigh: null, tcgUpdated: null, priceHistory: [] };
     for (const c of [...CAMPOS_VARIANTE, "histMes", "histHasta", "precioProd", "codigo", "precioSinRef"]) delete o[c];
     return o;
   };
-  function aplicarVariantePoke(inventario, { fila, v, accion, hoy, costo }) {
+  function aplicarVariantePoke(inventario, { fila: fila2, v, accion, hoy, costo }) {
     const inv = Array.isArray(inventario) ? inventario : [];
-    if (!fila || !v || !v.key) return inv;
-    const hs = hermanasDe(inv, fila);
+    if (!fila2 || !v || !v.key) return inv;
+    const hs = hermanasDe(inv, fila2);
     const existente = filaDeVariante(hs, v.key);
-    const base = baseSinVariante(hs) || (fila.tcgcsvKey || fila.baseCardId ? null : fila);
+    const base = baseSinVariante(hs) || (fila2.tcgcsvKey || fila2.baseCardId ? null : fila2);
     const reemplazar = (viejo, nueva2) => inv.map((r) => r === viejo ? nueva2 : r);
     if (accion === "quitar") {
       if (!existente) return inv;
@@ -5625,8 +5625,8 @@ ${linea}`, url: ev.url };
     const ec = costo == null || Number.isNaN(costo) ? {} : { costoUSD: costo, costoPreguntado: true };
     if (existente) return filaTiene(existente) ? inv : reemplazar(existente, { ...existente, estado: "en_mano", fechaCompra: existente.fechaCompra || hoy, ...ec });
     if (base && !filaTiene(base)) return reemplazar(base, conVariante(base, v, hoy, { estado: "en_mano", cantidad: 1, fechaCompra: hoy, variantePromovida: true, ...ec }));
-    const raiz = cardIdRaiz(fila);
-    const o = base || fila;
+    const raiz = cardIdRaiz(fila2);
+    const o = base || fila2;
     let nuevoId3 = `v:${raiz}:${v.pid}:${o.carpeta}`, nuevoCardId = `${raiz}~${v.pid}`;
     if (inv.some((r) => r.id === nuevoId3) || hs.some((r) => r.cardId === nuevoCardId)) {
       const suf = String(v.sub || "x").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "x";
@@ -5856,17 +5856,17 @@ ${msg.replace(/^Escribe solo[^\n]*\n\n/, "")}`;
     }, [activo, claveSets]);
     return useMemo2(() => {
       const ids = /* @__PURE__ */ new Set(), mapa3 = /* @__PURE__ */ new Map();
-      let pendientes2 = 0;
-      if (!activo) return { ids, pendientes: pendientes2, mapa: mapa3 };
+      let pendientes3 = 0;
+      if (!activo) return { ids, pendientes: pendientes3, mapa: mapa3 };
       for (const c of cartas || []) {
         const vs = leer6(c.setName || c.set, c.number, c.name);
-        if (vs === void 0) pendientes2++;
+        if (vs === void 0) pendientes3++;
         else {
           mapa3.set(c.cardId, vs);
           if (vs.some((v) => v.esSello)) ids.add(c.cardId);
         }
       }
-      return { ids, pendientes: pendientes2, mapa: mapa3 };
+      return { ids, pendientes: pendientes3, mapa: mapa3 };
     }, [activo, claveSets, version2]);
   }
   function InsigniasPokemon({ set, number, name, view = "M", tengo }) {
@@ -6582,9 +6582,9 @@ ${msg.replace(/^Escribe solo[^\n]*\n\n/, "")}`;
     for (const d of catalogo || []) {
       if (!d || d.manual || !d.cardId) continue;
       const carpeta = carpetaDeCat(d);
-      const clave = carpeta + "::" + d.cardId;
-      if (hechas.has(clave) || invEnCarpeta(inv, d.cardId, carpeta)) continue;
-      hechas.add(clave);
+      const clave2 = carpeta + "::" + d.cardId;
+      if (hechas.has(clave2) || invEnCarpeta(inv, d.cardId, carpeta)) continue;
+      hechas.add(clave2);
       const h = (inv || []).find((c) => c.cardId === d.cardId && c.carpeta !== "Price Watch") || null;
       out.push({
         id: nuevoId3(d),
@@ -7794,12 +7794,12 @@ ${item.link}`);
       if (!esPoke) return;
       if (!allSets.length) return;
       const enCat = new Set(darkCat.filter((d) => d.carpeta).map((d) => d.setId + "::" + d.carpeta));
-      const pendientes2 = allSets.filter((s) => COLECCIONES_ILUSTRADOR.some((def) => !enCat.has(s.id + "::" + def.carpeta)));
-      if (!pendientes2.length) return;
+      const pendientes3 = allSets.filter((s) => COLECCIONES_ILUSTRADOR.some((def) => !enCat.has(s.id + "::" + def.carpeta)));
+      if (!pendientes3.length) return;
       let idx = 0;
       function siguiente() {
-        if (idx >= pendientes2.length) return;
-        const s = pendientes2[idx++];
+        if (idx >= pendientes3.length) return;
+        const s = pendientes3[idx++];
         fetchPoke(`${POKE_BASE}/cards?q=set.id:${s.id}&select=${CAMPOS_COLECCION}&orderBy=number&pageSize=500`).then((data) => {
           const cards = data.data || [];
           COLECCIONES_ILUSTRADOR.forEach((def) => {
@@ -8071,8 +8071,8 @@ ${item.link}`);
       setNewForm({ costoUSD: "", precioVentaUSD: "", condicion: "NM", notas: "", fechaCompra: hoy, carpeta: cats[0], cantidad: 1, destino: "inventario", precioObjetivo: "" });
       setView("coleccion");
     }
-    function marcarVariante(fila, v, accion, costo) {
-      const next = aplicarVariantePoke(inv, { fila, v, accion, hoy, costo });
+    function marcarVariante(fila2, v, accion, costo) {
+      const next = aplicarVariantePoke(inv, { fila: fila2, v, accion, hoy, costo });
       if (next === inv) return;
       saveInventario(next);
       const nuevas = pendientesDeCambio(inv, next).filter((c) => c._baja || !inv.some((x) => x.id === c.id));
@@ -8087,7 +8087,7 @@ ${item.link}`);
         saveInventario((prev) => (prev || []).map((f9) => ids.get(f9.id) || f9));
         adjuntarHistorial(cambiaron, saveInventario, "pokemon", hoy);
       }
-      if (!next.some((x) => x.id === fila.id)) setDarkDetailId(null);
+      if (!next.some((x) => x.id === fila2.id)) setDarkDetailId(null);
     }
     function updCarta(id, fields) {
       saveInventario(inv.map((c) => c.id === id ? { ...c, ...fields } : c));
@@ -9735,7 +9735,7 @@ ${item.link}`);
     };
     const [selKey, setSelKey] = useState14(() => (tile.vs.find((v2) => tiene(v2.key)) || tile.rep).key);
     const v = tile.vs.find((x) => x.key === selKey) || tile.vs[0];
-    const fila = propias.get(v.key) || null, cons = !!fila && filaTiene(fila);
+    const fila2 = propias.get(v.key) || null, cons = !!fila2 && filaTiene(fila2);
     const nTengo = tile.vs.filter((x) => tiene(x.key)).length;
     useEffect12(() => {
       if (zoomInicial) setZoom(v.pid);
@@ -9757,7 +9757,7 @@ ${item.link}`);
       };
     }, [v.key, tile.setIdx]);
     const hoyIso = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
-    const hist = historialConMensual({ priceHistory: fila ? fila.priceHistory || [] : v.market != null ? [{ date: hoyIso, market: v.market, low: v.low ?? null, high: v.high ?? null, src: "cat" }] : [], histMes: mezclarHistMes(poolHm, fila && fila.histMes) });
+    const hist = historialConMensual({ priceHistory: fila2 ? fila2.priceHistory || [] : v.market != null ? [{ date: hoyIso, market: v.market, low: v.low ?? null, high: v.high ?? null, src: "cat" }] : [], histMes: mezclarHistMes(poolHm, fila2 && fila2.histMes) });
     const idx = lista.findIndex((x) => x.k === carta.k && x.setIdx === tile.setIdx && x.num === tile.num), nav = lista.length > 1;
     const { ath, athDate, atl, atlDate, vol, volLabel } = computeHistMetrics(hist, rango);
     const mult = multiploSobreBase(v, tile.vs);
@@ -9772,13 +9772,13 @@ ${item.link}`);
       { label: `\u03C3 ${volLabel || ""}`, txt: vol ? `${vol}%` : "\u2014", color: vol ? "#999" : "rgba(255,255,255,0.2)", sub: "" }
     ] : [];
     const abrirEditar = () => {
-      setEd({ cu: fila ? fila.costoUSD || "" : "", q: fila ? fila.cantidad || 1 : 1, nt: fila ? fila.notas || "" : "" });
+      setEd({ cu: fila2 ? fila2.costoUSD || "" : "", q: fila2 ? fila2.cantidad || 1 : 1, nt: fila2 ? fila2.notas || "" : "" });
       setEditar(true);
     };
-    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", inset: 0, zIndex: 650, background: "#111", display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { width: "100%", maxWidth: "var(--ancho-modulo,600px)", margin: "0 auto", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", padding: "10px 16px", borderBottom: "1px solid #1f1f1f" } }, /* @__PURE__ */ React.createElement("button", { onClick: onCerrar, style: { justifySelf: "start", background: "transparent", border: "none", color: "#888", ...f4, fontSize: 12, cursor: "pointer", padding: 0 } }, "\u2190 volver"), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "rgba(255,255,255,0.35)" } }, nav && idx >= 0 ? `${idx + 1} / ${lista.length}` : ""), /* @__PURE__ */ React.createElement("button", { onClick: onCerrar, title: "cerrar", style: { justifySelf: "end", background: "transparent", border: "none", color: "#999", fontSize: 24, cursor: "pointer", padding: 0, lineHeight: 1 } }, "\xD7")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 16px 12px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "stretch" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4, flex: "none" } }, nav && flecha3(-1, "\u2039"), /* @__PURE__ */ React.createElement("div", { onClick: () => setZoom(v.pid), style: { width: 126, height: altFicha, borderRadius: 8, overflow: "hidden", cursor: "pointer", background: "#000", flex: "none" } }, /* @__PURE__ */ React.createElement(ImagenCarta, { datos, pid: v.pid, alt: carta.n, cons, grande: true, style: { width: "100%", height: "100%", aspectRatio: "auto", objectFit: "contain" } })), nav && flecha3(1, "\u203A")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 } }, /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } }, carta.n), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#777", lineHeight: 1.3 } }, tile.num ? `#${tile.num} \xB7 ` : "", conAnio(datos.sets[tile.setIdx] || "", anioDeFecha(datos.setFechas && datos.setFechas[tile.setIdx])), " \xB7 ", col2.nombre), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 9, background: nTengo ? "rgba(76,175,128,0.16)" : "#222", color: nTengo ? "#4caf80" : "#888", borderRadius: 20, padding: "2px 9px", fontWeight: 600 } }, nTengo ? `conseguida \xB7 ${nTengo}/${tile.vs.length} variante${tile.vs.length > 1 ? "s" : ""}` : "falta")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 2 } }, /* @__PURE__ */ React.createElement("div", { style: lbl2 }, "mercado \xB7 ", v.etiqueta), v.market != null ? /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 28, fontWeight: 700, color: "#5c9cff", lineHeight: 1 } }, fmtUSD3(v.market)) : /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 12, color: "rgba(255,255,255,0.3)" } }, "sin precio a\xFAn"), (v.low != null || v.high != null) && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 1 } }, "rango ", v.low != null ? fmtUSD3(v.low) : "\u2014", " \u2013 ", v.high != null ? fmtUSD3(v.high) : "\u2014"), mult != null && v.esSello && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#e6c229", marginTop: 2 } }, "\u{1F3C5} \xD7", mult, " el precio de la base")), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 11, color: "#aaa" } }, cons && fila.costoUSD > 0 ? `pagu\xE9 ${fmtUSD3(fila.costoUSD)}` : "", cons && fila.cantidad > 1 ? ` \xB7 \xD7${fila.cantidad}` : ""), cons && fila.notas && /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 13, color: "rgba(255,255,255,0.5)", fontStyle: "italic", display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical", overflow: "hidden" } }, fila.notas))), datos.tcg && /* @__PURE__ */ React.createElement(EfectoCarta, { juego: datos.tcg, nombre: carta.n }), /* @__PURE__ */ React.createElement(FranjaVariantes, { vs: tile.vs, selKey, onSel: (x) => setSelKey(x.key), tiene, onToggle: (x) => onMarca(x.key, tiene(x.key) ? { c: 0 } : conCosto(x.etiqueta)) }), celdas.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6, flex: "none" } }, celdas.map((c) => /* @__PURE__ */ React.createElement("div", { key: c.label, style: { background: "#1a1a1a", borderRadius: 8, padding: "6px 8px", minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 4, ...lbl2 } }, /* @__PURE__ */ React.createElement("span", null, c.label), /* @__PURE__ */ React.createElement("span", { style: { letterSpacing: 0 } }, c.sub)), /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 16, fontWeight: 700, color: c.color, lineHeight: 1.15, whiteSpace: "nowrap" } }, c.txt)))), hist.length >= 2 ? /* @__PURE__ */ React.createElement("div", { style: { flex: "none", background: "#1a1a1a", borderRadius: 10, padding: "10px 12px", display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { ...lbl2, letterSpacing: 2 } }, "historial \xB7 ", v.corta, " \xB7 ", hist.length)), /* @__PURE__ */ React.createElement(GraficoPrecio, { history: hist, range: rango, onRange: (r) => {
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { position: "absolute", inset: 0, zIndex: 650, background: "#111", display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { width: "100%", maxWidth: "var(--ancho-modulo,600px)", margin: "0 auto", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", padding: "10px 16px", borderBottom: "1px solid #1f1f1f" } }, /* @__PURE__ */ React.createElement("button", { onClick: onCerrar, style: { justifySelf: "start", background: "transparent", border: "none", color: "#888", ...f4, fontSize: 12, cursor: "pointer", padding: 0 } }, "\u2190 volver"), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "rgba(255,255,255,0.35)" } }, nav && idx >= 0 ? `${idx + 1} / ${lista.length}` : ""), /* @__PURE__ */ React.createElement("button", { onClick: onCerrar, title: "cerrar", style: { justifySelf: "end", background: "transparent", border: "none", color: "#999", fontSize: 24, cursor: "pointer", padding: 0, lineHeight: 1 } }, "\xD7")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 16px 12px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 8, alignItems: "stretch" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 4, flex: "none" } }, nav && flecha3(-1, "\u2039"), /* @__PURE__ */ React.createElement("div", { onClick: () => setZoom(v.pid), style: { width: 126, height: altFicha, borderRadius: 8, overflow: "hidden", cursor: "pointer", background: "#000", flex: "none" } }, /* @__PURE__ */ React.createElement(ImagenCarta, { datos, pid: v.pid, alt: carta.n, cons, grande: true, style: { width: "100%", height: "100%", aspectRatio: "auto", objectFit: "contain" } })), nav && flecha3(1, "\u203A")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 } }, /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } }, carta.n), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#777", lineHeight: 1.3 } }, tile.num ? `#${tile.num} \xB7 ` : "", conAnio(datos.sets[tile.setIdx] || "", anioDeFecha(datos.setFechas && datos.setFechas[tile.setIdx])), " \xB7 ", col2.nombre), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 9, background: nTengo ? "rgba(76,175,128,0.16)" : "#222", color: nTengo ? "#4caf80" : "#888", borderRadius: 20, padding: "2px 9px", fontWeight: 600 } }, nTengo ? `conseguida \xB7 ${nTengo}/${tile.vs.length} variante${tile.vs.length > 1 ? "s" : ""}` : "falta")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 2 } }, /* @__PURE__ */ React.createElement("div", { style: lbl2 }, "mercado \xB7 ", v.etiqueta), v.market != null ? /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 28, fontWeight: 700, color: "#5c9cff", lineHeight: 1 } }, fmtUSD3(v.market)) : /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 12, color: "rgba(255,255,255,0.3)" } }, "sin precio a\xFAn"), (v.low != null || v.high != null) && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 1 } }, "rango ", v.low != null ? fmtUSD3(v.low) : "\u2014", " \u2013 ", v.high != null ? fmtUSD3(v.high) : "\u2014"), mult != null && v.esSello && /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 10, color: "#e6c229", marginTop: 2 } }, "\u{1F3C5} \xD7", mult, " el precio de la base")), /* @__PURE__ */ React.createElement("div", { style: { ...f4, fontSize: 11, color: "#aaa" } }, cons && fila2.costoUSD > 0 ? `pagu\xE9 ${fmtUSD3(fila2.costoUSD)}` : "", cons && fila2.cantidad > 1 ? ` \xB7 \xD7${fila2.cantidad}` : ""), cons && fila2.notas && /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 13, color: "rgba(255,255,255,0.5)", fontStyle: "italic", display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical", overflow: "hidden" } }, fila2.notas))), datos.tcg && /* @__PURE__ */ React.createElement(EfectoCarta, { juego: datos.tcg, nombre: carta.n }), /* @__PURE__ */ React.createElement(FranjaVariantes, { vs: tile.vs, selKey, onSel: (x) => setSelKey(x.key), tiene, onToggle: (x) => onMarca(x.key, tiene(x.key) ? { c: 0 } : conCosto(x.etiqueta)) }), celdas.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6, flex: "none" } }, celdas.map((c) => /* @__PURE__ */ React.createElement("div", { key: c.label, style: { background: "#1a1a1a", borderRadius: 8, padding: "6px 8px", minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 4, ...lbl2 } }, /* @__PURE__ */ React.createElement("span", null, c.label), /* @__PURE__ */ React.createElement("span", { style: { letterSpacing: 0 } }, c.sub)), /* @__PURE__ */ React.createElement("div", { style: { ...cv3, fontSize: 16, fontWeight: 700, color: c.color, lineHeight: 1.15, whiteSpace: "nowrap" } }, c.txt)))), hist.length >= 2 ? /* @__PURE__ */ React.createElement("div", { style: { flex: "none", background: "#1a1a1a", borderRadius: 10, padding: "10px 12px", display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { ...lbl2, letterSpacing: 2 } }, "historial \xB7 ", v.corta, " \xB7 ", hist.length)), /* @__PURE__ */ React.createElement(GraficoPrecio, { history: hist, range: rango, onRange: (r) => {
       setRango(r);
       setSel(null);
-    }, onSelectPoint: (p) => setSel(sel && sel.date === p.date && sel.market === p.market ? null : p) }), sel && /* @__PURE__ */ React.createElement("div", { style: { flex: "none", marginTop: 6, display: "flex", alignItems: "center", gap: 8, borderTop: "1px dashed #2a2a2a", paddingTop: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { ...cv3, fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(sel.market)), /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 10, color: "rgba(255,255,255,0.4)", flex: 1 } }, sel.agg ? `${sel.date.slice(0, 7)} \xB7 media${sel.low > 0 && sel.high > 0 ? ` \xB7 m\xEDn ${fmtUSD3(sel.low)} \xB7 m\xE1x ${fmtUSD3(sel.high)}` : ""}` : sel.date))) : /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 120px", minHeight: 80, background: "#1a1a1a", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", ...f4, fontSize: 11, color: "rgba(255,255,255,0.3)", textAlign: "center", padding: 12 } }, fila ? "el historial de esta variante aparece cuando haya al menos dos snapshots de precio" : "esta variante a\xFAn no tiene historial en el pool; empieza a registrarse cuando la marques"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flex: "none" } }, /* @__PURE__ */ React.createElement("button", { "data-t": "tengo", onClick: () => onMarca(v.key, cons ? { c: 0 } : conCosto(v.etiqueta)), style: btnAcc(cons ? "transparent" : "#2e7d52", cons ? "#999" : "#fff") }, cons ? "\u21BA volver a hunting" : "\u2713 marcar conseguida"), cons && /* @__PURE__ */ React.createElement("button", { "data-t": "editar", onClick: abrirEditar, style: btnAcc("transparent", "#999") }, "\u270E editar"), fila && /* @__PURE__ */ React.createElement("button", { "data-t": "quitar", onClick: () => {
+    }, onSelectPoint: (p) => setSel(sel && sel.date === p.date && sel.market === p.market ? null : p) }), sel && /* @__PURE__ */ React.createElement("div", { style: { flex: "none", marginTop: 6, display: "flex", alignItems: "center", gap: 8, borderTop: "1px dashed #2a2a2a", paddingTop: 6 } }, /* @__PURE__ */ React.createElement("span", { style: { ...cv3, fontSize: 15, fontWeight: 700, color: "#fff" } }, fmtUSD3(sel.market)), /* @__PURE__ */ React.createElement("span", { style: { ...f4, fontSize: 10, color: "rgba(255,255,255,0.4)", flex: 1 } }, sel.agg ? `${sel.date.slice(0, 7)} \xB7 media${sel.low > 0 && sel.high > 0 ? ` \xB7 m\xEDn ${fmtUSD3(sel.low)} \xB7 m\xE1x ${fmtUSD3(sel.high)}` : ""}` : sel.date))) : /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 120px", minHeight: 80, background: "#1a1a1a", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", ...f4, fontSize: 11, color: "rgba(255,255,255,0.3)", textAlign: "center", padding: 12 } }, fila2 ? "el historial de esta variante aparece cuando haya al menos dos snapshots de precio" : "esta variante a\xFAn no tiene historial en el pool; empieza a registrarse cuando la marques"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flex: "none" } }, /* @__PURE__ */ React.createElement("button", { "data-t": "tengo", onClick: () => onMarca(v.key, cons ? { c: 0 } : conCosto(v.etiqueta)), style: btnAcc(cons ? "transparent" : "#2e7d52", cons ? "#999" : "#fff") }, cons ? "\u21BA volver a hunting" : "\u2713 marcar conseguida"), cons && /* @__PURE__ */ React.createElement("button", { "data-t": "editar", onClick: abrirEditar, style: btnAcc("transparent", "#999") }, "\u270E editar"), fila2 && /* @__PURE__ */ React.createElement("button", { "data-t": "quitar", onClick: () => {
       if (window.confirm(`\xBFQuitar ${v.etiqueta} de ${carta.n} de tu inventario?`)) onMarca(v.key, { c: 0, q: 0, cu: 0, nt: "" });
     }, title: "quitar del inventario", style: btnAcc("transparent", "#777", { flex: "none", padding: "10px 12px" }) }, "\u{1F5D1}"))))), zoom != null && /* @__PURE__ */ React.createElement("div", { onClick: () => setZoom(null), style: { position: "fixed", inset: 0, zIndex: 800, background: "rgba(0,0,0,0.92)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "12px 0", boxSizing: "border-box" } }, /* @__PURE__ */ React.createElement("button", { onClick: (e) => {
       e.stopPropagation();
@@ -9842,9 +9842,9 @@ ${item.link}`);
       for (const c of todas) {
         const vistos = /* @__PURE__ */ new Set();
         for (const v of c.v) {
-          const clave = `${v[2]}|${v[3] || ""}`;
-          if (vistos.has(clave)) continue;
-          vistos.add(clave);
+          const clave2 = `${v[2]}|${v[3] || ""}`;
+          if (vistos.has(clave2)) continue;
+          vistos.add(clave2);
           const vs = variantesDeImpresion(datos, c, v[2], v[3] || "", juego);
           const precios = vs.map((x) => x.market).filter((p) => p != null);
           const rep = vs.find((x) => !x.esSello && x.market != null) || vs.find((x) => x.market != null) || vs[0];
@@ -11122,8 +11122,8 @@ ${item.link}`);
   function horaLocal(fecha2 = /* @__PURE__ */ new Date()) {
     return `${pad3(fecha2.getHours())}:${pad3(fecha2.getMinutes())}`;
   }
-  function sumarDias3(clave, n) {
-    const d = /* @__PURE__ */ new Date(clave + "T12:00:00");
+  function sumarDias3(clave2, n) {
+    const d = /* @__PURE__ */ new Date(clave2 + "T12:00:00");
     d.setDate(d.getDate() + n);
     return claveLocal(d);
   }
@@ -11140,18 +11140,18 @@ ${item.link}`);
       dias: d && d.dias || {}
     };
   }
-  function conCampo(diario, clave, campo10, valor, protocolo) {
-    const previo = diario.dias[clave];
+  function conCampo(diario, clave2, campo10, valor, protocolo) {
+    const previo = diario.dias[clave2];
     const entrada2 = { ...previo || {}, [campo10]: valor };
     if (!previo && protocolo != null) entrada2.protocolo = !!protocolo;
-    return { ...diario, dias: { ...diario.dias, [clave]: entrada2 } };
+    return { ...diario, dias: { ...diario.dias, [clave2]: entrada2 } };
   }
   function conBase(diario, campo10, valor) {
     return { ...diario, base: { ...diario.base || {}, [campo10]: valor } };
   }
-  function alternarEfecto(entrada2, clave) {
+  function alternarEfecto(entrada2, clave2) {
     const actual = entrada2 && entrada2.efectos || [];
-    return actual.includes(clave) ? actual.filter((x) => x !== clave) : [...actual, clave];
+    return actual.includes(clave2) ? actual.filter((x) => x !== clave2) : [...actual, clave2];
   }
   function hayAlerta(entrada2) {
     return (entrada2 && entrada2.efectos || []).some((e) => EFECTOS_ALERTA.includes(e));
@@ -11288,12 +11288,12 @@ ${item.link}`);
   function diffDias(a, b) {
     return Math.round((/* @__PURE__ */ new Date(b + "T12:00:00") - /* @__PURE__ */ new Date(a + "T12:00:00")) / 864e5);
   }
-  function esSabado(clave) {
-    return (/* @__PURE__ */ new Date(clave + "T12:00:00")).getDay() === 6;
+  function esSabado(clave2) {
+    return (/* @__PURE__ */ new Date(clave2 + "T12:00:00")).getDay() === 6;
   }
-  function tipoDia(cfg, clave) {
+  function tipoDia(cfg, clave2) {
     if (!cfg || !cfg.startDate) return null;
-    const diff = diffDias(cfg.startDate, clave);
+    const diff = diffDias(cfg.startDate, clave2);
     if (diff < 0) return null;
     if (diff > DURACION) return "done";
     return diff % 3 === 0 ? "dose" : "rest";
@@ -11313,11 +11313,11 @@ ${item.link}`);
   }
   var MES = ["", "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
   var DOW = ["dom", "lun", "mar", "mi\xE9", "jue", "vie", "s\xE1b"];
-  function etiquetaDia(clave, conSemana = false) {
-    if (!clave) return "";
-    const [, m, d] = clave.split("-").map(Number);
+  function etiquetaDia(clave2, conSemana = false) {
+    if (!clave2) return "";
+    const [, m, d] = clave2.split("-").map(Number);
     const base = `${d} ${MES[m]}`;
-    return conSemana ? `${DOW[(/* @__PURE__ */ new Date(clave + "T12:00:00")).getDay()]} ${base}` : base;
+    return conSemana ? `${DOW[(/* @__PURE__ */ new Date(clave2 + "T12:00:00")).getDay()]} ${base}` : base;
   }
 
   // modules/fadiman/fadimanUi.jsx
@@ -11488,12 +11488,12 @@ ${item.link}`);
     const dosis = diasDosis(cfg);
     const proximas = dosis.filter((d) => d >= hoy).slice(0, 8);
     const pasadas = dosis.filter((d) => d < hoy).reverse().slice(0, 10);
-    const fila = (d, atenuada) => {
+    const fila2 = (d, atenuada) => {
       const lg = logs[d] || {};
       const esHoy = d === hoy;
       return /* @__PURE__ */ React.createElement("div", { key: d, onClick: () => abrirLog(d), style: { display: "flex", alignItems: "center", gap: 10, padding: "9px 10px", background: esHoy ? "#f1f6e3" : "#fff", border: "1px dashed " + (esHoy ? T.acc : T.line), borderRadius: 8, cursor: "pointer", marginBottom: 4, opacity: atenuada ? 0.75 : 1 } }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 14 } }, "\u{1F344}"), /* @__PURE__ */ React.createElement("span", { style: { flex: 1, fontFamily: F_HAND2, fontSize: 16, fontWeight: 700, color: esHoy ? T.acc : T.txt } }, etiquetaDia(d, true), esHoy ? " \u2014 hoy" : ""), lg.dosed && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: F_SANS2, fontSize: 10, color: T.acc } }, "\u2713"), puntos(T, lg), /* @__PURE__ */ React.createElement("span", { style: { fontSize: 11, color: "#ccc" } }, "\u203A"));
     };
-    return /* @__PURE__ */ React.createElement("div", { style: { padding: "6px 2px 12px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { ...lbl3(T), marginBottom: 0, flex: 1 } }, "pr\xF3ximas dosis"), /* @__PURE__ */ React.createElement("button", { onClick: abrirInicio, style: { ...chip(T, false), fontSize: 10, padding: "3px 10px" } }, "reiniciar")), proximas.length ? proximas.map((d) => fila(d, false)) : /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_HAND2, fontSize: 16, color: "#bbb", padding: "6px 0" } }, "sin dosis pendientes"), pasadas.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { ...lbl3(T), margin: "14px 0 8px" } }, "historial"), pasadas.map((d) => fila(d, true))));
+    return /* @__PURE__ */ React.createElement("div", { style: { padding: "6px 2px 12px" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { ...lbl3(T), marginBottom: 0, flex: 1 } }, "pr\xF3ximas dosis"), /* @__PURE__ */ React.createElement("button", { onClick: abrirInicio, style: { ...chip(T, false), fontSize: 10, padding: "3px 10px" } }, "reiniciar")), proximas.length ? proximas.map((d) => fila2(d, false)) : /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F_HAND2, fontSize: 16, color: "#bbb", padding: "6px 0" } }, "sin dosis pendientes"), pasadas.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { ...lbl3(T), margin: "14px 0 8px" } }, "historial"), pasadas.map((d) => fila2(d, true))));
   }
   function HojaRegistroProtocolo({ cfg, logs, logDate, setLogDate, saveLog, onClose }) {
     const T = T_OSCURO;
@@ -15409,16 +15409,16 @@ ${item.link}`);
     const budget = useMemo11(() => resolverPeriodo(budgets, periodo), [budgets, periodo]);
     const grupos = [["propositos", "Fondos por prop\xF3sito", "\u{1F4E6}"], ["personales", "Fondos personales", "\u{1F464}"]];
     const [sec, rowId] = cartera ? cartera.split("|") : [null, null];
-    const fila = sec ? (budget[sec] || []).find((r) => r.id === rowId) : null;
+    const fila2 = sec ? (budget[sec] || []).find((r) => r.id === rowId) : null;
     const bolsillos = useMemo11(() => {
-      if (!fila) return [];
-      return bolsillosDe(sec, fila).map((b) => ({ ...b, est: estadoBolsillo(budgets, periodo, sec, fila.id, b.subId) })).filter((b) => !b.libre || !fila.subs || !fila.subs.length || b.asignado > 0 || b.est && b.est.saldo !== 0);
-    }, [budgets, periodo, sec, fila]);
+      if (!fila2) return [];
+      return bolsillosDe(sec, fila2).map((b) => ({ ...b, est: estadoBolsillo(budgets, periodo, sec, fila2.id, b.subId) })).filter((b) => !b.libre || !fila2.subs || !fila2.subs.length || b.asignado > 0 || b.est && b.est.saldo !== 0);
+    }, [budgets, periodo, sec, fila2]);
     const elegido = bolsillos.find((b) => String(b.subId) === subId) || null;
     const montoNum = parseInt(String(monto).replace(/\D/g, "")) || 0;
     const saldo = elegido && elegido.est ? elegido.est.saldo : 0;
     const falta = elegido && montoNum > saldo ? montoNum - saldo : 0;
-    const destino = useMemo11(() => fila ? { sec, rowId: fila.id } : null, [sec, fila]);
+    const destino = useMemo11(() => fila2 ? { sec, rowId: fila2.id } : null, [sec, fila2]);
     const candidatos = useMemo11(() => falta > 0 && destino ? candidatosPrestamo(budgets, periodo, destino) : [], [budgets, periodo, destino, falta]);
     const sugeridas = useMemo11(() => falta > 0 && destino ? sugerirFuentes(budgets, periodo, destino, falta) : { fuentes: [], cubierto: 0 }, [budgets, periodo, destino, falta]);
     const usadas = falta > 0 ? manual || sugeridas.fuentes : [];
@@ -15454,7 +15454,7 @@ ${item.link}`);
       setSubId(f9 && f9.subs && f9.subs.length ? String(f9.subs[0].id) : "null");
     }
     function registrar() {
-      if (!fila) {
+      if (!fila2) {
         setError("Elige la cartera o el fondo personal.");
         return;
       }
@@ -15468,12 +15468,12 @@ ${item.link}`);
         setError(catSel === "__nueva" ? "Escribe el nombre de la categor\xEDa." : "Elige la categor\xEDa del gasto.");
         return;
       }
-      const r = agregarGasto(budgets, { fecha: fecha2, sec, rowId: fila.id, subId: elegido.subId, monto: montoNum, nota, fuentes, categoria: cat, exigirCategoria: true });
+      const r = agregarGasto(budgets, { fecha: fecha2, sec, rowId: fila2.id, subId: elegido.subId, monto: montoNum, nota, fuentes, categoria: cat, exigirCategoria: true });
       if (r.error) {
         setError(r.error);
         return;
       }
-      onSaveBudget(r.periodo, cat ? agregarCategoria(r.budget, sec, fila.id, cat) : r.budget);
+      onSaveBudget(r.periodo, cat ? agregarCategoria(r.budget, sec, fila2.id, cat) : r.budget);
       if (permanecer) {
         setHechos((h) => [...h, `Gasto \xB7 ${fmtCLP(montoNum)}${nota && nota.trim() ? " \xB7 " + nota.trim() : ""}`]);
         setMonto("");
@@ -15484,11 +15484,11 @@ ${item.link}`);
         setError("");
       } else onClose();
     }
-    const cats = fila ? categoriasDe(fila) : [];
-    const catSel = categoria || (fila && cats.length === 0 ? "__nueva" : "");
+    const cats = fila2 ? categoriasDe(fila2) : [];
+    const catSel = categoria || (fila2 && cats.length === 0 ? "__nueva" : "");
     const catValida = catSel === "__nueva" ? nuevaCat.trim().length > 0 : !!catSel;
-    const puede = !!fila && montoNum > 0 && (falta === 0 || completo) && catValida;
-    return /* @__PURE__ */ React.createElement(Ventana, { onClose, ancho: 400, arriba: !!arriba, estiloMarco: { display: "block", maxHeight: arriba ? Math.round(altoVisible2 * 0.9) : "92vh", overflowY: "auto" } }, /* @__PURE__ */ React.createElement("div", { style: { background: "#111", padding: "12px 18px", display: "flex", alignItems: "center", justifyContent: "space-between" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 22, color: "#fff", fontWeight: 700 } }, "\u{1F4B8} Registrar gasto"), /* @__PURE__ */ React.createElement("button", { onClick: onClose, style: { background: "transparent", border: "none", color: "#777", fontSize: 24, cursor: "pointer", lineHeight: 1 } }, "\xD7")), /* @__PURE__ */ React.createElement("div", { style: { padding: "4px 18px 18px" } }, permanecer && hechos.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { background: "#f1f8f2", border: "1px dashed #9ccc9f", borderRadius: 8, padding: "6px 10px", margin: "10px 0 2px" } }, hechos.slice(-3).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: hechos.length - 3 + i, style: { fontFamily: F5, fontSize: 12, color: "#2e7d32" } }, "\u2713 ", h))), !activo ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F5, fontSize: 14, color: "#555", padding: "18px 0", lineHeight: 1.5 } }, "Los sobres todav\xEDa no est\xE1n iniciados. Ve a Presupuesto y toca \u{1F9FE} para iniciarlos; despu\xE9s podr\xE1s registrar gastos aqu\xED.") : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: rotulo3 }, "Cartera o fondo personal"), /* @__PURE__ */ React.createElement("select", { value: cartera, onChange: (e) => elegirCartera(e.target.value), style: campo3 }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Elegir\u2026"), grupos.map(([s, titulo, em]) => (budget[s] || []).length > 0 && /* @__PURE__ */ React.createElement("optgroup", { key: s, label: `${em} ${titulo}` }, budget[s].map((r) => /* @__PURE__ */ React.createElement("option", { key: r.id, value: `${s}|${r.id}` }, r.emoji, " ", r.label))))), fila && bolsillos.length > 1 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: rotulo3 }, "Sub-partida"), /* @__PURE__ */ React.createElement("select", { value: subId, onChange: (e) => {
+    const puede = !!fila2 && montoNum > 0 && (falta === 0 || completo) && catValida;
+    return /* @__PURE__ */ React.createElement(Ventana, { onClose, ancho: 400, arriba: !!arriba, estiloMarco: { display: "block", maxHeight: arriba ? Math.round(altoVisible2 * 0.9) : "92vh", overflowY: "auto" } }, /* @__PURE__ */ React.createElement("div", { style: { background: "#111", padding: "12px 18px", display: "flex", alignItems: "center", justifyContent: "space-between" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 22, color: "#fff", fontWeight: 700 } }, "\u{1F4B8} Registrar gasto"), /* @__PURE__ */ React.createElement("button", { onClick: onClose, style: { background: "transparent", border: "none", color: "#777", fontSize: 24, cursor: "pointer", lineHeight: 1 } }, "\xD7")), /* @__PURE__ */ React.createElement("div", { style: { padding: "4px 18px 18px" } }, permanecer && hechos.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { background: "#f1f8f2", border: "1px dashed #9ccc9f", borderRadius: 8, padding: "6px 10px", margin: "10px 0 2px" } }, hechos.slice(-3).map((h, i) => /* @__PURE__ */ React.createElement("div", { key: hechos.length - 3 + i, style: { fontFamily: F5, fontSize: 12, color: "#2e7d32" } }, "\u2713 ", h))), !activo ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F5, fontSize: 14, color: "#555", padding: "18px 0", lineHeight: 1.5 } }, "Los sobres todav\xEDa no est\xE1n iniciados. Ve a Presupuesto y toca \u{1F9FE} para iniciarlos; despu\xE9s podr\xE1s registrar gastos aqu\xED.") : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: rotulo3 }, "Cartera o fondo personal"), /* @__PURE__ */ React.createElement("select", { value: cartera, onChange: (e) => elegirCartera(e.target.value), style: campo3 }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Elegir\u2026"), grupos.map(([s, titulo, em]) => (budget[s] || []).length > 0 && /* @__PURE__ */ React.createElement("optgroup", { key: s, label: `${em} ${titulo}` }, budget[s].map((r) => /* @__PURE__ */ React.createElement("option", { key: r.id, value: `${s}|${r.id}` }, r.emoji, " ", r.label))))), fila2 && bolsillos.length > 1 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: rotulo3 }, "Sub-partida"), /* @__PURE__ */ React.createElement("select", { value: subId, onChange: (e) => {
       setSubId(e.target.value);
       setError("");
       setManual(null);
@@ -15496,13 +15496,13 @@ ${item.link}`);
       setMonto(e.target.value);
       setError("");
       setManual(null);
-    }, placeholder: "$0", style: { ...campo3, textAlign: "right", fontSize: 20, color: falta ? "#c60" : "#111" } }), falta > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12, border: "1px dashed #e0b070", background: "#fffaf0", borderRadius: 8, padding: "10px 12px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F5, fontSize: 13, color: "#8a5a00" } }, "Faltan ", /* @__PURE__ */ React.createElement("b", null, fmtCLP(falta)), ". P\xEDdelos a otras carteras (m\xE1ximo ", Math.round(TOPE_PRESTAMO * 100), "% del saldo de cada una):"), candidatos.length === 0 && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F5, fontSize: 12, color: "#c00", marginTop: 8 } }, "Ninguna cartera tiene saldo para prestar."), usadas.map((f9, i) => /* @__PURE__ */ React.createElement("div", { key: claveBolsillo(f9.sec, f9.rowId, f9.subId), style: { display: "flex", alignItems: "center", gap: 6, marginTop: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, fontFamily: F5, fontSize: 12, color: "#444", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, etiquetaFuente(f9), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10, color: "#aaa" } }, "puede aportar hasta ", fmtCLP(dispDe(f9)))), /* @__PURE__ */ React.createElement(AmountRow, { value: f9.monto, min: 0, max: dispDe(f9), onSave: (v) => editarFuente(i, v) }), /* @__PURE__ */ React.createElement("button", { onClick: () => quitarFuente(i), style: { background: "transparent", border: "none", color: "#bbb", fontSize: 16, cursor: "pointer", padding: 0 } }, "\xD7"))), libres.length > 0 && /* @__PURE__ */ React.createElement("select", { value: "", onChange: (e) => agregarFuente(e.target.value), style: { ...campo3, marginTop: 8, padding: "6px 8px", fontSize: 12 } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "+ pedir tambi\xE9n a\u2026"), libres.map((c) => /* @__PURE__ */ React.createElement("option", { key: claveBolsillo(c.sec, c.rowId, c.subId), value: claveBolsillo(c.sec, c.rowId, c.subId) }, c.emoji, " ", c.cartera, c.libre ? "" : " \xB7 " + c.label, " (hasta ", fmtCLP(c.disp), ")"))), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F5, fontSize: 12, marginTop: 8, color: completo ? "#070" : "#c00" } }, completo ? `Cubierto: ${fmtCLP(cubierto)}` : `Cubierto ${fmtCLP(cubierto)} de ${fmtCLP(falta)}`), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F5, fontSize: 11, color: "#999", marginTop: 6, lineHeight: 1.4 } }, "Se devuelve solo: desde el per\xEDodo siguiente se descuenta hasta el ", Math.round(TOPE_DEVOLUCION * 100), "% de la asignaci\xF3n mensual de esta cartera.")), fila && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: rotulo3 }, "Categor\xEDa"), cats.length > 0 && /* @__PURE__ */ React.createElement("select", { value: catSel, onChange: (e) => {
+    }, placeholder: "$0", style: { ...campo3, textAlign: "right", fontSize: 20, color: falta ? "#c60" : "#111" } }), falta > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: 12, border: "1px dashed #e0b070", background: "#fffaf0", borderRadius: 8, padding: "10px 12px" } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F5, fontSize: 13, color: "#8a5a00" } }, "Faltan ", /* @__PURE__ */ React.createElement("b", null, fmtCLP(falta)), ". P\xEDdelos a otras carteras (m\xE1ximo ", Math.round(TOPE_PRESTAMO * 100), "% del saldo de cada una):"), candidatos.length === 0 && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F5, fontSize: 12, color: "#c00", marginTop: 8 } }, "Ninguna cartera tiene saldo para prestar."), usadas.map((f9, i) => /* @__PURE__ */ React.createElement("div", { key: claveBolsillo(f9.sec, f9.rowId, f9.subId), style: { display: "flex", alignItems: "center", gap: 6, marginTop: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, fontFamily: F5, fontSize: 12, color: "#444", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, etiquetaFuente(f9), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 10, color: "#aaa" } }, "puede aportar hasta ", fmtCLP(dispDe(f9)))), /* @__PURE__ */ React.createElement(AmountRow, { value: f9.monto, min: 0, max: dispDe(f9), onSave: (v) => editarFuente(i, v) }), /* @__PURE__ */ React.createElement("button", { onClick: () => quitarFuente(i), style: { background: "transparent", border: "none", color: "#bbb", fontSize: 16, cursor: "pointer", padding: 0 } }, "\xD7"))), libres.length > 0 && /* @__PURE__ */ React.createElement("select", { value: "", onChange: (e) => agregarFuente(e.target.value), style: { ...campo3, marginTop: 8, padding: "6px 8px", fontSize: 12 } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "+ pedir tambi\xE9n a\u2026"), libres.map((c) => /* @__PURE__ */ React.createElement("option", { key: claveBolsillo(c.sec, c.rowId, c.subId), value: claveBolsillo(c.sec, c.rowId, c.subId) }, c.emoji, " ", c.cartera, c.libre ? "" : " \xB7 " + c.label, " (hasta ", fmtCLP(c.disp), ")"))), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F5, fontSize: 12, marginTop: 8, color: completo ? "#070" : "#c00" } }, completo ? `Cubierto: ${fmtCLP(cubierto)}` : `Cubierto ${fmtCLP(cubierto)} de ${fmtCLP(falta)}`), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: F5, fontSize: 11, color: "#999", marginTop: 6, lineHeight: 1.4 } }, "Se devuelve solo: desde el per\xEDodo siguiente se descuenta hasta el ", Math.round(TOPE_DEVOLUCION * 100), "% de la asignaci\xF3n mensual de esta cartera.")), fila2 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: rotulo3 }, "Categor\xEDa"), cats.length > 0 && /* @__PURE__ */ React.createElement("select", { value: catSel, onChange: (e) => {
       setCategoria(e.target.value);
       setError("");
     }, style: campo3 }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Elegir\u2026"), cats.map((c) => /* @__PURE__ */ React.createElement("option", { key: c, value: c }, c)), /* @__PURE__ */ React.createElement("option", { value: "__nueva" }, "+ nueva categor\xEDa\u2026")), catSel === "__nueva" && /* @__PURE__ */ React.createElement("input", { value: nuevaCat, onChange: (e) => {
       setNuevaCat(e.target.value);
       setError("");
-    }, placeholder: cats.length === 0 ? `primera categor\xEDa de ${fila.label}` : "nombre de la categor\xEDa", style: { ...campo3, marginTop: cats.length ? 6 : 0 } })), /* @__PURE__ */ React.createElement("div", { style: rotulo3 }, "Fecha"), /* @__PURE__ */ React.createElement("input", { type: "date", value: fecha2, onChange: (e) => {
+    }, placeholder: cats.length === 0 ? `primera categor\xEDa de ${fila2.label}` : "nombre de la categor\xEDa", style: { ...campo3, marginTop: cats.length ? 6 : 0 } })), /* @__PURE__ */ React.createElement("div", { style: rotulo3 }, "Fecha"), /* @__PURE__ */ React.createElement("input", { type: "date", value: fecha2, onChange: (e) => {
       setFecha(e.target.value || fechaISO(/* @__PURE__ */ new Date()));
       setError("");
       setManual(null);
@@ -15680,7 +15680,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     const down = useRef14(null);
     const tapCentro = useRef14(false);
     const sel = mod(Math.round(-rot / g.paso), N);
-    const fila = filas[sel];
+    const fila2 = filas[sel];
     const prevSel = useRef14(sel);
     useEffect22(() => {
       if (prevSel.current !== sel) {
@@ -15728,12 +15728,12 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       }
       setRot(-s * g.paso);
       down.current = null;
-      if (!d.movido && d.centro && fila) tapCentro.current = true;
+      if (!d.movido && d.centro && fila2) tapCentro.current = true;
     }
     function alClick() {
       if (!tapCentro.current) return;
       tapCentro.current = false;
-      if (fila) onAbrir(fila.sec, fila.row.id);
+      if (fila2) onAbrir(fila2.sec, fila2.row.id);
     }
     const anual = modo === "a";
     const movsVista = datos.movs.filter((m) => anual || m.enPeriodo);
@@ -15743,17 +15743,17 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       return f9 ? f9.row.label : "Sobre";
     };
     let grande = 0, etiqueta = "disponible", pc = 0, linea = "";
-    if (fila) {
+    if (fila2) {
       if (!anual) {
-        grande = fila.saldo !== null ? fila.saldo : fila.asignado - fila.gastado;
-        const base = fila.saldo !== null && fila.debiaHaber ? fila.debiaHaber : fila.asignado;
-        pc = base > 0 ? Math.round(fila.gastado / base * 100) : 0;
-        linea = `${fmtCLP(fila.gastado)} gastado`;
+        grande = fila2.saldo !== null ? fila2.saldo : fila2.asignado - fila2.gastado;
+        const base = fila2.saldo !== null && fila2.debiaHaber ? fila2.debiaHaber : fila2.asignado;
+        pc = base > 0 ? Math.round(fila2.gastado / base * 100) : 0;
+        linea = `${fmtCLP(fila2.gastado)} gastado`;
       } else {
-        grande = fila.anual;
+        grande = fila2.anual;
         etiqueta = "gastado en 12 meses";
-        pc = fila.asignado > 0 ? Math.round(fila.anual / (fila.asignado * 12) * 100) : 0;
-        linea = `promedio ${fmtCLP(fila.anual / 12)} al mes`;
+        pc = fila2.asignado > 0 ? Math.round(fila2.anual / (fila2.asignado * 12) * 100) : 0;
+        linea = `promedio ${fmtCLP(fila2.anual / 12)} al mes`;
       }
     }
     const pill = { flex: 1, background: "#fff", color: "#111", border: "1px dashed #111", borderRadius: 8, padding: "6px 4px", fontSize: 12, fontFamily: F6, cursor: "pointer", whiteSpace: "nowrap" };
@@ -15780,11 +15780,11 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
         role: "button",
         tabIndex: 0,
         "aria-label": "Registrar gasto",
-        onClick: () => fila && onRegistrar(fila.sec, fila.row.id),
+        onClick: () => fila2 && onRegistrar(fila2.sec, fila2.row.id),
         onKeyDown: (e) => {
-          if ((e.key === "Enter" || e.key === " ") && fila) {
+          if ((e.key === "Enter" || e.key === " ") && fila2) {
             e.preventDefault();
-            onRegistrar(fila.sec, fila.row.id);
+            onRegistrar(fila2.sec, fila2.row.id);
           }
         },
         style: { width: 92, flexShrink: 0, background: "#111", color: "#fff", borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2, cursor: "pointer", userSelect: "none", WebkitUserSelect: "none", fontFamily: C2, fontSize: 19, fontWeight: 700, lineHeight: 1.05, textAlign: "center", boxShadow: "3px 3px 0 #9a9a9a" }
@@ -15862,7 +15862,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
           f9.row.emoji || "\u{1F4E6}"
         );
       })),
-      /* @__PURE__ */ React.createElement("div", { "data-centro": "1", style: { position: "absolute", left: (TAM - g.centro) / 2, top: (TAM - g.centro) / 2, width: g.centro, height: g.centro, borderRadius: "50%", boxSizing: "border-box", background: "#fff", border: "1.5px dashed #111", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 18px", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("div", { "data-centro": "1", style: { fontFamily: C2, fontSize: 21, fontWeight: 700, lineHeight: 1.05, maxHeight: 46, overflow: "hidden" } }, fila.row.label), /* @__PURE__ */ React.createElement("div", { "data-centro": "1", style: { fontFamily: C2, fontSize: 30, fontWeight: 700, lineHeight: 1.1 } }, fmtCLP(grande)), /* @__PURE__ */ React.createElement("div", { "data-centro": "1", style: { fontSize: 12, color: "#777", marginTop: -2 } }, etiqueta), /* @__PURE__ */ React.createElement("div", { "data-centro": "1", style: { width: "100%", height: 7, background: "#eee", borderRadius: 4, overflow: "hidden", margin: "6px 0 4px", border: "1px dashed #bbb", boxSizing: "border-box" } }, /* @__PURE__ */ React.createElement("div", { style: { width: `${Math.max(0, Math.min(100, pc))}%`, height: "100%", background: "#b71c1c" } })), /* @__PURE__ */ React.createElement("div", { "data-centro": "1", style: { fontSize: 12, color: "#777" } }, linea))
+      /* @__PURE__ */ React.createElement("div", { "data-centro": "1", style: { position: "absolute", left: (TAM - g.centro) / 2, top: (TAM - g.centro) / 2, width: g.centro, height: g.centro, borderRadius: "50%", boxSizing: "border-box", background: "#fff", border: "1.5px dashed #111", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", padding: "0 18px", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("div", { "data-centro": "1", style: { fontFamily: C2, fontSize: 21, fontWeight: 700, lineHeight: 1.05, maxHeight: 46, overflow: "hidden" } }, fila2.row.label), /* @__PURE__ */ React.createElement("div", { "data-centro": "1", style: { fontFamily: C2, fontSize: 30, fontWeight: 700, lineHeight: 1.1 } }, fmtCLP(grande)), /* @__PURE__ */ React.createElement("div", { "data-centro": "1", style: { fontSize: 12, color: "#777", marginTop: -2 } }, etiqueta), /* @__PURE__ */ React.createElement("div", { "data-centro": "1", style: { width: "100%", height: 7, background: "#eee", borderRadius: 4, overflow: "hidden", margin: "6px 0 4px", border: "1px dashed #bbb", boxSizing: "border-box" } }, /* @__PURE__ */ React.createElement("div", { style: { width: `${Math.max(0, Math.min(100, pc))}%`, height: "100%", background: "#b71c1c" } })), /* @__PURE__ */ React.createElement("div", { "data-centro": "1", style: { fontSize: 12, color: "#777" } }, linea))
     ))));
   }
 
@@ -15983,11 +15983,11 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     return [...mp.values()];
   }
   function rebanadas({ movs, filas, modo, tab, sobre, cat, prod }) {
-    const fila = new Map(filas.map((f9) => [`${f9.sec}|${f9.row.id}`, f9]));
+    const fila2 = new Map(filas.map((f9) => [`${f9.sec}|${f9.row.id}`, f9]));
     const sk = (m) => `${m.sec}|${m.rowId}`;
     const catDe = (m) => m.categoria && String(m.categoria).trim() || SIN_CAT;
     const sobreInfo = (k) => {
-      const f9 = fila.get(k);
+      const f9 = fila2.get(k);
       return { l: f9 ? f9.row.label : "Sobre", e: f9 ? f9.row.emoji || "\u{1F4E6}" : "\u{1F4E6}" };
     };
     const anual = modo === "a";
@@ -16013,15 +16013,15 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       if (!cat) return { nivel: 0, items: fin(agrupar(movs, (m) => `${sk(m)}|${catDe(m)}`, (m) => ({ l: catDe(m), e: emojiCategoria(catDe(m)), sub: sobreInfo(sk(m)).l, sobre: sk(m), cat: catDe(m) }))) };
       return { nivel: 2, items: fin(compras(sobre, cat)) };
     }
-    const clave = (m) => `${sk(m)}|${claveProducto(m.nota)}`;
+    const clave2 = (m) => `${sk(m)}|${claveProducto(m.nota)}`;
     const mkProd = (m) => ({ l: nombreProducto(m.nota), e: emojiProducto(m.nota, catDe(m)), sub: `${catDe(m)} \xB7 ${sobreInfo(sk(m)).l}`, sobre: sk(m), cat: catDe(m) });
     if (!prod) {
-      const prods = agrupar(movs, clave, mkProd);
+      const prods = agrupar(movs, clave2, mkProd);
       let items;
       if (anual) items = prods;
       else {
         const y12 = new Map(prods.map((x) => [x.key, x.y]));
-        items = movs.filter((m) => m.enPeriodo).map((m) => ({ ...mkProd(m), key: m.id, sub: `${catDe(m)} \xB7 ${sobreInfo(sk(m)).l} \xB7 ${fechaCorta6(m.fecha)}`, p: m.monto || 0, y: y12.get(clave(m)) || 0, n: 1, ny: 1, _clave: clave(m) }));
+        items = movs.filter((m) => m.enPeriodo).map((m) => ({ ...mkProd(m), key: m.id, sub: `${catDe(m)} \xB7 ${sobreInfo(sk(m)).l} \xB7 ${fechaCorta6(m.fecha)}`, p: m.monto || 0, y: y12.get(clave2(m)) || 0, n: 1, ny: 1, _clave: clave2(m) }));
       }
       items = fin(items);
       if (items.length > 9) {
@@ -16036,9 +16036,9 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       }
       return { nivel: 0, items };
     }
-    const ref = movs.find((m) => m.id === prod) || movs.find((m) => clave(m) === prod);
+    const ref = movs.find((m) => m.id === prod) || movs.find((m) => clave2(m) === prod);
     if (!ref) return { nivel: 1, items: [], ficha: null };
-    const mismas = movs.filter((m) => clave(m) === clave(ref));
+    const mismas = movs.filter((m) => clave2(m) === clave2(ref));
     const montos = mismas.map((m) => m.monto || 0);
     const ficha = {
       l: nombreProducto(ref.nota),
@@ -16153,8 +16153,8 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     }
     let resumen3 = null;
     if (r.ficha) {
-      const f9 = r.ficha, fila = (rot, v) => /* @__PURE__ */ React.createElement("div", { key: rot, style: { display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, padding: "7px 0", borderBottom: "1px dashed #ddd" } }, /* @__PURE__ */ React.createElement("span", null, rot), /* @__PURE__ */ React.createElement("span", { style: { textAlign: "right" } }, v));
-      resumen3 = /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { background: "#f5f5f5", border: "1px dashed #bbb", borderRadius: 8, padding: "8px 10px", fontSize: 13, display: "flex", justifyContent: "space-between", marginBottom: 6 } }, /* @__PURE__ */ React.createElement("span", null, f9.e, " ", f9.l), /* @__PURE__ */ React.createElement("b", null, fmtCLP(anual ? f9.anual : f9.periodo))), fila("Sobre", f9.sobre), fila("Categor\xEDa", f9.categoria), !anual && f9.fechas.length > 0 && fila("Registrada", f9.fechas.join(", ")), fila("En el per\xEDodo", fmtCLP(f9.periodo)), fila("En 12 meses", `${fmtCLP(f9.anual)} en ${f9.veces} compra${f9.veces === 1 ? "" : "s"}`), fila("Por compra", f9.min === f9.max ? fmtCLP(f9.min) : `entre ${fmtCLP(f9.min)} y ${fmtCLP(f9.max)}`), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#777", marginTop: 4 } }, "Los precios var\xEDan: aqu\xED ver\xE1s c\xF3mo se movi\xF3 cada vez."));
+      const f9 = r.ficha, fila2 = (rot, v) => /* @__PURE__ */ React.createElement("div", { key: rot, style: { display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, padding: "7px 0", borderBottom: "1px dashed #ddd" } }, /* @__PURE__ */ React.createElement("span", null, rot), /* @__PURE__ */ React.createElement("span", { style: { textAlign: "right" } }, v));
+      resumen3 = /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { background: "#f5f5f5", border: "1px dashed #bbb", borderRadius: 8, padding: "8px 10px", fontSize: 13, display: "flex", justifyContent: "space-between", marginBottom: 6 } }, /* @__PURE__ */ React.createElement("span", null, f9.e, " ", f9.l), /* @__PURE__ */ React.createElement("b", null, fmtCLP(anual ? f9.anual : f9.periodo))), fila2("Sobre", f9.sobre), fila2("Categor\xEDa", f9.categoria), !anual && f9.fechas.length > 0 && fila2("Registrada", f9.fechas.join(", ")), fila2("En el per\xEDodo", fmtCLP(f9.periodo)), fila2("En 12 meses", `${fmtCLP(f9.anual)} en ${f9.veces} compra${f9.veces === 1 ? "" : "s"}`), fila2("Por compra", f9.min === f9.max ? fmtCLP(f9.min) : `entre ${fmtCLP(f9.min)} y ${fmtCLP(f9.max)}`), /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#777", marginTop: 4 } }, "Los precios var\xEDan: aqu\xED ver\xE1s c\xF3mo se movi\xF3 cada vez."));
     } else if (tab === "s" && nivel === 1 && sobreFila) {
       const gp = items.reduce((t2, x) => t2 + (anual ? x.y : x.p), 0), tope = anual ? sobreFila.asignado * 12 : sobreFila.asignado, pc = tope > 0 ? Math.round(gp / tope * 100) : 0;
       resumen3 = /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { fontSize: 13, display: "flex", justifyContent: "space-between" } }, /* @__PURE__ */ React.createElement("span", null, "Gastado de lo asignado", anual ? " en el a\xF1o" : ""), /* @__PURE__ */ React.createElement("span", null, fmtCLP(gp), " de ", fmtCLP(tope))), /* @__PURE__ */ React.createElement("div", { style: { height: 8, background: "#f0f0f0", borderRadius: 4, overflow: "hidden", margin: "6px 0 4px", border: "1px dashed #ccc" } }, /* @__PURE__ */ React.createElement("div", { style: { width: `${Math.min(100, pc)}%`, height: "100%", background: pc >= 85 ? "#b71c1c" : "#111" } })), anual && /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#777" } }, "En promedio ", fmtCLP(gp / 12), " al mes contra ", fmtCLP(sobreFila.asignado), " asignados."));
@@ -16182,8 +16182,8 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     return p.length === 3 ? `${p[2]}/${p[1]}/${p[0].slice(2)}` : "";
   };
   function Pendiente({ budgets, periodo, gasto, onGuardar }) {
-    const fila = ((budgets[periodo] || {})[gasto.sec] || []).find((r) => r.id === gasto.rowId);
-    const cats = fila ? categoriasDe(fila) : [];
+    const fila2 = ((budgets[periodo] || {})[gasto.sec] || []).find((r) => r.id === gasto.rowId);
+    const cats = fila2 ? categoriasDe(fila2) : [];
     const [sel, setSel] = useState34("");
     const [nueva, setNueva] = useState34("");
     const [err, setErr] = useState34("");
@@ -16197,13 +16197,13 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       }
       onGuardar(periodo, r.budget);
     }
-    return /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 0", borderBottom: "1px dashed #ddd" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13 } }, /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0 } }, gasto.nota || "(sin nota)", /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#777" } }, fechaCorta7(gasto.fecha), " \xB7 ", fila ? `${fila.emoji || ""} ${fila.label}`.trim() : "Sobre")), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 500, whiteSpace: "nowrap" } }, fmtCLP(gasto.monto))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, marginTop: 8 } }, cats.length > 0 && /* @__PURE__ */ React.createElement("select", { value: efectiva, onChange: (e) => {
+    return /* @__PURE__ */ React.createElement("div", { style: { padding: "10px 0", borderBottom: "1px dashed #ddd" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13 } }, /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0 } }, gasto.nota || "(sin nota)", /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#777" } }, fechaCorta7(gasto.fecha), " \xB7 ", fila2 ? `${fila2.emoji || ""} ${fila2.label}`.trim() : "Sobre")), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 500, whiteSpace: "nowrap" } }, fmtCLP(gasto.monto))), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, marginTop: 8 } }, cats.length > 0 && /* @__PURE__ */ React.createElement("select", { value: efectiva, onChange: (e) => {
       setSel(e.target.value);
       setErr("");
     }, style: { ...campo5, flex: 1 } }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Elegir categor\xEDa\u2026"), cats.map((c) => /* @__PURE__ */ React.createElement("option", { key: c, value: c }, c)), /* @__PURE__ */ React.createElement("option", { value: "__nueva" }, "+ nueva categor\xEDa\u2026")), efectiva === "__nueva" && /* @__PURE__ */ React.createElement("input", { value: nueva, onChange: (e) => {
       setNueva(e.target.value);
       setErr("");
-    }, placeholder: cats.length === 0 ? `primera categor\xEDa de ${fila ? fila.label : "este sobre"}` : "nombre", style: { ...campo5, flex: 1 } }), /* @__PURE__ */ React.createElement(
+    }, placeholder: cats.length === 0 ? `primera categor\xEDa de ${fila2 ? fila2.label : "este sobre"}` : "nombre", style: { ...campo5, flex: 1 } }), /* @__PURE__ */ React.createElement(
       "div",
       {
         role: "button",
@@ -16416,8 +16416,8 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       if (!p.ok) return p.motivo;
       save(quitarGasto(budget, id));
     }
-    function setApertura(clave, v) {
-      save({ ...budget, apertura: { ...budget.apertura || {}, [clave]: v } });
+    function setApertura(clave2, v) {
+      save({ ...budget, apertura: { ...budget.apertura || {}, [clave2]: v } });
     }
     function iniciarSobres() {
       save({ ...budget, apertura: budget.apertura || {} });
@@ -16535,7 +16535,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       const comprados = (dayData && dayData[hoy] && dayData[hoy].compras || []).filter((i) => i.done);
       return comprados.length ? [...dias2, { key: hoy, titulo: "Comprado hoy \xB7 toca la casilla para deshacer", items: comprados }] : dias2;
     }, [dayData, hoy]);
-    const pendientes2 = grupos.filter((g) => !g.titulo.startsWith("Comprado")).reduce((s, g) => s + g.items.length, 0);
+    const pendientes3 = grupos.filter((g) => !g.titulo.startsWith("Comprado")).reduce((s, g) => s + g.items.length, 0);
     const sinPrecio = grupos.filter((g) => !g.titulo.startsWith("Comprado")).reduce((s, g) => s + g.items.filter((i) => montoCompra(i) === 0).length, 0);
     const destinos = {};
     grupos.filter((g) => !g.titulo.startsWith("Comprado")).forEach((g) => g.items.forEach((i) => {
@@ -16546,9 +16546,9 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     const estimado = Object.values(destinos).reduce((s, d) => s + d.estimado, 0);
     const porConfirmar = grupos.filter((g) => !g.titulo.startsWith("Comprado")).reduce((s, g) => s + g.items.filter((i) => i.estimado).length, 0);
     const cuando4 = rotuloFecha(dia, hoy);
-    return /* @__PURE__ */ React.createElement(Ventana, { onClose, ancho: 440 }, /* @__PURE__ */ React.createElement(VentanaCabecera, { titulo: "\u{1F6D2} Carrito", sub: `${pendientes2} pendiente${pendientes2 === 1 ? "" : "s"}`, onClose }), /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "8px 14px", borderBottom: "1px dashed #bbb" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setDia(mover(dia, -1)), "aria-label": "D\xEDa anterior", style: flecha2 }, "\u2039"), /* @__PURE__ */ React.createElement("label", { style: { position: "relative", flex: 1, textAlign: "center", fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, cursor: "pointer" } }, "\u{1F4C5} ", cuando4, /* @__PURE__ */ React.createElement("input", { type: "date", value: dia, max: hoy, onChange: (e) => {
+    return /* @__PURE__ */ React.createElement(Ventana, { onClose, ancho: 440 }, /* @__PURE__ */ React.createElement(VentanaCabecera, { titulo: "\u{1F6D2} Carrito", sub: `${pendientes3} pendiente${pendientes3 === 1 ? "" : "s"}`, onClose }), /* @__PURE__ */ React.createElement("div", { style: { flex: "none", padding: "8px 14px", borderBottom: "1px dashed #bbb" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("button", { onClick: () => setDia(mover(dia, -1)), "aria-label": "D\xEDa anterior", style: flecha2 }, "\u2039"), /* @__PURE__ */ React.createElement("label", { style: { position: "relative", flex: 1, textAlign: "center", fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, cursor: "pointer" } }, "\u{1F4C5} ", cuando4, /* @__PURE__ */ React.createElement("input", { type: "date", value: dia, max: hoy, onChange: (e) => {
       if (e.target.value) setDia(e.target.value);
-    }, "aria-label": "Elegir fecha", style: { position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer" } })), /* @__PURE__ */ React.createElement("button", { onClick: () => setDia(mover(dia, 1)), disabled: dia >= hoy, "aria-label": "D\xEDa siguiente", style: { ...flecha2, opacity: dia >= hoy ? 0.35 : 1 } }, "\u203A")), /* @__PURE__ */ React.createElement("button", { onClick: () => setVerGastos((v) => !v), "aria-expanded": verGastos, style: { width: "100%", marginTop: 6, background: "transparent", border: "none", padding: "4px 0", display: "flex", justifyContent: "space-between", alignItems: "baseline", fontFamily: F9, fontSize: 13, color: "#111", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("span", null, "Gastado ", cuando4.toLowerCase(), " ", /* @__PURE__ */ React.createElement("b", { style: { fontSize: 16 } }, fmtCLP(del.total))), /* @__PURE__ */ React.createElement("span", { style: { color: "#777", fontSize: 12 } }, del.gastos.length, " gasto", del.gastos.length === 1 ? "" : "s", " ", verGastos ? "\u25B4" : "\u25BE")), verGastos && /* @__PURE__ */ React.createElement("div", { style: { maxHeight: "28vh", overflowY: "auto" } }, del.gastos.length === 0 && /* @__PURE__ */ React.createElement("div", { style: { color: "#aaa", fontSize: 13, textAlign: "center", padding: "10px 0" } }, "Sin gastos este d\xEDa."), del.gastos.map((g) => /* @__PURE__ */ React.createElement("div", { key: g.id, style: { display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, padding: "6px 0", borderTop: "1px dashed #ddd" } }, /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0 } }, g.nota || "(sin nota)", /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#777" } }, [g.cartera, g.sub, g.categoria].filter(Boolean).join(" \xB7 "), g.prestamo ? " \xB7 con pr\xE9stamo" : "")), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 500, whiteSpace: "nowrap" } }, fmtCLP(g.monto)))))), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, overflowY: "auto", padding: "10px 14px" } }, /* @__PURE__ */ React.createElement(ListaCompras, { grupos, agregarEn: hoy, api, onPatch: onItem, onAdd, onDelete, vacio: "no hay compras pendientes" })), /* @__PURE__ */ React.createElement("div", { style: { flex: "none", borderTop: "1px dashed #bbb", padding: "10px 16px", fontFamily: F9, fontSize: 12, color: "#666", lineHeight: 1.5 } }, pendientes2 > 0 && /* @__PURE__ */ React.createElement("div", null, "Estimado pendiente: ", /* @__PURE__ */ React.createElement("b", { style: { color: "#111" } }, fmtCLP(estimado)), sinPrecio > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#aaa" } }, " \xB7 ", sinPrecio, " sin precio"), porConfirmar > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#aaa" } }, " \xB7 ", porConfirmar, " por confirmar")), Object.entries(destinos).map(([id, d]) => d.activo ? /* @__PURE__ */ React.createElement("div", { key: id, style: { color: d.estimado > d.saldo ? "#c00" : "#666" } }, d.emoji, " ", d.label, ": saldo ", /* @__PURE__ */ React.createElement("b", null, fmtCLP(d.saldo)), d.estimado > d.saldo ? " \xB7 el estimado no alcanza" : "") : /* @__PURE__ */ React.createElement("div", { key: id, style: { color: "#aaa" } }, d.label, " a\xFAn no es cartera con sobres: sus compras no descuentan de ning\xFAn fondo.")), pendientes2 === 0 && /* @__PURE__ */ React.createElement("div", { style: { color: "#aaa" } }, "Agrega arriba lo que haga falta comprar.")));
+    }, "aria-label": "Elegir fecha", style: { position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0, cursor: "pointer" } })), /* @__PURE__ */ React.createElement("button", { onClick: () => setDia(mover(dia, 1)), disabled: dia >= hoy, "aria-label": "D\xEDa siguiente", style: { ...flecha2, opacity: dia >= hoy ? 0.35 : 1 } }, "\u203A")), /* @__PURE__ */ React.createElement("button", { onClick: () => setVerGastos((v) => !v), "aria-expanded": verGastos, style: { width: "100%", marginTop: 6, background: "transparent", border: "none", padding: "4px 0", display: "flex", justifyContent: "space-between", alignItems: "baseline", fontFamily: F9, fontSize: 13, color: "#111", cursor: "pointer" } }, /* @__PURE__ */ React.createElement("span", null, "Gastado ", cuando4.toLowerCase(), " ", /* @__PURE__ */ React.createElement("b", { style: { fontSize: 16 } }, fmtCLP(del.total))), /* @__PURE__ */ React.createElement("span", { style: { color: "#777", fontSize: 12 } }, del.gastos.length, " gasto", del.gastos.length === 1 ? "" : "s", " ", verGastos ? "\u25B4" : "\u25BE")), verGastos && /* @__PURE__ */ React.createElement("div", { style: { maxHeight: "28vh", overflowY: "auto" } }, del.gastos.length === 0 && /* @__PURE__ */ React.createElement("div", { style: { color: "#aaa", fontSize: 13, textAlign: "center", padding: "10px 0" } }, "Sin gastos este d\xEDa."), del.gastos.map((g) => /* @__PURE__ */ React.createElement("div", { key: g.id, style: { display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, padding: "6px 0", borderTop: "1px dashed #ddd" } }, /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0 } }, g.nota || "(sin nota)", /* @__PURE__ */ React.createElement("div", { style: { fontSize: 12, color: "#777" } }, [g.cartera, g.sub, g.categoria].filter(Boolean).join(" \xB7 "), g.prestamo ? " \xB7 con pr\xE9stamo" : "")), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 500, whiteSpace: "nowrap" } }, fmtCLP(g.monto)))))), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, overflowY: "auto", padding: "10px 14px" } }, /* @__PURE__ */ React.createElement(ListaCompras, { grupos, agregarEn: hoy, api, onPatch: onItem, onAdd, onDelete, vacio: "no hay compras pendientes" })), /* @__PURE__ */ React.createElement("div", { style: { flex: "none", borderTop: "1px dashed #bbb", padding: "10px 16px", fontFamily: F9, fontSize: 12, color: "#666", lineHeight: 1.5 } }, pendientes3 > 0 && /* @__PURE__ */ React.createElement("div", null, "Estimado pendiente: ", /* @__PURE__ */ React.createElement("b", { style: { color: "#111" } }, fmtCLP(estimado)), sinPrecio > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#aaa" } }, " \xB7 ", sinPrecio, " sin precio"), porConfirmar > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: "#aaa" } }, " \xB7 ", porConfirmar, " por confirmar")), Object.entries(destinos).map(([id, d]) => d.activo ? /* @__PURE__ */ React.createElement("div", { key: id, style: { color: d.estimado > d.saldo ? "#c00" : "#666" } }, d.emoji, " ", d.label, ": saldo ", /* @__PURE__ */ React.createElement("b", null, fmtCLP(d.saldo)), d.estimado > d.saldo ? " \xB7 el estimado no alcanza" : "") : /* @__PURE__ */ React.createElement("div", { key: id, style: { color: "#aaa" } }, d.label, " a\xFAn no es cartera con sobres: sus compras no descuentan de ning\xFAn fondo.")), pendientes3 === 0 && /* @__PURE__ */ React.createElement("div", { style: { color: "#aaa" } }, "Agrega arriba lo que haga falta comprar.")));
   }
 
   // modules/pokecripto/AgregarCartaModal.jsx
@@ -17190,11 +17190,11 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
     }
     return out;
   }
-  function ajustarConfig(estado2, clave, valor) {
+  function ajustarConfig(estado2, clave2, valor) {
     const v = Math.max(0, Math.floor(Number(valor) || 0));
     const cfg = { ...(estado2 || {}).config || {} };
-    if (clave === "sesionMin") cfg.sesionMin = v;
-    else if (clave === "mugreDias" || clave === "profundoDias") cfg.alertaAseo = { ...cfg.alertaAseo || {}, [clave]: v };
+    if (clave2 === "sesionMin") cfg.sesionMin = v;
+    else if (clave2 === "mugreDias" || clave2 === "profundoDias") cfg.alertaAseo = { ...cfg.alertaAseo || {}, [clave2]: v };
     else return estado2;
     return { ...estado2 || {}, config: cfg };
   }
@@ -17524,7 +17524,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       const hasSocial = previewMarks.includes("social") || previewMarks.includes("romantic") || previewMarks.includes("colegio");
       const hasWork = previewMarks.includes("work");
       const hasColegio = previewMarks.includes("colegio");
-      const pendientes2 = (previewDay.tasks || []).filter((t2) => !t2.done && !t2.notDone && !t2.fixed).length;
+      const pendientes3 = (previewDay.tasks || []).filter((t2) => !t2.done && !t2.notDone && !t2.fixed).length;
       const bloques = (previewDay.schedule || []).length;
       const MARK_ICONS_MAP = {
         work: "\u{1F4BC}",
@@ -17538,7 +17538,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
       };
       const label = previewScore <= 2 ? "d\xEDa tranquilo" : previewScore <= 4 ? "d\xEDa moderado" : previewScore <= 6 ? "d\xEDa cargado" : previewScore <= 8 ? "d\xEDa intenso" : "d\xEDa brutal";
       const barColor = previewScore <= 2 ? "rgba(255,255,255,0.3)" : previewScore <= 5 ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.95)";
-      return /* @__PURE__ */ React.createElement("div", { style: { background: "#111", borderRadius: 12, padding: "14px 16px", marginBottom: 20 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.4)", letterSpacing: 2, textTransform: "uppercase" } }, view === "registro" ? fmtShort(previewKey) : "hoy"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#fff" } }, label)), /* @__PURE__ */ React.createElement("div", { style: { background: "rgba(255,255,255,0.08)", borderRadius: 99, height: 7, overflow: "hidden", marginBottom: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", width: `${previewScore / 10 * 100}%`, background: barColor, borderRadius: 99, transition: "width 0.3s" } })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, marginBottom: previewMarks.length > 0 ? 10 : 0 } }, pendientes2 > 0 && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.5)", background: "rgba(255,255,255,0.08)", borderRadius: 6, padding: "3px 8px" } }, pendientes2, " pendiente", pendientes2 !== 1 ? "s" : ""), bloques > 0 && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.5)", background: "rgba(255,255,255,0.08)", borderRadius: 6, padding: "3px 8px" } }, bloques, " bloque", bloques !== 1 ? "s" : ""), hasSocial && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.7)", background: "rgba(255,255,255,0.12)", borderRadius: 6, padding: "3px 8px", display: "flex", alignItems: "center", gap: 4 } }, "\u{1F465} exposici\xF3n social")), previewMarks.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" } }, previewMarks.map((m) => /* @__PURE__ */ React.createElement("span", { key: m, style: { fontSize: 13, background: "rgba(255,255,255,0.08)", borderRadius: 6, padding: "3px 7px", display: "flex", alignItems: "center", gap: 3 } }, MARK_ICONS_MAP[m] || "\u{1F4CC}", /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "rgba(255,255,255,0.45)" } }, m)))));
+      return /* @__PURE__ */ React.createElement("div", { style: { background: "#111", borderRadius: 12, padding: "14px 16px", marginBottom: 20 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.4)", letterSpacing: 2, textTransform: "uppercase" } }, view === "registro" ? fmtShort(previewKey) : "hoy"), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#fff" } }, label)), /* @__PURE__ */ React.createElement("div", { style: { background: "rgba(255,255,255,0.08)", borderRadius: 99, height: 7, overflow: "hidden", marginBottom: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { height: "100%", width: `${previewScore / 10 * 100}%`, background: barColor, borderRadius: 99, transition: "width 0.3s" } })), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 6, marginBottom: previewMarks.length > 0 ? 10 : 0 } }, pendientes3 > 0 && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.5)", background: "rgba(255,255,255,0.08)", borderRadius: 6, padding: "3px 8px" } }, pendientes3, " pendiente", pendientes3 !== 1 ? "s" : ""), bloques > 0 && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.5)", background: "rgba(255,255,255,0.08)", borderRadius: 6, padding: "3px 8px" } }, bloques, " bloque", bloques !== 1 ? "s" : ""), hasSocial && /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, color: "rgba(255,255,255,0.7)", background: "rgba(255,255,255,0.12)", borderRadius: 6, padding: "3px 8px", display: "flex", alignItems: "center", gap: 4 } }, "\u{1F465} exposici\xF3n social")), previewMarks.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" } }, previewMarks.map((m) => /* @__PURE__ */ React.createElement("span", { key: m, style: { fontSize: 13, background: "rgba(255,255,255,0.08)", borderRadius: 6, padding: "3px 7px", display: "flex", alignItems: "center", gap: 3 } }, MARK_ICONS_MAP[m] || "\u{1F4CC}", /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "rgba(255,255,255,0.45)" } }, m)))));
     })(), (() => {
       const diaE = dayData[selectedKey] || {};
       const citasAgenda = citasOnDay(kidsHealth && kidsHealth.events || [], selectedKey).map((e) => ({ id: e.id || e.title, texto: [e.title || "cita", ((kidsHealth.family || []).find((f9) => f9.id === e.personId) || {}).name].filter(Boolean).join(" \xB7 "), hora: e.startTime || "", icono: "\u{1F3E5}" }));
@@ -18314,7 +18314,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
         return seccionesArchivo.map((sec) => sec.entradas.length > 0 && (() => {
           const sectionKey = `${nombre}-${sec.key}`;
           const colapsada = !openSections.has(sectionKey);
-          const pendientes2 = sec.entradas.filter((e) => !e.guids.some((g) => vodVistos.has(g))).length;
+          const pendientes3 = sec.entradas.filter((e) => !e.guids.some((g) => vodVistos.has(g))).length;
           return /* @__PURE__ */ React.createElement("div", { key: sec.key, style: { marginBottom: 16, paddingBottom: colapsada ? 0 : 16, borderBottom: "1px solid rgba(255,255,255,0.08)" } }, /* @__PURE__ */ React.createElement("button", { onClick: () => toggleSection(sectionKey), style: {
             display: "flex",
             alignItems: "center",
@@ -18325,7 +18325,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
             padding: 0,
             marginBottom: colapsada ? 0 : 8,
             cursor: "pointer"
-          } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#ff6600", transform: colapsada ? "rotate(-90deg)" : "none", transition: "transform 0.15s", display: "inline-block" } }, "\u25BC"), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, fontWeight: 700, color: "#ff6600" } }, sec.titulo), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#777" } }, "(", sec.entradas.length, ")"), pendientes2 > 0 && /* @__PURE__ */ React.createElement("span", { style: {
+          } }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#ff6600", transform: colapsada ? "rotate(-90deg)" : "none", transition: "transform 0.15s", display: "inline-block" } }, "\u25BC"), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 11, fontWeight: 700, color: "#ff6600" } }, sec.titulo), /* @__PURE__ */ React.createElement("span", { style: { fontFamily: "'DM Sans',sans-serif", fontSize: 10, color: "#777" } }, "(", sec.entradas.length, ")"), pendientes3 > 0 && /* @__PURE__ */ React.createElement("span", { style: {
             fontFamily: "'DM Sans',sans-serif",
             fontSize: 9,
             fontWeight: 700,
@@ -18334,7 +18334,7 @@ Total asignado ${fmtCLP(rend.totales.asignado)} \xB7 gastado ${fmtCLP(rend.total
             borderRadius: 10,
             padding: "1px 7px",
             marginLeft: 2
-          } }, pendientes2, " sin ver")), !colapsada && sec.entradas.map((entrada2, i) => {
+          } }, pendientes3, " sin ver")), !colapsada && sec.entradas.map((entrada2, i) => {
             const clip = entrada2.clip;
             const visto = entrada2.guids.some((g) => vodVistos.has(g));
             const abierto = !visto || reabiertos.has(clip.guid);
@@ -19804,9 +19804,9 @@ ${url}`);
       marcarTarea(e.id, { dia, id });
     };
     const abrirDetalle = (e) => {
-      const fila = vm && vm.filas.find((f9) => f9.items.some((i) => i.id === e.id));
-      if (fila) {
-        setAbierta(fila.id);
+      const fila2 = vm && vm.filas.find((f9) => f9.items.some((i) => i.id === e.id));
+      if (fila2) {
+        setAbierta(fila2.id);
         setTarjeta(e.id);
       }
     };
@@ -19848,7 +19848,7 @@ ${url}`);
     inconcluso: { emoji: "\u23F8\uFE0F", etiqueta: "Inconcluso" },
     quiero: { emoji: "\u{1F3AF}", etiqueta: "Quiero jugar" }
   };
-  var esCategoriaRegistro = (clave) => Object.prototype.hasOwnProperty.call(ESTADOS_INFO, clave);
+  var esCategoriaRegistro = (clave2) => Object.prototype.hasOwnProperty.call(ESTADOS_INFO, clave2);
   var CATEGORIAS = [
     ["todo", "\u2728", "Novedades"],
     ["d", "\u{1F9E9}", "Decomps"],
@@ -20021,9 +20021,9 @@ ${url}`);
     };
     return Object.values(registro && registro.juegos || {}).filter((j) => j.estado === estado2).map((j) => ({ ...j, tipo: "r", dias: marca(j) ? Math.round((ahora - marca(j)) / 864e5) : 9999 })).sort((a, b) => marca(b) - marca(a) || (a.titulo.toLowerCase() < b.titulo.toLowerCase() ? -1 : 1));
   }
-  function itemsDe(juegos, clave, ocultos = {}, registro = null, ahora = Date.now()) {
-    if (esCategoriaRegistro(clave)) return itemsRegistro(registro, clave, ahora);
-    return juegos.filter((j) => !ocultos[j.id] && (esProyecto(j) || j.tipo === "e") && (clave === "todo" ? enNovedades(j) : j.tipo === clave && (j.tipo !== "p" || j.dias <= VENTANA.portDias))).sort((a, b) => Math.abs(a.dias) - Math.abs(b.dias) || (b.estrellas ?? 0) - (a.estrellas ?? 0) || (a.id < b.id ? -1 : 1));
+  function itemsDe(juegos, clave2, ocultos = {}, registro = null, ahora = Date.now()) {
+    if (esCategoriaRegistro(clave2)) return itemsRegistro(registro, clave2, ahora);
+    return juegos.filter((j) => !ocultos[j.id] && (esProyecto(j) || j.tipo === "e") && (clave2 === "todo" ? enNovedades(j) : j.tipo === clave2 && (j.tipo !== "p" || j.dias <= VENTANA.portDias))).sort((a, b) => Math.abs(a.dias) - Math.abs(b.dias) || (b.estrellas ?? 0) - (a.estrellas ?? 0) || (a.id < b.id ? -1 : 1));
   }
   var XMB = { foco: 78, fila: 50, sep: 4, aire: 14, arriba: 2 };
   var OPACIDAD = [1, 0.85, 0.7, 0.55, 0.42];
@@ -20283,7 +20283,7 @@ ${url}`);
   }
   var conIntento = (u, n) => n > 0 ? `${u}${u.includes("?") ? "&" : "?"}r=${n}` : u;
   function Miniatura({ fuentes, emoji, lado, alto = lado, resaltada }) {
-    const clave = fuentes.join("|");
+    const clave2 = fuentes.join("|");
     const [idx, setIdx] = useState46(0);
     const [intento, setIntento] = useState46(0);
     const [cargada, setCargada] = useState46(() => fuentes.length > 0 && IMAGENES_OK.has(fuentes[0]));
@@ -20295,7 +20295,7 @@ ${url}`);
       setFalla(false);
       setCargada(fuentes.length > 0 && IMAGENES_OK.has(fuentes[0]));
       return () => clearTimeout(espera.current);
-    }, [clave]);
+    }, [clave2]);
     useEffect31(() => {
       if (!falla || !fuentes.length) return void 0;
       const otra = () => {
@@ -20311,7 +20311,7 @@ ${url}`);
         window.removeEventListener("online", otra);
         document.removeEventListener("visibilitychange", otra);
       };
-    }, [falla, clave]);
+    }, [falla, clave2]);
     function alFallar() {
       if (intento < ESPERAS_REINTENTO.length) {
         espera.current = setTimeout(() => setIntento((n) => n + 1), ESPERAS_REINTENTO[intento]);
@@ -20345,7 +20345,7 @@ ${url}`);
     ));
   }
   function Eje({ c, onElegir, mostrarMas, onMas }) {
-    return /* @__PURE__ */ React.createElement("div", { style: { position: "relative", flex: "none", height: 96, marginTop: 4, overflow: "hidden" } }, CATEGORIAS.map(([clave, emoji, nombre], i) => {
+    return /* @__PURE__ */ React.createElement("div", { style: { position: "relative", flex: "none", height: 96, marginTop: 4, overflow: "hidden" } }, CATEGORIAS.map(([clave2, emoji, nombre], i) => {
       const d = i - c, t2 = Math.max(0, 1 - Math.abs(d)), act = t2 > 0.5;
       const base = Math.max(0.28, 0.62 - Math.abs(d) * 0.07);
       const cx = EJE.ax + d * EJE.paso;
@@ -20353,7 +20353,7 @@ ${url}`);
       return /* @__PURE__ */ React.createElement(
         "button",
         {
-          key: clave,
+          key: clave2,
           onClick: () => onElegir(i),
           "aria-label": act ? `${nombre}, categor\xEDa seleccionada` : nombre,
           "aria-current": act ? "true" : void 0,
@@ -20555,9 +20555,9 @@ ${enlace2}` : texto2);
     const quieta = useRef23(typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
     const JUEGOS2 = datos ? datos.juegos : [];
     const ahora = Date.now();
-    const clave = CATEGORIAS[cat][0];
-    const enRegistroCat = esCategoriaRegistro(clave);
-    const lista = itemsDe(JUEGOS2, clave, estado2.ocultos, registro, ahora);
+    const clave2 = CATEGORIAS[cat][0];
+    const enRegistroCat = esCategoriaRegistro(clave2);
+    const lista = itemsDe(JUEGOS2, clave2, estado2.ocultos, registro, ahora);
     const m = mot.current;
     const maxF = Math.max(0, lista.length - 1);
     const fv = limitar(m.f, -0.35, maxF + 0.35);
@@ -20735,7 +20735,7 @@ ${enlace2}` : texto2);
       const urls = [];
       for (let i = Math.max(0, foco - 8); i <= Math.min(lista.length - 1, foco + 8); i++) urls.push(...imagenesDe(lista[i], fichas, portadas).slice(0, 1));
       precargar(urls);
-    }, [clave, foco, lista.length, fichas, portadas]);
+    }, [clave2, foco, lista.length, fichas, portadas]);
     useEffect31(() => {
       fetchGameEnhancedPlataformas().then(setPlataformas).catch(() => {
       });
@@ -20923,8 +20923,8 @@ ${enlace2}` : texto2);
       /* @__PURE__ */ React.createElement(Eje, { c: m.c, onElegir: (i) => clic(() => {
         setAbierto(null);
         ir(i, void 0);
-      })(), mostrarMas: enRegistroCat, onMas: () => setForm(clave) }),
-      /* @__PURE__ */ React.createElement("div", { ref: listaRef, style: expandida ? { flex: 1, minHeight: 0, marginTop: 2, display: "flex", flexDirection: "column", gap: XMB.sep, overflowX: "hidden", overflowY: "auto" } : { flex: 1, minHeight: 0, marginTop: 2, position: "relative", overflow: "hidden" } }, !enRegistroCat && !datos && !error && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, padding: 12, fontFamily: FUENTE3, fontSize: 13, color: DIM } }, "Cargando\u2026"), !enRegistroCat && error && /* @__PURE__ */ React.createElement("div", { style: { padding: 12, display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start", fontFamily: FUENTE3, fontSize: 13, color: "#c4c4ca" } }, /* @__PURE__ */ React.createElement("span", null, "No se pudieron cargar los datos de Game enhanced (", error, ")."), /* @__PURE__ */ React.createElement("button", { onClick: cargar2, style: botonSec }, "Reintentar")), lista.length === 0 && (enRegistroCat || datos) && /* @__PURE__ */ React.createElement("div", { style: { padding: 12, display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start", fontFamily: FUENTE3, fontSize: 13, color: DIM } }, /* @__PURE__ */ React.createElement("span", null, enRegistroCat ? `A\xFAn no hay juegos en \xAB${CATEGORIAS[cat][2]}\xBB.` : clave === "todo" ? "Sin novedades recientes. Mira Decomps o Estudios." : clave === "p" ? "Sin ports nuevos de cl\xE1sicos en los \xFAltimos 30 d\xEDas." : "No quedan \xEDtems en esta categor\xEDa."), enRegistroCat && /* @__PURE__ */ React.createElement("button", { onClick: () => setForm(clave), style: botonSec }, "\uFF0B Agregar juego")), lista.length > 0 && expandida && lista.slice(foco).map((j, i) => i === 0 ? /* @__PURE__ */ React.createElement(
+      })(), mostrarMas: enRegistroCat, onMas: () => setForm(clave2) }),
+      /* @__PURE__ */ React.createElement("div", { ref: listaRef, style: expandida ? { flex: 1, minHeight: 0, marginTop: 2, display: "flex", flexDirection: "column", gap: XMB.sep, overflowX: "hidden", overflowY: "auto" } : { flex: 1, minHeight: 0, marginTop: 2, position: "relative", overflow: "hidden" } }, !enRegistroCat && !datos && !error && /* @__PURE__ */ React.createElement("p", { style: { margin: 0, padding: 12, fontFamily: FUENTE3, fontSize: 13, color: DIM } }, "Cargando\u2026"), !enRegistroCat && error && /* @__PURE__ */ React.createElement("div", { style: { padding: 12, display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start", fontFamily: FUENTE3, fontSize: 13, color: "#c4c4ca" } }, /* @__PURE__ */ React.createElement("span", null, "No se pudieron cargar los datos de Game enhanced (", error, ")."), /* @__PURE__ */ React.createElement("button", { onClick: cargar2, style: botonSec }, "Reintentar")), lista.length === 0 && (enRegistroCat || datos) && /* @__PURE__ */ React.createElement("div", { style: { padding: 12, display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-start", fontFamily: FUENTE3, fontSize: 13, color: DIM } }, /* @__PURE__ */ React.createElement("span", null, enRegistroCat ? `A\xFAn no hay juegos en \xAB${CATEGORIAS[cat][2]}\xBB.` : clave2 === "todo" ? "Sin novedades recientes. Mira Decomps o Estudios." : clave2 === "p" ? "Sin ports nuevos de cl\xE1sicos en los \xFAltimos 30 d\xEDas." : "No quedan \xEDtems en esta categor\xEDa."), enRegistroCat && /* @__PURE__ */ React.createElement("button", { onClick: () => setForm(clave2), style: botonSec }, "\uFF0B Agregar juego")), lista.length > 0 && expandida && lista.slice(foco).map((j, i) => i === 0 ? /* @__PURE__ */ React.createElement(
         Tarjeta2,
         {
           key: j.id,
@@ -21393,25 +21393,84 @@ ${enlace2}` : texto2);
     return out.filter((e) => vistos.has(e.key) ? false : (vistos.add(e.key), true));
   }
 
-  // modules/manager/ManagerPage.jsx
-  var { useState: useState48 } = React;
+  // modules/manager/atencion.mjs
+  function pendientes2(hijos, hoy) {
+    const out = [];
+    for (const { usuario, fecha: fecha2, dia, revision } of hijos) {
+      if (!dia) continue;
+      const rev = revision || {};
+      const base = { usuario, fecha: fecha2 };
+      if (dia.cama && dia.orden && !rev.orden) out.push({ ...base, tipo: "orden", texto: "cama y orden por aprobar" });
+      if (dia.conversar && !rev.conversar) out.push({ ...base, tipo: "conversar", texto: "quiere conversar" });
+      if (dia.dolor && !rev.dolor) out.push({ ...base, tipo: "dolor", texto: `malestar: ${dia.dolor} (${dia.intensidad || "?"})` });
+      if (dia.ultimoBano) {
+        const n = Math.round((Date.parse(hoy) - Date.parse(dia.ultimoBano)) / 864e5);
+        if (n >= 3) out.push({ ...base, tipo: "bano", texto: `${n} d\xEDas sin ba\xF1o` });
+      }
+    }
+    return out;
+  }
+
+  // modules/manager/ManagerKids.jsx
+  var { useState: useState48, useEffect: useEffect33 } = React;
   var WORKER = "https://angst-sync.angst-66394c52.workers.dev";
+  var clave = () => {
+    try {
+      return localStorage.getItem("angst-simkl-auth-v1");
+    } catch (e) {
+      return null;
+    }
+  };
+  var hoyChile = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(/* @__PURE__ */ new Date());
+  var fila = { border: "2px dashed #111", borderRadius: 8, padding: "10px 12px", display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between", background: "#fff", color: "#111" };
+  function usePendientes() {
+    const [items, setItems] = useState48(null);
+    const cargar2 = async () => {
+      if (!clave()) return setItems(null);
+      try {
+        const r = await fetch(WORKER + "/kids/admin/resumen", { headers: { "X-Angst-Auth": clave() } });
+        if (r.ok) setItems(pendientes2((await r.json()).hijos, hoyChile()));
+      } catch (e) {
+      }
+    };
+    useEffect33(() => {
+      cargar2();
+    }, []);
+    return [items, cargar2];
+  }
+  function Indicador({ onClick }) {
+    const [items] = usePendientes();
+    if (!items || !items.length) return null;
+    return /* @__PURE__ */ React.createElement("button", { onClick, style: { ...fila, margin: "8px auto", cursor: "pointer", fontWeight: 700 } }, "\u{1F534} ", items.length, " \xB7 kids");
+  }
+  function PorAtender() {
+    const [items, cargar2] = usePendientes();
+    async function resolver(p) {
+      await fetch(WORKER + "/kids/admin/revision", { method: "POST", headers: { "Content-Type": "application/json", "X-Angst-Auth": clave() }, body: JSON.stringify({ usuario: p.usuario, fecha: p.fecha, tipo: p.tipo }) });
+      cargar2();
+    }
+    return /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 26, fontWeight: 700 } }, "por atender"), !items ? /* @__PURE__ */ React.createElement("div", null, "Guarda un PIN o sube con \u{1F4E4} para conectar.") : !items.length ? /* @__PURE__ */ React.createElement("div", { style: fila }, "todo al d\xEDa") : items.map((p) => /* @__PURE__ */ React.createElement("div", { key: p.usuario + p.tipo, style: fila }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("b", { style: { textTransform: "capitalize" } }, p.usuario), " \xB7 ", p.texto), p.tipo !== "bano" && /* @__PURE__ */ React.createElement("button", { onClick: () => resolver(p) }, p.tipo === "orden" ? "aprobar" : "visto"))));
+  }
+
+  // modules/manager/ManagerPage.jsx
+  var { useState: useState49 } = React;
+  var WORKER2 = "https://angst-sync.angst-66394c52.workers.dev";
   var CLAVE = "angst-simkl-auth-v1";
   var campo9 = { fontFamily: "'DM Sans',sans-serif", fontSize: 16, padding: "10px 12px", border: "2px dashed #111", borderRadius: 8, width: "100%", boxSizing: "border-box" };
   function ManagerPage() {
-    const [usuario, setUsuario] = useState48("");
-    const [pin, setPin] = useState48("");
-    const [msg, setMsg] = useState48("");
+    const [usuario, setUsuario] = useState49("");
+    const [pin, setPin] = useState49("");
+    const [msg, setMsg] = useState49("");
     async function guardar6() {
-      let clave = localStorage.getItem(CLAVE);
-      if (!clave) {
-        clave = window.prompt("Clave de Angst");
-        if (!clave) return;
-        localStorage.setItem(CLAVE, clave);
+      let clave2 = localStorage.getItem(CLAVE);
+      if (!clave2) {
+        clave2 = window.prompt("Clave de Angst");
+        if (!clave2) return;
+        localStorage.setItem(CLAVE, clave2);
       }
       setMsg("guardando\u2026");
       try {
-        const r = await fetch(WORKER + "/kids/admin/usuario", { method: "POST", headers: { "Content-Type": "application/json", "X-Angst-Auth": clave }, body: JSON.stringify({ usuario, pin }) });
+        const r = await fetch(WORKER2 + "/kids/admin/usuario", { method: "POST", headers: { "Content-Type": "application/json", "X-Angst-Auth": clave2 }, body: JSON.stringify({ usuario, pin }) });
         const d = await r.json();
         if (r.status === 401) localStorage.removeItem(CLAVE);
         setMsg(r.ok ? "\u2713 PIN guardado para " + usuario : d.error);
@@ -21420,7 +21479,7 @@ ${enlace2}` : texto2);
         setMsg("sin conexi\xF3n");
       }
     }
-    return /* @__PURE__ */ React.createElement("div", { style: { maxWidth: 420, margin: "0 auto", padding: 16, display: "flex", flexDirection: "column", gap: 10 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 26, fontWeight: 700 } }, "\u{1F46A} usuarios y PIN"), /* @__PURE__ */ React.createElement("input", { style: campo9, placeholder: "usuario (solo letras)", autoCapitalize: "none", value: usuario, onChange: (e) => setUsuario(e.target.value.toLowerCase().replace(/[^a-z]/g, "")) }), /* @__PURE__ */ React.createElement("input", { style: campo9, placeholder: "PIN de 6 d\xEDgitos", type: "password", inputMode: "numeric", value: pin, onChange: (e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6)) }), /* @__PURE__ */ React.createElement("button", { style: { ...campo9, background: "#111", color: "#fff", cursor: "pointer" }, disabled: usuario.length < 2 || pin.length !== 6, onClick: guardar6 }, "crear o cambiar PIN"), /* @__PURE__ */ React.createElement("div", { role: "status", style: { minHeight: 20 } }, msg));
+    return /* @__PURE__ */ React.createElement("div", { style: { maxWidth: 420, margin: "0 auto", padding: 16, display: "flex", flexDirection: "column", gap: 10 } }, /* @__PURE__ */ React.createElement(PorAtender, null), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 26, fontWeight: 700 } }, "\u{1F46A} usuarios y PIN"), /* @__PURE__ */ React.createElement("input", { style: campo9, placeholder: "usuario (solo letras)", autoCapitalize: "none", value: usuario, onChange: (e) => setUsuario(e.target.value.toLowerCase().replace(/[^a-z]/g, "")) }), /* @__PURE__ */ React.createElement("input", { style: campo9, placeholder: "PIN de 6 d\xEDgitos", type: "password", inputMode: "numeric", value: pin, onChange: (e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6)) }), /* @__PURE__ */ React.createElement("button", { style: { ...campo9, background: "#111", color: "#fff", cursor: "pointer" }, disabled: usuario.length < 2 || pin.length !== 6, onClick: guardar6 }, "crear o cambiar PIN"), /* @__PURE__ */ React.createElement("div", { role: "status", style: { minHeight: 20 } }, msg));
   }
 
   // core/PendientesVivos.jsx
@@ -21469,17 +21528,17 @@ ${enlace2}` : texto2);
   }
   function AjustesAvisos({ estado: estado2, onAjuste }) {
     const a = alertaAseoCfg(estado2);
-    const fila = (clave, rotulo7, valor) => /* @__PURE__ */ React.createElement("label", { key: clave, style: { display: "flex", alignItems: "center", gap: 8, fontFamily: F13, fontSize: 12, color: "#aaa", padding: "2px 0" } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, rotulo7), /* @__PURE__ */ React.createElement(
+    const fila2 = (clave2, rotulo7, valor) => /* @__PURE__ */ React.createElement("label", { key: clave2, style: { display: "flex", alignItems: "center", gap: 8, fontFamily: F13, fontSize: 12, color: "#aaa", padding: "2px 0" } }, /* @__PURE__ */ React.createElement("span", { style: { flex: 1 } }, rotulo7), /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "number",
         min: "0",
         value: valor,
-        onChange: (e) => onAjuste(clave, e.target.value),
+        onChange: (e) => onAjuste(clave2, e.target.value),
         style: { width: 54, background: "transparent", border: "1px solid #444", color: "#fff", borderRadius: 6, fontFamily: F13, fontSize: 12, padding: "3px 6px" }
       }
     ));
-    return /* @__PURE__ */ React.createElement("div", { style: { marginTop: 8 } }, /* @__PURE__ */ React.createElement("div", { className: "dash-sec" }, "\u2699\uFE0E avisos (0 = apagado)"), fila("sesionMin", "minutos seguidos en Angst", sesionCfg(estado2)), fila("mugreDias", "d\xEDas en la mugre", a.mugreDias), fila("profundoDias", "d\xEDas sin aseo profundo", a.profundoDias));
+    return /* @__PURE__ */ React.createElement("div", { style: { marginTop: 8 } }, /* @__PURE__ */ React.createElement("div", { className: "dash-sec" }, "\u2699\uFE0E avisos (0 = apagado)"), fila2("sesionMin", "minutos seguidos en Angst", sesionCfg(estado2)), fila2("mugreDias", "d\xEDas en la mugre", a.mugreDias), fila2("profundoDias", "d\xEDas sin aseo profundo", a.profundoDias));
   }
   var PendientesVivos_default = PendientesVivos;
 
@@ -21665,7 +21724,7 @@ ${enlace2}` : texto2);
 
   // core/App.jsx
   var NOMBRES_PAGINA = ["Semana", "Presupuesto", "Emprendimientos", "mindfulness", "salud", "fadiman", "nutrici\xF3n", "ejercicio", "pok\xE9cripto", "feed", "vitrina", "rutinas", "m\xFAsica", "game enhanced", "panoramas", "tcgcrypto", "manager"];
-  var { useState: useState49, useEffect: useEffect33, useRef: useRef25, useMemo: useMemo18, useCallback: useCallback7 } = React;
+  var { useState: useState50, useEffect: useEffect34, useRef: useRef25, useMemo: useMemo18, useCallback: useCallback7 } = React;
   async function localGet(key) {
     const val = localStorage.getItem(key);
     if (val === null) return null;
@@ -21727,53 +21786,53 @@ ${enlace2}` : texto2);
     "el tiempo es el \xFAnico activo que no se recupera."
   ];
   function AngstApp() {
-    const [page, setPage] = useState49(0);
-    const [gastoOpen, setGastoOpen] = useState49(false);
-    const [carritoOpen, setCarritoOpen] = useState49(false);
-    const [menuDatosOpen, setMenuDatosOpen] = useState49(false);
-    const [menuRegOpen, setMenuRegOpen] = useState49(false);
-    const [ingestaOpen, setIngestaOpen] = useState49(false);
-    const [cartaOpen, setCartaOpen] = useState49(false);
-    const [pokeIr, setPokeIr] = useState49(null);
-    const [saludReg, setSaludReg] = useState49(null);
-    const [registroTipo, setRegistroTipo] = useState49(null);
-    const [regMsg, setRegMsg] = useState49(null);
+    const [page, setPage] = useState50(0);
+    const [gastoOpen, setGastoOpen] = useState50(false);
+    const [carritoOpen, setCarritoOpen] = useState50(false);
+    const [menuDatosOpen, setMenuDatosOpen] = useState50(false);
+    const [menuRegOpen, setMenuRegOpen] = useState50(false);
+    const [ingestaOpen, setIngestaOpen] = useState50(false);
+    const [cartaOpen, setCartaOpen] = useState50(false);
+    const [pokeIr, setPokeIr] = useState50(null);
+    const [saludReg, setSaludReg] = useState50(null);
+    const [registroTipo, setRegistroTipo] = useState50(null);
+    const [regMsg, setRegMsg] = useState50(null);
     const regMsgTimer = useRef25(null);
     const cargarInputRef = useRef25(null);
-    const [dayData, setDayData] = useState49({});
-    const [weekOffset, setWeekOffset] = useState49(0);
-    const [budgets, setBudgets] = useState49({});
-    const [nutria, setNutria] = useState49(makeDefaultNutria());
-    const [fadimanData, setFadimanData] = useState49({});
+    const [dayData, setDayData] = useState50({});
+    const [weekOffset, setWeekOffset] = useState50(0);
+    const [budgets, setBudgets] = useState50({});
+    const [nutria, setNutria] = useState50(makeDefaultNutria());
+    const [fadimanData, setFadimanData] = useState50({});
     const fadimanDataRef = useRef25({});
-    const [entregaEstado, setEntregaEstado] = useState49({});
+    const [entregaEstado, setEntregaEstado] = useState50({});
     const entregaEstadoRef = useRef25({});
-    const [cargado, setCargado] = useState49(false);
-    const [gateOpen, setGateOpen] = useState49(false);
+    const [cargado, setCargado] = useState50(false);
+    const [gateOpen, setGateOpen] = useState50(false);
     const gateRef = useRef25(false);
     const despuesRef = useRef25(0);
-    const [abrirEntrega, setAbrirEntrega] = useState49(0);
-    const [sesionAviso, setSesionAviso] = useState49(null);
+    const [abrirEntrega, setAbrirEntrega] = useState50(0);
+    const [sesionAviso, setSesionAviso] = useState50(null);
     const sesionAvisoRef = useRef25(false);
     const sesionRef = useRef25(sesionVacia());
     const entregaAbiertaRef = useRef25(false);
     const pageRefSes = useRef25(0);
-    const [nutriLog, setNutriLog] = useState49({});
-    const [ejercicioLog, setEjercicioLog] = useState49({});
+    const [nutriLog, setNutriLog] = useState50({});
+    const [ejercicioLog, setEjercicioLog] = useState50({});
     const nutriLogRef = useRef25({});
-    const [customFoods, setCustomFoods] = useState49({});
+    const [customFoods, setCustomFoods] = useState50({});
     const customFoodsRef = useRef25({});
-    const [foodOverrides, setFoodOverrides] = useState49({});
+    const [foodOverrides, setFoodOverrides] = useState50({});
     const foodOverridesRef = useRef25({});
-    const [customEjercicios, setCustomEjercicios] = useState49({});
+    const [customEjercicios, setCustomEjercicios] = useState50({});
     const customEjerciciosRef = useRef25({});
     const ejercicioLogRef = useRef25({});
-    const [ejercicioDecks, setEjercicioDecks] = useState49([]);
+    const [ejercicioDecks, setEjercicioDecks] = useState50([]);
     const ejercicioDecksRef = useRef25([]);
-    const [calMarks, setCalMarks] = useState49({});
-    const [meleeMajors, setMeleeMajors] = useState49([]);
+    const [calMarks, setCalMarks] = useState50({});
+    const [meleeMajors, setMeleeMajors] = useState50([]);
     const selPanoramas = useSeleccion();
-    const [custody, setCustody] = useState49({ baseDate: "2026-04-28", withKids: true, overrides: {} });
+    const [custody, setCustody] = useState50({ baseDate: "2026-04-28", withKids: true, overrides: {} });
     const POKEMON_EVENTS = [
       { name: "Lima Special Championships \u{1F1F5}\u{1F1EA}", start: "2026-05-23", end: "2026-05-24", url: "https://www.pokemon.com/us/play-pokemon/pokemon-events/find-a-pokemon-event/" },
       { name: "NAIC \u2014 North America Internationals \u{1F1FA}\u{1F1F8}", start: "2026-06-12", end: "2026-06-14", url: "https://www.pokemon.com/us/play-pokemon/pokemon-events/find-a-pokemon-event/" },
@@ -21784,22 +21843,22 @@ ${enlace2}` : texto2);
     const SC2_EVENTS = [
       { name: "BlizzCon \u2014 Blizzard Classic Cup (SC2) \u{1F3AE}", start: "2026-09-12", end: "2026-09-13", url: "https://blizzcon.com" }
     ];
-    const [editingTask, setEditingTask] = useState49(null);
-    const [editText, setEditText] = useState49("");
-    const [clockOpen, setClockOpen] = useState49(null);
-    const [notifClockOpen, setNotifClockOpen] = useState49(null);
-    const [calOpen, setCalOpen] = useState49(false);
-    const [minimized, setMinimized] = useState49({});
-    const [loaded, setLoaded] = useState49(false);
-    const [notifGranted, setNotifGranted] = useState49(false);
-    const [saved, setSaved] = useState49(false);
-    const [footerIdx, setFooterIdx] = useState49(() => Math.floor(Math.random() * STOIC_PHRASES.length));
-    const [exportOk, setExportOk] = useState49(null);
-    const [loadMsg, setLoadMsg] = useState49(null);
+    const [editingTask, setEditingTask] = useState50(null);
+    const [editText, setEditText] = useState50("");
+    const [clockOpen, setClockOpen] = useState50(null);
+    const [notifClockOpen, setNotifClockOpen] = useState50(null);
+    const [calOpen, setCalOpen] = useState50(false);
+    const [minimized, setMinimized] = useState50({});
+    const [loaded, setLoaded] = useState50(false);
+    const [notifGranted, setNotifGranted] = useState50(false);
+    const [saved, setSaved] = useState50(false);
+    const [footerIdx, setFooterIdx] = useState50(() => Math.floor(Math.random() * STOIC_PHRASES.length));
+    const [exportOk, setExportOk] = useState50(null);
+    const [loadMsg, setLoadMsg] = useState50(null);
     const PODCAST_WORKER_URL = "https://angst-sync.angst-66394c52.workers.dev";
     const PODCAST_AUTH_KEY = "angst-simkl-auth-v1";
-    const [podcastLatest, setPodcastLatest] = useState49(null);
-    const [podcastDispatched, setPodcastDispatched] = useState49(() => {
+    const [podcastLatest, setPodcastLatest] = useState50(null);
+    const [podcastDispatched, setPodcastDispatched] = useState50(() => {
       try {
         const v = localStorage.getItem("angst-podcast-dispatched-v1");
         return v ? JSON.parse(v) : [];
@@ -21807,16 +21866,16 @@ ${enlace2}` : texto2);
         return [];
       }
     });
-    const [nowPlaying, setNowPlaying] = useState49(null);
-    const [podcastMenuOpen, setPodcastMenuOpen] = useState49(false);
-    const [activeShowIdx, setActiveShowIdx] = useState49(0);
-    const [podcastPlaying, setPodcastPlaying] = useState49(false);
-    const [podcastProgress, setPodcastProgress] = useState49({ current: 0, duration: 0 });
-    const [newPodcastNombre, setNewPodcastNombre] = useState49("");
-    const [newPodcastUrl, setNewPodcastUrl] = useState49("");
-    const [addPodcastBusy, setAddPodcastBusy] = useState49(false);
-    const [addPodcastMsg, setAddPodcastMsg] = useState49(null);
-    const [playerPos, setPlayerPos] = useState49(() => {
+    const [nowPlaying, setNowPlaying] = useState50(null);
+    const [podcastMenuOpen, setPodcastMenuOpen] = useState50(false);
+    const [activeShowIdx, setActiveShowIdx] = useState50(0);
+    const [podcastPlaying, setPodcastPlaying] = useState50(false);
+    const [podcastProgress, setPodcastProgress] = useState50({ current: 0, duration: 0 });
+    const [newPodcastNombre, setNewPodcastNombre] = useState50("");
+    const [newPodcastUrl, setNewPodcastUrl] = useState50("");
+    const [addPodcastBusy, setAddPodcastBusy] = useState50(false);
+    const [addPodcastMsg, setAddPodcastMsg] = useState50(null);
+    const [playerPos, setPlayerPos] = useState50(() => {
       try {
         const v = localStorage.getItem("angst-podcast-player-pos-v1");
         if (v) return JSON.parse(v);
@@ -21826,7 +21885,7 @@ ${enlace2}` : texto2);
     });
     const dragState = useRef25(null);
     const podcastAudioRef = useRef25(null);
-    useEffect33(() => {
+    useEffect34(() => {
       fetch("https://raw.githubusercontent.com/cipinzas-hash/feeder/main/modules/feed/data/podcast-latest.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((d) => {
         if (!d) return;
         setPodcastLatest(d);
@@ -21906,7 +21965,7 @@ ${enlace2}` : texto2);
       setPodcastPlaying(false);
       setPodcastProgress({ current: 0, duration: 0 });
     }
-    useEffect33(() => {
+    useEffect34(() => {
       function onVisibility() {
         if (document.visibilityState === "hidden" && nowPlaying?.guid && podcastAudioRef.current) {
           savePodcastPosition(nowPlaying.guid, podcastAudioRef.current.currentTime);
@@ -22045,41 +22104,41 @@ ${enlace2}` : texto2);
     const weekOffsetRef = useRef25(0);
     const budgetRef = useRef25({});
     const memoriaRef = useRef25({});
-    const [comprasMemoria, setComprasMemoria] = useState49({});
+    const [comprasMemoria, setComprasMemoria] = useState50({});
     const nutriaRef = useRef25(makeDefaultNutria());
     const calMarksRef = useRef25({});
     const routinesRef = useRef25([]);
     const recurringRef = useRef25([]);
     const lastRolloverRef = useRef25(null);
-    const [routines, setRoutines] = useState49([]);
-    const [recurring, setRecurring] = useState49([]);
-    const [lastRollover, setLastRollover] = useState49(null);
-    const [cookingOpts, setCookingOpts] = useState49([...DEFAULT_COOKING_OPTS]);
-    const [aseoOpts, setAseoOpts] = useState49([...DEFAULT_ASEO_OPTS]);
-    const [comprasOpen, setComprasOpen] = useState49(null);
-    const [searchOpen, setSearchOpen] = useState49(false);
-    const [scheduleOpen, setScheduleOpen] = useState49(null);
-    const [liftedTask, setLiftedTask] = useState49(null);
-    const [taskDragTarget, setTaskDragTarget] = useState49(null);
+    const [routines, setRoutines] = useState50([]);
+    const [recurring, setRecurring] = useState50([]);
+    const [lastRollover, setLastRollover] = useState50(null);
+    const [cookingOpts, setCookingOpts] = useState50([...DEFAULT_COOKING_OPTS]);
+    const [aseoOpts, setAseoOpts] = useState50([...DEFAULT_ASEO_OPTS]);
+    const [comprasOpen, setComprasOpen] = useState50(null);
+    const [searchOpen, setSearchOpen] = useState50(false);
+    const [scheduleOpen, setScheduleOpen] = useState50(null);
+    const [liftedTask, setLiftedTask] = useState50(null);
+    const [taskDragTarget, setTaskDragTarget] = useState50(null);
     const holdTimerRef = useRef25(null);
     const taskTouchX = useRef25(0);
     const taskTouchY = useRef25(0);
-    const [openFMenu, setOpenFMenu] = useState49(null);
-    const [kidsHealth, setKidsHealth] = useState49(emptyKidsHealth);
+    const [openFMenu, setOpenFMenu] = useState50(null);
+    const [kidsHealth, setKidsHealth] = useState50(emptyKidsHealth);
     const kidsHealthRef = useRef25(null);
     if (kidsHealthRef.current === null) kidsHealthRef.current = emptyKidsHealth();
     const calMarksView = useMemo18(() => effectiveMarks(calMarks, kidsHealth.events), [calMarks, kidsHealth]);
-    const [pokeInventario, setPokeInventario] = useState49([]);
+    const [pokeInventario, setPokeInventario] = useState50([]);
     const pokeInventarioRef = useRef25([]);
     const invEnIDBRef = useRef25(false);
-    const [pokeCarpetas, setPokeCarpetas] = useState49([...CARPETAS_DEFAULT]);
+    const [pokeCarpetas, setPokeCarpetas] = useState50([...CARPETAS_DEFAULT]);
     const pokeCarpetasRef = useRef25([...CARPETAS_DEFAULT]);
-    const [pokeDarkCatalogo, setPokeDarkCatalogo] = useState49([]);
+    const [pokeDarkCatalogo, setPokeDarkCatalogo] = useState50([]);
     const pokeDarkCatalogoRef = useRef25([]);
-    const [pokePriceCache, setPokePriceCache] = useState49({});
+    const [pokePriceCache, setPokePriceCache] = useState50({});
     const pokePriceCacheRef = useRef25({});
     const TCG_KEY_STORAGE = "angst-tcg-price-key";
-    const [pokeApiKey, setPokeApiKey] = useState49(() => {
+    const [pokeApiKey, setPokeApiKey] = useState50(() => {
       try {
         return localStorage.getItem(TCG_KEY_STORAGE) || "";
       } catch (e) {
@@ -22093,15 +22152,15 @@ ${enlace2}` : texto2);
       }
       setPokeApiKey(k);
     }
-    const [nutriDecks, setNutriDecks] = useState49([]);
+    const [nutriDecks, setNutriDecks] = useState50([]);
     const nutriDecksRef = useRef25([]);
     const ANGST_STATE_WORKER_URL = "https://angst-sync.angst-66394c52.workers.dev";
     const ANGST_STATE_AUTH_KEY = "angst-simkl-auth-v1";
-    const [familiaData, setFamiliaData] = useState49(null);
-    const [familiaOpen, setFamiliaOpen] = useState49(false);
-    const [familiaBusy, setFamiliaBusy] = useState49(false);
-    const [familiaMsg, setFamiliaMsg] = useState49(null);
-    const [familiaVer, setFamiliaVer] = useState49(0);
+    const [familiaData, setFamiliaData] = useState50(null);
+    const [familiaOpen, setFamiliaOpen] = useState50(false);
+    const [familiaBusy, setFamiliaBusy] = useState50(false);
+    const [familiaMsg, setFamiliaMsg] = useState50(null);
+    const [familiaVer, setFamiliaVer] = useState50(0);
     const familiaLastRef = useRef25(0);
     async function cargarFamilia(force) {
       const auth = localStorage.getItem(ANGST_STATE_AUTH_KEY);
@@ -22129,7 +22188,7 @@ ${enlace2}` : texto2);
         setFamiliaBusy(false);
       }
     }
-    useEffect33(() => {
+    useEffect34(() => {
       cargarFamilia(false);
       const onVis = () => {
         if (document.visibilityState === "visible") cargarFamilia(false);
@@ -22182,7 +22241,7 @@ ${enlace2}` : texto2);
     }
     const ANGST_STATE_PATH = "angst-full-state.json";
     const ANGST_STATE_BRANCH = "state-sync";
-    const [stateSyncMsg, setStateSyncMsg] = useState49(null);
+    const [stateSyncMsg, setStateSyncMsg] = useState50(null);
     function markLocalEdit() {
       marcarEdicionLocal();
     }
@@ -22333,7 +22392,7 @@ ${enlace2}` : texto2);
       setTimeout(() => setStateSyncMsg(null), 4e3);
     }
     const autoLeidoRef = useRef25(false);
-    useEffect33(() => {
+    useEffect34(() => {
       if (autoLeidoRef.current) return;
       autoLeidoRef.current = true;
       const auth = getAngstStateAuth();
@@ -22357,57 +22416,57 @@ ${enlace2}` : texto2);
         }
       })();
     }, []);
-    useEffect33(() => {
+    useEffect34(() => {
       dayDataRef.current = dayData;
     }, [dayData]);
-    useEffect33(() => {
+    useEffect34(() => {
       weekOffsetRef.current = weekOffset;
     }, [weekOffset]);
-    useEffect33(() => {
+    useEffect34(() => {
       budgetRef.current = budgets;
     }, [budgets]);
-    useEffect33(() => {
+    useEffect34(() => {
       nutriaRef.current = nutria;
     }, [nutria]);
-    useEffect33(() => {
+    useEffect34(() => {
       calMarksRef.current = calMarks;
     }, [calMarks]);
-    useEffect33(() => {
+    useEffect34(() => {
       routinesRef.current = routines;
     }, [routines]);
-    useEffect33(() => {
+    useEffect34(() => {
       recurringRef.current = recurring;
     }, [recurring]);
-    useEffect33(() => {
+    useEffect34(() => {
       lastRolloverRef.current = lastRollover;
     }, [lastRollover]);
-    useEffect33(() => {
+    useEffect34(() => {
       pokeInventarioRef.current = pokeInventario;
     }, [pokeInventario]);
-    useEffect33(() => {
+    useEffect34(() => {
       pokeCarpetasRef.current = pokeCarpetas;
     }, [pokeCarpetas]);
-    useEffect33(() => {
+    useEffect34(() => {
       pokeDarkCatalogoRef.current = pokeDarkCatalogo;
     }, [pokeDarkCatalogo]);
-    useEffect33(() => {
+    useEffect34(() => {
       pokePriceCacheRef.current = pokePriceCache;
     }, [pokePriceCache]);
-    useEffect33(() => {
+    useEffect34(() => {
       nutriDecksRef.current = nutriDecks;
     }, [nutriDecks]);
-    useEffect33(() => {
+    useEffect34(() => {
       ejercicioDecksRef.current = ejercicioDecks;
     }, [ejercicioDecks]);
-    useEffect33(() => {
+    useEffect34(() => {
       const iv = setInterval(() => setFooterIdx((i) => (i + 1) % STOIC_PHRASES.length), 1e4);
       return () => clearInterval(iv);
     }, []);
     const weekStart = addDays(BASE_DATE, weekOffset * 7);
     const semanaBodyRef = useRef25(null);
     const tabsRef = useRef25(null);
-    const [tabsEdge, setTabsEdge] = useState49("");
-    useEffect33(() => {
+    const [tabsEdge, setTabsEdge] = useState50("");
+    useEffect34(() => {
       const el = tabsRef.current;
       if (!el) return;
       const medir = () => {
@@ -22441,8 +22500,8 @@ ${enlace2}` : texto2);
     }, [page]);
     const semanaKeys = Array.from({ length: 7 }, (_, k) => fmtFull(addDays(weekStart, k)));
     const hayDiaAbierto = semanaKeys.some((k) => !minimized[k]);
-    const [semanaValvula, setSemanaValvula] = useState49(false);
-    const [dashAbierto, setDashAbierto] = useState49(false);
+    const [semanaValvula, setSemanaValvula] = useState50(false);
+    const [dashAbierto, setDashAbierto] = useState50(false);
     const hayAbierto = hayDiaAbierto || dashAbierto;
     function toggleDash() {
       if (!dashAbierto) {
@@ -22485,7 +22544,7 @@ ${enlace2}` : texto2);
       });
     }
     const diaAbiertoKey = semanaKeys.find((k) => !minimized[k]) || null;
-    useEffect33(() => {
+    useEffect34(() => {
       const el = semanaBodyRef.current;
       if (!el || page !== 0 || !diaAbiertoKey) return;
       const card = el.querySelector(`[data-dia="${diaAbiertoKey}"]`);
@@ -22494,7 +22553,7 @@ ${enlace2}` : texto2);
       if (typeof el.scrollTo === "function") el.scrollTo({ top: y, behavior: "smooth" });
       else el.scrollTop = y;
     }, [diaAbiertoKey, page]);
-    useEffect33(() => {
+    useEffect34(() => {
       const el = semanaBodyRef.current;
       if (!el || page !== 0) return;
       if (hayAbierto) {
@@ -22601,7 +22660,7 @@ ${enlace2}` : texto2);
         saveToStorage({ lastRollover: todayKey }, { skipEditMark: true });
       }
     }
-    useEffect33(() => {
+    useEffect34(() => {
       if (!loaded) return;
       function onVisible() {
         if (document.visibilityState === "visible") {
@@ -22613,7 +22672,7 @@ ${enlace2}` : texto2);
       document.addEventListener("visibilitychange", onVisible);
       return () => document.removeEventListener("visibilitychange", onVisible);
     }, [loaded]);
-    useEffect33(() => {
+    useEffect34(() => {
       async function fetchMelee() {
         try {
           const res = await fetch("https://meleemajors.gg/calendar.ics");
@@ -22649,7 +22708,7 @@ ${enlace2}` : texto2);
       }
       fetchMelee();
     }, []);
-    useEffect33(() => {
+    useEffect34(() => {
       async function load() {
         try {
           const r = await localGet("angst-v12");
@@ -22943,7 +23002,7 @@ ${enlace2}` : texto2);
         accion === "agregar" ? agregarPendiente(est, tipo, valor, hoy) : accion === "cerrar" ? cerrarPendiente(est, tipo, valor, hoy) : accion === "reabrir" ? reabrirPendiente(est, tipo, valor) : quitarPendiente(est, tipo, valor)
       );
     }
-    useEffect33(() => {
+    useEffect34(() => {
       if (!cargado) return;
       const chequear = () => {
         if (gateRef.current) return;
@@ -22960,7 +23019,7 @@ ${enlace2}` : texto2);
       return () => document.removeEventListener("visibilitychange", onVis);
     }, [cargado]);
     pageRefSes.current = page;
-    useEffect33(() => {
+    useEffect34(() => {
       if (!cargado) return;
       const tick = () => {
         const est = entregaEstadoRef.current, ahora = Date.now();
@@ -24061,7 +24120,7 @@ ${enlace2}` : texto2);
           isActive ? tab.label : tab.emoji
         );
       }));
-    })(), page === 0 && /* @__PURE__ */ React.createElement("div", { className: "semana" }, /* @__PURE__ */ React.createElement("div", { className: "semana-body", ref: semanaBodyRef, "data-expandido": hayAbierto ? "true" : "false", "data-valvula": semanaValvula ? "true" : "false" }, /* @__PURE__ */ React.createElement(
+    })(), page === 0 && /* @__PURE__ */ React.createElement(Indicador, { onClick: () => setPage(16) }), page === 0 && /* @__PURE__ */ React.createElement("div", { className: "semana" }, /* @__PURE__ */ React.createElement("div", { className: "semana-body", ref: semanaBodyRef, "data-expandido": hayAbierto ? "true" : "false", "data-valvula": semanaValvula ? "true" : "false" }, /* @__PURE__ */ React.createElement(
       SemanaDashboard_default,
       {
         abierto: dashAbierto,

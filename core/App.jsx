@@ -41,6 +41,7 @@ import PanoramasPage from "../modules/panoramas/PanoramasPage.jsx";
 import GameEnhancedPage from "../modules/gameenhanced/GameEnhancedPage.jsx";
 import TcgCryptoPage from "../modules/tcgcrypto/TcgCryptoPage.jsx";
 import { buildDesired, todayIn, addDays as sumarDias } from "../modules/feed/scripts/gcal-sync-lib.mjs";
+import { Indicador } from "../modules/manager/ManagerKids.jsx";
 import ManagerPage from "../modules/manager/ManagerPage.jsx";
 import SemanaDashboard from "./SemanaDashboard.jsx";
 import { Ventana, VentanaCabecera } from "../modules/shared/ui.jsx";
@@ -2241,6 +2242,7 @@ function AngstApp() {
         })()}
 
         {/* ── PLANNER ── */}
+        {page===0&&<Indicador onClick={()=>setPage(16)}/>}
         {page===0&&(
           <div className="semana">
             <div className="semana-body" ref={semanaBodyRef} data-expandido={hayAbierto?"true":"false"} data-valvula={semanaValvula?"true":"false"}>

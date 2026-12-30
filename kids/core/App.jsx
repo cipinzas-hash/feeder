@@ -1,3 +1,4 @@
+import Hoy from "./Hoy.jsx";
 const { useState, useEffect } = React;
 const WORKER = "https://angst-sync.angst-66394c52.workers.dev";
 const TOKEN = "kids-token";
@@ -75,6 +76,7 @@ export default function KidsApp() {
     <main style={{ maxWidth: 420, margin: "0 auto", padding: 20, display: "flex", flexDirection: "column", gap: 14, fontFamily: "'DM Sans',sans-serif", color: "#111" }}>
       {!token ? <Ingreso onListo={setToken} /> : (
         <>
+          <Hoy token={token} worker={WORKER} />
           <div style={titulo}>Mi semana</div>
           {estado && <div style={{ textAlign: "center" }}>{estado}</div>}
           {datos && <Semana datos={datos} />}

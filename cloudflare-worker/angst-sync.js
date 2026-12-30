@@ -276,6 +276,26 @@ async function manejarKids(request, url, env, h) {
     return jsonResp({ ok: true });
   }
 
+  if (url.pathname === "/kids/admin/resumen" || url.pathname === "/kids/admin/revision") {
+    if (request.headers.get("X-Angst-Auth") !== env.AUTH_SECRET) return jsonResp({ error: "no autorizado" }, 401);
+    if (body) {
+      const { usuario, fecha, tipo } = body;
+      if (!existe(usuario) || !/^\d{4}-\d{2}-\d{2}$/.test(fecha || "") || !["orden", "conversar", "dolor"].includes(tipo)) return jsonResp({ error: "datos inválidos" }, 400);
+      const destino = `kids/${usuario}/revision/${fecha}.json`;
+      const actual = await leerJson(destino, h);
+      return (await escribirJson(destino, { ...actual.data, [tipo]: true }, actual.sha, h)) ? jsonResp({ ok: true }) : jsonResp({ error: "reintenta" }, 409);
+    }
+    const hijos = await Promise.all(Object.keys(lista).map(async usuario => {
+      for (const n of [0, 1]) {
+        const fecha = diaChile(n);
+        const dia = (await leerJson(`kids/${usuario}/dias/${fecha}.json`, h)).data;
+        if (dia) return { usuario, fecha, dia, revision: (await leerJson(`kids/${usuario}/revision/${fecha}.json`, h)).data };
+      }
+      return { usuario, dia: null };
+    }));
+    return jsonResp({ hijos });
+  }
+
   if (url.pathname === "/kids/login" && body) {
     if (!existe(body.usuario)) return jsonResp({ error: "datos incorrectos" }, 401);
     const u = lista[body.usuario];
