@@ -59,6 +59,11 @@ try {   // los staples y meta (sets principales) también necesitan su precio lo
   for (const c of st.cartas) { const g = porGrupo.get(c.grupo) || porGrupo.set(c.grupo, { id: c.grupo, nombre: c.set, cartas: [] }).get(c.grupo); g.cartas.push([c.pid, c.sub, c.nombre, c.numero]); stapleSet.add(String(c.pid)); }
   for (const g of porGrupo.values()) { grupos.push(g); for (const c of g.cartas) if (!universo.has(String(c[0]))) universo.set(String(c[0]), g); }
 } catch {}
+try {   // las impresiones de rareza alta de las cartas que fueron meta (memoria del meta)
+  const fm = JSON.parse(fs.readFileSync(path.join(DATA, "meta", "fueron-meta.json"), "utf8")), porGrupo = new Map();
+  for (const c of fm.cartas) for (const i of c.impresiones || []) { const g = porGrupo.get(i.grupo) || porGrupo.set(i.grupo, { id: i.grupo, nombre: i.set, cartas: [] }).get(i.grupo); g.cartas.push([i.pid, i.sub, c.nombre, i.numero]); stapleSet.add(String(i.pid)); }
+  for (const g of porGrupo.values()) { grupos.push(g); for (const c of g.cartas) if (!universo.has(String(c[0]))) universo.set(String(c[0]), g); }
+} catch {}
 console.log(`Universo: ${universo.size} productos en ${grupos.length} ediciones`);
 
 const numDe = new Map();   // pid → número de carta (sin el total), para buscar por interpolación
