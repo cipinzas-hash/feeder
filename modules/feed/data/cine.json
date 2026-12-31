@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T23:21:18.878Z",
+  "generatedAt": "2026-12-31T09:00:31.893Z",
   "categories": [
     {
       "cat": "Películas",
@@ -661,7 +661,7 @@
               "order": 10
             }
           ],
-          "trending": false
+          "trending": true
         },
         {
           "guid": "tmdb-movie-1538497",
@@ -1076,87 +1076,6 @@
           "trending": true
         },
         {
-          "guid": "tmdb-movie-1567605",
-          "title": "Scrooge y los fantasmas de la Navidad",
-          "link": "https://www.themoviedb.org/movie/1567605",
-          "summary": "Reimaginación del clásico literario, una historia de fantasmas ambientada en el Londres de Dickens que sigue el viaje sobrenatural de un hombre para enfrentarse a su pasado, presente y futuro y luchar por una segunda oportunidad.",
-          "image": "https://image.tmdb.org/t/p/w500/gnG15MkiNeObCoPbHcLUX4zrNWh.jpg",
-          "pubDate": "2026-11-11",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-12-12T03:04:13.194Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 7.2,
-            "rt": 55,
-            "metascore": 46,
-            "tmdb": 7.5
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "D-n-lqKVr78",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Johnny Depp",
-              "character": "Ebenezer Scrooge",
-              "order": 0
-            },
-            {
-              "name": "Rupert Grint",
-              "character": "Bob Cratchit",
-              "order": 1
-            },
-            {
-              "name": "Daisy Ridley",
-              "character": "Clara",
-              "order": 2
-            },
-            {
-              "name": "Ian McKellen",
-              "character": "Jacob Marley",
-              "order": 3
-            },
-            {
-              "name": "Andrea Riseborough",
-              "character": "Ghost of Christmas Past",
-              "order": 4
-            },
-            {
-              "name": "Sam Claflin",
-              "character": "Fred",
-              "order": 5
-            },
-            {
-              "name": "Tramell Tillman",
-              "character": "Ghost of Christmas Present",
-              "order": 6
-            },
-            {
-              "name": "Arthur Conti",
-              "character": "Young Ebenezer",
-              "order": 7
-            },
-            {
-              "name": "Ellie Bamber",
-              "character": "Belle",
-              "order": 8
-            },
-            {
-              "name": "Henry Lloyd-Hughes",
-              "character": "Topper",
-              "order": 9
-            }
-          ],
-          "trending": true
-        },
-        {
           "guid": "tmdb-movie-1368337",
           "title": "La Odisea",
           "link": "https://www.themoviedb.org/movie/1368337",
@@ -1239,6 +1158,87 @@
             {
               "name": "Jarreth J. Merz",
               "character": "Leodes",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
+          "guid": "tmdb-movie-1567605",
+          "title": "Scrooge y los fantasmas de la Navidad",
+          "link": "https://www.themoviedb.org/movie/1567605",
+          "summary": "Reimaginación del clásico literario, una historia de fantasmas ambientada en el Londres de Dickens que sigue el viaje sobrenatural de un hombre para enfrentarse a su pasado, presente y futuro y luchar por una segunda oportunidad.",
+          "image": "https://image.tmdb.org/t/p/w500/gnG15MkiNeObCoPbHcLUX4zrNWh.jpg",
+          "pubDate": "2026-11-11",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-12-12T03:04:13.194Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 7.2,
+            "rt": 55,
+            "metascore": 46,
+            "tmdb": 7.5
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "D-n-lqKVr78",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Johnny Depp",
+              "character": "Ebenezer Scrooge",
+              "order": 0
+            },
+            {
+              "name": "Rupert Grint",
+              "character": "Bob Cratchit",
+              "order": 1
+            },
+            {
+              "name": "Daisy Ridley",
+              "character": "Clara",
+              "order": 2
+            },
+            {
+              "name": "Ian McKellen",
+              "character": "Jacob Marley",
+              "order": 3
+            },
+            {
+              "name": "Andrea Riseborough",
+              "character": "Ghost of Christmas Past",
+              "order": 4
+            },
+            {
+              "name": "Sam Claflin",
+              "character": "Fred",
+              "order": 5
+            },
+            {
+              "name": "Tramell Tillman",
+              "character": "Ghost of Christmas Present",
+              "order": 6
+            },
+            {
+              "name": "Arthur Conti",
+              "character": "Young Ebenezer",
+              "order": 7
+            },
+            {
+              "name": "Ellie Bamber",
+              "character": "Belle",
+              "order": 8
+            },
+            {
+              "name": "Henry Lloyd-Hughes",
+              "character": "Topper",
               "order": 9
             }
           ],
@@ -3855,7 +3855,7 @@
             "tmdb": 5.3
           },
           "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-30",
+          "nextEpisodeDate": null,
           "numberOfSeasons": 2,
           "seasons": [
             {
@@ -4198,7 +4198,7 @@
           "currentSeason": 1,
           "reviews": null,
           "trailer": {
-            "key": "YX59HmCHFAM",
+            "key": "4GaWoFg9RE8",
             "site": "YouTube"
           },
           "cast": [
@@ -4484,7 +4484,7 @@
           "currentSeason": 5,
           "reviews": null,
           "trailer": {
-            "key": "4VpQV6yuZME",
+            "key": "CmRwJ5PFkVg",
             "site": "YouTube"
           },
           "cast": [
