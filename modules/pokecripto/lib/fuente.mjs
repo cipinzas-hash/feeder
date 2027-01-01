@@ -46,7 +46,8 @@ export function codigoVersion(abrev, fila, lista, pid, sub, nombreGrupo) {
 // { pid, sub, grupoId, codigo } o null. `cargar(ruta)` devuelve el JSON de modules/feed/data (o null).
 export async function resolverProducto(fila, cargar) {
   const indice = await cargar("pokemon-variantes/index.json");
-  const g = fila.set ? grupoDeSet(indice, fila.set) : null;
+  let g = fila.set ? grupoDeSet(indice, fila.set) : null;
+  if (g && /^RC\d/i.test(fila.number || "")) g = indice.grupos.find(x => /radiant collection/i.test(x.nombre) && x.nombre.startsWith(g.nombre)) || g;
   const shard = g ? await cargar(`pokemon-variantes/${g.id}.json`) : null;
   const hallado = shard ? listaDe(shard, fila) : null;
   const nombreGrupo = id => ((indice && indice.grupos) || []).find(x => x.id === id)?.nombre || "";
@@ -55,7 +56,9 @@ export async function resolverProducto(fila, cargar) {
   if (m) return fila.tcgcsvGrupo ? salida(Number(m[1]), m[2], fila.tcgcsvGrupo) : null;
   if (!hallado) return null;
   if (hallado.unica) return salida(hallado.unica[0], hallado.unica[1], shard.g);
-  const propias = hallado.lista.filter(v => esPropia(v, fila.name));
+  let propias = hallado.lista.filter(v => esPropia(v, fila.name));
+  // en algunos sets la propia carta trae etiqueta (H22, «Bulbasaur», «Alternate Full Art»): si no hay ninguna sin ella, valen las del mismo set
+  if (!propias.length) propias = hallado.lista.filter(v => !v[6]);
   if (new Set(propias.map(v => v[0])).size !== 1) return null;   // ninguno o varios productos: no se adivina
   const v = [...propias].sort((a, b) => orden(a[1]) - orden(b[1]))[0];
   return salida(v[0], v[1], shard.g);

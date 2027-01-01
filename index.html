@@ -5123,7 +5123,8 @@ ${linea}`, url: ev.url };
     "EX Trainer Kit Latios": 1543,
     "EX Trainer Kit 2 Plusle": 1542,
     "EX Trainer Kit 2 Minun": 1542,
-    "BW Black Star Promos": 1407
+    "BW Black Star Promos": 1407,
+    "Expedition Base Set": 1375
   };
   function grupoDeSet(indice, nombreSet) {
     const gs = indice && indice.grupos || [];
@@ -5245,7 +5246,7 @@ ${linea}`, url: ev.url };
         tcgLow: low ?? null,
         tcgHigh: high ?? null,
         tcgUpdated: market != null ? hoy : null,
-        priceHistory: market != null ? [{ date: hoy, market, low: low ?? null, high: high ?? null, tid: String(pid), var: sub2 || null }] : []
+        priceHistory: market != null ? [{ date: hoy, market, low: low ?? null, high: high ?? null, tid: String(pid), var: sub2 || null, src: "csv" }] : []
       };
     }).map((p) => {
       const ev = /pok[eé]ween\s*(\d{4})?/i.exec(p.varianteEtiqueta);
@@ -5297,7 +5298,7 @@ ${linea}`, url: ev.url };
         tcgLow: c.low ?? null,
         tcgHigh: c.high ?? null,
         tcgUpdated: c.market != null ? hoy : null,
-        priceHistory: c.market != null ? [{ date: hoy, market: c.market, low: c.low ?? null, high: c.high ?? null, tid: String(c.pid), var: c.sub || null }] : [],
+        priceHistory: c.market != null ? [{ date: hoy, market: c.market, low: c.low ?? null, high: c.high ?? null, tid: String(c.pid), var: c.sub || null, src: "csv" }] : [],
         meta: { uso: c.uso, copias: c.copias, mazos: c.mazos }
       };
     });
@@ -5333,7 +5334,7 @@ ${linea}`, url: ev.url };
           tcgLow: i.low ?? null,
           tcgHigh: i.high ?? null,
           tcgUpdated: i.market != null ? hoy : null,
-          priceHistory: i.market != null ? [{ date: hoy, market: i.market, low: i.low ?? null, high: i.high ?? null, tid: String(i.pid), var: i.sub || null }] : [],
+          priceHistory: i.market != null ? [{ date: hoy, market: i.market, low: i.low ?? null, high: i.high ?? null, tid: String(i.pid), var: i.sub || null, src: "csv" }] : [],
           fm: { pico, temporada: tp, uso: c.uso, top8: c.top8, amplitud: c.amplitud, porResultados: !!c.porResultados, estado: estado2, marcas: c.marcas, min: i.min ?? null, minMes: i.minMes ?? null, sobreMin: i.sobreMin ?? null }
         };
       });
@@ -7260,6 +7261,8 @@ ${item.link}`);
   }
   var _gid = 0;
   function GraficoPrecio({ history, range, onRange, onSelectPoint, precioVenta }) {
+    const hayDiario = (history || []).filter((h) => h.market && !h.agg).length > 2;
+    if (!hayDiario && ["7d", "30d", "90d"].includes(range)) range = "todo";
     const gid = React.useRef(null);
     if (gid.current == null) gid.current = "gp" + ++_gid;
     const [hov, setHov] = React.useState(null);
@@ -7317,7 +7320,7 @@ ${item.link}`);
     };
     const act = hov || last, pct2 = (act.market - first.market) / first.market * 100;
     const cab = hov ? hov.agg ? `${MES2[+hov.date.slice(5, 7) - 1]} ${hov.date.slice(0, 4)} \xB7 media del mes` : fmtDateShort(hov.date) : `${fmtDateShort(first.date)} \u2192 ${fmtDateShort(last.date)}`;
-    const ops = [["7d", "7D"], ["30d", "30D"], ["90d", "90D"], ["180d", "180D"], ["360d", "360D"], ["todo", "Todo"]];
+    const ops = [["7d", "7D"], ["30d", "30D"], ["90d", "90D"], ["180d", "180D"], ["360d", "360D"], ["todo", "Todo"]].filter(([k]) => hayDiario || !["7d", "30d", "90d"].includes(k));
     const etqMM = (p, v, alto) => {
       const x = px(p.date), y = py(v), ta = x < padL + 40 ? "start" : x > W - padR - 40 ? "end" : "middle";
       return /* @__PURE__ */ React.createElement("g", null, /* @__PURE__ */ React.createElement("circle", { cx: x, cy: y, r: "3.5", fill: alto ? "#2ebd85" : "#f6465d", stroke: "#1a1a1a", strokeWidth: "1.5" }), /* @__PURE__ */ React.createElement("text", { x, y: alto ? y - 8 : y + 15, textAnchor: ta, fontSize: "10", fontWeight: "700", fill: alto ? "#2ebd85" : "#f6465d", style: f9 }, fmtUSD3(v)));
@@ -7458,16 +7461,6 @@ ${item.link}`);
       let v = true;
       fetchJsonSafe(tcgmatchUrl("oficial")).then((d) => {
         if (v && d && d.items) setTcgOficial(d);
-      });
-      return () => {
-        v = false;
-      };
-    }, []);
-    const [tcgmatch, setTcgmatch] = React.useState(null);
-    React.useEffect(() => {
-      let v = true;
-      fetchJsonSafe(tcgmatchUrl("watch")).then((d) => {
-        if (v && d && d.items) setTcgmatch(d);
       });
       return () => {
         v = false;
@@ -8731,7 +8724,7 @@ ${item.link}`);
       const lowV = conVar ? filaSelPoke && filaSelPoke.tcgLow != null ? filaSelPoke.tcgLow : vSelPoke.low : detalle.tcgLow;
       const highV = conVar ? filaSelPoke && filaSelPoke.tcgHigh != null ? filaSelPoke.tcgHigh : vSelPoke.high : detalle.tcgHigh;
       const filaGraf = conVar ? filaSelPoke : ctx === "coleccion" ? null : r.row;
-      const hist = conVar ? historialConMensual({ priceHistory: filaSelPoke ? filaSelPoke.priceHistory || [] : vSelPoke.market != null ? [{ date: hoy, market: vSelPoke.market, low: vSelPoke.low ?? null, high: vSelPoke.high ?? null, src: "cat" }] : [], histMes: mezclarHistMes(poolHmPoke, filaSelPoke && filaSelPoke.histMes) }) : historialConMensual(detalle);
+      const hist = conVar ? historialConMensual({ priceHistory: filaSelPoke ? filaSelPoke.priceHistory || [] : vSelPoke.market != null ? [{ date: hoy, market: vSelPoke.market, low: vSelPoke.low ?? null, high: vSelPoke.high ?? null, src: "csv", tid: String(vSelPoke.pid), var: vSelPoke.sub || null }] : [], histMes: mezclarHistMes(poolHmPoke, filaSelPoke && filaSelPoke.histMes) }) : historialConMensual(detalle);
       const cons = ctx === "coleccion" ? catalogEntry ? getEstadoDark(detalle) === "conseguida" : true : detalle.estado !== "hunting";
       const consV = conVar ? !!filaSelPoke && filaTiene(filaSelPoke) : cons;
       const nTengoPoke = conVar ? vsPoke.filter((v) => {
@@ -8746,7 +8739,8 @@ ${item.link}`);
         setEditMode(false);
       };
       const est = ctx === "coleccion" ? cons ? { label: esPoke && Array.isArray(vsPoke) && vsPoke.length > 1 && nTengoPoke > 0 ? `conseguida \xB7 ${nTengoPoke}/${vsPoke.length} variantes` : "conseguida", bg: "rgba(76,175,128,0.16)", color: "#4caf80" } : { label: "falta", bg: "#222", color: "#888" } : ESTADOS[detalle.estado] || ESTADOS.sin_publicar;
-      const colLabel = detalle.carpeta || (catalogEntry ? carpetaDeCat(catalogEntry) : "");
+      const informativa = String(detalle.cardId).startsWith("misc-");
+      const colLabel = informativa ? "" : detalle.carpeta || (catalogEntry ? carpetaDeCat(catalogEntry) : "");
       const dias2 = carta?.fechaCompra ? Math.round((/* @__PURE__ */ new Date(hoy + "T12:00:00") - /* @__PURE__ */ new Date(carta.fechaCompra + "T12:00:00")) / 864e5) : null;
       const objetivo = carta?.precioObjetivo > 0 ? carta.precioObjetivo : null;
       const objAlcanzado = !!(objetivo && detalle.tcgMarket != null && detalle.tcgMarket <= objetivo);
@@ -8808,8 +8802,8 @@ ${item.link}`);
             }
           }
         ), etq && /* @__PURE__ */ React.createElement("div", { title: "TCGplayer usa la misma foto para estas variantes", style: { position: "absolute", left: 4, right: 4, bottom: 6, textAlign: "center", pointerEvents: "none", ...f9, fontSize: 9, fontWeight: 700, color: "#fff", background: "rgba(0,0,0,0.72)", borderRadius: 99, padding: "2px 6px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, "\u2728 ", etq));
-      })(), nav && flechaLado(1, "\u203A")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } }, detalle.name), /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 10, color: "#777", lineHeight: 1.3 } }, "#", detalle.number, " \xB7 ", etiquetaSet(detalle.setName || detalle.set, detalle.releaseDate), colLabel ? ` \xB7 ${colLabel}` : ""), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { style: { ...f9, fontSize: 9, background: est.bg, color: est.color, borderRadius: 20, padding: "2px 9px", fontWeight: 600 } }, est.label)), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 2 } }, /* @__PURE__ */ React.createElement("div", { style: lbl4 }, "mercado", conVar ? ` \xB7 ${vSelPoke.etiqueta}` : ""), mkt ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 28, fontWeight: 700, color: "#5c9cff", lineHeight: 1 } }, fmtUSD3(mkt)) : /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 12, color: dd.precioSinRef ? "#d9a441" : "rgba(255,255,255,0.3)" } }, dd.precioSinRef ? "sin precio confiable" : "sin precio a\xFAn"), carta && marcaViejo(carta, 10), dd.codigo && /* @__PURE__ */ React.createElement("div", { "data-t": "codigo", style: { ...f9, fontSize: 10, fontWeight: 700, letterSpacing: 1, color: "#aaa" } }, dd.codigo), (lowV || highV) && /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 1 } }, "rango ", lowV ? fmtUSD3(lowV) : "\u2014", " \u2013 ", highV ? fmtUSD3(highV) : "\u2014"), detalle.fm && /* @__PURE__ */ React.createElement("div", { "data-t": "fueron-meta", style: { ...f9, fontSize: 11, marginTop: 4, color: detalle.fm.estado === "rotada" ? "#d9a066" : "#9ad0a0" } }, "\u{1F3C6} ", detalle.fm.porResultados ? "Meta por resultados" : "Fue meta", " \xB7 pico ", Math.round(detalle.fm.pico * 100), "%", detalle.fm.temporada ? ` (${detalle.fm.temporada.slice(0, 2)}\u2013${detalle.fm.temporada.slice(2)})` : "", " \xB7 top 8 en ", Math.max(0, ...Object.values(detalle.fm.top8 || {})), " listas \xB7 ", detalle.fm.estado === "rotada" ? `rot\xF3 (letra ${(detalle.fm.marcas || []).join("/") || "?"})` : detalle.fm.estado === "fuera" ? "legal pero fuera del meta" : detalle.fm.estado === "vigente" ? "en el meta actual" : "sin letra"), detalle.fm && detalle.fm.min != null && /* @__PURE__ */ React.createElement("div", { "data-t": "minimo", style: { ...f9, fontSize: 11, marginTop: 4, color: detalle.fm.sobreMin != null && detalle.fm.sobreMin <= 0.15 ? "#7fe08a" : "#9aa" } }, "\u{1F4C9} m\xEDnimo hist\xF3rico $", detalle.fm.min.toFixed(2), " (", detalle.fm.minMes, ") \xB7 hoy ", detalle.fm.sobreMin == null ? "\u2014" : (detalle.fm.sobreMin >= 0 ? "+" : "") + Math.round(detalle.fm.sobreMin * 100) + "%", detalle.fm.sobreMin != null && detalle.fm.sobreMin <= 0.15 ? " \xB7 cerca del m\xEDnimo" : ""), detalle.meta && /* @__PURE__ */ React.createElement("div", { "data-t": "meta", style: { ...f9, fontSize: 11, marginTop: 4, color: "#9ad0a0" } }, "\u{1F3C6} Meta: ", Math.round(detalle.meta.uso * 100), "% de los mazos la juegan \xB7 hasta ", detalle.meta.copias, " copias \xB7 ", detalle.meta.mazos.map((m) => `${m.nombre} ${Math.round(m.pct)}%`).join(", ")), (() => {
-        const par = detalle.tcgcsvPid ? [String(detalle.tcgcsvPid), detalle.tcgcsvSub] : detalle.precioProd ? String(detalle.precioProd).split("|") : null;
+      })(), nav && flechaLado(1, "\u203A")), /* @__PURE__ */ React.createElement("div", { style: { flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 20, fontWeight: 700, color: "#fff", lineHeight: 1.1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } }, detalle.name), /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 10, color: "#777", lineHeight: 1.3 } }, "#", detalle.number, " \xB7 ", etiquetaSet(detalle.setName || detalle.set, detalle.releaseDate), colLabel ? ` \xB7 ${colLabel}` : ""), !informativa && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { style: { ...f9, fontSize: 9, background: est.bg, color: est.color, borderRadius: 20, padding: "2px 9px", fontWeight: 600 } }, est.label)), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 2 } }, /* @__PURE__ */ React.createElement("div", { style: lbl4 }, "mercado", conVar ? ` \xB7 ${vSelPoke.etiqueta}` : ""), mkt ? /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 28, fontWeight: 700, color: "#5c9cff", lineHeight: 1 } }, fmtUSD3(mkt)) : /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 12, color: dd.precioSinRef ? "#d9a441" : "rgba(255,255,255,0.3)" } }, dd.precioSinRef ? "sin precio confiable" : "sin precio a\xFAn"), carta && marcaViejo(carta, 10), dd.codigo && /* @__PURE__ */ React.createElement("div", { "data-t": "codigo", style: { ...f9, fontSize: 10, fontWeight: 700, letterSpacing: 1, color: "#aaa" } }, dd.codigo), (lowV || highV) && /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 1 } }, "rango ", lowV ? fmtUSD3(lowV) : "\u2014", " \u2013 ", highV ? fmtUSD3(highV) : "\u2014"), detalle.fm && /* @__PURE__ */ React.createElement("div", { "data-t": "fueron-meta", style: { ...f9, fontSize: 11, marginTop: 4, color: detalle.fm.estado === "rotada" ? "#d9a066" : "#9ad0a0" } }, "\u{1F3C6} ", detalle.fm.porResultados ? "Meta por resultados" : "Fue meta", " \xB7 pico ", Math.round(detalle.fm.pico * 100), "%", detalle.fm.temporada ? ` (${detalle.fm.temporada.slice(0, 2)}\u2013${detalle.fm.temporada.slice(2)})` : "", " \xB7 top 8 en ", Math.max(0, ...Object.values(detalle.fm.top8 || {})), " listas \xB7 ", detalle.fm.estado === "rotada" ? `rot\xF3 (letra ${(detalle.fm.marcas || []).join("/") || "?"})` : detalle.fm.estado === "fuera" ? "legal pero fuera del meta" : detalle.fm.estado === "vigente" ? "en el meta actual" : "sin letra"), detalle.fm && detalle.fm.min != null && /* @__PURE__ */ React.createElement("div", { "data-t": "minimo", style: { ...f9, fontSize: 11, marginTop: 4, color: detalle.fm.sobreMin != null && detalle.fm.sobreMin <= 0.15 ? "#7fe08a" : "#9aa" } }, "\u{1F4C9} m\xEDnimo hist\xF3rico $", detalle.fm.min.toFixed(2), " (", detalle.fm.minMes, ") \xB7 hoy ", detalle.fm.sobreMin == null ? "\u2014" : (detalle.fm.sobreMin >= 0 ? "+" : "") + Math.round(detalle.fm.sobreMin * 100) + "%", detalle.fm.sobreMin != null && detalle.fm.sobreMin <= 0.15 ? " \xB7 cerca del m\xEDnimo" : ""), detalle.meta && /* @__PURE__ */ React.createElement("div", { "data-t": "meta", style: { ...f9, fontSize: 11, marginTop: 4, color: "#9ad0a0" } }, "\u{1F3C6} Meta: ", Math.round(detalle.meta.uso * 100), "% de los mazos la juegan \xB7 hasta ", detalle.meta.copias, " copias \xB7 ", detalle.meta.mazos.map((m) => `${m.nombre} ${Math.round(m.pct)}%`).join(", ")), (() => {
+        const par = conVar && vSelPoke.pid ? [String(vSelPoke.pid), vSelPoke.sub] : detalle.tcgcsvPid ? [String(detalle.tcgcsvPid), detalle.tcgcsvSub] : detalle.precioProd ? String(detalle.precioProd).split("|") : null;
         if (!par || !tcgOficial || !tcgOficial.items) return null;
         const tm = tcgOficial.items[par[0]], clp = (n) => n == null ? "\u2014" : "$" + Math.round(n).toLocaleString("es-CL"), estilo = { ...f9, fontSize: 11, marginTop: 4 }, sub2 = par[1];
         const enlace2 = /* @__PURE__ */ React.createElement("a", { "data-t": "tcgmatch-enlace", href: tm && tm.id ? `https://tcgmatch.cl/producto/catalogo/${tm.id}` : "https://tcgmatch.cl/cartas/busqueda/tcg=pokemon&q=" + encodeURIComponent(detalle.name || ""), target: "_blank", rel: "noopener noreferrer", style: { color: "#e8b86d", textDecoration: "underline", marginLeft: 6 } }, tm && tm.id ? "\u2197 ver en TCGmatch" : "\u2197 buscar en TCGmatch");
@@ -8817,19 +8811,12 @@ ${item.link}`);
         if (tm.m == null) return /* @__PURE__ */ React.createElement("div", { style: { ...estilo, color: "rgba(255,255,255,0.35)" } }, "\u{1F1E8}\u{1F1F1} TCGmatch: sin precio a\xFAn", enlace2);
         const dd2 = diasDesde2(tm.t), viejo = dd2 != null && dd2 > 24, propia = !tm.pr || tm.pr === sub2;
         if (propia) return /* @__PURE__ */ React.createElement("div", { "data-t": "tcgmatch", style: { ...estilo, color: tm.v > 0 ? "#e8b86d" : "#8a7a5c" } }, "\u{1F1E8}\u{1F1F1} TCGmatch ", clp(tm.m), " \xB7 desde ", clp(tm.lo), " \xB7 ", tm.v, " ", tm.v === 1 ? "vendedor" : "vendedores", tm.v === 0 ? " (referencia: nadie lo vende hoy)" : "", viejo ? " \xB7 \u23F3 desactualizado" : "", enlace2);
-        const est2 = tm.usd > 0 && detalle.tcgMarket > 0 ? tm.m * detalle.tcgMarket / tm.usd : null;
+        const est2 = tm.usd > 0 && mkt > 0 ? tm.m * mkt / tm.usd : null;
         return /* @__PURE__ */ React.createElement("div", { "data-t": "tcgmatch", style: { ...estilo, color: "#8a7a5c" } }, "\u{1F1E8}\u{1F1F1} ", est2 ? `\u2248 ${clp(est2)} (estimado)` : "sin dato local", " \xB7 TCGmatch solo precia la versi\xF3n ", tm.pr, viejo ? " \xB7 \u23F3 desactualizado" : "", enlace2);
-      })(), esWatch && (() => {
-        const pidW = String(detalle.tcgcsvPid || String(detalle.tcgcsvKey || detalle.precioProd || "").split("|")[0]);
-        const tm = tcgmatch && tcgmatch.items && tcgmatch.items[pidW];
-        if (!tm) return null;
-        if (tm.clpMercado == null) return /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 10, color: "rgba(255,255,255,0.35)", marginTop: 3 } }, "\u{1F1E8}\u{1F1F1} TCGmatch: sin precio a\xFAn");
-        const dias3 = diasDesde2(tm.actualizado), clp = (n) => n == null ? "\u2014" : "$" + Math.round(n).toLocaleString("es-CL");
-        return /* @__PURE__ */ React.createElement("div", { "data-t": "tcgmatch", style: { ...f9, fontSize: 11, color: tm.vendedores > 0 ? "#e8b86d" : "#8a7a5c", marginTop: 4 } }, "\u{1F1E8}\u{1F1F1} TCGmatch ", clp(tm.clpMercado), " \xB7 desde ", clp(tm.clpMin), " \xB7 ", tm.vendedores, " ", tm.vendedores === 1 ? "vendedor" : "vendedores", tm.vendedores === 0 ? " (precio de referencia, nadie lo vende hoy)" : "", tm.viejo || dias3 != null && dias3 > 3 ? " \xB7 \u23F3 desactualizado" : "");
       })()), /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 11, color: "#aaa", display: "flex", gap: 8, flexWrap: "wrap" } }, esWatch && objetivo && /* @__PURE__ */ React.createElement("span", { style: { color: objAlcanzado ? "#4caf80" : "#ddd" } }, "\u{1F3AF} ", fmtUSD3(objetivo), objAlcanzado ? " \xB7 alcanzado" : ""), !esWatch && cons && pagado > 0 && /* @__PURE__ */ React.createElement("span", null, "pagu\xE9 ", fmtUSD3(pagado)), esCarpeta && detalle.precioVentaUSD > 0 && /* @__PURE__ */ React.createElement("span", { style: { color: detalle.tcgMarket ? detalle.precioVentaUSD > detalle.tcgMarket ? "#4caf80" : "#e57373" : "#aaa" } }, "venta ", fmtUSD3(detalle.precioVentaUSD))), datosLinea.length > 0 && /* @__PURE__ */ React.createElement("div", { style: { ...f9, fontSize: 10, color: "#888" } }, datosLinea.join(" \xB7 ")), avisoH && /* @__PURE__ */ React.createElement("div", { "data-t": "aviso-historial", style: { ...f9, fontSize: 10, color: "#c9a227" } }, avisoH), dd.notas && /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 13, color: "rgba(255,255,255,0.5)", fontStyle: "italic", display: "-webkit-box", WebkitLineClamp: 1, WebkitBoxOrient: "vertical", overflow: "hidden" } }, '"', dd.notas, '"'), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "auto" } }, false))), !esPoke && /* @__PURE__ */ React.createElement(EfectoCarta, { juego, nombre: detalle.name }), esPoke && /* @__PURE__ */ React.createElement(PanelVariantesPokemon, { vs: vsPoke, filas: filasPoke, selKey: claveSelPoke, onSel: elegirVarPoke, onMarcar: filaBasePoke ? marcarVarPoke : null }), hist.length >= 2 && (() => {
         const deltas = computeTimeframeDeltas(hist);
         const celdas = [
-          ...metricas.map((m) => ({ label: m.label, txt: m.val ? fmtUSD3(parseFloat(m.val)) : "\u2014", color: m.val ? m.color : "rgba(255,255,255,0.2)", sub: m.date ? fmtDateShort(m.date) : "" }))
+          ...metricas.map((m) => ({ label: m.label, txt: m.val ? String(m.val).endsWith("%") ? m.val : fmtUSD3(parseFloat(m.val)) : "\u2014", color: m.val ? m.color : "rgba(255,255,255,0.2)", sub: m.date ? fmtDateShort(m.date) : "" }))
         ];
         return /* @__PURE__ */ React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6, flex: "none" } }, celdas.map((c) => /* @__PURE__ */ React.createElement("div", { key: c.label, style: { background: "#1a1a1a", borderRadius: 8, padding: "6px 8px", minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", gap: 4, ...lbl4 } }, /* @__PURE__ */ React.createElement("span", null, c.label), /* @__PURE__ */ React.createElement("span", { style: { letterSpacing: 0 } }, c.sub)), /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "'Caveat',cursive", fontSize: 16, fontWeight: 700, color: c.color, lineHeight: 1.15, whiteSpace: "nowrap" } }, c.txt))));
       })(), hist.length >= 2 ? /* @__PURE__ */ React.createElement("div", { style: { flex: "none", background: "#1a1a1a", borderRadius: 10, padding: "10px 12px", display: "flex", flexDirection: "column" } }, /* @__PURE__ */ React.createElement("div", { style: { flex: "none", display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 } }, /* @__PURE__ */ React.createElement("div", { style: { ...lbl4, letterSpacing: 2 } }, "historial", conVar ? ` \xB7 ${vSelPoke.corta}` : "", " \xB7 ", hist.length)), /* @__PURE__ */ React.createElement(
@@ -8852,7 +8839,7 @@ ${item.link}`);
           style: { background: "transparent", border: "1px dashed #5a2020", borderRadius: 8, padding: "3px 9px", ...f9, fontSize: 10, color: "#e08080", cursor: filaGraf && filaGraf.id ? "pointer" : "default" }
         },
         "\xD7 borrar"
-      ))) : /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 150px", minHeight: 90, background: "#1a1a1a", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", ...f9, fontSize: 11, color: "rgba(255,255,255,0.3)", textAlign: "center", padding: "0 16px" } }, "el historial aparece cuando haya al menos dos snapshots de precio"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flex: "none" } }, ctx === "coleccion" && catalogEntry && conVar && filaBasePoke && /* @__PURE__ */ React.createElement("button", { "data-t": "tengo", onClick: () => marcarConPreguntas(filasPoke, vSelPoke, marcarVarPoke), style: btnAcc(consV ? "transparent" : "#2e7d52", consV ? "#999" : "#fff") }, consV ? "\u21BA volver a hunting" : "\u2713 marcar conseguida"), ctx === "coleccion" && catalogEntry && !(conVar && filaBasePoke) && /* @__PURE__ */ React.createElement("button", { onClick: () => toggleDark(detalle.cardId), style: btnAcc(cons ? "transparent" : "#2e7d52", cons ? "#999" : "#fff") }, cons ? "\u21BA volver a hunting" : "\u2713 marcar conseguida"), carta && /* @__PURE__ */ React.createElement(React.Fragment, null, carta.estado === "hunting" && /* @__PURE__ */ React.createElement("button", { onClick: () => updCarta(carta.id, { estado: "sin_publicar", fechaCompra: carta.fechaCompra || hoy }), style: btnAcc("#7c4dff") }, "\u2713 ya la consegu\xED"), esCarpeta && carta.estado !== "vendida" && carta.estado !== "hunting" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { onClick: () => updCarta(carta.id, { estado: carta.estado === "sin_publicar" ? "a_la_venta" : "sin_publicar" }), style: btnAcc("#2a2a2a") }, carta.estado === "sin_publicar" ? "\u{1F3F7}\uFE0F a la venta" : "\u{1F4E6} quitar"), /* @__PURE__ */ React.createElement("button", { onClick: () => setVendModal(true), style: btnAcc("#2e7d52") }, "\u2713 vender")), /* @__PURE__ */ React.createElement("button", { onClick: () => {
+      ))) : /* @__PURE__ */ React.createElement("div", { style: { flex: "1 1 150px", minHeight: 90, background: "#1a1a1a", borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", ...f9, fontSize: 11, color: "rgba(255,255,255,0.3)", textAlign: "center", padding: "0 16px" } }, "el historial aparece cuando haya al menos dos snapshots de precio"), /* @__PURE__ */ React.createElement("div", { style: { display: "flex", gap: 6, flex: "none" } }, !informativa && ctx === "coleccion" && catalogEntry && conVar && filaBasePoke && /* @__PURE__ */ React.createElement("button", { "data-t": "tengo", onClick: () => marcarConPreguntas(filasPoke, vSelPoke, marcarVarPoke), style: btnAcc(consV ? "transparent" : "#2e7d52", consV ? "#999" : "#fff") }, consV ? "\u21BA volver a hunting" : "\u2713 marcar conseguida"), !informativa && ctx === "coleccion" && catalogEntry && !(conVar && filaBasePoke) && /* @__PURE__ */ React.createElement("button", { onClick: () => toggleDark(detalle.cardId), style: btnAcc(cons ? "transparent" : "#2e7d52", cons ? "#999" : "#fff") }, cons ? "\u21BA volver a hunting" : "\u2713 marcar conseguida"), carta && /* @__PURE__ */ React.createElement(React.Fragment, null, carta.estado === "hunting" && /* @__PURE__ */ React.createElement("button", { onClick: () => updCarta(carta.id, { estado: "sin_publicar", fechaCompra: carta.fechaCompra || hoy }), style: btnAcc("#7c4dff") }, "\u2713 ya la consegu\xED"), esCarpeta && carta.estado !== "vendida" && carta.estado !== "hunting" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", { onClick: () => updCarta(carta.id, { estado: carta.estado === "sin_publicar" ? "a_la_venta" : "sin_publicar" }), style: btnAcc("#2a2a2a") }, carta.estado === "sin_publicar" ? "\u{1F3F7}\uFE0F a la venta" : "\u{1F4E6} quitar"), /* @__PURE__ */ React.createElement("button", { onClick: () => setVendModal(true), style: btnAcc("#2e7d52") }, "\u2713 vender")), /* @__PURE__ */ React.createElement("button", { onClick: () => {
         setEditFields({ costoUSD: carta.costoUSD || 0, precioVentaUSD: carta.precioVentaUSD || 0, condicion: carta.condicion || "NM", notas: carta.notas || "", carpeta: carta.carpeta || cats[0], fechaCompra: carta.fechaCompra || hoy, cantidad: carta.cantidad || 1, precioObjetivo: carta.precioObjetivo || "" });
         setEditMode(true);
       }, style: btnAcc("transparent", "#999") }, esWatch ? "\u270E objetivo" : "\u270E editar"), ctx === "coleccion" ? conVar && filaBasePoke && /* @__PURE__ */ React.createElement(

@@ -383,6 +383,8 @@ function extremos(pts){
 // ─── Gráfico de precio (13-dic-2026): proporción fija 4:3, línea + área, escala del rango elegido, mira al arrastrar ───
 let _gid=0;
 export function GraficoPrecio({history, range, onRange, onSelectPoint, precioVenta}){
+  const hayDiario=(history||[]).filter(h=>h.market&&!h.agg).length>2;   // solo meses + hoy: no hay 7, 30 ni 90 días que mostrar
+  if(!hayDiario&&["7d","30d","90d"].includes(range)) range="todo";
   const gid=React.useRef(null); if(gid.current==null) gid.current="gp"+(++_gid);
   const [hov,setHov]=React.useState(null);
   const {filtered}=computeHistMetrics(history,range||"todo");
@@ -416,7 +418,7 @@ export function GraficoPrecio({history, range, onRange, onSelectPoint, precioVen
   const cerca=e=>{const rc=e.currentTarget.getBoundingClientRect(); const mxp=(e.clientX-rc.left)*(W/rc.width); let b=null,bd=1e9; filtered.forEach(h=>{const d=Math.abs(px(h.date)-mxp); if(d<bd){bd=d;b=h;}}); return b;};
   const act=hov||last, pct=(act.market-first.market)/first.market*100;
   const cab=hov?(hov.agg?`${MES[+hov.date.slice(5,7)-1]} ${hov.date.slice(0,4)} · media del mes`:fmtDateShort(hov.date)):`${fmtDateShort(first.date)} → ${fmtDateShort(last.date)}`;
-  const ops=[["7d","7D"],["30d","30D"],["90d","90D"],["180d","180D"],["360d","360D"],["todo","Todo"]];
+  const ops=[["7d","7D"],["30d","30D"],["90d","90D"],["180d","180D"],["360d","360D"],["todo","Todo"]].filter(([k])=>hayDiario||!["7d","30d","90d"].includes(k));
   const etqMM=(p,v,alto)=>{const x=px(p.date), y=py(v), ta=x<padL+40?"start":x>W-padR-40?"end":"middle"; return <g>
     <circle cx={x} cy={y} r="3.5" fill={alto?"#2ebd85":"#f6465d"} stroke="#1a1a1a" strokeWidth="1.5"/>
     <text x={x} y={alto?y-8:y+15} textAnchor={ta} fontSize="10" fontWeight="700" fill={alto?"#2ebd85":"#f6465d"} style={f}>{fmtUSD(v)}</text></g>;};
@@ -708,8 +710,6 @@ function PokecriptoPage({inventario,saveInventario,carpetas,saveCarpetas,darkCat
   const [autocolCarpeta, setAutocolCarpeta] = React.useState(null);
   const [tcgOficial,setTcgOficial]=React.useState(null);   // TCGmatch para la distribución oficial (Price Watch nuevo)
   React.useEffect(()=>{ if(juego!=="pokemon") return; let v=true; fetchJsonSafe(tcgmatchUrl("oficial")).then(d=>{ if(v&&d&&d.items) setTcgOficial(d); }); return ()=>{v=false;}; },[]);
-  const [tcgmatch,setTcgmatch]=React.useState(null);   // precios locales (TCGmatch) de las cartas de Price Watch
-  React.useEffect(()=>{ let v=true; fetchJsonSafe(tcgmatchUrl("watch")).then(d=>{ if(v&&d&&d.items) setTcgmatch(d); }); return ()=>{v=false;}; },[]);
   const [dkEstMeta,setDkEstMeta]=React.useState(null);   // Fueron meta: rotada | fuera | vigente
   const [dkCerca,setDkCerca]=React.useState(false);   // solo variantes a ≤ 15% de su mínimo histórico
   const [dkEnergias,setDkEnergias]=React.useState(false);   // energías y Code Cards ocultas de entrada
@@ -2132,7 +2132,7 @@ React.useEffect(()=>{
     // Historial de la variante elegida: el de su fila (si la tengo) y SIEMPRE el del pool (media, mín y máx por mes), como en Yu-Gi-Oh!/Digimon.
     // Si no la tengo y no hay fila, el precio del catálogo cierra la línea en «hoy».
     const hist=conVar
-      ?historialConMensual({priceHistory:filaSelPoke?(filaSelPoke.priceHistory||[]):(vSelPoke.market!=null?[{date:hoy,market:vSelPoke.market,low:vSelPoke.low??null,high:vSelPoke.high??null,src:"cat"}]:[]),histMes:mezclarHistMes(poolHmPoke,filaSelPoke&&filaSelPoke.histMes)})
+      ?historialConMensual({priceHistory:filaSelPoke?(filaSelPoke.priceHistory||[]):(vSelPoke.market!=null?[{date:hoy,market:vSelPoke.market,low:vSelPoke.low??null,high:vSelPoke.high??null,src:"csv",tid:String(vSelPoke.pid),var:vSelPoke.sub||null}]:[]),histMes:mezclarHistMes(poolHmPoke,filaSelPoke&&filaSelPoke.histMes)})
       :historialConMensual(detalle); // + meses anteriores (histMes, de tcgcsv) si la fila los tiene
     const cons=ctx==="coleccion"?(catalogEntry?getEstadoDark(detalle)==="conseguida":true):detalle.estado!=="hunting";
     const consV=conVar?!!filaSelPoke&&filaTiene(filaSelPoke):cons;      // ¿tengo ESTA variante?
@@ -2141,7 +2141,8 @@ React.useEffect(()=>{
     const idx=darkDetailList.indexOf(darkDetailId), nav=darkDetailList.length>1;
     const cerrar=()=>{setDarkDetailId(null);setDarkDetailRange("todo");setEditMode(false);};
     const est=ctx==="coleccion"?(cons?{label:esPoke&&Array.isArray(vsPoke)&&vsPoke.length>1&&nTengoPoke>0?`conseguida · ${nTengoPoke}/${vsPoke.length} variantes`:"conseguida",bg:"rgba(76,175,128,0.16)",color:"#4caf80"}:{label:"falta",bg:"#222",color:"#888"}):(ESTADOS[detalle.estado]||ESTADOS.sin_publicar);
-    const colLabel=detalle.carpeta||(catalogEntry?carpetaDeCat(catalogEntry):"");
+    const informativa=String(detalle.cardId).startsWith("misc-");   // catálogo: se consulta, no se marca
+    const colLabel=informativa?"":(detalle.carpeta||(catalogEntry?carpetaDeCat(catalogEntry):""));
     const dias=carta?.fechaCompra?Math.round((new Date(hoy+"T12:00:00")-new Date(carta.fechaCompra+"T12:00:00"))/86400000):null;
     const objetivo=carta?.precioObjetivo>0?carta.precioObjetivo:null;
     const objAlcanzado=!!(objetivo&&detalle.tcgMarket!=null&&detalle.tcgMarket<=objetivo);
@@ -2204,7 +2205,7 @@ React.useEffect(()=>{
               <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:3}}>
                 <div style={{fontFamily:"'Caveat',cursive",fontSize:20,fontWeight:700,color:"#fff",lineHeight:1.1,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{detalle.name}</div>
                 <div style={{...f,fontSize:10,color:"#777",lineHeight:1.3}}>#{detalle.number} · {etiquetaSet(detalle.setName||detalle.set,detalle.releaseDate)}{colLabel?` · ${colLabel}`:""}</div>
-                <div><span style={{...f,fontSize:9,background:est.bg,color:est.color,borderRadius:20,padding:"2px 9px",fontWeight:600}}>{est.label}</span></div>
+                {!informativa&&<div><span style={{...f,fontSize:9,background:est.bg,color:est.color,borderRadius:20,padding:"2px 9px",fontWeight:600}}>{est.label}</span></div>}
                 <div style={{marginTop:2}}>
                   <div style={lbl}>mercado{conVar?` · ${vSelPoke.etiqueta}`:""}</div>
                   {mkt
@@ -2217,7 +2218,7 @@ React.useEffect(()=>{
 {detalle.fm&&detalle.fm.min!=null&&<div data-t="minimo" style={{...f,fontSize:11,marginTop:4,color:detalle.fm.sobreMin!=null&&detalle.fm.sobreMin<=0.15?"#7fe08a":"#9aa"}}>📉 mínimo histórico ${detalle.fm.min.toFixed(2)} ({detalle.fm.minMes}) · hoy {detalle.fm.sobreMin==null?"—":(detalle.fm.sobreMin>=0?"+":"")+Math.round(detalle.fm.sobreMin*100)+"%"}{detalle.fm.sobreMin!=null&&detalle.fm.sobreMin<=0.15?" · cerca del mínimo":""}</div>}
 {detalle.meta&&<div data-t="meta" style={{...f,fontSize:11,marginTop:4,color:"#9ad0a0"}}>🏆 Meta: {Math.round(detalle.meta.uso*100)}% de los mazos la juegan · hasta {detalle.meta.copias} copias · {detalle.meta.mazos.map(m=>`${m.nombre} ${Math.round(m.pct)}%`).join(", ")}</div>}
 {(()=>{   // TCGmatch para todo Pokécripto: precio local por variante (solo la principal es exacta; las demás se estiman) y enlace a su página para confirmar
-  const par=detalle.tcgcsvPid?[String(detalle.tcgcsvPid),detalle.tcgcsvSub]:(detalle.precioProd?String(detalle.precioProd).split("|"):null);
+  const par=conVar&&vSelPoke.pid?[String(vSelPoke.pid),vSelPoke.sub]:(detalle.tcgcsvPid?[String(detalle.tcgcsvPid),detalle.tcgcsvSub]:(detalle.precioProd?String(detalle.precioProd).split("|"):null));
   if(!par||!tcgOficial||!tcgOficial.items) return null;
   const tm=tcgOficial.items[par[0]], clp=n=>n==null?"—":"$"+Math.round(n).toLocaleString("es-CL"), estilo={...f,fontSize:11,marginTop:4}, sub=par[1];
   const enlace=<a data-t="tcgmatch-enlace" href={tm&&tm.id?`https://tcgmatch.cl/producto/catalogo/${tm.id}`:"https://tcgmatch.cl/cartas/busqueda/tcg=pokemon&q="+encodeURIComponent(detalle.name||"")} target="_blank" rel="noopener noreferrer" style={{color:"#e8b86d",textDecoration:"underline",marginLeft:6}}>{tm&&tm.id?"↗ ver en TCGmatch":"↗ buscar en TCGmatch"}</a>;
@@ -2225,13 +2226,8 @@ React.useEffect(()=>{
   if(tm.m==null) return <div style={{...estilo,color:"rgba(255,255,255,0.35)"}}>🇨🇱 TCGmatch: sin precio aún{enlace}</div>;
   const dd2=diasDesde(tm.t), viejo=dd2!=null&&dd2>24, propia=!tm.pr||tm.pr===sub;
   if(propia) return <div data-t="tcgmatch" style={{...estilo,color:tm.v>0?"#e8b86d":"#8a7a5c"}}>🇨🇱 TCGmatch {clp(tm.m)} · desde {clp(tm.lo)} · {tm.v} {tm.v===1?"vendedor":"vendedores"}{tm.v===0?" (referencia: nadie lo vende hoy)":""}{viejo?" · ⏳ desactualizado":""}{enlace}</div>;
-  const est=tm.usd>0&&detalle.tcgMarket>0?tm.m*detalle.tcgMarket/tm.usd:null;
+  const est=tm.usd>0&&mkt>0?tm.m*mkt/tm.usd:null;
   return <div data-t="tcgmatch" style={{...estilo,color:"#8a7a5c"}}>🇨🇱 {est?`≈ ${clp(est)} (estimado)`:"sin dato local"} · TCGmatch solo precia la versión {tm.pr}{viejo?" · ⏳ desactualizado":""}{enlace}</div>; })()}
-{esWatch&&(()=>{ const pidW=String(detalle.tcgcsvPid||String(detalle.tcgcsvKey||detalle.precioProd||"").split("|")[0]); const tm=tcgmatch&&tcgmatch.items&&tcgmatch.items[pidW];
-                if(!tm) return null;
-                if(tm.clpMercado==null) return <div style={{...f,fontSize:10,color:"rgba(255,255,255,0.35)",marginTop:3}}>🇨🇱 TCGmatch: sin precio aún</div>;
-                const dias=diasDesde(tm.actualizado), clp=n=>n==null?"—":"$"+Math.round(n).toLocaleString("es-CL");
-                return <div data-t="tcgmatch" style={{...f,fontSize:11,color:tm.vendedores>0?"#e8b86d":"#8a7a5c",marginTop:4}}>🇨🇱 TCGmatch {clp(tm.clpMercado)} · desde {clp(tm.clpMin)} · {tm.vendedores} {tm.vendedores===1?"vendedor":"vendedores"}{tm.vendedores===0?" (precio de referencia, nadie lo vende hoy)":""}{tm.viejo||(dias!=null&&dias>3)?" · ⏳ desactualizado":""}</div>; })()}
                 </div>
                 <div style={{...f,fontSize:11,color:"#aaa",display:"flex",gap:8,flexWrap:"wrap"}}>
                   {esWatch&&objetivo&&<span style={{color:objAlcanzado?"#4caf80":"#ddd"}}>🎯 {fmtUSD(objetivo)}{objAlcanzado?" · alcanzado":""}</span>}
@@ -2253,7 +2249,7 @@ React.useEffect(()=>{
             {hist.length>=2&&(()=>{
               const deltas=computeTimeframeDeltas(hist);
               const celdas=[
-                ...metricas.map(m=>({label:m.label,txt:m.val?fmtUSD(parseFloat(m.val)):"—",color:m.val?m.color:"rgba(255,255,255,0.2)",sub:m.date?fmtDateShort(m.date):""})),
+                ...metricas.map(m=>({label:m.label,txt:m.val?(String(m.val).endsWith("%")?m.val:fmtUSD(parseFloat(m.val))):"—",color:m.val?m.color:"rgba(255,255,255,0.2)",sub:m.date?fmtDateShort(m.date):""})),
                 ];
               return(
                 <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:6,flex:"none"}}>
@@ -2297,8 +2293,8 @@ React.useEffect(()=>{
             )}
             {/* acciones en una sola fila, según el contexto */}
             <div style={{display:"flex",gap:6,flex:"none"}}>
-              {ctx==="coleccion"&&catalogEntry&&conVar&&filaBasePoke&&<button data-t="tengo" onClick={()=>marcarConPreguntas(filasPoke,vSelPoke,marcarVarPoke)} style={btnAcc(consV?"transparent":"#2e7d52",consV?"#999":"#fff")}>{consV?"↺ volver a hunting":"✓ marcar conseguida"}</button>}
-              {ctx==="coleccion"&&catalogEntry&&!(conVar&&filaBasePoke)&&<button onClick={()=>toggleDark(detalle.cardId)} style={btnAcc(cons?"transparent":"#2e7d52",cons?"#999":"#fff")}>{cons?"↺ volver a hunting":"✓ marcar conseguida"}</button>}
+              {!informativa&&ctx==="coleccion"&&catalogEntry&&conVar&&filaBasePoke&&<button data-t="tengo" onClick={()=>marcarConPreguntas(filasPoke,vSelPoke,marcarVarPoke)} style={btnAcc(consV?"transparent":"#2e7d52",consV?"#999":"#fff")}>{consV?"↺ volver a hunting":"✓ marcar conseguida"}</button>}
+              {!informativa&&ctx==="coleccion"&&catalogEntry&&!(conVar&&filaBasePoke)&&<button onClick={()=>toggleDark(detalle.cardId)} style={btnAcc(cons?"transparent":"#2e7d52",cons?"#999":"#fff")}>{cons?"↺ volver a hunting":"✓ marcar conseguida"}</button>}
               {carta&&<>
                 {carta.estado==="hunting"&&<button onClick={()=>updCarta(carta.id,{estado:"sin_publicar",fechaCompra:carta.fechaCompra||hoy})} style={btnAcc("#7c4dff")}>✓ ya la conseguí</button>}
                 {esCarpeta&&carta.estado!=="vendida"&&carta.estado!=="hunting"&&<>

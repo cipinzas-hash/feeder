@@ -35,6 +35,7 @@ const leerCat = async id => (await pagina(`https://tcgmatch.cl/producto/catalogo
 const grupos = JSON.parse(fs.readFileSync(path.join(DATA, "pokemon-variantes", "miscelaneos.json"), "utf8")).grupos;
 const universo = new Map();   // pid → grupo
 for (const g of grupos) for (const c of g.cartas) if (!universo.has(String(c[0]))) universo.set(String(c[0]), g);
+const propios = new Set();   // productos del inventario: se leen antes que nada
 const stapleSet = new Set();   // pids que se siguen de cerca (staples y todo lo del inventario)
 // Todo Pokécripto: las cartas de tu inventario (colecciones, staples y demás). Su producto sale de `precioProd` («pid|variante») y su set, del grupo donde está el pid en el historial.
 try {
@@ -48,8 +49,18 @@ try {
       const clave = r.precioProd || r.tcgcsvKey; if (!clave) { sinProducto++; continue; }
       const [pid, sub] = String(clave).split("|"), gid = grupoDe.get(pid); if (!gid || !nombres.has(gid)) { sinProducto++; continue; }
       const g = porGrupo.get(gid) || porGrupo.set(gid, { id: Number(gid), nombre: nombres.get(gid), cartas: [] }).get(gid);
-      g.cartas.push([pid, sub, r.name, r.number]); filas++;
+      g.cartas.push([pid, sub, r.name, r.number]); filas++; propios.add(pid);
     }
+    // y las otras variantes de esas mismas cartas, para que la ficha cambie de precio al elegirlas.
+    // Cada una va a SU edición y con SU número (las reimpresiones viven en otro set).
+    const vistos = new Set([...porGrupo.values()].flatMap(g => g.cartas.map(c => String(c[0])))), extra = [];
+    for (const [gid, g] of porGrupo) {
+      let shard; try { shard = JSON.parse(fs.readFileSync(path.join(DATA, "pokemon-variantes", `${gid}.json`), "utf8")); } catch { continue; }
+      const mios = new Set(g.cartas.map(c => String(c[0])));
+      for (const [k, lista] of Object.entries(shard.cartas || {})) if (lista.some(v => mios.has(String(v[0]))))
+        for (const v of lista) { const p = String(v[0]), dest = String(v[6] || gid); if (vistos.has(p) || !nombres.has(dest)) continue; vistos.add(p); extra.push([dest, [p, v[1], k.split("|")[1], v[8] || k.split("|")[0]]]); }
+    }
+    for (const [dest, c] of extra) (porGrupo.get(dest) || porGrupo.set(dest, { id: Number(dest), nombre: nombres.get(dest), cartas: [] }).get(dest)).cartas.push(c);
     for (const g of porGrupo.values()) { grupos.push(g); for (const c of g.cartas) { if (!universo.has(String(c[0]))) universo.set(String(c[0]), g); stapleSet.add(String(c[0])); } }
     console.log(`Inventario de Pokécripto: ${filas} filas con producto en ${porGrupo.size} sets; ${sinProducto} filas sin producto de TCGplayer.`);
   }
@@ -106,14 +117,14 @@ const mapa = await (await fetch("https://tcgmatch.cl/sitemap-sets.xml", { header
 const slugs = new Set([...mapa.matchAll(/<loc>https:\/\/tcgmatch\.cl\/cartas\/pokemon\/([^<]+)<\/loc>/g)].map(m => m[1]));
 const variantes = n => [...new Set([norm(n), norm(n.replace(/\./g, "-")), norm(n).replace(/-and-/g, "-"), norm(n.replace(/\./g, "-")).replace(/-and-/g, "-")])];
 const slugDe = nombre => {
-  const sinEra = nombre.replace(/^[A-Za-z]{1,5}[\d.]*\s*[:-]\s*/, ""), claves = [...variantes(nombre), ...variantes(sinEra)];
+  const sinEra = nombre.replace(/^[A-Za-z]{1,5}[\d.]*\s*[:-]\s*/, "").replace(/^EX\s+/, ""), claves = [...variantes(nombre), ...variantes(sinEra)];
   return ALIAS_SLUG[nombre] || [...slugs].find(x => claves.includes(x) || claves.includes(x.replace(/-and-/g, "-"))) || [...slugs].find(x => claves.some(c => x.endsWith(`-${c}`))) || null;
 };
 // Respaldo por parecido de palabras (p. ej. «EX FireRed & LeafGreen» ↔ «ex-fire-red-leaf-green»): se usa solo si el parecido es alto y claro
 const fichas = n => new Set(norm(n).split("-").filter(t => t && t !== "and"));
 const juntas = n => norm(n).replace(/-/g, "");
 function parecido(nombre) {
-  const sinEra = nombre.replace(/^[A-Za-z]{1,5}[\d.]*\s*[:-]\s*/, ""), a = fichas(sinEra), aj = juntas(sinEra);
+  const sinEra = nombre.replace(/^[A-Za-z]{1,5}[\d.]*\s*[:-]\s*/, "").replace(/^EX\s+/, ""), a = fichas(sinEra), aj = juntas(sinEra);
   let mejor = null, punt = 0;
   for (const x of slugs) { const b = fichas(x), inter = [...a].filter(t => b.has(t)).length, j = inter / (a.size + b.size - inter), mismas = juntas(x) === aj || juntas(x).replace(/^[a-z0-9]{1,6}/, "") === aj; const sc = mismas ? 1 : j; if (sc > punt) { punt = sc; mejor = x; } }
   return punt >= 0.7 ? mejor : null;
@@ -139,6 +150,13 @@ async function buscarPorNumero(slug, v, anclas) {
       pred += (n - m) || 1;
     }
   }
+}
+
+// Primero: lo tuyo que ya tiene página y nunca se ha leído
+for (const p of propios) {
+  if (agotado()) break;
+  if (!cache.pid[p] || items[p]) continue;
+  try { const cat = await leerCat(cache.pid[p]); if (cat) registrar(cat); else items[p] = { id: cache.pid[p], sp: 1, t: hoy }; } catch (e) { console.log(`pid ${p}: ${e.message}`); break; }
 }
 
 // 4) Mapear: sets con cartas sin id, primero los más chicos (así se completan más ediciones por corrida)

@@ -21,7 +21,7 @@ function printsDe(g) {
       number: numero.split("/")[0], numeroCompleto: numero, rarity: rareza, artist: "", image, imageHd: image.replace("_200w", "_in_1000x1000"),
       tcgcsvKey: `${pid}|${sub}`, tcgcsvGrupo: g.id, tcgcsvPid: pid, tcgcsvSub: sub, varianteEtiqueta: [sub, sufijo].filter(Boolean).join(" · "),
       tcgMarket: market ?? null, tcgLow: low ?? null, tcgHigh: high ?? null, tcgUpdated: market != null ? hoy : null,
-      priceHistory: market != null ? [{ date: hoy, market, low: low ?? null, high: high ?? null, tid: String(pid), var: sub || null }] : [],
+      priceHistory: market != null ? [{ date: hoy, market, low: low ?? null, high: high ?? null, tid: String(pid), var: sub || null, src: "csv" }] : [],
     };
   }).map(p => {   // las promos de un evento (Pokéween) tienen su propio bloque, con la fecha del evento
     const ev = /pok[eé]ween\s*(\d{4})?/i.exec(p.varianteEtiqueta);
@@ -52,7 +52,7 @@ function staplesDe(st, fechas) {   // cartas del meta competitivo (Limitless), u
       number: String(c.numero).split("/")[0], numeroCompleto: c.numero, rarity: c.rareza, artist: "", image, imageHd: image.replace("_200w", "_in_1000x1000"),
       tcgcsvKey: `${c.pid}|${c.sub}`, tcgcsvGrupo: c.grupo, tcgcsvPid: c.pid, tcgcsvSub: c.sub, varianteEtiqueta: [c.rareza, c.sub].filter(Boolean).join(" · "),
       tcgMarket: c.market ?? null, tcgLow: c.low ?? null, tcgHigh: c.high ?? null, tcgUpdated: c.market != null ? hoy : null,
-      priceHistory: c.market != null ? [{ date: hoy, market: c.market, low: c.low ?? null, high: c.high ?? null, tid: String(c.pid), var: c.sub || null }] : [],
+      priceHistory: c.market != null ? [{ date: hoy, market: c.market, low: c.low ?? null, high: c.high ?? null, tid: String(c.pid), var: c.sub || null, src: "csv" }] : [],
       meta: { uso: c.uso, copias: c.copias, mazos: c.mazos },
     };
   });
@@ -71,7 +71,7 @@ function fueronDe(fm, fechas) {
         number: String(i.numero).split("/")[0], numeroCompleto: i.numero, rarity: i.rareza, artist: "", image, imageHd: image.replace("_200w", "_in_1000x1000"),
         tcgcsvKey: `${i.pid}|${i.sub}`, tcgcsvGrupo: i.grupo, tcgcsvPid: i.pid, tcgcsvSub: i.sub, varianteEtiqueta: [i.rareza, i.sub].filter(Boolean).join(" · "),
         tcgMarket: i.market ?? null, tcgLow: i.low ?? null, tcgHigh: i.high ?? null, tcgUpdated: i.market != null ? hoy : null,
-        priceHistory: i.market != null ? [{ date: hoy, market: i.market, low: i.low ?? null, high: i.high ?? null, tid: String(i.pid), var: i.sub || null }] : [],
+        priceHistory: i.market != null ? [{ date: hoy, market: i.market, low: i.low ?? null, high: i.high ?? null, tid: String(i.pid), var: i.sub || null, src: "csv" }] : [],
         fm: { pico, temporada: tp, uso: c.uso, top8: c.top8, amplitud: c.amplitud, porResultados: !!c.porResultados, estado, marcas: c.marcas, min: i.min ?? null, minMes: i.minMes ?? null, sobreMin: i.sobreMin ?? null },
       };
     });

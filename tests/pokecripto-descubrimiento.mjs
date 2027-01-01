@@ -156,9 +156,9 @@ t("compactarHistorial: mes viejo = 1 punto (promedio, mínimo y máximo del mark
   const viejo = compactarHistorial([{ date: "2026-05-01", market: 1 }, { date: "2026-05-20", market: 3 }], "2026-10-26");
   assert.equal(viejo.length, 2); assert.equal(viejo.at(-1).market, 3);
   // el mes sigue abierto en la frontera: lo que entra a la ventana se suma al mensual con su peso
-  const a = compactarHistorial([{ date: "2026-10-20", market: 2, low: 1, high: 3 }, { date: "2026-10-27", market: 4, low: 2, high: 6 }, { date: "2026-11-30", market: 9, low: 9, high: 9 }], "2026-11-30");
+  const a = compactarHistorial([{ date: "2026-10-20", market: 2, low: 1, high: 3 }, { date: "2026-10-27", market: 4, low: 2, high: 6 }, { date: "2026-12-15", market: 9, low: 9, high: 9 }], "2026-12-15");
   assert.equal(a.length, 2); assert.deepEqual(a[0], { date: "2026-10-27", market: 3, low: 2, high: 4, n: 2, agg: true });
-  const b = compactarHistorial([...a, { date: "2026-12-05", market: 1, low: 1, high: 1 }, { date: "2026-12-30", market: 2, low: 2, high: 2 }], "2026-12-31");
-  assert.equal(b.filter(x => x.agg).length, 2); assert.equal(b.find(x => x.date === "2026-11-30")?.n, 1); // nov (1 punto) y oct (n=2) quedan separados
+  const b = compactarHistorial([...a, { date: "2027-01-05", market: 1, low: 1, high: 1 }, { date: "2027-01-30", market: 2, low: 2, high: 2 }], "2027-01-31");
+  assert.equal(b.filter(x => x.agg).length, 2); assert.equal(b.find(x => x.date === "2026-12-15")?.n, 1); // dic (1 punto) y oct (n=2) quedan separados
 });
 console.log(`\n${n} pruebas en verde`);
