@@ -1,14 +1,34 @@
 {
- "generatedAt": "2026-12-31T20:37:27.134Z",
+ "generatedAt": "2027-01-01T20:56:50.622Z",
  "categories": [
   {
    "cat": "Melee",
    "items": [
     {
+     "guid": "melee-archivo-tournament/smash-summit-10-online/event/melee-singles",
+     "title": "Resultado final: Smash Summit 10 Online",
+     "link": "https://www.start.gg/tournament/smash-summit-10-online/event/melee-singles",
+     "summary": "Zain llegó al Smash Summit 10 Online como el máximo favorito y terminó por barrer el bracket sin conceder un solo set, dejando claro que su Marth no tenía rival en esta edición. Aunque Mang0 forzó la maquinaria hasta el límite en una Winners Final de 3-1 y arrastró el duelo hasta el último juego en la Gran Final, el sembrado número uno sostuvo la presión con un 3-2 definitivo. Por el otro lado del cuadro, el camino de Mang0 fue una lucha constante contra el resto del Top 3, sobreviviendo a un ajustado 3-2 contra iBDW en la Losers Final tras haber despachado previamente a Wizzrobe. Zain impuso su ritmo desde el inicio y ni siquiera la remontada de Mang0 desde el cuadro de perdedores alcanzó para frenar su camino directo al primer lugar.",
+     "image": null,
+     "pubDate": "2020-11-19T12:00:00.000Z",
+     "source": "Smash Summit 10 Online",
+     "categoria": "Melee",
+     "fullText": null,
+     "videoId": null,
+     "startSeconds": 0,
+     "esArchivo": true,
+     "top8Clips": [],
+     "upsetClips": [],
+     "docClips": [],
+     "startAt": 1605808800,
+     "legacy": true,
+     "liberadoAt": "2027-01-01T20:56:50.622Z"
+    },
+    {
      "guid": "melee-archivo-tournament/saving-mr-lombardi-2/event/melee-singles",
      "title": "Resultado final: Saving Mr. Lombardi 2",
      "link": "https://www.start.gg/tournament/saving-mr-lombardi-2/event/melee-singles",
-     "summary": "Nadie imaginó que Fiction, desde su condición de primer cabeza de serie, desmantelaría el cuadro principal con una solidez absoluta: avanzó directo a la cima sin ceder un solo set ante la élite del bracket. La verdadera batalla fue por la supervivencia, donde iBDW demostró una resiliencia implacable al caer en la final de ganadores, navegar el camino de perdedores eliminando a S2J y regresar para desafiar nuevamente al líder. Sin embargo, en el duelo definitivo, la jerarquía de Fiction se mantuvo intacta para cerrar el torneo. Fue un ejercicio de dominio quirúrgico.",
+     "summary": "La historia de Saving Mr. Lombardi 2 se escribió a través de la impecable jerarquía de Fiction, quien llegó como primer cabeza de serie y barrió el bracket sin ceder un solo set ante sus rivales. Mientras el torneo se convulsionaba con las caídas inesperadas de los favoritos, como la eliminación de HugS a manos de Bizzarro Flame, iBDW lograba sortear el peligro en el lado bajo para forzar una revancha en la gran final tras superar a S2J en la final de perdedores. Sin embargo, Fiction mantuvo el control total del escenario: tras superar a iBDW en la final de ganadores, reafirmó su dominio absoluto en el duelo definitivo para sellar su victoria sin dejar lugar a dudas. Imbatible.",
      "image": null,
      "pubDate": "2020-02-01T12:00:00.000Z",
      "source": "Saving Mr. Lombardi 2",
@@ -1110,69 +1130,141 @@
  ],
  "cola": {
   "total": 98,
-  "liberados": 5,
+  "liberados": 6,
   "omitidos": 0,
-  "restantes": 93,
-  "conClipsPendientes": 5
+  "restantes": 92,
+  "conClipsPendientes": 6
  },
  "depuracion": {
-  "corrida": "2026-12-31T20:37:27.134Z",
+  "corrida": "2027-01-01T20:56:50.622Z",
   "meleeDebug": [
    {
     "meleemajorsCount": 1,
     "meleemajorsSlugs": [
-     "tournament/saving-mr-lombardi-2/event/melee-singles"
+     "tournament/smash-summit-10-online/event/melee-singles"
     ]
    },
    {
     "combinedCount": 1,
     "combinedSlugs": [
-     "tournament/saving-mr-lombardi-2/event/melee-singles"
+     "tournament/smash-summit-10-online/event/melee-singles"
     ],
     "previousTrackedCount": 0,
     "previousProcessedCount": 0
    },
    {
-    "slug": "tournament/saving-mr-lombardi-2/event/melee-singles",
-    "tournamentName": "Saving Mr. Lombardi 2",
+    "slug": "tournament/smash-summit-10-online/event/melee-singles",
+    "tournamentName": "Smash Summit 10 Online",
     "state": "COMPLETED",
-    "eventId": 427281,
+    "eventId": 529399,
     "edicionRank": 2019,
     "yaProcesado": false
    },
    {
-    "slug": "tournament/saving-mr-lombardi-2/event/melee-singles",
-    "tournamentName": "Saving Mr. Lombardi 2",
-    "setsCount": 380
+    "slug": "tournament/smash-summit-10-online/event/melee-singles",
+    "tournamentName": "Smash Summit 10 Online",
+    "setsCount": 62
    },
    {
-    "slug": "tournament/saving-mr-lombardi-2/event/melee-singles",
-    "tournamentName": "Saving Mr. Lombardi 2",
+    "slug": "tournament/smash-summit-10-online/event/melee-singles",
+    "tournamentName": "Smash Summit 10 Online",
     "top8SinVideo": [
      {
+      "ronda": "Winners Quarter-Final",
+      "g": "Zain",
+      "p": "Ginger",
+      "motivo": "sin match con ambos (mejor: 3 ambos=false \"Plup vs Ginger - Singles Pools: Pool 2 - Smash Summit 10 | Fox vs Falc\")"
+     },
+     {
+      "ronda": "Winners Quarter-Final",
+      "g": "PG | iBDW",
+      "p": "Liquid | Hungrybox",
+      "motivo": "sin match con ambos (mejor: 3 ambos=false \"Mang0 vs iBDW - Singles Bracket: Losers' Finals - Smash Summit 10 | Fa\")"
+     },
+     {
+      "ronda": "Winners Quarter-Final",
+      "g": "C9 | Mang0",
+      "p": "S2J",
+      "motivo": "sin match con ambos (mejor: 3 ambos=false \"n0ne vs S2J - Smash Summit 10 Top 8\")"
+     },
+     {
+      "ronda": "Winners Quarter-Final",
+      "g": "Envy | Wizzrobe",
+      "p": "UYU | n0ne",
+      "motivo": "guarda del título: \"Wizzrobe vs n0ne - Singles Bracket: Quarterfinals - Smash Summit 10 | \""
+     },
+     {
       "ronda": "Losers Round 3",
-      "g": "S2J",
-      "p": "Mango's Friend | Lucky",
-      "motivo": "no está en el canal (81 subidas en la ventana, listado completo; sinAmbos=81; títulos con solo uno de los dos: \"Saving Mr. Lombardi 2 - iBDW (Fox) VS S2J (Captain Falcon) - SSBM - Losers Finals\" | \"Saving Mr. Lombardi 2 - Professor Pro (Fox) VS S2J (Captain Falcon) - SSBM - Losers Semis\" | \"Saving Mr. Lombardi 2 - Professor Pro (Fox) VS S2J (Captain Falcon) - SSBM - Winners Quart\" | \"Saving Mr. Lombardi 2 - Lucky (Fox) VS iBDW (Fox) - SSBM - Winners Quarters\" | \"Saving Mr. Lombardi 2 - Lucky (Fox) VS TNC | null (Fox) - SSBM - Floated Round Robin (C1)\" | \"Saving Mr. Lombardi 2 - Lucky (Fox) VS Fiction (Fox) - SSBM - Floated Round Robin (C1)\")"
+      "g": "UYU | n0ne",
+      "p": "S2J",
+      "motivo": "guarda del título: \"n0ne vs S2J - Smash Summit 10 Top 8\""
+     },
+     {
+      "ronda": "Losers Round 3",
+      "g": "Ginger",
+      "p": "Liquid | Hungrybox",
+      "motivo": "guarda del título: \"Hungrybox vs Ginger - Singles Bracket: Losers' Round 3 - Smash Summit \""
+     },
+     {
+      "ronda": "Winners Semi-Final",
+      "g": "Zain",
+      "p": "PG | iBDW",
+      "motivo": "guarda del título: \"Zain vs iBDW - Singles Bracket: Semifinals - Smash Summit 10 | Marth v\""
+     },
+     {
+      "ronda": "Winners Semi-Final",
+      "g": "C9 | Mang0",
+      "p": "Envy | Wizzrobe",
+      "motivo": "guarda del título: \"LACS 3 | WF: Wizzrobe vs Mang0 (Falco)\""
      },
      {
       "ronda": "Losers Quarter-Final",
-      "g": "S2J",
+      "g": "PG | iBDW",
+      "p": "UYU | n0ne",
+      "motivo": "sin match con ambos (mejor: 3 ambos=false \"n0ne vs Captain Faceroll - Smash Summit 10 Pools\")"
+     },
+     {
+      "ronda": "Losers Quarter-Final",
+      "g": "Envy | Wizzrobe",
       "p": "Ginger",
-      "motivo": "no está en el canal (81 subidas en la ventana, listado completo; sinAmbos=81; títulos con solo uno de los dos: \"Saving Mr. Lombardi 2 - iBDW (Fox) VS S2J (Captain Falcon) - SSBM - Losers Finals\" | \"Saving Mr. Lombardi 2 - Professor Pro (Fox) VS S2J (Captain Falcon) - SSBM - Losers Semis\" | \"Saving Mr. Lombardi 2 - Fiction (Fox) VS Ginger (Falco) - SSBM - Winners Semis\" | \"Saving Mr. Lombardi 2 - Professor Pro (Fox) VS S2J (Captain Falcon) - SSBM - Winners Quart\" | \"Saving Mr. Lombardi 2 - CLG | SFAT (Fox) VS Ginger (Falco) - SSBM - Winners Quarters\")"
+      "motivo": "sin match con ambos (mejor: 3 ambos=false \"Ginger vs Lucky - Singles Bracket: Losers' Round 2 - Smash Summit 10 |\")"
+     },
+     {
+      "ronda": "Winners Final",
+      "g": "Zain",
+      "p": "C9 | Mang0",
+      "motivo": "guarda del título: \"Leffen loses subs to Mang0 after Zain Loses to Eddie Mexico because of\""
+     },
+     {
+      "ronda": "Losers Semi-Final",
+      "g": "PG | iBDW",
+      "p": "Envy | Wizzrobe",
+      "motivo": "guarda del título: \"LACS 3 | LF: Wizzrobe vs IBDW (Fox)\""
+     },
+     {
+      "ronda": "Losers Final",
+      "g": "C9 | Mang0",
+      "p": "PG | iBDW",
+      "motivo": "guarda del título: \"Mang0 vs iBDW - Singles Bracket: Losers' Finals - Smash Summit 10 | Fa\""
+     },
+     {
+      "ronda": "Grand Final",
+      "g": "Zain",
+      "p": "C9 | Mang0",
+      "motivo": "guarda del título: \"SCL1.1 - Zain (Marth) vs Mang0 (Falco) - Division 1 - Grand Finals\""
      }
     ]
    },
    {
-    "slug": "tournament/saving-mr-lombardi-2/event/melee-singles",
-    "tournamentName": "Saving Mr. Lombardi 2",
+    "slug": "tournament/smash-summit-10-online/event/melee-singles",
+    "tournamentName": "Smash Summit 10 Online",
     "presupuestoAgotado": false,
     "top8Completo": false,
     "reintentaraProximaCorrida": true,
-    "top8ClipsEncontrados": 12,
+    "top8ClipsEncontrados": 0,
     "top8Candidatos": 14,
-    "upsetClipsEncontrados": 9,
-    "upsetCandidatos": 33,
+    "upsetClipsEncontrados": 0,
+    "upsetCandidatos": 11,
     "docClipsEncontrados": 0,
     "docCandidatos": 0
    }
@@ -1196,7 +1288,148 @@
     "conocidosEnListado": "23/23"
    }
   ],
-  "vodClipDebug": [],
+  "vodClipDebug": [
+   {
+    "q": "Smash Summit 10 Online GRAND FINALS Zain vs Mang0",
+    "itemsFound": 25,
+    "bestScore": 9,
+    "ambos": true,
+    "primerTitulo": "Mang0 vs iBDW - Singles Bracket: Losers&#39; Finals - Smash Summit 10 | Falco vs Fox"
+   },
+   {
+    "q": "Smash Summit 10 Online TOP 8 Zain vs Ginger",
+    "itemsFound": 25,
+    "bestScore": 3,
+    "ambos": false,
+    "primerTitulo": "Plup vs Ginger - Singles Pools: Pool 2 - Smash Summit 10 | Fox vs Falco"
+   },
+   {
+    "q": "Smash Summit 10 Online TOP 8 iBDW vs Hungrybox",
+    "itemsFound": 25,
+    "bestScore": 3,
+    "ambos": false,
+    "primerTitulo": "Mang0 vs iBDW - Singles Bracket: Losers&#39; Finals - Smash Summit 10 | Falco vs Fox"
+   },
+   {
+    "q": "Smash Summit 10 Online TOP 8 Mang0 vs S2J",
+    "itemsFound": 25,
+    "bestScore": 3,
+    "ambos": false,
+    "primerTitulo": "THAT&#39;S THE MANG0 - Mang0 Falco Summit 10 Highlights - Super Smash Bros. Melee"
+   },
+   {
+    "q": "Smash Summit 10 Online TOP 8 Wizzrobe vs n0ne",
+    "itemsFound": 25,
+    "bestScore": 6,
+    "ambos": true,
+    "primerTitulo": "Wizzrobe vs n0ne - Singles Bracket: Quarterfinals - Smash Summit 10 | Cpt Falcon vs Cpt Falcon"
+   },
+   {
+    "q": "n0ne vs S2J Smash Summit 10 Online",
+    "itemsFound": 25,
+    "bestScore": 6,
+    "ambos": true,
+    "primerTitulo": "n0ne vs S2J - Smash Summit 10 Top 8"
+   },
+   {
+    "q": "Ginger vs Hungrybox Smash Summit 10 Online",
+    "itemsFound": 25,
+    "bestScore": 6,
+    "ambos": true,
+    "primerTitulo": "Hungrybox vs Ginger - Singles Bracket: Losers&#39; Round 3 - Smash Summit 10 | Puff vs Falco"
+   },
+   {
+    "q": "Smash Summit 10 Online TOP 8 Zain vs iBDW",
+    "itemsFound": 25,
+    "bestScore": 6,
+    "ambos": true,
+    "primerTitulo": "Zain vs iBDW - Singles Bracket: Semifinals - Smash Summit 10 | Marth vs Fox"
+   },
+   {
+    "q": "Smash Summit 10 Online TOP 8 Mang0 vs Wizzrobe",
+    "itemsFound": 25,
+    "bestScore": 6,
+    "ambos": true,
+    "primerTitulo": "Smash Summit 10 - Recap"
+   },
+   {
+    "q": "Smash Summit 10 Online TOP 8 iBDW vs n0ne",
+    "itemsFound": 25,
+    "bestScore": 3,
+    "ambos": false,
+    "primerTitulo": "n0ne vs Captain Faceroll - Smash Summit 10 Pools"
+   },
+   {
+    "q": "Smash Summit 10 Online TOP 8 Wizzrobe vs Ginger",
+    "itemsFound": 25,
+    "bestScore": 3,
+    "ambos": false,
+    "primerTitulo": "Smash Summit 10 - Recap"
+   },
+   {
+    "q": "Smash Summit 10 Online WINNERS FINALS Zain vs Mang0",
+    "itemsFound": 25,
+    "bestScore": 6,
+    "ambos": true,
+    "primerTitulo": "Mang0 vs iBDW - Singles Bracket: Losers&#39; Finals - Smash Summit 10 | Falco vs Fox"
+   },
+   {
+    "q": "Smash Summit 10 Online TOP 8 iBDW vs Wizzrobe",
+    "itemsFound": 25,
+    "bestScore": 6,
+    "ambos": true,
+    "primerTitulo": "Smash Summit 10 - Recap"
+   },
+   {
+    "q": "Smash Summit 10 Online LOSERS FINALS Mang0 vs iBDW",
+    "itemsFound": 25,
+    "bestScore": 6,
+    "ambos": true,
+    "primerTitulo": "Mang0 vs iBDW - Singles Bracket: Losers&#39; Finals - Smash Summit 10 | Falco vs Fox"
+   },
+   {
+    "q": "Smash Summit 10 Online GRAND FINALS Zain vs Mang0",
+    "itemsFound": 25,
+    "bestScore": 9,
+    "ambos": true,
+    "primerTitulo": "Mango&#39;s Crazy Run At Smash Summit 10"
+   },
+   {
+    "q": "Soonsay vs Captain Faceroll Smash Summit 10 Online",
+    "itemsFound": 25,
+    "bestScore": 3,
+    "ambos": false,
+    "primerTitulo": "Faceroll vs Soonsay - Singles Pools: Pool 4 - Smash Summit 10 | Sheik vs Fox"
+   },
+   {
+    "q": "Lucky vs Captain Faceroll Smash Summit 10 Online",
+    "itemsFound": 25,
+    "bestScore": 3,
+    "ambos": false,
+    "primerTitulo": "n0ne vs Faceroll - Singles Pools: Pool 4 - Smash Summit 10 | Captain Falcon vs Sheik"
+   },
+   {
+    "q": "Magi vs Plup Smash Summit 10 Online",
+    "itemsFound": 25,
+    "bestScore": 6,
+    "ambos": true,
+    "primerTitulo": "Plup vs Magi - Singles Pools: Pool 2 - Smash Summit 10 | Fox vs Falco"
+   },
+   {
+    "q": "Soonsay vs Axe Smash Summit 10 Online",
+    "itemsFound": 25,
+    "bestScore": 3,
+    "ambos": false,
+    "primerTitulo": "Faceroll vs Soonsay - Singles Pools: Pool 4 - Smash Summit 10 | Sheik vs Fox"
+   },
+   {
+    "q": "FatGoku vs Spark Smash Summit 10 Online",
+    "itemsFound": 25,
+    "bestScore": 3,
+    "ambos": false,
+    "primerTitulo": "SFAT vs FatGoku - Singles Bracket: Losers&#39; Round 1 - Smash Summit 10 | Fox vs Fox"
+   }
+  ],
   "docClipDebug": []
  }
 }
