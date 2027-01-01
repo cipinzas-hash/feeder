@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T17:57:51.294Z",
+  "generatedAt": "2027-01-01T23:28:02.600Z",
   "categories": [
     {
       "cat": "Películas",
@@ -1076,6 +1076,87 @@
           "trending": true
         },
         {
+          "guid": "tmdb-movie-1567605",
+          "title": "Scrooge y los fantasmas de la Navidad",
+          "link": "https://www.themoviedb.org/movie/1567605",
+          "summary": "Reimaginación del clásico literario, una historia de fantasmas ambientada en el Londres de Dickens que sigue el viaje sobrenatural de un hombre para enfrentarse a su pasado, presente y futuro y luchar por una segunda oportunidad.",
+          "image": "https://image.tmdb.org/t/p/w500/gnG15MkiNeObCoPbHcLUX4zrNWh.jpg",
+          "pubDate": "2026-11-11",
+          "source": "TMDb",
+          "categoria": "Películas",
+          "firstSeenAt": "2026-12-12T03:04:13.194Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 7.2,
+            "rt": 55,
+            "metascore": 46,
+            "tmdb": 7.5
+          },
+          "status": "Released",
+          "nextEpisodeDate": null,
+          "numberOfSeasons": null,
+          "seasons": null,
+          "currentSeason": null,
+          "reviews": null,
+          "trailer": {
+            "key": "D-n-lqKVr78",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Johnny Depp",
+              "character": "Ebenezer Scrooge",
+              "order": 0
+            },
+            {
+              "name": "Rupert Grint",
+              "character": "Bob Cratchit",
+              "order": 1
+            },
+            {
+              "name": "Daisy Ridley",
+              "character": "Clara",
+              "order": 2
+            },
+            {
+              "name": "Ian McKellen",
+              "character": "Jacob Marley",
+              "order": 3
+            },
+            {
+              "name": "Andrea Riseborough",
+              "character": "Ghost of Christmas Past",
+              "order": 4
+            },
+            {
+              "name": "Sam Claflin",
+              "character": "Fred",
+              "order": 5
+            },
+            {
+              "name": "Tramell Tillman",
+              "character": "Ghost of Christmas Present",
+              "order": 6
+            },
+            {
+              "name": "Arthur Conti",
+              "character": "Young Ebenezer",
+              "order": 7
+            },
+            {
+              "name": "Ellie Bamber",
+              "character": "Belle",
+              "order": 8
+            },
+            {
+              "name": "Henry Lloyd-Hughes",
+              "character": "Topper",
+              "order": 9
+            }
+          ],
+          "trending": true
+        },
+        {
           "guid": "tmdb-movie-1368337",
           "title": "La Odisea",
           "link": "https://www.themoviedb.org/movie/1368337",
@@ -1158,87 +1239,6 @@
             {
               "name": "Jarreth J. Merz",
               "character": "Leodes",
-              "order": 9
-            }
-          ],
-          "trending": true
-        },
-        {
-          "guid": "tmdb-movie-1567605",
-          "title": "Scrooge y los fantasmas de la Navidad",
-          "link": "https://www.themoviedb.org/movie/1567605",
-          "summary": "Reimaginación del clásico literario, una historia de fantasmas ambientada en el Londres de Dickens que sigue el viaje sobrenatural de un hombre para enfrentarse a su pasado, presente y futuro y luchar por una segunda oportunidad.",
-          "image": "https://image.tmdb.org/t/p/w500/gnG15MkiNeObCoPbHcLUX4zrNWh.jpg",
-          "pubDate": "2026-11-11",
-          "source": "TMDb",
-          "categoria": "Películas",
-          "firstSeenAt": "2026-12-12T03:04:13.194Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 7.2,
-            "rt": 55,
-            "metascore": 46,
-            "tmdb": 7.5
-          },
-          "status": "Released",
-          "nextEpisodeDate": null,
-          "numberOfSeasons": null,
-          "seasons": null,
-          "currentSeason": null,
-          "reviews": null,
-          "trailer": {
-            "key": "D-n-lqKVr78",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Johnny Depp",
-              "character": "Ebenezer Scrooge",
-              "order": 0
-            },
-            {
-              "name": "Rupert Grint",
-              "character": "Bob Cratchit",
-              "order": 1
-            },
-            {
-              "name": "Daisy Ridley",
-              "character": "Clara",
-              "order": 2
-            },
-            {
-              "name": "Ian McKellen",
-              "character": "Jacob Marley",
-              "order": 3
-            },
-            {
-              "name": "Andrea Riseborough",
-              "character": "Ghost of Christmas Past",
-              "order": 4
-            },
-            {
-              "name": "Sam Claflin",
-              "character": "Fred",
-              "order": 5
-            },
-            {
-              "name": "Tramell Tillman",
-              "character": "Ghost of Christmas Present",
-              "order": 6
-            },
-            {
-              "name": "Arthur Conti",
-              "character": "Young Ebenezer",
-              "order": 7
-            },
-            {
-              "name": "Ellie Bamber",
-              "character": "Belle",
-              "order": 8
-            },
-            {
-              "name": "Henry Lloyd-Hughes",
-              "character": "Topper",
               "order": 9
             }
           ],
@@ -3460,63 +3460,423 @@
           ]
         },
         {
-          "guid": "tmdb-tv-65270",
-          "title": "라디오스타",
-          "link": "https://www.themoviedb.org/tv/65270",
-          "summary": "“Radio Star” es un programa de entrevistas musicales surcoreano donde los invitados y los presentadores hablan abierta e íntimamente sobre sus vidas, su pasado y su trabajo. Forma parte del bloque de programación “Golden Fishery” de Munhwa Broadcasting Corporation.",
-          "image": "https://image.tmdb.org/t/p/w500/ofo50w2DTFcPkOm3iguWGU3Y8cw.jpg",
-          "pubDate": "2007-05-30",
+          "guid": "tmdb-tv-2661",
+          "title": "Kamen Rider",
+          "link": "https://www.themoviedb.org/tv/2661",
+          "summary": "Cada temporada de Kamen Rider presenta una historia diferente con personajes y tramas independientes, aunque todas siguen un esquema similar. El protagonista suele ser un motorista que por diversos medios, la mayor de las veces tecnológicos y a veces mágicos o combinación de ambos según la temporada, se transforma, siempre utilizando la frase Henshin (\"transformación\") en un superhéroe llamado Kamen Rider con un traje blindado y una máscara que generalmente está decorada recordando a un insecto.En unas temporadas hay un solo Kamen Rider, mientras que en otras hay dos o más, habiendo algunas que presentan más de diez Riders diferentes. Estos Riders luchan contra enemigos diversos o incluso a veces entre ellos. Los poderes del Kamen Rider siempre tienen un origen estrechamente relacionado con  los villanos, pero usa esos poderes para el bien en lugar de para el mal, y esta relación se convierte en fuente de conflictos argumentales según la temporada.",
+          "image": "https://image.tmdb.org/t/p/w500/fIJNVBa6MJStPiOvhLV69nAdu0e.jpg",
+          "pubDate": "1971-04-03",
           "source": "TMDb",
           "categoria": "Series",
-          "firstSeenAt": "2026-12-08T21:47:59.367Z",
+          "firstSeenAt": "2027-01-01T23:28:01.202Z",
           "fullText": null,
           "rating": {
-            "imdb": null,
+            "imdb": 7.6,
             "rt": null,
             "metascore": null,
-            "tmdb": 5.3
+            "tmdb": 6.4
           },
           "status": "Returning Series",
-          "nextEpisodeDate": "2027-01-06",
-          "numberOfSeasons": 2,
+          "nextEpisodeDate": "2027-01-03",
+          "numberOfSeasons": 37,
           "seasons": [
             {
               "numero": 1,
-              "episodios": 1000,
-              "fechaEstreno": "2007-05-30"
+              "episodios": 98,
+              "fechaEstreno": "1971-04-03"
             },
             {
               "numero": 2,
-              "episodios": 0,
-              "fechaEstreno": null
+              "episodios": 52,
+              "fechaEstreno": "1973-02-17"
+            },
+            {
+              "numero": 3,
+              "episodios": 35,
+              "fechaEstreno": "1974-02-16"
+            },
+            {
+              "numero": 4,
+              "episodios": 24,
+              "fechaEstreno": "1974-10-19"
+            },
+            {
+              "numero": 5,
+              "episodios": 39,
+              "fechaEstreno": "1975-04-05"
+            },
+            {
+              "numero": 6,
+              "episodios": 54,
+              "fechaEstreno": "1979-10-05"
+            },
+            {
+              "numero": 7,
+              "episodios": 48,
+              "fechaEstreno": "1980-10-17"
+            },
+            {
+              "numero": 8,
+              "episodios": 51,
+              "fechaEstreno": "1987-10-04"
+            },
+            {
+              "numero": 9,
+              "episodios": 47,
+              "fechaEstreno": "1988-10-23"
+            },
+            {
+              "numero": 10,
+              "episodios": 49,
+              "fechaEstreno": "2000-01-30"
+            },
+            {
+              "numero": 11,
+              "episodios": 51,
+              "fechaEstreno": "2001-01-28"
+            },
+            {
+              "numero": 12,
+              "episodios": 50,
+              "fechaEstreno": "2002-02-03"
+            },
+            {
+              "numero": 13,
+              "episodios": 50,
+              "fechaEstreno": "2003-01-26"
+            },
+            {
+              "numero": 14,
+              "episodios": 49,
+              "fechaEstreno": "2004-01-25"
+            },
+            {
+              "numero": 15,
+              "episodios": 48,
+              "fechaEstreno": "2005-01-30"
+            },
+            {
+              "numero": 16,
+              "episodios": 49,
+              "fechaEstreno": "2006-01-29"
+            },
+            {
+              "numero": 17,
+              "episodios": 49,
+              "fechaEstreno": "2007-01-28"
+            },
+            {
+              "numero": 18,
+              "episodios": 48,
+              "fechaEstreno": "2008-01-27"
+            },
+            {
+              "numero": 19,
+              "episodios": 31,
+              "fechaEstreno": "2009-01-25"
+            },
+            {
+              "numero": 20,
+              "episodios": 49,
+              "fechaEstreno": "2009-09-06"
+            },
+            {
+              "numero": 21,
+              "episodios": 48,
+              "fechaEstreno": "2010-09-05"
+            },
+            {
+              "numero": 22,
+              "episodios": 48,
+              "fechaEstreno": "2011-09-04"
+            },
+            {
+              "numero": 23,
+              "episodios": 53,
+              "fechaEstreno": "2012-09-02"
+            },
+            {
+              "numero": 24,
+              "episodios": 47,
+              "fechaEstreno": "2013-10-06"
+            },
+            {
+              "numero": 25,
+              "episodios": 48,
+              "fechaEstreno": "2014-10-05"
+            },
+            {
+              "numero": 26,
+              "episodios": 50,
+              "fechaEstreno": "2015-10-04"
+            },
+            {
+              "numero": 27,
+              "episodios": 45,
+              "fechaEstreno": "2016-10-02"
+            },
+            {
+              "numero": 28,
+              "episodios": 49,
+              "fechaEstreno": "2017-09-03"
+            },
+            {
+              "numero": 29,
+              "episodios": 49,
+              "fechaEstreno": "2018-09-02"
+            },
+            {
+              "numero": 30,
+              "episodios": 45,
+              "fechaEstreno": "2019-09-01"
+            },
+            {
+              "numero": 31,
+              "episodios": 48,
+              "fechaEstreno": "2020-09-06"
+            },
+            {
+              "numero": 32,
+              "episodios": 50,
+              "fechaEstreno": "2021-09-05"
+            },
+            {
+              "numero": 33,
+              "episodios": 49,
+              "fechaEstreno": "2022-09-04"
+            },
+            {
+              "numero": 34,
+              "episodios": 50,
+              "fechaEstreno": "2023-09-03"
+            },
+            {
+              "numero": 35,
+              "episodios": 50,
+              "fechaEstreno": "2024-09-01"
+            },
+            {
+              "numero": 36,
+              "episodios": 50,
+              "fechaEstreno": "2025-09-07"
+            },
+            {
+              "numero": 37,
+              "episodios": 25,
+              "fechaEstreno": "2026-09-06"
             }
           ],
-          "currentSeason": 1,
+          "currentSeason": 37,
           "reviews": null,
           "trailer": {
-            "key": "_HnZgz-fp9s",
+            "key": "FY4TBfTLPEM",
+            "site": "YouTube"
+          },
+          "cast": []
+        },
+        {
+          "guid": "tmdb-tv-2734",
+          "title": "Ley y orden: Unidad de Víctimas Especiales",
+          "link": "https://www.themoviedb.org/tv/2734",
+          "summary": "Una unidad especial de la policía de Nueva York se dedica a investigar delitos de carácter sexual: violaciones, pedofilia y malos tratos infantiles.",
+          "image": "https://image.tmdb.org/t/p/w500/zvQDigyHIZMKWT8QciLn9xFtGAc.jpg",
+          "pubDate": "1999-09-20",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2027-01-01T23:28:01.348Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 8.1,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 8
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2027-01-07",
+          "numberOfSeasons": 28,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 22,
+              "fechaEstreno": "1999-09-20"
+            },
+            {
+              "numero": 2,
+              "episodios": 21,
+              "fechaEstreno": "2000-10-20"
+            },
+            {
+              "numero": 3,
+              "episodios": 23,
+              "fechaEstreno": "2001-09-28"
+            },
+            {
+              "numero": 4,
+              "episodios": 25,
+              "fechaEstreno": "2002-09-27"
+            },
+            {
+              "numero": 5,
+              "episodios": 25,
+              "fechaEstreno": "2003-09-23"
+            },
+            {
+              "numero": 6,
+              "episodios": 23,
+              "fechaEstreno": "2004-09-21"
+            },
+            {
+              "numero": 7,
+              "episodios": 22,
+              "fechaEstreno": "2005-09-20"
+            },
+            {
+              "numero": 8,
+              "episodios": 22,
+              "fechaEstreno": "2006-09-19"
+            },
+            {
+              "numero": 9,
+              "episodios": 19,
+              "fechaEstreno": "2007-09-25"
+            },
+            {
+              "numero": 10,
+              "episodios": 22,
+              "fechaEstreno": "2008-09-22"
+            },
+            {
+              "numero": 11,
+              "episodios": 24,
+              "fechaEstreno": "2009-09-23"
+            },
+            {
+              "numero": 12,
+              "episodios": 24,
+              "fechaEstreno": "2010-09-22"
+            },
+            {
+              "numero": 13,
+              "episodios": 23,
+              "fechaEstreno": "2011-09-21"
+            },
+            {
+              "numero": 14,
+              "episodios": 24,
+              "fechaEstreno": "2012-09-26"
+            },
+            {
+              "numero": 15,
+              "episodios": 24,
+              "fechaEstreno": "2013-09-25"
+            },
+            {
+              "numero": 16,
+              "episodios": 23,
+              "fechaEstreno": "2014-09-24"
+            },
+            {
+              "numero": 17,
+              "episodios": 23,
+              "fechaEstreno": "2015-09-23"
+            },
+            {
+              "numero": 18,
+              "episodios": 21,
+              "fechaEstreno": "2016-09-21"
+            },
+            {
+              "numero": 19,
+              "episodios": 24,
+              "fechaEstreno": "2017-09-27"
+            },
+            {
+              "numero": 20,
+              "episodios": 24,
+              "fechaEstreno": "2018-09-27"
+            },
+            {
+              "numero": 21,
+              "episodios": 20,
+              "fechaEstreno": "2019-09-26"
+            },
+            {
+              "numero": 22,
+              "episodios": 16,
+              "fechaEstreno": "2020-11-12"
+            },
+            {
+              "numero": 23,
+              "episodios": 22,
+              "fechaEstreno": "2021-09-23"
+            },
+            {
+              "numero": 24,
+              "episodios": 22,
+              "fechaEstreno": "2022-09-22"
+            },
+            {
+              "numero": 25,
+              "episodios": 13,
+              "fechaEstreno": "2024-01-18"
+            },
+            {
+              "numero": 26,
+              "episodios": 22,
+              "fechaEstreno": "2024-10-03"
+            },
+            {
+              "numero": 27,
+              "episodios": 21,
+              "fechaEstreno": "2025-09-25"
+            },
+            {
+              "numero": 28,
+              "episodios": 11,
+              "fechaEstreno": "2026-10-08"
+            }
+          ],
+          "currentSeason": 28,
+          "reviews": null,
+          "trailer": {
+            "key": "O53wYUc_fA4",
             "site": "YouTube"
           },
           "cast": [
             {
-              "name": "김구라",
-              "character": "Self",
+              "name": "Mariska Hargitay",
+              "character": "Olivia Benson",
               "order": 0
             },
             {
-              "name": "김국진",
-              "character": "Self",
+              "name": "Ice-T",
+              "character": "Odafin 'Fin' Tutuola",
               "order": 1
             },
             {
-              "name": "유세윤",
-              "character": "Self",
-              "order": 2
+              "name": "Kelli Giddish",
+              "character": "Amanda Rollins",
+              "order": 4
             },
             {
-              "name": "장도연",
-              "character": "",
-              "order": 3
+              "name": "Peter Scanavino",
+              "character": "Dominick 'Sonny' Carisi Jr.",
+              "order": 6
+            },
+            {
+              "name": "Aimé Donna Kelly",
+              "character": "Renee Curry",
+              "order": 7
+            },
+            {
+              "name": "Kevin Kane",
+              "character": "Terry Bruno",
+              "order": 8
+            },
+            {
+              "name": "Corey Cott",
+              "character": "Jake Griffin",
+              "order": 22
             }
           ]
         },
@@ -3705,311 +4065,193 @@
           ]
         },
         {
-          "guid": "tmdb-tv-70672",
-          "title": "Hombres en una Misión",
-          "link": "https://www.themoviedb.org/tv/70672",
-          "summary": "Las celebridades masculinas juegan a la fantasía como estudiantes de secundaria, dan la bienvenida a estudiantes de transferencia estelar cada semana y participan en batallas de humor ingenioso y payasadas.",
-          "image": "https://image.tmdb.org/t/p/w500/zak7mqMxJGnnWplSdbjDtV7bg2Y.jpg",
-          "pubDate": "2015-12-05",
+          "guid": "tmdb-tv-549",
+          "title": "Ley y orden",
+          "link": "https://www.themoviedb.org/tv/549",
+          "summary": "Serie sobre la investigación de crímenes en la ciudad de Nueva York. Policías y jueces son los principales protagonistas.",
+          "image": "https://image.tmdb.org/t/p/w500/mJ2yrGBbL8AO1ruUYCHkmPD1uYR.jpg",
+          "pubDate": "1990-09-13",
           "source": "TMDb",
           "categoria": "Series",
-          "firstSeenAt": "2026-12-10T00:38:41.174Z",
+          "firstSeenAt": "2027-01-01T23:28:01.504Z",
           "fullText": null,
           "rating": {
-            "imdb": 8.1,
+            "imdb": 7.8,
             "rt": null,
             "metascore": null,
             "tmdb": 7.3
           },
           "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-12",
-          "numberOfSeasons": 1,
+          "nextEpisodeDate": "2027-01-07",
+          "numberOfSeasons": 26,
           "seasons": [
             {
               "numero": 1,
-              "episodios": 555,
-              "fechaEstreno": "2015-12-05"
-            }
-          ],
-          "currentSeason": 1,
-          "reviews": null,
-          "trailer": {
-            "key": "7Y-ffN5O1ZQ",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "김영철",
-              "character": "Self",
-              "order": 0
-            },
-            {
-              "name": "민경훈",
-              "character": "Self",
-              "order": 1
-            },
-            {
-              "name": "강호동",
-              "character": "Self",
-              "order": 2
-            },
-            {
-              "name": "이수근",
-              "character": "Self",
-              "order": 3
-            },
-            {
-              "name": "김희철",
-              "character": "Self",
-              "order": 4
-            },
-            {
-              "name": "서장훈",
-              "character": "Self",
-              "order": 5
-            },
-            {
-              "name": "이상민",
-              "character": "Self",
-              "order": 6
-            }
-          ],
-          "trending": false
-        },
-        {
-          "guid": "tmdb-tv-72896",
-          "title": "미운 우리 새끼",
-          "link": "https://www.themoviedb.org/tv/72896",
-          "summary": "How much do you know about your grown up son? In Mom’s Diary, the daily lives of the grown up celebrity sons are closely observed by their mothers. Do you know why your son drinks so much these days? How much do you know about your son’s philosophy in his life style? Heart-warming moments of observational communication between a mother and a son can be seen on Mom’s Diary.",
-          "image": "https://image.tmdb.org/t/p/w500/eFxC1aItvr2xGfG2Z7lXQt6CfnB.jpg",
-          "pubDate": "2016-08-26",
-          "source": "TMDb",
-          "categoria": "Series",
-          "firstSeenAt": "2026-12-25T22:32:44.663Z",
-          "fullText": null,
-          "rating": {
-            "imdb": null,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 7.3
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2027-01-03",
-          "numberOfSeasons": 1,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 527,
-              "fechaEstreno": "2016-08-26"
-            }
-          ],
-          "currentSeason": 1,
-          "reviews": null,
-          "trailer": {
-            "key": "4GaWoFg9RE8",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "신동엽",
-              "character": "Self - MC",
-              "order": 0
-            },
-            {
-              "name": "서장훈",
-              "character": "Self - MC",
-              "order": 1
-            }
-          ]
-        },
-        {
-          "guid": "tmdb-tv-40663",
-          "title": "相棒",
-          "link": "https://www.themoviedb.org/tv/40663",
-          "summary": "Detective Ukyo Sugishita confronts crime on the basis of his own convictions. He has a partner that works for him in the Special Task Unit. For the first 7 seasons, Ukyo’s first partner is Kaoru Kameyama. He is a good-natured, hot-tempered, straightforward and somewhat scattered detective. Beginning in Season 8, Takeru Kanbe replaces Kameyama. Contrary to his predecessor, Takeru is a lanky, cool, conceited and confident detective. From Season 11 to Season 13, Ukyo’s partner is a young detective Toru Kai. Toru is a son of Deputy Director-General of The National Police Agency. But he became a detective by his own effort. And starting with Season 14, Ukyo’s current partner is Wataru Kaburagi, an elite bureaucrat who came to the Metropolitan Police Department on temporary assignment. As the first partner without any career of a police officer, he will face challenging cases together with Ukyo.",
-          "image": "https://image.tmdb.org/t/p/w500/lahVy2ZYCDrVc5Rhgj1qqq4WIau.jpg",
-          "pubDate": "2002-10-09",
-          "source": "TMDb",
-          "categoria": "Series",
-          "firstSeenAt": "2026-12-14T16:58:07.943Z",
-          "fullText": null,
-          "rating": {
-            "imdb": null,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 7.5
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2027-01-01",
-          "numberOfSeasons": 25,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 12,
-              "fechaEstreno": "2002-10-09"
+              "episodios": 22,
+              "fechaEstreno": "1990-09-13"
             },
             {
               "numero": 2,
-              "episodios": 21,
-              "fechaEstreno": "2003-10-08"
+              "episodios": 22,
+              "fechaEstreno": "1991-09-17"
             },
             {
               "numero": 3,
-              "episodios": 19,
-              "fechaEstreno": "2004-10-13"
+              "episodios": 22,
+              "fechaEstreno": "1992-09-23"
             },
             {
               "numero": 4,
-              "episodios": 21,
-              "fechaEstreno": "2005-10-12"
+              "episodios": 22,
+              "fechaEstreno": "1993-09-15"
             },
             {
               "numero": 5,
-              "episodios": 20,
-              "fechaEstreno": "2006-10-11"
+              "episodios": 23,
+              "fechaEstreno": "1994-09-21"
             },
             {
               "numero": 6,
-              "episodios": 19,
-              "fechaEstreno": "2007-10-24"
+              "episodios": 23,
+              "fechaEstreno": "1995-09-20"
             },
             {
               "numero": 7,
-              "episodios": 19,
-              "fechaEstreno": "2008-10-22"
+              "episodios": 23,
+              "fechaEstreno": "1996-09-18"
             },
             {
               "numero": 8,
-              "episodios": 19,
-              "fechaEstreno": "2009-10-14"
+              "episodios": 24,
+              "fechaEstreno": "1997-09-24"
             },
             {
               "numero": 9,
-              "episodios": 18,
-              "fechaEstreno": "2010-10-20"
+              "episodios": 24,
+              "fechaEstreno": "1998-09-23"
             },
             {
               "numero": 10,
-              "episodios": 19,
-              "fechaEstreno": "2011-10-19"
+              "episodios": 24,
+              "fechaEstreno": "1999-09-22"
             },
             {
               "numero": 11,
-              "episodios": 19,
-              "fechaEstreno": "2012-10-10"
+              "episodios": 24,
+              "fechaEstreno": "2000-10-18"
             },
             {
               "numero": 12,
-              "episodios": 19,
-              "fechaEstreno": "2013-10-16"
+              "episodios": 24,
+              "fechaEstreno": "2001-09-26"
             },
             {
               "numero": 13,
-              "episodios": 19,
-              "fechaEstreno": "2014-10-15"
+              "episodios": 24,
+              "fechaEstreno": "2002-10-02"
             },
             {
               "numero": 14,
-              "episodios": 20,
-              "fechaEstreno": "2015-10-14"
+              "episodios": 24,
+              "fechaEstreno": "2003-09-24"
             },
             {
               "numero": 15,
-              "episodios": 18,
-              "fechaEstreno": "2016-10-12"
+              "episodios": 24,
+              "fechaEstreno": "2004-09-22"
             },
             {
               "numero": 16,
-              "episodios": 20,
-              "fechaEstreno": "2017-10-18"
+              "episodios": 22,
+              "fechaEstreno": "2005-09-21"
             },
             {
               "numero": 17,
-              "episodios": 20,
-              "fechaEstreno": "2018-10-17"
+              "episodios": 22,
+              "fechaEstreno": "2006-09-22"
             },
             {
               "numero": 18,
-              "episodios": 20,
-              "fechaEstreno": "2019-10-09"
+              "episodios": 18,
+              "fechaEstreno": "2008-01-02"
             },
             {
               "numero": 19,
-              "episodios": 20,
-              "fechaEstreno": "2020-10-14"
+              "episodios": 22,
+              "fechaEstreno": "2008-11-05"
             },
             {
               "numero": 20,
-              "episodios": 20,
-              "fechaEstreno": "2021-10-13"
+              "episodios": 23,
+              "fechaEstreno": "2009-09-25"
             },
             {
               "numero": 21,
-              "episodios": 21,
-              "fechaEstreno": "2022-10-12"
+              "episodios": 10,
+              "fechaEstreno": "2022-02-24"
             },
             {
               "numero": 22,
-              "episodios": 20,
-              "fechaEstreno": "2023-10-18"
+              "episodios": 22,
+              "fechaEstreno": "2022-09-22"
             },
             {
               "numero": 23,
-              "episodios": 19,
-              "fechaEstreno": "2024-10-16"
+              "episodios": 13,
+              "fechaEstreno": "2024-01-18"
             },
             {
               "numero": 24,
-              "episodios": 19,
-              "fechaEstreno": "2025-10-15"
+              "episodios": 22,
+              "fechaEstreno": "2024-10-03"
             },
             {
               "numero": 25,
+              "episodios": 21,
+              "fechaEstreno": "2025-09-25"
+            },
+            {
+              "numero": 26,
               "episodios": 9,
-              "fechaEstreno": "2026-10-21"
+              "fechaEstreno": "2026-10-08"
             }
           ],
-          "currentSeason": 25,
+          "currentSeason": 26,
           "reviews": null,
           "trailer": {
-            "key": "O2OgVzyXdlQ",
+            "key": "RzN8cPlcMTU",
             "site": "YouTube"
           },
           "cast": [
             {
-              "name": "水谷豊",
-              "character": "杉下右京(Ukyō Sugishita)",
-              "order": 0
+              "name": "Maura Tierney",
+              "character": "Jessica Brady",
+              "order": 1
             },
             {
-              "name": "山中崇史",
-              "character": "芹泽庆二(Keiji Serizawa)",
-              "order": 2
+              "name": "David Ajala",
+              "character": "Theo Walker",
+              "order": 3
             },
             {
-              "name": "川原和久",
-              "character": "伊丹宪一(Kenichi Itami)",
+              "name": "James Badge Dale",
+              "character": "Rob Calvino",
+              "order": 5
+            },
+            {
+              "name": "Tony Goldwyn",
+              "character": "Nicholas Baxter",
+              "order": 7
+            },
+            {
+              "name": "Hugh Dancy",
+              "character": "Nolan Price",
               "order": 8
             },
             {
-              "name": "山西惇",
-              "character": "角田六郎(Rokuro Kakuta)",
-              "order": 9
-            },
-            {
-              "name": "片桐竜次",
-              "character": "内村完尔(Kanji Uchimura)",
-              "order": 13
-            },
-            {
-              "name": "小野了",
-              "character": "中园照生(Teruo Nakazono)",
-              "order": 14
-            },
-            {
-              "name": "Mitsuhiro Oikawa",
-              "character": "神户尊(Takeru Kambe)",
-              "order": 18
+              "name": "Odelya Halevi",
+              "character": "Samantha Maroun",
+              "order": 10
             }
           ]
         },
@@ -4210,6 +4452,667 @@
           ]
         },
         {
+          "guid": "tmdb-tv-65270",
+          "title": "라디오스타",
+          "link": "https://www.themoviedb.org/tv/65270",
+          "summary": "“Radio Star” es un programa de entrevistas musicales surcoreano donde los invitados y los presentadores hablan abierta e íntimamente sobre sus vidas, su pasado y su trabajo. Forma parte del bloque de programación “Golden Fishery” de Munhwa Broadcasting Corporation.",
+          "image": "https://image.tmdb.org/t/p/w500/ofo50w2DTFcPkOm3iguWGU3Y8cw.jpg",
+          "pubDate": "2007-05-30",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-08T21:47:59.367Z",
+          "fullText": null,
+          "rating": {
+            "imdb": null,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 5.3
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2027-01-06",
+          "numberOfSeasons": 2,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 1000,
+              "fechaEstreno": "2007-05-30"
+            },
+            {
+              "numero": 2,
+              "episodios": 0,
+              "fechaEstreno": null
+            }
+          ],
+          "currentSeason": 1,
+          "reviews": null,
+          "trailer": {
+            "key": "9HNn8ACHXQA",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "김구라",
+              "character": "Self",
+              "order": 0
+            },
+            {
+              "name": "김국진",
+              "character": "Self",
+              "order": 1
+            },
+            {
+              "name": "유세윤",
+              "character": "Self",
+              "order": 2
+            },
+            {
+              "name": "장도연",
+              "character": "",
+              "order": 3
+            }
+          ]
+        },
+        {
+          "guid": "tmdb-tv-65282",
+          "title": "Solo en casa",
+          "link": "https://www.themoviedb.org/tv/65282",
+          "summary": "Puede ser una insignia de honor estar \"soltero\". “I Live Alone” es una serie de telerrealidad surcoreana de estilo documental que sigue a los miembros de un club autoformado llamado Rainbow, que está compuesto por celebridades que son solteras y viven solas.",
+          "image": "https://image.tmdb.org/t/p/w500/bq3Emv3pJLUyHvwGqiAXRwJvAmL.jpg",
+          "pubDate": "2013-03-22",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-28T20:39:02.528Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 8.6,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 7.2
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2027-01-01",
+          "numberOfSeasons": 1,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 681,
+              "fechaEstreno": "2013-03-22"
+            }
+          ],
+          "currentSeason": 1,
+          "reviews": null,
+          "trailer": {
+            "key": "jEDaVHmw7r4",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "박나래",
+              "character": "",
+              "order": 1
+            },
+            {
+              "name": "전현무",
+              "character": "",
+              "order": 3
+            },
+            {
+              "name": "키",
+              "character": "",
+              "order": 4
+            },
+            {
+              "name": "화사",
+              "character": "",
+              "order": 5
+            },
+            {
+              "name": "코드 쿤스트",
+              "character": "",
+              "order": 6
+            },
+            {
+              "name": "기안84",
+              "character": "",
+              "order": 7
+            },
+            {
+              "name": "이장우",
+              "character": "",
+              "order": 8
+            },
+            {
+              "name": "이주승",
+              "character": "",
+              "order": 9
+            },
+            {
+              "name": "김광규",
+              "character": "",
+              "order": 10
+            },
+            {
+              "name": "Cha Seo-won",
+              "character": "",
+              "order": 11
+            }
+          ],
+          "trending": false
+        },
+        {
+          "guid": "tmdb-tv-22980",
+          "title": "Watch What Happens Live with Andy Cohen",
+          "link": "https://www.themoviedb.org/tv/22980",
+          "summary": "Bravo network executive Andy Cohen discusses pop culture topics with celebrities and reality show personalities.",
+          "image": "https://image.tmdb.org/t/p/w500/onSD9UXfJwrMXWhq7UY7hGF2S1h.jpg",
+          "pubDate": "2009-07-16",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-04T09:31:59.201Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 5.6,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 4.9
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2026-12-06",
+          "numberOfSeasons": 24,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 22,
+              "fechaEstreno": "2009-07-16"
+            },
+            {
+              "numero": 2,
+              "episodios": 29,
+              "fechaEstreno": "2010-01-14"
+            },
+            {
+              "numero": 3,
+              "episodios": 44,
+              "fechaEstreno": "2010-09-09"
+            },
+            {
+              "numero": 4,
+              "episodios": 57,
+              "fechaEstreno": "2011-01-06"
+            },
+            {
+              "numero": 5,
+              "episodios": 26,
+              "fechaEstreno": "2011-09-25"
+            },
+            {
+              "numero": 6,
+              "episodios": 91,
+              "fechaEstreno": "2012-01-08"
+            },
+            {
+              "numero": 7,
+              "episodios": 35,
+              "fechaEstreno": "2012-06-17"
+            },
+            {
+              "numero": 8,
+              "episodios": 64,
+              "fechaEstreno": "2012-09-09"
+            },
+            {
+              "numero": 9,
+              "episodios": 91,
+              "fechaEstreno": "2013-01-06"
+            },
+            {
+              "numero": 10,
+              "episodios": 111,
+              "fechaEstreno": "2013-06-16"
+            },
+            {
+              "numero": 11,
+              "episodios": 210,
+              "fechaEstreno": "2014-01-05"
+            },
+            {
+              "numero": 12,
+              "episodios": 206,
+              "fechaEstreno": "2015-01-04"
+            },
+            {
+              "numero": 13,
+              "episodios": 208,
+              "fechaEstreno": "2016-01-03"
+            },
+            {
+              "numero": 14,
+              "episodios": 208,
+              "fechaEstreno": "2017-01-03"
+            },
+            {
+              "numero": 15,
+              "episodios": 209,
+              "fechaEstreno": "2018-01-07"
+            },
+            {
+              "numero": 16,
+              "episodios": 208,
+              "fechaEstreno": "2019-01-06"
+            },
+            {
+              "numero": 17,
+              "episodios": 208,
+              "fechaEstreno": "2020-01-05"
+            },
+            {
+              "numero": 18,
+              "episodios": 208,
+              "fechaEstreno": "2021-01-03"
+            },
+            {
+              "numero": 19,
+              "episodios": 209,
+              "fechaEstreno": "2022-01-05"
+            },
+            {
+              "numero": 20,
+              "episodios": 203,
+              "fechaEstreno": "2023-01-02"
+            },
+            {
+              "numero": 21,
+              "episodios": 208,
+              "fechaEstreno": "2024-01-07"
+            },
+            {
+              "numero": 22,
+              "episodios": 203,
+              "fechaEstreno": "2025-01-06"
+            },
+            {
+              "numero": 23,
+              "episodios": 198,
+              "fechaEstreno": "2026-01-05"
+            },
+            {
+              "numero": 24,
+              "episodios": 1,
+              "fechaEstreno": "2027-01-04"
+            }
+          ],
+          "currentSeason": 23,
+          "reviews": null,
+          "trailer": {
+            "key": "XSOjB-3n6Kc",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Andy Cohen",
+              "character": "Self - Host",
+              "order": 0
+            }
+          ],
+          "trending": false
+        },
+        {
+          "guid": "tmdb-tv-286160",
+          "title": "美顺与长生",
+          "link": "https://www.themoviedb.org/tv/286160",
+          "summary": "In 1978 China, a boy struck by a rusted sickle, leaving him mentally impaired, grows up to share a decades-long journey with a compassionate woman, defying hardships and inspiring others to rediscover life’s meaning.",
+          "image": "https://image.tmdb.org/t/p/w500/sMYSDPQ4WAnXBA0lGMAGFGmwLQ.jpg",
+          "pubDate": "2026-12-28",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2027-01-01T23:28:02.085Z",
+          "fullText": null,
+          "rating": {
+            "imdb": null,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 8
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2027-01-01",
+          "numberOfSeasons": 1,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 34,
+              "fechaEstreno": "2026-12-28"
+            }
+          ],
+          "currentSeason": 1,
+          "reviews": null,
+          "trailer": {
+            "key": "79O5VF68LiQ",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "Huang Xuan",
+              "character": "Zhao Changsheng",
+              "order": 0
+            },
+            {
+              "name": "刘浩存",
+              "character": "Liu Meishun",
+              "order": 1
+            }
+          ]
+        },
+        {
+          "guid": "tmdb-tv-70672",
+          "title": "Hombres en una Misión",
+          "link": "https://www.themoviedb.org/tv/70672",
+          "summary": "Las celebridades masculinas juegan a la fantasía como estudiantes de secundaria, dan la bienvenida a estudiantes de transferencia estelar cada semana y participan en batallas de humor ingenioso y payasadas.",
+          "image": "https://image.tmdb.org/t/p/w500/zak7mqMxJGnnWplSdbjDtV7bg2Y.jpg",
+          "pubDate": "2015-12-05",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-10T00:38:41.174Z",
+          "fullText": null,
+          "rating": {
+            "imdb": 8.1,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 7.3
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2026-12-12",
+          "numberOfSeasons": 1,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 555,
+              "fechaEstreno": "2015-12-05"
+            }
+          ],
+          "currentSeason": 1,
+          "reviews": null,
+          "trailer": {
+            "key": "7Y-ffN5O1ZQ",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "김영철",
+              "character": "Self",
+              "order": 0
+            },
+            {
+              "name": "민경훈",
+              "character": "Self",
+              "order": 1
+            },
+            {
+              "name": "강호동",
+              "character": "Self",
+              "order": 2
+            },
+            {
+              "name": "이수근",
+              "character": "Self",
+              "order": 3
+            },
+            {
+              "name": "김희철",
+              "character": "Self",
+              "order": 4
+            },
+            {
+              "name": "서장훈",
+              "character": "Self",
+              "order": 5
+            },
+            {
+              "name": "이상민",
+              "character": "Self",
+              "order": 6
+            }
+          ],
+          "trending": false
+        },
+        {
+          "guid": "tmdb-tv-40663",
+          "title": "相棒",
+          "link": "https://www.themoviedb.org/tv/40663",
+          "summary": "Detective Ukyo Sugishita confronts crime on the basis of his own convictions. He has a partner that works for him in the Special Task Unit. For the first 7 seasons, Ukyo’s first partner is Kaoru Kameyama. He is a good-natured, hot-tempered, straightforward and somewhat scattered detective. Beginning in Season 8, Takeru Kanbe replaces Kameyama. Contrary to his predecessor, Takeru is a lanky, cool, conceited and confident detective. From Season 11 to Season 13, Ukyo’s partner is a young detective Toru Kai. Toru is a son of Deputy Director-General of The National Police Agency. But he became a detective by his own effort. And starting with Season 14, Ukyo’s current partner is Wataru Kaburagi, an elite bureaucrat who came to the Metropolitan Police Department on temporary assignment. As the first partner without any career of a police officer, he will face challenging cases together with Ukyo.",
+          "image": "https://image.tmdb.org/t/p/w500/lahVy2ZYCDrVc5Rhgj1qqq4WIau.jpg",
+          "pubDate": "2002-10-09",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-14T16:58:07.943Z",
+          "fullText": null,
+          "rating": {
+            "imdb": null,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 7.5
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2027-01-01",
+          "numberOfSeasons": 25,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 12,
+              "fechaEstreno": "2002-10-09"
+            },
+            {
+              "numero": 2,
+              "episodios": 21,
+              "fechaEstreno": "2003-10-08"
+            },
+            {
+              "numero": 3,
+              "episodios": 19,
+              "fechaEstreno": "2004-10-13"
+            },
+            {
+              "numero": 4,
+              "episodios": 21,
+              "fechaEstreno": "2005-10-12"
+            },
+            {
+              "numero": 5,
+              "episodios": 20,
+              "fechaEstreno": "2006-10-11"
+            },
+            {
+              "numero": 6,
+              "episodios": 19,
+              "fechaEstreno": "2007-10-24"
+            },
+            {
+              "numero": 7,
+              "episodios": 19,
+              "fechaEstreno": "2008-10-22"
+            },
+            {
+              "numero": 8,
+              "episodios": 19,
+              "fechaEstreno": "2009-10-14"
+            },
+            {
+              "numero": 9,
+              "episodios": 18,
+              "fechaEstreno": "2010-10-20"
+            },
+            {
+              "numero": 10,
+              "episodios": 19,
+              "fechaEstreno": "2011-10-19"
+            },
+            {
+              "numero": 11,
+              "episodios": 19,
+              "fechaEstreno": "2012-10-10"
+            },
+            {
+              "numero": 12,
+              "episodios": 19,
+              "fechaEstreno": "2013-10-16"
+            },
+            {
+              "numero": 13,
+              "episodios": 19,
+              "fechaEstreno": "2014-10-15"
+            },
+            {
+              "numero": 14,
+              "episodios": 20,
+              "fechaEstreno": "2015-10-14"
+            },
+            {
+              "numero": 15,
+              "episodios": 18,
+              "fechaEstreno": "2016-10-12"
+            },
+            {
+              "numero": 16,
+              "episodios": 20,
+              "fechaEstreno": "2017-10-18"
+            },
+            {
+              "numero": 17,
+              "episodios": 20,
+              "fechaEstreno": "2018-10-17"
+            },
+            {
+              "numero": 18,
+              "episodios": 20,
+              "fechaEstreno": "2019-10-09"
+            },
+            {
+              "numero": 19,
+              "episodios": 20,
+              "fechaEstreno": "2020-10-14"
+            },
+            {
+              "numero": 20,
+              "episodios": 20,
+              "fechaEstreno": "2021-10-13"
+            },
+            {
+              "numero": 21,
+              "episodios": 21,
+              "fechaEstreno": "2022-10-12"
+            },
+            {
+              "numero": 22,
+              "episodios": 20,
+              "fechaEstreno": "2023-10-18"
+            },
+            {
+              "numero": 23,
+              "episodios": 19,
+              "fechaEstreno": "2024-10-16"
+            },
+            {
+              "numero": 24,
+              "episodios": 19,
+              "fechaEstreno": "2025-10-15"
+            },
+            {
+              "numero": 25,
+              "episodios": 9,
+              "fechaEstreno": "2026-10-21"
+            }
+          ],
+          "currentSeason": 25,
+          "reviews": null,
+          "trailer": {
+            "key": "O2OgVzyXdlQ",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "水谷豊",
+              "character": "杉下右京(Ukyō Sugishita)",
+              "order": 0
+            },
+            {
+              "name": "山中崇史",
+              "character": "芹泽庆二(Keiji Serizawa)",
+              "order": 2
+            },
+            {
+              "name": "川原和久",
+              "character": "伊丹宪一(Kenichi Itami)",
+              "order": 8
+            },
+            {
+              "name": "山西惇",
+              "character": "角田六郎(Rokuro Kakuta)",
+              "order": 9
+            },
+            {
+              "name": "片桐竜次",
+              "character": "内村完尔(Kanji Uchimura)",
+              "order": 13
+            },
+            {
+              "name": "小野了",
+              "character": "中园照生(Teruo Nakazono)",
+              "order": 14
+            },
+            {
+              "name": "Mitsuhiro Oikawa",
+              "character": "神户尊(Takeru Kambe)",
+              "order": 18
+            }
+          ]
+        },
+        {
+          "guid": "tmdb-tv-72896",
+          "title": "미운 우리 새끼",
+          "link": "https://www.themoviedb.org/tv/72896",
+          "summary": "How much do you know about your grown up son? In Mom’s Diary, the daily lives of the grown up celebrity sons are closely observed by their mothers. Do you know why your son drinks so much these days? How much do you know about your son’s philosophy in his life style? Heart-warming moments of observational communication between a mother and a son can be seen on Mom’s Diary.",
+          "image": "https://image.tmdb.org/t/p/w500/eFxC1aItvr2xGfG2Z7lXQt6CfnB.jpg",
+          "pubDate": "2016-08-26",
+          "source": "TMDb",
+          "categoria": "Series",
+          "firstSeenAt": "2026-12-25T22:32:44.663Z",
+          "fullText": null,
+          "rating": {
+            "imdb": null,
+            "rt": null,
+            "metascore": null,
+            "tmdb": 7.3
+          },
+          "status": "Returning Series",
+          "nextEpisodeDate": "2027-01-03",
+          "numberOfSeasons": 1,
+          "seasons": [
+            {
+              "numero": 1,
+              "episodios": 527,
+              "fechaEstreno": "2016-08-26"
+            }
+          ],
+          "currentSeason": 1,
+          "reviews": null,
+          "trailer": {
+            "key": "4GaWoFg9RE8",
+            "site": "YouTube"
+          },
+          "cast": [
+            {
+              "name": "신동엽",
+              "character": "Self - MC",
+              "order": 0
+            },
+            {
+              "name": "서장훈",
+              "character": "Self - MC",
+              "order": 1
+            }
+          ],
+          "trending": false
+        },
+        {
           "guid": "tmdb-tv-78648",
           "title": "Amazing Saturday: Music Bites",
           "link": "https://www.themoviedb.org/tv/78648",
@@ -4333,7 +5236,8 @@
               "character": "Self",
               "order": 9
             }
-          ]
+          ],
+          "trending": false
         },
         {
           "guid": "tmdb-tv-91121",
@@ -4373,92 +5277,6 @@
               "name": "유재석",
               "character": "Self",
               "order": 0
-            }
-          ]
-        },
-        {
-          "guid": "tmdb-tv-65282",
-          "title": "Solo en casa",
-          "link": "https://www.themoviedb.org/tv/65282",
-          "summary": "Puede ser una insignia de honor estar \"soltero\". “I Live Alone” es una serie de telerrealidad surcoreana de estilo documental que sigue a los miembros de un club autoformado llamado Rainbow, que está compuesto por celebridades que son solteras y viven solas.",
-          "image": "https://image.tmdb.org/t/p/w500/bq3Emv3pJLUyHvwGqiAXRwJvAmL.jpg",
-          "pubDate": "2013-03-22",
-          "source": "TMDb",
-          "categoria": "Series",
-          "firstSeenAt": "2026-12-28T20:39:02.528Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 8.6,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 7.2
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2027-01-01",
-          "numberOfSeasons": 1,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 681,
-              "fechaEstreno": "2013-03-22"
-            }
-          ],
-          "currentSeason": 1,
-          "reviews": null,
-          "trailer": {
-            "key": "jEDaVHmw7r4",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "박나래",
-              "character": "",
-              "order": 1
-            },
-            {
-              "name": "전현무",
-              "character": "",
-              "order": 3
-            },
-            {
-              "name": "키",
-              "character": "",
-              "order": 4
-            },
-            {
-              "name": "화사",
-              "character": "",
-              "order": 5
-            },
-            {
-              "name": "코드 쿤스트",
-              "character": "",
-              "order": 6
-            },
-            {
-              "name": "기안84",
-              "character": "",
-              "order": 7
-            },
-            {
-              "name": "이장우",
-              "character": "",
-              "order": 8
-            },
-            {
-              "name": "이주승",
-              "character": "",
-              "order": 9
-            },
-            {
-              "name": "김광규",
-              "character": "",
-              "order": 10
-            },
-            {
-              "name": "Cha Seo-won",
-              "character": "",
-              "order": 11
             }
           ],
           "trending": false
@@ -4762,163 +5580,6 @@
               "name": "吴泽林",
               "character": "",
               "order": 7
-            }
-          ],
-          "trending": false
-        },
-        {
-          "guid": "tmdb-tv-22980",
-          "title": "Watch What Happens Live with Andy Cohen",
-          "link": "https://www.themoviedb.org/tv/22980",
-          "summary": "Bravo network executive Andy Cohen discusses pop culture topics with celebrities and reality show personalities.",
-          "image": "https://image.tmdb.org/t/p/w500/onSD9UXfJwrMXWhq7UY7hGF2S1h.jpg",
-          "pubDate": "2009-07-16",
-          "source": "TMDb",
-          "categoria": "Series",
-          "firstSeenAt": "2026-12-04T09:31:59.201Z",
-          "fullText": null,
-          "rating": {
-            "imdb": 5.6,
-            "rt": null,
-            "metascore": null,
-            "tmdb": 4.9
-          },
-          "status": "Returning Series",
-          "nextEpisodeDate": "2026-12-06",
-          "numberOfSeasons": 24,
-          "seasons": [
-            {
-              "numero": 1,
-              "episodios": 22,
-              "fechaEstreno": "2009-07-16"
-            },
-            {
-              "numero": 2,
-              "episodios": 29,
-              "fechaEstreno": "2010-01-14"
-            },
-            {
-              "numero": 3,
-              "episodios": 44,
-              "fechaEstreno": "2010-09-09"
-            },
-            {
-              "numero": 4,
-              "episodios": 57,
-              "fechaEstreno": "2011-01-06"
-            },
-            {
-              "numero": 5,
-              "episodios": 26,
-              "fechaEstreno": "2011-09-25"
-            },
-            {
-              "numero": 6,
-              "episodios": 91,
-              "fechaEstreno": "2012-01-08"
-            },
-            {
-              "numero": 7,
-              "episodios": 35,
-              "fechaEstreno": "2012-06-17"
-            },
-            {
-              "numero": 8,
-              "episodios": 64,
-              "fechaEstreno": "2012-09-09"
-            },
-            {
-              "numero": 9,
-              "episodios": 91,
-              "fechaEstreno": "2013-01-06"
-            },
-            {
-              "numero": 10,
-              "episodios": 111,
-              "fechaEstreno": "2013-06-16"
-            },
-            {
-              "numero": 11,
-              "episodios": 210,
-              "fechaEstreno": "2014-01-05"
-            },
-            {
-              "numero": 12,
-              "episodios": 206,
-              "fechaEstreno": "2015-01-04"
-            },
-            {
-              "numero": 13,
-              "episodios": 208,
-              "fechaEstreno": "2016-01-03"
-            },
-            {
-              "numero": 14,
-              "episodios": 208,
-              "fechaEstreno": "2017-01-03"
-            },
-            {
-              "numero": 15,
-              "episodios": 209,
-              "fechaEstreno": "2018-01-07"
-            },
-            {
-              "numero": 16,
-              "episodios": 208,
-              "fechaEstreno": "2019-01-06"
-            },
-            {
-              "numero": 17,
-              "episodios": 208,
-              "fechaEstreno": "2020-01-05"
-            },
-            {
-              "numero": 18,
-              "episodios": 208,
-              "fechaEstreno": "2021-01-03"
-            },
-            {
-              "numero": 19,
-              "episodios": 209,
-              "fechaEstreno": "2022-01-05"
-            },
-            {
-              "numero": 20,
-              "episodios": 203,
-              "fechaEstreno": "2023-01-02"
-            },
-            {
-              "numero": 21,
-              "episodios": 208,
-              "fechaEstreno": "2024-01-07"
-            },
-            {
-              "numero": 22,
-              "episodios": 203,
-              "fechaEstreno": "2025-01-06"
-            },
-            {
-              "numero": 23,
-              "episodios": 198,
-              "fechaEstreno": "2026-01-05"
-            },
-            {
-              "numero": 24,
-              "episodios": 1,
-              "fechaEstreno": "2027-01-04"
-            }
-          ],
-          "currentSeason": 23,
-          "reviews": null,
-          "trailer": {
-            "key": "XSOjB-3n6Kc",
-            "site": "YouTube"
-          },
-          "cast": [
-            {
-              "name": "Andy Cohen",
-              "character": "Self - Host",
-              "order": 0
             }
           ],
           "trending": false
